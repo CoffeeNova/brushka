@@ -39,6 +39,7 @@ public static class WindowsInfrastructureBootstrap
             services.AddSingleton<IUnbiasedClock, WindowsUnbiasedClock>();
             services.AddSingleton<IUptimeClock, WindowsUptimeClock>();
             services.AddSingleton<IAgentProcesses, WindowsAgentProcesses>();
+            services.AddSingleton<IAgentPipes, WindowsAgentPipes>();
             services.AddSingleton<IRunningProcesses, WindowsRunningProcesses>();
             services.AddSingleton<IExecutablePaths, WindowsExecutablePaths>();
             services.AddSingleton<IUserDataProtection, DpapiUserDataProtection>();
