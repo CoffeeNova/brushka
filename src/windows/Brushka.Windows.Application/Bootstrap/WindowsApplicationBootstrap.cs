@@ -31,6 +31,7 @@ public static class WindowsApplicationBootstrap
             services.AddSingleton<IServiceClock, ServiceClock>();
             services.AddSingleton<IUsageMeter, UsageMeter>();
             services.AddSingleton<IRestartBackoff, RestartBackoff>();
+            services.AddSingleton<IAgentChannelFactory, AgentChannelFactory>();
             services.AddSingleton<ISessionAgentFactory, SessionAgentFactory>();
             services.AddSingleton<ILeftoverAgents, LeftoverAgents>();
             services.AddSingleton<IAgentSupervisor, AgentSupervisor>();
