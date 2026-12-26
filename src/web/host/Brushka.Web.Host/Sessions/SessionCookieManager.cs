@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 
-namespace GameOver.Web.Host.Sessions;
+namespace Brushka.Web.Host.Sessions;
 
 internal sealed class SessionCookieManager : ICookieManager
 {

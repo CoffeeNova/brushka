@@ -1,7 +1,7 @@
-using GameOver.Identity.Contracts.Devices;
+using Brushka.Identity.Contracts.Devices;
 using Mediator;
 
-namespace GameOver.Identity.Application.Devices.CreateDeviceIdentity;
+namespace Brushka.Identity.Application.Devices.CreateDeviceIdentity;
 
 public sealed record CreateDeviceIdentityCommand(
     Guid DeviceId,

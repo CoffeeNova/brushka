@@ -2,7 +2,7 @@
 
 Status: Accepted, applies only to a built-in provider ([ADR-0024](0024-external-identity-provider.md))
 
-While parents sign in with an external provider (ADR-0024), the API renders no identity pages: sign-in, registration, verification, and reset pages are the provider's. The email confirmation page was removed with the built-in registration on 2026-12-11 (E02-F01-S06). The page infrastructure stays in `GameOver.Identity.Api/Pages` without pages (owner decision): the layout (now linking `pages.css`), the localization, and the security headers middleware, applied to the routes listed in `IdentityPages.Routes`, which is empty. The rules below apply again when a page is added.
+While parents sign in with an external provider (ADR-0024), the API renders no identity pages: sign-in, registration, verification, and reset pages are the provider's. The email confirmation page was removed with the built-in registration on 2026-12-11 (E02-F01-S06). The page infrastructure stays in `Brushka.Identity.Api/Pages` without pages (owner decision): the layout (now linking `pages.css`), the localization, and the security headers middleware, applied to the routes listed in `IdentityPages.Routes`, which is empty. The rules below apply again when a page is added.
 
 First page: the email confirmation page of E02-F01-S02.
 
@@ -19,9 +19,9 @@ First page: the email confirmation page of E02-F01-S02.
 - Translations: `.resx` files and `IStringLocalizer` in the module's `Api` project. The language comes from `Accept-Language`, matched against the fixed list of seven locales before use (`Locale.Match`, shared with the emails).
 - Pages are outside `/api/v1` and outside the OpenAPI document. Their routes are not part of the API contract.
 - Styling: the generated theme CSS of [ADR-0009](0009-design-tokens-theming.md), shared with the panel. The host, not the module, builds and serves it:
-  - `GameOver.Host` references `GameOver.Shared.Theming` the way the panel does and sets `GenerateThemeCss`; `MapStaticAssets()` serves `/themes/light.css`. The architecture rules forbid an `Api` project from referencing `GameOver.Shared.Theming` (owner decision).
-  - The page also links `/_content/GameOver.Identity.Api/verify-email.css` from the module's `wwwroot`: layout rules that use only theme variables. The page sends a Content-Security-Policy with `style-src 'self'`, so inline styles are not allowed.
-  - `GameOver.Shared.Theming.targets` sets `ContentRoot` and `RelativePath` on the generated asset, so a host that runs from its build output serves the file.
+  - `Brushka.Host` references `Brushka.Shared.Theming` the way the panel does and sets `GenerateThemeCss`; `MapStaticAssets()` serves `/themes/light.css`. The architecture rules forbid an `Api` project from referencing `Brushka.Shared.Theming` (owner decision).
+  - The page also links `/_content/Brushka.Identity.Api/verify-email.css` from the module's `wwwroot`: layout rules that use only theme variables. The page sends a Content-Security-Policy with `style-src 'self'`, so inline styles are not allowed.
+  - `Brushka.Shared.Theming.targets` sets `ContentRoot` and `RelativePath` on the generated asset, so a host that runs from its build output serves the file.
 - Security headers on every page: a Content-Security-Policy without third-party sources, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store`. Middleware on the page route sets them, so they cover every response of the route, including binding errors and exception-handler responses. Pages load no third-party resources.
 - Forms:
   - A form without an ambient credential needs no anti-forgery token. Anti-forgery protects actions that ride on a credential the browser sends by itself (a sign-in cookie). The confirm form has none, and the token in the form is itself the secret. The endpoint disables the framework check explicitly, with this reason in a comment.

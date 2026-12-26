@@ -1,8 +1,8 @@
-using GameOver.Identity.Infrastructure.IdentityProvider;
+using Brushka.Identity.Infrastructure.IdentityProvider;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http.Resilience;
 
-namespace GameOver.Host.IntegrationTests.Identity.Parents;
+namespace Brushka.Host.IntegrationTests.Identity.Parents;
 
 public static class IdentityProviderTestServices
 {

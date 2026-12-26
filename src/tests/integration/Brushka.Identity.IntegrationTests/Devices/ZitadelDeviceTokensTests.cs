@@ -1,10 +1,10 @@
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Nodes;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Infrastructure.IdentityProvider.Zitadel;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Infrastructure.IdentityProvider.Zitadel;
 
-namespace GameOver.Identity.IntegrationTests.Devices;
+namespace Brushka.Identity.IntegrationTests.Devices;
 
 public sealed class ZitadelDeviceTokensTests
 {

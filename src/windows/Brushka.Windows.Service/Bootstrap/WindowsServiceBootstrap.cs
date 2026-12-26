@@ -1,20 +1,20 @@
-using GameOver.Windows.Application.Agents;
-using GameOver.Windows.Application.Bootstrap;
-using GameOver.Windows.Application.Server;
-using GameOver.Windows.Application.Sessions;
-using GameOver.Windows.Infrastructure.Bootstrap;
-using GameOver.Windows.Service.Hosting;
+using Brushka.Windows.Application.Agents;
+using Brushka.Windows.Application.Bootstrap;
+using Brushka.Windows.Application.Server;
+using Brushka.Windows.Application.Sessions;
+using Brushka.Windows.Infrastructure.Bootstrap;
+using Brushka.Windows.Service.Hosting;
 using Microsoft.Extensions.Logging.EventLog;
 using Serilog;
 using Serilog.Core;
 using Serilog.Extensions.Logging;
 using Serilog.Formatting.Compact;
 
-namespace GameOver.Windows.Service.Bootstrap;
+namespace Brushka.Windows.Service.Bootstrap;
 
 internal static class WindowsServiceBootstrap
 {
-    internal const string ServiceName = "GameOver";
+    internal const string ServiceName = "Brushka";
 
     internal static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(10);
 
@@ -107,7 +107,7 @@ internal static class WindowsServiceBootstrap
     // For failures before the host and its logging exist. The hosting package names its source after the assembly too.
     internal static ILoggerFactory CreateStartupLoggerFactory() =>
         LoggerFactory.Create(logging =>
-            logging.AddEventLog(new EventLogSettings { SourceName = "GameOver.Windows.Service" })
+            logging.AddEventLog(new EventLogSettings { SourceName = "Brushka.Windows.Service" })
         );
 
     // Filtering stays with Microsoft.Extensions.Logging. No enrichers: they would add machine or user names.

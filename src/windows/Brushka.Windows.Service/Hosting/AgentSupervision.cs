@@ -1,6 +1,6 @@
-using GameOver.Windows.Application.Agents;
+using Brushka.Windows.Application.Agents;
 
-namespace GameOver.Windows.Service.Hosting;
+namespace Brushka.Windows.Service.Hosting;
 
 internal sealed class AgentSupervision : BackgroundService
 {

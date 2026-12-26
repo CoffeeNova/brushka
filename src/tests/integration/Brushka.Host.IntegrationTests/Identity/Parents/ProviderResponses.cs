@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace GameOver.Host.IntegrationTests.Identity.Parents;
+namespace Brushka.Host.IntegrationTests.Identity.Parents;
 
 internal static class ProviderResponses
 {

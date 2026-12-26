@@ -1,6 +1,6 @@
-using GameOver.Windows.Application.Credentials;
+using Brushka.Windows.Application.Credentials;
 
-namespace GameOver.Windows.UnitTests.Credentials;
+namespace Brushka.Windows.UnitTests.Credentials;
 
 public class CredentialProtectionTests
 {

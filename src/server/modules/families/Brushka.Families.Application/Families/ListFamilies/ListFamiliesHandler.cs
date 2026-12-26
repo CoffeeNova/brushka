@@ -1,10 +1,10 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Families.Application.Families.Models;
-using GameOver.Families.Domain.Families;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Families.Application.Families.Models;
+using Brushka.Families.Domain.Families;
 using Mediator;
 
-namespace GameOver.Families.Application.Families.ListFamilies;
+namespace Brushka.Families.Application.Families.ListFamilies;
 
 public sealed class ListFamiliesHandler : IQueryHandler<ListFamiliesQuery, IReadOnlyList<FamilySummaryModel>>
 {

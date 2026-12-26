@@ -1,4 +1,4 @@
-# API image (GameOver.Host).
+# API image (Brushka.Host).
 # Build from the repository root: docker buildx build -f deploy/docker/api.Dockerfile .
 # Base images are pinned by multi-arch index digest; the tag is named in the comment above each FROM.
 
@@ -15,7 +15,7 @@ WORKDIR /source/src
 # Cross-publish on the build platform for the target architecture, so arm64 needs no emulation.
 # OpenAPI generation runs the built app, which fails for a foreign architecture; the image does not need the document.
 RUN --mount=type=cache,target=/root/.nuget/packages \
-    dotnet publish server/host/GameOver.Host/GameOver.Host.csproj \
+    dotnet publish server/host/Brushka.Host/Brushka.Host.csproj \
     -c Release -a $TARGETARCH --no-self-contained -p:UseAppHost=false -p:OpenApiGenerateDocuments=false -o /app
 
 # mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled-extra
@@ -25,4 +25,4 @@ FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled-extra@sha256:7155f29
 WORKDIR /app
 COPY --from=build /app .
 USER $APP_UID
-ENTRYPOINT ["dotnet", "GameOver.Host.dll"]
+ENTRYPOINT ["dotnet", "Brushka.Host.dll"]

@@ -1,8 +1,8 @@
-using GameOver.Server.E2ETests.Mail;
-using GameOver.Server.E2ETests.Oidc;
-using GameOver.Server.E2ETests.Scenarios;
+using Brushka.Server.E2ETests.Mail;
+using Brushka.Server.E2ETests.Oidc;
+using Brushka.Server.E2ETests.Scenarios;
 
-namespace GameOver.Server.E2ETests.Login;
+namespace Brushka.Server.E2ETests.Login;
 
 internal static class Accounts
 {

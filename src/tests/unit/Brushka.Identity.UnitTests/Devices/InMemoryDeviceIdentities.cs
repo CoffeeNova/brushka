@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Identity.Domain.Devices;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Identity.Domain.Devices;
 
-namespace GameOver.Identity.UnitTests.Devices;
+namespace Brushka.Identity.UnitTests.Devices;
 
 // Rows become visible only after Commit, as with the module's unit of work after a successful command.
 internal sealed class InMemoryDeviceIdentities

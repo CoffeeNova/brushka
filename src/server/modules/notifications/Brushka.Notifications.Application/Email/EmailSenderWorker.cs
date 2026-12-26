@@ -2,7 +2,7 @@ using System.Globalization;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Notifications.Application.Email;
+namespace Brushka.Notifications.Application.Email;
 
 internal sealed class EmailSenderWorker : BackgroundService
 {

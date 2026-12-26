@@ -1,13 +1,13 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Infrastructure.Bootstrap;
-using GameOver.BuildingBlocks.Infrastructure.Data;
-using GameOver.BuildingBlocks.IntegrationTests.TestModel;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Infrastructure.Bootstrap;
+using Brushka.BuildingBlocks.Infrastructure.Data;
+using Brushka.BuildingBlocks.IntegrationTests.TestModel;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Npgsql;
 
-namespace GameOver.BuildingBlocks.IntegrationTests;
+namespace Brushka.BuildingBlocks.IntegrationTests;
 
 public sealed class OwnershipKeyWriteTests
 {

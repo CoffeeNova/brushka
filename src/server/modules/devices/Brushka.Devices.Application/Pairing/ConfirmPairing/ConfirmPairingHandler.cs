@@ -1,17 +1,17 @@
 using System.Diagnostics;
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Application.Devices;
-using GameOver.Devices.Application.Pairing.StartPairing;
-using GameOver.Devices.Domain.Devices;
-using GameOver.Devices.Domain.Pairing;
-using GameOver.Identity.Contracts.Devices;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Application.Devices;
+using Brushka.Devices.Application.Pairing.StartPairing;
+using Brushka.Devices.Domain.Devices;
+using Brushka.Devices.Domain.Pairing;
+using Brushka.Identity.Contracts.Devices;
 using Mediator;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Devices.Application.Pairing.ConfirmPairing;
+namespace Brushka.Devices.Application.Pairing.ConfirmPairing;
 
 // The writes of Devices and Identity are not atomic. The order is: commit the claim, commit the attempt, create the
 // identity, then create the device and complete the pairing in one commit. Every failed or conflicting commit clears

@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 
-namespace GameOver.Web.Host.IntegrationTests;
+namespace Brushka.Web.Host.IntegrationTests;
 
 public sealed partial class PanelFileTests
 {

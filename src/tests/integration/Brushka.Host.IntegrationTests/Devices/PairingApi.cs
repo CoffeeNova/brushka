@@ -1,13 +1,13 @@
 using System.Net;
 using System.Text.Json.Nodes;
-using GameOver.Host.IntegrationTests.Identity;
-using GameOver.Host.IntegrationTests.Identity.Devices;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Shared.Contracts.Devices;
+using Brushka.Host.IntegrationTests.Identity;
+using Brushka.Host.IntegrationTests.Identity.Devices;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Shared.Contracts.Devices;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 // Requests of a parent against the pairing endpoints, and reads of the stored pairing, for the preview, confirm, and
 // attempt limit tests.

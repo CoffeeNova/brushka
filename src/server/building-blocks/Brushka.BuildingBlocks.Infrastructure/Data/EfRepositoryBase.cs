@@ -1,8 +1,8 @@
 using Ardalis.Specification;
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Data;
+namespace Brushka.BuildingBlocks.Infrastructure.Data;
 
 internal abstract class EfRepositoryBase<T>
     where T : AggregateRoot

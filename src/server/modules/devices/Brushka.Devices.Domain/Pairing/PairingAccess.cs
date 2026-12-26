@@ -1,4 +1,4 @@
-namespace GameOver.Devices.Domain.Pairing;
+namespace Brushka.Devices.Domain.Pairing;
 
 public closed record PairingAccess
 {

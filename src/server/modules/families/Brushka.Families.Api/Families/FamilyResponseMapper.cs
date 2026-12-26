@@ -1,8 +1,8 @@
-using GameOver.Families.Application.Families.Models;
-using GameOver.Shared.Contracts.Families;
+using Brushka.Families.Application.Families.Models;
+using Brushka.Shared.Contracts.Families;
 using Riok.Mapperly.Abstractions;
 
-namespace GameOver.Families.Api.Families;
+namespace Brushka.Families.Api.Families;
 
 [Mapper]
 internal static partial class FamilyResponseMapper

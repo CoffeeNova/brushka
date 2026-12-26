@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 
-namespace GameOver.QualityTests.Inspection;
+namespace Brushka.QualityTests.Inspection;
 
 internal static class ToolProcess
 {

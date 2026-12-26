@@ -1,4 +1,4 @@
-namespace GameOver.Shared.Theming.Themes;
+namespace Brushka.Shared.Theming.Themes;
 
 // The order is the property order in the JSON schema and in error messages.
 internal static class ShadowProperties

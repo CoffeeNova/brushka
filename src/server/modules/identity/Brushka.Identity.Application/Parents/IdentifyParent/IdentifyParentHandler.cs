@@ -1,9 +1,9 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Identity.Application.Parents.Specifications;
-using GameOver.Identity.Domain.Parents;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Identity.Application.Parents.Specifications;
+using Brushka.Identity.Domain.Parents;
 using Mediator;
 
-namespace GameOver.Identity.Application.Parents.IdentifyParent;
+namespace Brushka.Identity.Application.Parents.IdentifyParent;
 
 public sealed class IdentifyParentHandler : IQueryHandler<IdentifyParentQuery, IdentifyParentResult>
 {

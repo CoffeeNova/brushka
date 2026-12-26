@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 
-namespace GameOver.Web.Host.SignIn;
+namespace Brushka.Web.Host.SignIn;
 
 internal static class ReturnAddress
 {

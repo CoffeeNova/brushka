@@ -1,8 +1,8 @@
-using GameOver.Families.Api.Callers;
-using GameOver.Families.Contracts.Callers;
+using Brushka.Families.Api.Callers;
+using Brushka.Families.Contracts.Callers;
 using Microsoft.AspNetCore.Http;
 
-namespace GameOver.Families.UnitTests.Callers;
+namespace Brushka.Families.UnitTests.Callers;
 
 [TestFixture]
 public sealed class FamilyScopeMiddlewareTests

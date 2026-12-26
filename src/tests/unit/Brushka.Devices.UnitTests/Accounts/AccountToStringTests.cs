@@ -1,9 +1,9 @@
-using GameOver.Devices.Application.Accounts.Models;
-using GameOver.Devices.Application.Accounts.ReportAccounts;
-using GameOver.Devices.Domain.Accounts;
-using GameOver.Shared.Contracts.Devices;
+using Brushka.Devices.Application.Accounts.Models;
+using Brushka.Devices.Application.Accounts.ReportAccounts;
+using Brushka.Devices.Domain.Accounts;
+using Brushka.Shared.Contracts.Devices;
 
-namespace GameOver.Devices.UnitTests.Accounts;
+namespace Brushka.Devices.UnitTests.Accounts;
 
 public sealed class AccountToStringTests
 {

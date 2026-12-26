@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Application.Behaviors;
+using Brushka.BuildingBlocks.Application.Behaviors;
 using Microsoft.Extensions.Logging.Testing;
 
-namespace GameOver.BuildingBlocks.UnitTests.Application;
+namespace Brushka.BuildingBlocks.UnitTests.Application;
 
 public sealed class LoggingBehaviorTests
 {

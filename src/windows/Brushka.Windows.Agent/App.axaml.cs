@@ -1,7 +1,7 @@
 using Avalonia;
 using Avalonia.Markup.Xaml;
 
-namespace GameOver.Windows.Agent;
+namespace Brushka.Windows.Agent;
 
 public sealed partial class App : Application
 {

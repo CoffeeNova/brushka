@@ -1,13 +1,13 @@
-using GameOver.BuildingBlocks.Application.Bootstrap;
-using GameOver.Devices.Application.Accounts;
-using GameOver.Devices.Application.Accounts.UnmapRemovedChild;
-using GameOver.Devices.Application.Pairing.CompensatePairings;
-using GameOver.Devices.Contracts.Accounts;
-using GameOver.Devices.Domain.Accounts;
-using GameOver.Families.Contracts.Children;
+using Brushka.BuildingBlocks.Application.Bootstrap;
+using Brushka.Devices.Application.Accounts;
+using Brushka.Devices.Application.Accounts.UnmapRemovedChild;
+using Brushka.Devices.Application.Pairing.CompensatePairings;
+using Brushka.Devices.Contracts.Accounts;
+using Brushka.Devices.Domain.Accounts;
+using Brushka.Families.Contracts.Children;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Devices.Application.Bootstrap;
+namespace Brushka.Devices.Application.Bootstrap;
 
 public static class DevicesApplicationBootstrap
 {

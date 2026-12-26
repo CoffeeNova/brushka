@@ -1,4 +1,4 @@
-namespace GameOver.Shared.Policy.Days;
+namespace Brushka.Shared.Policy.Days;
 
 /// <param name="Date">Local date in the family time zone.</param>
 /// <param name="Start">First instant of the day, in UTC.</param>

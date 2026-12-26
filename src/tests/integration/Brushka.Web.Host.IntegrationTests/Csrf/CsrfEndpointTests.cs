@@ -1,10 +1,10 @@
 using System.Net;
-using GameOver.Web.Host.Csrf;
+using Brushka.Web.Host.Csrf;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.StaticAssets;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Web.Host.IntegrationTests.Csrf;
+namespace Brushka.Web.Host.IntegrationTests.Csrf;
 
 public sealed class CsrfEndpointTests
 {

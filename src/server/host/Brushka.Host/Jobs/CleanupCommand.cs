@@ -1,9 +1,9 @@
 using System.Diagnostics;
-using GameOver.BuildingBlocks.Infrastructure.Jobs;
-using GameOver.BuildingBlocks.Infrastructure.Logging;
-using GameOver.Host.Bootstrap;
+using Brushka.BuildingBlocks.Infrastructure.Jobs;
+using Brushka.BuildingBlocks.Infrastructure.Logging;
+using Brushka.Host.Bootstrap;
 
-namespace GameOver.Host.Jobs;
+namespace Brushka.Host.Jobs;
 
 internal static class CleanupCommand
 {
@@ -17,7 +17,7 @@ internal static class CleanupCommand
         public async Task<int> RunCleanupJobs(CancellationToken cancellationToken)
         {
             await services.ValidateStartupOptions(cancellationToken);
-            var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger("GameOver.Host.Jobs");
+            var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger("Brushka.Host.Jobs");
             var exitCode = Succeeded;
             foreach (var name in JobNames(services))
             {

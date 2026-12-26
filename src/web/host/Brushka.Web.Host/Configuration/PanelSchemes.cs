@@ -1,4 +1,4 @@
-namespace GameOver.Web.Host.Configuration;
+namespace Brushka.Web.Host.Configuration;
 
 internal static class PanelSchemes
 {

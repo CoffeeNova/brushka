@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Infrastructure.Http;
+namespace Brushka.Windows.Infrastructure.Http;
 
 internal interface IApiClient
 {

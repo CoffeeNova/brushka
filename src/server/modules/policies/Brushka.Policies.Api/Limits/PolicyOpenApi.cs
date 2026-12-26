@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Net.Http.Headers;
 using Microsoft.OpenApi;
 
-namespace GameOver.Policies.Api.Limits;
+namespace Brushka.Policies.Api.Limits;
 
 // The header parameter stays nullable in C#, so that a missing header gets 428 and not a validation error.
 internal static class PolicyOpenApi

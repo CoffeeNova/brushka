@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 
-namespace GameOver.Host.IntegrationTests.RateLimiting;
+namespace Brushka.Host.IntegrationTests.RateLimiting;
 
 internal sealed class RemoteAddressStartupFilter : IStartupFilter
 {

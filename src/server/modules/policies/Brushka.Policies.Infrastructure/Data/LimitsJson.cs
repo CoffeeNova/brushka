@@ -1,11 +1,11 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using GameOver.Policies.Domain.Limits;
-using GameOver.Shared.Policy.Limits;
+using Brushka.Policies.Domain.Limits;
+using Brushka.Shared.Policy.Limits;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
-namespace GameOver.Policies.Infrastructure.Data;
+namespace Brushka.Policies.Infrastructure.Data;
 
 // The property names are a stored contract: new properties are added, existing ones never renamed.
 internal static class LimitsJson

@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace GameOver.BuildingBlocks.Contracts.Localization;
+namespace Brushka.BuildingBlocks.Contracts.Localization;
 
 public sealed record Locale
 {

@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Infrastructure.Data;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.Security.Infrastructure.Data;
+namespace Brushka.Security.Infrastructure.Data;
 
 internal sealed class SecurityDbContext : ModuleDbContext
 {

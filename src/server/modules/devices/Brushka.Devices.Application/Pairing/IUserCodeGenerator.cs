@@ -1,6 +1,6 @@
-using GameOver.Devices.Domain.Pairing;
+using Brushka.Devices.Domain.Pairing;
 
-namespace GameOver.Devices.Application.Pairing;
+namespace Brushka.Devices.Application.Pairing;
 
 public interface IUserCodeGenerator
 {

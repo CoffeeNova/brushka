@@ -1,4 +1,4 @@
-namespace GameOver.Shared.Theming.Cli;
+namespace Brushka.Shared.Theming.Cli;
 
 internal interface IThemeFiles
 {

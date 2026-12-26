@@ -2,9 +2,9 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using GameOver.Server.E2ETests.Devices;
+using Brushka.Server.E2ETests.Devices;
 
-namespace GameOver.Server.E2ETests.Scenarios;
+namespace Brushka.Server.E2ETests.Scenarios;
 
 public sealed class DeviceIdentityTests : FamilyApiTest
 {

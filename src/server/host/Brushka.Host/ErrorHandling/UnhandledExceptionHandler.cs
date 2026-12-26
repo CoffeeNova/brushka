@@ -2,7 +2,7 @@ using System.Diagnostics;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
-namespace GameOver.Host.ErrorHandling;
+namespace Brushka.Host.ErrorHandling;
 
 // The only place that logs an unhandled exception. ExceptionHandlerMiddleware skips its own error record when an
 // IExceptionHandler returns true (default of ExceptionHandlerOptions.SuppressDiagnosticsCallback).

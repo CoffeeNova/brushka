@@ -1,6 +1,6 @@
-using GameOver.ArchitectureTests.Graph;
+using Brushka.ArchitectureTests.Graph;
 
-namespace GameOver.ArchitectureTests.Code;
+namespace Brushka.ArchitectureTests.Code;
 
 public sealed class ServerArchitectureTests
 {
@@ -28,12 +28,12 @@ public sealed class ServerArchitectureTests
         var types = ServerArchitecture.Instance.Types.ToList();
 
         // Assert
-        types.ShouldContain(type => type.FullName == "GameOver.Devices.Application.Diagnostics.Ping.PingHandler");
+        types.ShouldContain(type => type.FullName == "Brushka.Devices.Application.Diagnostics.Ping.PingHandler");
         types.ShouldContain(type =>
-            type.FullName == "GameOver.BuildingBlocks.Infrastructure.Data.RestrictedSpecificationEvaluator"
+            type.FullName == "Brushka.BuildingBlocks.Infrastructure.Data.RestrictedSpecificationEvaluator"
         );
-        types.ShouldContain(type => type.FullName == "GameOver.Devices.Api.Bootstrap.DevicesModuleBootstrap");
-        types.ShouldContain(type => type.Assembly.Name.StartsWith("GameOver.Host", StringComparison.Ordinal));
+        types.ShouldContain(type => type.FullName == "Brushka.Devices.Api.Bootstrap.DevicesModuleBootstrap");
+        types.ShouldContain(type => type.Assembly.Name.StartsWith("Brushka.Host", StringComparison.Ordinal));
     }
 
     [Test]
@@ -48,7 +48,7 @@ public sealed class ServerArchitectureTests
 
         // Act
         var found = ModuleLayers
-            .Discover(ServerArchitecture.Instance, "GameOver")
+            .Discover(ServerArchitecture.Instance, "Brushka")
             .Select(pair => (pair.Module, pair.Layer));
 
         // Assert

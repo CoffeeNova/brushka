@@ -1,10 +1,10 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Application.Devices.ListFamilyDevices;
-using GameOver.Devices.Domain.Devices;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Application.Devices.ListFamilyDevices;
+using Brushka.Devices.Domain.Devices;
 
-namespace GameOver.Devices.UnitTests.Devices;
+namespace Brushka.Devices.UnitTests.Devices;
 
 public sealed class ListFamilyDevicesHandlerTests
 {

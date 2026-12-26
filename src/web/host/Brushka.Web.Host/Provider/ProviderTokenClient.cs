@@ -1,6 +1,6 @@
 using System.Net;
 using System.Text.Json;
-using GameOver.Web.Host.Configuration;
+using Brushka.Web.Host.Configuration;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
@@ -8,7 +8,7 @@ using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
 
-namespace GameOver.Web.Host.Provider;
+namespace Brushka.Web.Host.Provider;
 
 internal sealed class ProviderTokenClient : IProviderTokenClient
 {

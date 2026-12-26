@@ -1,9 +1,9 @@
 using System.Text.Json.Nodes;
-using GameOver.Devices.Application.Pairing;
-using GameOver.Devices.Domain.Pairing;
+using Brushka.Devices.Application.Pairing;
+using Brushka.Devices.Domain.Pairing;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 public sealed class StartPairingCollisionTests
 {

@@ -1,14 +1,14 @@
 using System.Net.Http.Headers;
-using GameOver.Host.IntegrationTests.Identity.Parents;
-using GameOver.Host.IntegrationTests.Migrations;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Application.Parents;
+using Brushka.Host.IntegrationTests.Identity.Parents;
+using Brushka.Host.IntegrationTests.Migrations;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Application.Parents;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 using NSubstitute.Core;
 
-namespace GameOver.Host.IntegrationTests.ErrorHandling;
+namespace Brushka.Host.IntegrationTests.ErrorHandling;
 
 // Replaces the Identity parent lock, so that a signed-in POST /api/v1/parents runs the given behavior where it takes
 // the lock. The request still passes through authentication, the real endpoint, mediator, and pipeline behaviors.
@@ -18,7 +18,7 @@ internal sealed class ThrowingParentHost : IAsyncDisposable
 
     private readonly TestIssuer _issuer;
 
-    private ThrowingParentHost(TestIssuer issuer, GameOverFactory factory)
+    private ThrowingParentHost(TestIssuer issuer, BrushkaFactory factory)
     {
         _issuer = issuer;
         Factory = factory;
@@ -29,7 +29,7 @@ internal sealed class ThrowingParentHost : IAsyncDisposable
         );
     }
 
-    public GameOverFactory Factory { get; }
+    public BrushkaFactory Factory { get; }
 
     public HttpClient Client { get; }
 
@@ -45,7 +45,7 @@ internal sealed class ThrowingParentHost : IAsyncDisposable
         var issuer = new TestIssuer { EmailVerified = true };
         var parentLock = Substitute.For<IParentLock>();
         parentLock.Acquire(Arg.Any<ProviderAccount>(), Arg.Any<CancellationToken>()).Returns(acquire);
-        var factory = new GameOverFactory(
+        var factory = new BrushkaFactory(
             database.ConnectionString,
             services =>
             {

@@ -1,8 +1,8 @@
-using GameOver.Notifications.Application.Email;
-using GameOver.Notifications.Contracts.Email;
+using Brushka.Notifications.Application.Email;
+using Brushka.Notifications.Contracts.Email;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Notifications.Application.Bootstrap;
+namespace Brushka.Notifications.Application.Bootstrap;
 
 public static class NotificationsApplicationBootstrap
 {

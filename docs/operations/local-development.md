@@ -19,12 +19,12 @@ Build, test, and format commands are in [AGENTS.md](../../AGENTS.md#commands). T
 
 ## Check dependency licenses
 
-The `Licenses` CI job checks every NuGet package of `GameOver.slnx`, including transitive ones, against [build/license-allowlist.json](../../build/license-allowlist.json) ([ADR-0011](../architecture/decisions/0011-license-agpl.md)). Run the same check locally after adding or updating a package:
+The `Licenses` CI job checks every NuGet package of `Brushka.slnx`, including transitive ones, against [build/license-allowlist.json](../../build/license-allowlist.json) ([ADR-0011](../architecture/decisions/0011-license-agpl.md)). Run the same check locally after adding or updating a package:
 
 ```
 dotnet tool restore
-dotnet restore GameOver.slnx
-dotnet nuget-license -i GameOver.slnx -t -a ../build/license-allowlist.json -override ../build/license-overrides.json -o Markdown -err
+dotnet restore Brushka.slnx
+dotnet nuget-license -i Brushka.slnx -t -a ../build/license-allowlist.json -override ../build/license-overrides.json -o Markdown -err
 ```
 
 No rows and exit code 0 mean the check passed. On a failure, choose another package. If the tool cannot read the license (for example only a dead license URL), read the license yourself and add an entry with the exact version and a reason to [build/license-overrides.json](../../build/license-overrides.json). Drop `-a ...` and `-err` to list all packages with their licenses.

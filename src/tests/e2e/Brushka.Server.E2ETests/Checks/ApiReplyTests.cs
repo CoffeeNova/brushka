@@ -1,9 +1,9 @@
 using System.Net;
 using System.Text.Json;
-using GameOver.Server.E2ETests.Api;
-using GameOver.Server.E2ETests.Api.Models;
+using Brushka.Server.E2ETests.Api;
+using Brushka.Server.E2ETests.Api.Models;
 
-namespace GameOver.Server.E2ETests.Checks;
+namespace Brushka.Server.E2ETests.Checks;
 
 public sealed class ApiReplyTests
 {

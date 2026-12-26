@@ -1,18 +1,18 @@
 using System.Diagnostics;
-using GameOver.BuildingBlocks.Api;
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Api.Devices;
-using GameOver.Devices.Api.RateLimiting;
-using GameOver.Devices.Application;
-using GameOver.Devices.Application.Devices.Models;
-using GameOver.Devices.Application.Pairing;
-using GameOver.Devices.Application.Pairing.ConfirmPairing;
-using GameOver.Devices.Application.Pairing.GetPairingStatus;
-using GameOver.Devices.Application.Pairing.Models;
-using GameOver.Devices.Application.Pairing.PreviewPairing;
-using GameOver.Devices.Application.Pairing.StartPairing;
-using GameOver.Shared.Contracts.Devices;
+using Brushka.BuildingBlocks.Api;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Api.Devices;
+using Brushka.Devices.Api.RateLimiting;
+using Brushka.Devices.Application;
+using Brushka.Devices.Application.Devices.Models;
+using Brushka.Devices.Application.Pairing;
+using Brushka.Devices.Application.Pairing.ConfirmPairing;
+using Brushka.Devices.Application.Pairing.GetPairingStatus;
+using Brushka.Devices.Application.Pairing.Models;
+using Brushka.Devices.Application.Pairing.PreviewPairing;
+using Brushka.Devices.Application.Pairing.StartPairing;
+using Brushka.Shared.Contracts.Devices;
 using Mediator;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -20,7 +20,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 
-namespace GameOver.Devices.Api.Pairing;
+namespace Brushka.Devices.Api.Pairing;
 
 internal static class PairingEndpoints
 {

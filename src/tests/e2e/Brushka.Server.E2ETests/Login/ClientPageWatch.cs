@@ -1,7 +1,7 @@
-using GameOver.Server.E2ETests.Settings;
+using Brushka.Server.E2ETests.Settings;
 using Microsoft.Playwright;
 
-namespace GameOver.Server.E2ETests.Login;
+namespace Brushka.Server.E2ETests.Login;
 
 // RedirectCapture reports a redirect to the client origin before Chromium shows a page for it: its error page, because
 // nothing listens there, or the empty page of the route. A navigation that starts in between is interrupted by it.

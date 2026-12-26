@@ -8,8 +8,8 @@ The API reads configuration only from environment variables ([backend.md](../../
 
 ## Decision
 
-- `src/server/host/GameOver.Host/Properties/launchSettings.json` is committed with the non-secret local values and two profiles: `GameOver.Host` (API on `http://localhost:5080`) and `migrate`. Rider, Visual Studio, and `dotnet run` set these as environment variables of the process; the host still reads only environment variables from them. The file is not part of published output or images.
-- Local secrets live in .NET User Secrets ([app secrets](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets)), `UserSecretsId` `gameover-host`, in the user profile outside the repository. The host adds this source only when the environment is `Development`, before the environment variable sources, so an environment variable overrides a secret.
+- `src/server/host/Brushka.Host/Properties/launchSettings.json` is committed with the non-secret local values and two profiles: `Brushka.Host` (API on `http://localhost:5080`) and `migrate`. Rider, Visual Studio, and `dotnet run` set these as environment variables of the process; the host still reads only environment variables from them. The file is not part of published output or images.
+- Local secrets live in .NET User Secrets ([app secrets](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets)), `UserSecretsId` `brushka-host`, in the user profile outside the repository. The host adds this source only when the environment is `Development`, before the environment variable sources, so an environment variable overrides a secret.
 - Integration tests run the host in the `Testing` environment (`WebApplicationFactory` defaults to `Development`), so a developer's secrets never affect test results.
 - Deployed environments are unchanged: they never run in `Development` and read only environment variables.
 
@@ -20,7 +20,7 @@ The API reads configuration only from environment variables ([backend.md](../../
 
 ## Consequences
 
-- A fresh clone runs and debugs the API after starting the dev compose stack, with no setup. Since E02-F05-S02 the stack needs one command first: the Zitadel bootstrap's `init` creates the untracked `deploy/compose/.env` with Zitadel's masterkey and admin password, and its `apply` writes the identity provider values into User Secrets, including those of the panel host (`UserSecretsId` `gameover-web-host`) ([local development](../../operations/server-development.md#identity-provider)).
+- A fresh clone runs and debugs the API after starting the dev compose stack, with no setup. Since E02-F05-S02 the stack needs one command first: the Zitadel bootstrap's `init` creates the untracked `deploy/compose/.env` with Zitadel's masterkey and admin password, and its `apply` writes the identity provider values into User Secrets, including those of the panel host (`UserSecretsId` `brushka-web-host`) ([local development](../../operations/server-development.md#identity-provider)).
 - A narrow exception to "configuration only from environment variables": one file source, only in `Development`, outside the repository.
 - Secrets in User Secrets are stored in plain text in the user profile; acceptable for development values only, never for production secrets.
 - `WebApplicationFactory` turns on DI scope and build validation only in `Development`; the test factory turns them on explicitly for `Testing`.

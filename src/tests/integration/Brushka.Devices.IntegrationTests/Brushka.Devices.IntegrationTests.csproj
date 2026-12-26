@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\..\..\server\modules\devices\GameOver.Devices.Infrastructure\GameOver.Devices.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\..\server\modules\devices\GameOver.Devices.Api\GameOver.Devices.Api.csproj" />
+    <ProjectReference Include="..\..\..\server\modules\devices\Brushka.Devices.Infrastructure\Brushka.Devices.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\server\modules\devices\Brushka.Devices.Api\Brushka.Devices.Api.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Testcontainers.PostgreSql" />

@@ -44,7 +44,7 @@ dotnet_diagnostic.IDE0410.severity = warning
 # Naming rules below; command-line builds report them only with an explicit severity
 dotnet_diagnostic.IDE1006.severity = warning
 
-# ReSharper inspections (jb inspectcode, ADR-0015). GameOver.QualityTests fails on warning and above.
+# ReSharper inspections (jb inspectcode, ADR-0015). Brushka.QualityTests fails on warning and above.
 # Positional records are the standard for DTOs, errors, and events; their members are read by later slices, serializers, or tests.
 resharper_not_accessed_positional_property_global_highlighting = none
 
@@ -89,18 +89,18 @@ generated_code = true
 # Same for the Windows client's local database.
 generated_code = true
 
-[server/modules/notifications/GameOver.Notifications.Application/Email/Templates/*.html]
+[server/modules/notifications/Brushka.Notifications.Application/Email/Templates/*.html]
 # Email clients need obsolete attributes such as bgcolor and align, and a suppression comment would be sent with the email (ADR-0015).
 resharper_html_obsolete_highlighting = none
 
 [shared/**.cs]
-# Shared is a Visual Basic keyword (CA1716); the GameOver.Shared.* names are fixed by ADR-0014 (owner decision).
+# Shared is a Visual Basic keyword (CA1716); the Brushka.Shared.* names are fixed by ADR-0014 (owner decision).
 dotnet_diagnostic.CA1716.severity = none
 
 [tests/**.cs]
 # Test names use Method_Outcome_WhenCondition (csharp-style.md)
 dotnet_diagnostic.CA1707.severity = none
 
-[tests/fitness/GameOver.ArchitectureTests/Code/Fixtures/**.cs]
+[tests/fitness/Brushka.ArchitectureTests/Code/Fixtures/**.cs]
 # Fixture namespaces mimic module namespaces on purpose.
 resharper_check_namespace_highlighting = none

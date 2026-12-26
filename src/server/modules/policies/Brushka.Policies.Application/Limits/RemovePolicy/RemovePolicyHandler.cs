@@ -1,11 +1,11 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Application.Events;
-using GameOver.Families.Contracts.Children;
-using GameOver.Policies.Domain.Limits;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Application.Events;
+using Brushka.Families.Contracts.Children;
+using Brushka.Policies.Domain.Limits;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Policies.Application.Limits.RemovePolicy;
+namespace Brushka.Policies.Application.Limits.RemovePolicy;
 
 internal sealed class RemovePolicyHandler : IIntegrationEventHandler<ChildProfileRemoved>, IPolicyRemoval
 {

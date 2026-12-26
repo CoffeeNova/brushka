@@ -1,9 +1,9 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Application.Events;
-using GameOver.BuildingBlocks.Contracts;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Events;
+using Brushka.BuildingBlocks.Contracts;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.BuildingBlocks.IntegrationTests.TestModel;
+namespace Brushka.BuildingBlocks.IntegrationTests.TestModel;
 
 public sealed record ItemArchived(Guid FamilyId, Guid ItemId) : IIntegrationEvent;
 

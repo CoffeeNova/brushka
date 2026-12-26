@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Application.Time;
+namespace Brushka.Windows.Application.Time;
 
 // Now is UTC. Correction is what server time added to the time of this run, null until server time arrived.
 internal sealed record ClockReading(

@@ -1,6 +1,6 @@
-using GameOver.Windows.Infrastructure.Http;
+using Brushka.Windows.Infrastructure.Http;
 
-namespace GameOver.Windows.IntegrationTests.Http;
+namespace Brushka.Windows.IntegrationTests.Http;
 
 internal sealed class FakeApiClient : IApiClient
 {

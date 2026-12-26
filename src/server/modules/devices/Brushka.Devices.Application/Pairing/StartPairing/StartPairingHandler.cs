@@ -1,14 +1,14 @@
 using System.Diagnostics;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Application.Pairing.Models;
-using GameOver.Devices.Domain.Pairing;
-using GameOver.Identity.Contracts.Devices;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Application.Pairing.Models;
+using Brushka.Devices.Domain.Pairing;
+using Brushka.Identity.Contracts.Devices;
 using Mediator;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Devices.Application.Pairing.StartPairing;
+namespace Brushka.Devices.Application.Pairing.StartPairing;
 
 public sealed class StartPairingHandler : ICommandHandler<StartPairingCommand, StartPairingResult>
 {

@@ -1,9 +1,9 @@
 using System.Collections.Frozen;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using GameOver.Shared.Theming.Tokens;
+using Brushka.Shared.Theming.Tokens;
 
-namespace GameOver.Shared.Theming.Themes;
+namespace Brushka.Shared.Theming.Themes;
 
 // Collects every problem instead of stopping at the first, so one build shows all mistakes in a theme.
 // Also used at runtime for server-delivered themes (E10-F05): keep it free of file system and MSBuild concerns.

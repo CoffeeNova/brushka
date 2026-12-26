@@ -1,9 +1,9 @@
-using GameOver.Windows.Application.Server;
-using GameOver.Windows.Infrastructure.Http;
-using GameOver.Windows.Infrastructure.Server;
-using GameOver.Windows.IntegrationTests.Http;
+using Brushka.Windows.Application.Server;
+using Brushka.Windows.Infrastructure.Http;
+using Brushka.Windows.Infrastructure.Server;
+using Brushka.Windows.IntegrationTests.Http;
 
-namespace GameOver.Windows.IntegrationTests.Server;
+namespace Brushka.Windows.IntegrationTests.Server;
 
 public class ServerReachabilityTests
 {

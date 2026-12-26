@@ -1,12 +1,12 @@
 using System.Text.RegularExpressions;
 using ArchUnitNET.Domain;
-using GameOver.ArchitectureTests.Graph;
+using Brushka.ArchitectureTests.Graph;
 
-namespace GameOver.ArchitectureTests.Code;
+namespace Brushka.ArchitectureTests.Code;
 
 public static partial class CodeRules
 {
-    private const string EntityFullName = "GameOver.BuildingBlocks.Domain.Entity";
+    private const string EntityFullName = "Brushka.BuildingBlocks.Domain.Entity";
     private const string IdPropertyName = "Id";
 
     // Matched by method name, as for IgnoreQueryFilters: the same names come from EF Core, Npgsql, and SQL Server.

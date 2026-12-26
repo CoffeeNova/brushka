@@ -1,6 +1,6 @@
-using GameOver.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Callers;
 
-namespace GameOver.BuildingBlocks.UnitTests.Callers;
+namespace Brushka.BuildingBlocks.UnitTests.Callers;
 
 public sealed class CallerContextExtensionsTests
 {

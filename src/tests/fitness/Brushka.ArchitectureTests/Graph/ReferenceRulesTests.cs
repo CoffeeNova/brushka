@@ -1,4 +1,4 @@
-namespace GameOver.ArchitectureTests.Graph;
+namespace Brushka.ArchitectureTests.Graph;
 
 public sealed class ReferenceRulesTests
 {
@@ -75,50 +75,50 @@ public sealed class ReferenceRulesTests
         violations.ShouldBeEmpty();
     }
 
-    [TestCase("GameOver.Devices.Domain", "GameOver.Devices.Infrastructure")]
-    [TestCase("GameOver.Devices.Application", "GameOver.Families.Domain")]
-    [TestCase("GameOver.Devices.Application", "GameOver.Families.Infrastructure")]
-    [TestCase("GameOver.Devices.Application", "GameOver.Families.Api")]
-    [TestCase("GameOver.Devices.Application", "GameOver.Families.Application")]
-    [TestCase("GameOver.Devices.Contracts", "GameOver.BuildingBlocks.Domain")]
-    [TestCase("GameOver.Devices.Api", "GameOver.BuildingBlocks.Infrastructure")]
-    [TestCase("GameOver.BuildingBlocks.Domain", "GameOver.BuildingBlocks.Application")]
-    [TestCase("GameOver.BuildingBlocks.Contracts", "GameOver.BuildingBlocks.Domain")]
-    [TestCase("GameOver.BuildingBlocks.Application", "GameOver.Devices.Contracts")]
-    [TestCase("GameOver.Shared.Policy", "GameOver.Windows.Contracts")]
-    [TestCase("GameOver.Shared.Policy", "GameOver.Web.Panel")]
-    [TestCase("GameOver.Shared.Policy", "GameOver.Devices.Domain")]
-    [TestCase("GameOver.Devices.Contracts", "GameOver.Shared.Policy")]
-    [TestCase("GameOver.Devices.Infrastructure", "GameOver.Shared.Policy")]
-    [TestCase("GameOver.Devices.Api", "GameOver.Shared.Policy")]
-    [TestCase("GameOver.Devices.Domain", "GameOver.Shared.Theming")]
-    [TestCase("GameOver.Devices.Application", "GameOver.Shared.Theming")]
-    [TestCase("GameOver.Shared.Policy", "GameOver.Shared.Contracts")]
-    [TestCase("GameOver.Shared.Policy", "GameOver.Shared.Theming")]
-    [TestCase("GameOver.Windows.Agent", "GameOver.Windows.Domain")]
-    [TestCase("GameOver.Windows.Agent", "GameOver.Shared.Policy")]
-    [TestCase("GameOver.Windows.Domain", "GameOver.Windows.Infrastructure")]
-    [TestCase("GameOver.Devices.Application", "GameOver.BuildingBlocks.Infrastructure")]
-    [TestCase("GameOver.Devices.Application", "GameOver.BuildingBlocks.Api")]
-    [TestCase("GameOver.Windows.Contracts", "GameOver.Windows.Domain")]
-    [TestCase("GameOver.Windows.Service", "GameOver.Windows.Domain")]
-    [TestCase("GameOver.Windows.Service", "GameOver.Windows.Contracts")]
-    [TestCase("GameOver.Windows.Application", "GameOver.Windows.Infrastructure")]
-    [TestCase("GameOver.Windows.Application", "GameOver.BuildingBlocks.Domain")]
-    [TestCase("GameOver.Windows.Infrastructure", "GameOver.Windows.Contracts")]
-    [TestCase("GameOver.Host", "GameOver.Web.Panel")]
-    [TestCase("GameOver.Host", "GameOver.Windows.Contracts")]
-    [TestCase("GameOver.Web.Panel", "GameOver.Shared.Policy")]
-    [TestCase("GameOver.Web.Panel", "GameOver.Host")]
-    [TestCase("GameOver.Web.Panel", "GameOver.Devices.Contracts")]
-    [TestCase("GameOver.Web.Panel", "GameOver.BuildingBlocks.Contracts")]
-    [TestCase("GameOver.Web.Panel", "GameOver.Windows.Contracts")]
-    [TestCase("GameOver.Web.Host", "GameOver.Shared.Policy")]
-    [TestCase("GameOver.Web.Host", "GameOver.Host")]
-    [TestCase("GameOver.Web.Host", "GameOver.Devices.Contracts")]
-    [TestCase("GameOver.Web.Host", "GameOver.BuildingBlocks.Contracts")]
-    [TestCase("GameOver.Web.Host", "GameOver.Windows.Contracts")]
-    [TestCase("GameOver.Web.Panel", "GameOver.Web.Host")]
+    [TestCase("Brushka.Devices.Domain", "Brushka.Devices.Infrastructure")]
+    [TestCase("Brushka.Devices.Application", "Brushka.Families.Domain")]
+    [TestCase("Brushka.Devices.Application", "Brushka.Families.Infrastructure")]
+    [TestCase("Brushka.Devices.Application", "Brushka.Families.Api")]
+    [TestCase("Brushka.Devices.Application", "Brushka.Families.Application")]
+    [TestCase("Brushka.Devices.Contracts", "Brushka.BuildingBlocks.Domain")]
+    [TestCase("Brushka.Devices.Api", "Brushka.BuildingBlocks.Infrastructure")]
+    [TestCase("Brushka.BuildingBlocks.Domain", "Brushka.BuildingBlocks.Application")]
+    [TestCase("Brushka.BuildingBlocks.Contracts", "Brushka.BuildingBlocks.Domain")]
+    [TestCase("Brushka.BuildingBlocks.Application", "Brushka.Devices.Contracts")]
+    [TestCase("Brushka.Shared.Policy", "Brushka.Windows.Contracts")]
+    [TestCase("Brushka.Shared.Policy", "Brushka.Web.Panel")]
+    [TestCase("Brushka.Shared.Policy", "Brushka.Devices.Domain")]
+    [TestCase("Brushka.Devices.Contracts", "Brushka.Shared.Policy")]
+    [TestCase("Brushka.Devices.Infrastructure", "Brushka.Shared.Policy")]
+    [TestCase("Brushka.Devices.Api", "Brushka.Shared.Policy")]
+    [TestCase("Brushka.Devices.Domain", "Brushka.Shared.Theming")]
+    [TestCase("Brushka.Devices.Application", "Brushka.Shared.Theming")]
+    [TestCase("Brushka.Shared.Policy", "Brushka.Shared.Contracts")]
+    [TestCase("Brushka.Shared.Policy", "Brushka.Shared.Theming")]
+    [TestCase("Brushka.Windows.Agent", "Brushka.Windows.Domain")]
+    [TestCase("Brushka.Windows.Agent", "Brushka.Shared.Policy")]
+    [TestCase("Brushka.Windows.Domain", "Brushka.Windows.Infrastructure")]
+    [TestCase("Brushka.Devices.Application", "Brushka.BuildingBlocks.Infrastructure")]
+    [TestCase("Brushka.Devices.Application", "Brushka.BuildingBlocks.Api")]
+    [TestCase("Brushka.Windows.Contracts", "Brushka.Windows.Domain")]
+    [TestCase("Brushka.Windows.Service", "Brushka.Windows.Domain")]
+    [TestCase("Brushka.Windows.Service", "Brushka.Windows.Contracts")]
+    [TestCase("Brushka.Windows.Application", "Brushka.Windows.Infrastructure")]
+    [TestCase("Brushka.Windows.Application", "Brushka.BuildingBlocks.Domain")]
+    [TestCase("Brushka.Windows.Infrastructure", "Brushka.Windows.Contracts")]
+    [TestCase("Brushka.Host", "Brushka.Web.Panel")]
+    [TestCase("Brushka.Host", "Brushka.Windows.Contracts")]
+    [TestCase("Brushka.Web.Panel", "Brushka.Shared.Policy")]
+    [TestCase("Brushka.Web.Panel", "Brushka.Host")]
+    [TestCase("Brushka.Web.Panel", "Brushka.Devices.Contracts")]
+    [TestCase("Brushka.Web.Panel", "Brushka.BuildingBlocks.Contracts")]
+    [TestCase("Brushka.Web.Panel", "Brushka.Windows.Contracts")]
+    [TestCase("Brushka.Web.Host", "Brushka.Shared.Policy")]
+    [TestCase("Brushka.Web.Host", "Brushka.Host")]
+    [TestCase("Brushka.Web.Host", "Brushka.Devices.Contracts")]
+    [TestCase("Brushka.Web.Host", "Brushka.BuildingBlocks.Contracts")]
+    [TestCase("Brushka.Web.Host", "Brushka.Windows.Contracts")]
+    [TestCase("Brushka.Web.Panel", "Brushka.Web.Host")]
     public void DisallowedReferences_ReportsViolation_WhenReferenceIsPlanted(string from, string to)
     {
         // Arrange
@@ -137,7 +137,7 @@ public sealed class ReferenceRulesTests
     public void DisallowedReferences_ReturnsNone_WhenApplicationReferencesAnotherModulesContracts()
     {
         // Arrange
-        var graph = RealGraph.Value.WithReference("GameOver.Devices.Application", "GameOver.Families.Contracts");
+        var graph = RealGraph.Value.WithReference("Brushka.Devices.Application", "Brushka.Families.Contracts");
 
         // Act
         var violations = ReferenceRules.DisallowedReferences(graph);
@@ -146,13 +146,13 @@ public sealed class ReferenceRulesTests
         violations.ShouldBeEmpty();
     }
 
-    [TestCase("GameOver.Windows.Service", "GameOver.Windows.Infrastructure")]
-    [TestCase("GameOver.Windows.Infrastructure", "GameOver.Windows.Domain")]
-    [TestCase("GameOver.Windows.Application", "GameOver.Shared.Policy")]
-    [TestCase("GameOver.Host", "GameOver.Devices.Api")]
-    [TestCase("GameOver.Devices.Domain", "GameOver.BuildingBlocks.Contracts")]
-    [TestCase("GameOver.Devices.Domain", "GameOver.Shared.Policy")]
-    [TestCase("GameOver.Devices.Application", "GameOver.Shared.Policy")]
+    [TestCase("Brushka.Windows.Service", "Brushka.Windows.Infrastructure")]
+    [TestCase("Brushka.Windows.Infrastructure", "Brushka.Windows.Domain")]
+    [TestCase("Brushka.Windows.Application", "Brushka.Shared.Policy")]
+    [TestCase("Brushka.Host", "Brushka.Devices.Api")]
+    [TestCase("Brushka.Devices.Domain", "Brushka.BuildingBlocks.Contracts")]
+    [TestCase("Brushka.Devices.Domain", "Brushka.Shared.Policy")]
+    [TestCase("Brushka.Devices.Application", "Brushka.Shared.Policy")]
     public void DisallowedReferences_ReturnsNone_WhenAllowedReferenceIsPlanted(string from, string to)
     {
         // Arrange
@@ -169,21 +169,21 @@ public sealed class ReferenceRulesTests
     public void DisallowedReferences_ReportsViolation_WhenReferencedProjectIsNotUnderSrc()
     {
         // Arrange
-        var graph = RealGraph.Value.WithReference("GameOver.Devices.Domain", "GameOver.Nope");
+        var graph = RealGraph.Value.WithReference("Brushka.Devices.Domain", "Brushka.Nope");
 
         // Act
         var violations = ReferenceRules.DisallowedReferences(graph);
 
         // Assert
         var violation = violations.ShouldHaveSingleItem();
-        violation.Project.ShouldBe("GameOver.Devices.Domain");
-        violation.Detail.ShouldContain("GameOver.Nope");
+        violation.Project.ShouldBe("Brushka.Devices.Domain");
+        violation.Detail.ShouldContain("Brushka.Nope");
         violation.Detail.ShouldContain("not a project under src/");
     }
 
-    [TestCase("GameOver.Shared.Policy", "GameOver.Windows.Contracts")]
-    [TestCase("GameOver.Shared.Policy", "GameOver.Web.Panel")]
-    [TestCase("GameOver.Shared.Policy", "GameOver.Devices.Domain")]
+    [TestCase("Brushka.Shared.Policy", "Brushka.Windows.Contracts")]
+    [TestCase("Brushka.Shared.Policy", "Brushka.Web.Panel")]
+    [TestCase("Brushka.Shared.Policy", "Brushka.Devices.Domain")]
     public void SharedReachingOutward_ReportsViolation_WhenSharedReferencesOutsideShared(string from, string to)
     {
         // Arrange
@@ -203,14 +203,14 @@ public sealed class ReferenceRulesTests
     {
         // Arrange
         var graph = RealGraph
-            .Value.WithReference("GameOver.Shared.Policy", "GameOver.Shared.Theming")
-            .WithReference("GameOver.Shared.Theming", "GameOver.Windows.Contracts");
+            .Value.WithReference("Brushka.Shared.Policy", "Brushka.Shared.Theming")
+            .WithReference("Brushka.Shared.Theming", "Brushka.Windows.Contracts");
 
         // Act
         var violations = ReferenceRules.SharedReachingOutward(graph);
 
         // Assert
-        violations.Select(violation => violation.Project).ShouldContain("GameOver.Shared.Policy");
+        violations.Select(violation => violation.Project).ShouldContain("Brushka.Shared.Policy");
     }
 
     [Test]
@@ -227,14 +227,14 @@ public sealed class ReferenceRulesTests
         violations.ShouldBeEmpty();
     }
 
-    [TestCase("GameOver.Shared.Policy")]
-    [TestCase("GameOver.Devices.Contracts")]
+    [TestCase("Brushka.Shared.Policy")]
+    [TestCase("Brushka.Devices.Contracts")]
     public void WebReachingForbiddenProjects_ReportsPanelAndHost_WhenSharedContractsReferencesForbiddenProject(
         string forbidden
     )
     {
         // Arrange
-        var graph = RealGraph.Value.WithReference("GameOver.Shared.Contracts", forbidden);
+        var graph = RealGraph.Value.WithReference("Brushka.Shared.Contracts", forbidden);
 
         // Act
         var violations = ReferenceRules.WebReachingForbiddenProjects(graph);
@@ -242,7 +242,7 @@ public sealed class ReferenceRulesTests
         // Assert
         violations
             .Select(violation => violation.Project)
-            .ShouldBe(["GameOver.Web.Panel", "GameOver.Web.Host"], ignoreOrder: true);
+            .ShouldBe(["Brushka.Web.Panel", "Brushka.Web.Host"], ignoreOrder: true);
         violations.ShouldAllBe(violation => violation.Detail.Contains(forbidden));
     }
 
@@ -250,40 +250,40 @@ public sealed class ReferenceRulesTests
     public void PlatformLayersReachingWindowsTargets_ReportsApplication_WhenReferencedProjectTargetsWindows()
     {
         // Arrange
-        var graph = RealGraph.Value.WithTargetFramework("GameOver.Windows.Contracts", "net11.0-windows");
+        var graph = RealGraph.Value.WithTargetFramework("Brushka.Windows.Contracts", "net11.0-windows");
 
         // Act
         var violations = ReferenceRules.PlatformLayersReachingWindowsTargets(graph);
 
         // Assert
-        var violation = violations.Single(violation => violation.Project == "GameOver.Windows.Application");
-        violation.Detail.ShouldContain("GameOver.Windows.Contracts");
+        var violation = violations.Single(violation => violation.Project == "Brushka.Windows.Application");
+        violation.Detail.ShouldContain("Brushka.Windows.Contracts");
     }
 
     [Test]
     public void PlatformLayersReachingWindowsTargets_ReportsApplication_WhenWindowsTargetIsReachedTransitively()
     {
         // Arrange
-        var graph = RealGraph.Value.WithReference("GameOver.Windows.Contracts", "GameOver.Windows.Infrastructure");
+        var graph = RealGraph.Value.WithReference("Brushka.Windows.Contracts", "Brushka.Windows.Infrastructure");
 
         // Act
         var violations = ReferenceRules.PlatformLayersReachingWindowsTargets(graph);
 
         // Assert
-        var violation = violations.Single(violation => violation.Project == "GameOver.Windows.Application");
-        violation.Detail.ShouldContain("GameOver.Windows.Infrastructure");
+        var violation = violations.Single(violation => violation.Project == "Brushka.Windows.Application");
+        violation.Detail.ShouldContain("Brushka.Windows.Infrastructure");
     }
 
     [Test]
     public void PlatformLayersReachingWindowsTargets_ReportsDomain_WhenItTargetsWindowsItself()
     {
         // Arrange
-        var graph = RealGraph.Value.WithTargetFramework("GameOver.Windows.Domain", "net11.0-windows");
+        var graph = RealGraph.Value.WithTargetFramework("Brushka.Windows.Domain", "net11.0-windows");
 
         // Act
         var violations = ReferenceRules.PlatformLayersReachingWindowsTargets(graph);
 
         // Assert
-        violations.Select(violation => violation.Project).ShouldContain("GameOver.Windows.Domain");
+        violations.Select(violation => violation.Project).ShouldContain("Brushka.Windows.Domain");
     }
 }

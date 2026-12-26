@@ -1,22 +1,22 @@
 using System.Text.Json.Nodes;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Host.IntegrationTests.Families;
-using GameOver.Host.IntegrationTests.Migrations;
-using GameOver.Policies.Application;
-using GameOver.Policies.Application.Limits;
-using GameOver.Policies.Domain.Limits;
-using GameOver.Shared.Policy.Limits;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Host.IntegrationTests.Families;
+using Brushka.Host.IntegrationTests.Migrations;
+using Brushka.Policies.Application;
+using Brushka.Policies.Application.Limits;
+using Brushka.Policies.Domain.Limits;
+using Brushka.Shared.Policy.Limits;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace GameOver.Host.IntegrationTests.Policies;
+namespace Brushka.Host.IntegrationTests.Policies;
 
 public sealed class ChildPolicyPersistenceTests
 {
     private static readonly DateTimeOffset _now = new(2026, 1, 5, 10, 0, 0, TimeSpan.Zero);
     private static readonly DailyLimits _mixed = DailyLimits.Create(null, 0, 1440, 60, 90, 120, 180);
-    private GameOverFactory? _factory;
+    private BrushkaFactory? _factory;
     private string _connectionString = string.Empty;
     private Guid _familyId;
     private Guid _childId;
@@ -26,7 +26,7 @@ public sealed class ChildPolicyPersistenceTests
     {
         var database = await MigratedDatabase.Create();
         _connectionString = database.ConnectionString;
-        _factory = new GameOverFactory(_connectionString);
+        _factory = new BrushkaFactory(_connectionString);
     }
 
     [OneTimeTearDown]

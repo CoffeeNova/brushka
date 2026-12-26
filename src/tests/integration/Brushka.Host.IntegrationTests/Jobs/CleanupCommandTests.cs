@@ -1,11 +1,11 @@
-using GameOver.BuildingBlocks.Infrastructure.Jobs;
-using GameOver.Host.IntegrationTests.Devices;
-using GameOver.Host.IntegrationTests.Migrations;
-using GameOver.Host.Jobs;
+using Brushka.BuildingBlocks.Infrastructure.Jobs;
+using Brushka.Host.IntegrationTests.Devices;
+using Brushka.Host.IntegrationTests.Migrations;
+using Brushka.Host.Jobs;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Host.IntegrationTests.Jobs;
+namespace Brushka.Host.IntegrationTests.Jobs;
 
 public sealed class CleanupCommandTests
 {
@@ -32,7 +32,7 @@ public sealed class CleanupCommandTests
     {
         // Arrange
         var database = await MigratedDatabase.Create();
-        await using var factory = new GameOverFactory(database.ConnectionString, services =>
+        await using var factory = new BrushkaFactory(database.ConnectionString, services =>
         {
             services.AddFakeLogging();
             services.AddScoped<ICleanupJob, FailingJob>();
@@ -44,7 +44,7 @@ public sealed class CleanupCommandTests
         // Assert
         exitCode.ShouldBe(1);
         var records = factory.Services.GetFakeLogCollector().GetSnapshot();
-        var jobRecords = records.Where(record => LogCapture.IsFrom(record, "GameOver.Host.Jobs")).ToList();
+        var jobRecords = records.Where(record => LogCapture.IsFrom(record, "Brushka.Host.Jobs")).ToList();
         var error = jobRecords.Where(record => record.Level == LogLevel.Error).ShouldHaveSingleItem();
         error.Message.ShouldContain("failing-job");
         error.Message.ShouldContain(nameof(FailingJob));
@@ -101,7 +101,7 @@ public sealed class CleanupCommandTests
     // The host process cannot reach an identity provider, so the release of this pairing fails.
     private static async Task SaveAbandonedPairing(string connectionString)
     {
-        await using var factory = new GameOverFactory(connectionString);
+        await using var factory = new BrushkaFactory(connectionString);
         var pairing = StoredPairings.Abandoned("BCDFGHJB", DateTimeOffset.UtcNow.AddHours(-1));
         await StoredPairings.Save(factory.Services, pairing);
     }

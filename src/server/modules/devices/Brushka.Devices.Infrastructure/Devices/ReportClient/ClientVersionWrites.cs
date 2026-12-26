@@ -1,8 +1,8 @@
-using GameOver.Devices.Application.Devices.ReportClient;
-using GameOver.Devices.Domain.Devices;
-using GameOver.Devices.Infrastructure.Data;
+using Brushka.Devices.Application.Devices.ReportClient;
+using Brushka.Devices.Domain.Devices;
+using Brushka.Devices.Infrastructure.Data;
 
-namespace GameOver.Devices.Infrastructure.Devices.ReportClient;
+namespace Brushka.Devices.Infrastructure.Devices.ReportClient;
 
 internal sealed class ClientVersionWrites : IClientVersionWrites
 {

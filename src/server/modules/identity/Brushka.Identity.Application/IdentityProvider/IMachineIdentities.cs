@@ -1,6 +1,6 @@
-using GameOver.Identity.Domain.Devices;
+using Brushka.Identity.Domain.Devices;
 
-namespace GameOver.Identity.Application.IdentityProvider;
+namespace Brushka.Identity.Application.IdentityProvider;
 
 // Machine identities of PCs at the identity provider. The provider is the record of a half-finished create, so every
 // step is safe to repeat: the device ID finds the machine user again.

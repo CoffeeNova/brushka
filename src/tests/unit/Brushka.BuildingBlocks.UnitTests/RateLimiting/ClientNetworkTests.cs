@@ -1,7 +1,7 @@
 using System.Net;
-using GameOver.BuildingBlocks.Api.RateLimiting;
+using Brushka.BuildingBlocks.Api.RateLimiting;
 
-namespace GameOver.BuildingBlocks.UnitTests.RateLimiting;
+namespace Brushka.BuildingBlocks.UnitTests.RateLimiting;
 
 [TestFixture]
 public sealed class ClientNetworkTests

@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Application.Events;
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Application.Events;
+using Brushka.BuildingBlocks.Domain;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Data;
+namespace Brushka.BuildingBlocks.Infrastructure.Data;
 
 internal sealed class DomainEventDispatcher
 {

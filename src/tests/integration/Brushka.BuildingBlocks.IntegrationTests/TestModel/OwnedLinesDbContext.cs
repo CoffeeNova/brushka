@@ -1,9 +1,9 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Domain;
-using GameOver.BuildingBlocks.Infrastructure.Data;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.BuildingBlocks.IntegrationTests.TestModel;
+namespace Brushka.BuildingBlocks.IntegrationTests.TestModel;
 
 // A family-owned root whose owned types (a collection, a nested collection, a single entity) are stored in their own
 // tables, plus one stored in the root row: saving an owned entity of its own table does not touch the root row.

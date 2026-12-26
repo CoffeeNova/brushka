@@ -1,11 +1,11 @@
 using System.Security.Cryptography;
 using System.Text;
-using GameOver.BuildingBlocks.Infrastructure.Http;
-using GameOver.Identity.Application.Parents.IdentifyParent;
+using Brushka.BuildingBlocks.Infrastructure.Http;
+using Brushka.Identity.Application.Parents.IdentifyParent;
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Identity.Infrastructure.IdentityProvider;
+namespace Brushka.Identity.Infrastructure.IdentityProvider;
 
 internal sealed class OidcUserInfoClient : IUserInfoClient
 {

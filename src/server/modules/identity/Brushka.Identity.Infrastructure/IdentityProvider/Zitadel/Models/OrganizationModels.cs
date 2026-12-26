@@ -1,4 +1,4 @@
-namespace GameOver.Identity.Infrastructure.IdentityProvider.Zitadel.Models;
+namespace Brushka.Identity.Infrastructure.IdentityProvider.Zitadel.Models;
 
 internal sealed record OrganizationResponse(OrganizationItem? Org);
 

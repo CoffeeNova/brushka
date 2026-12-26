@@ -1,15 +1,15 @@
-using GameOver.BuildingBlocks.Infrastructure.Bootstrap;
-using GameOver.Families.Application;
-using GameOver.Families.Application.Callers;
-using GameOver.Families.Application.Families;
-using GameOver.Families.Domain.Children;
-using GameOver.Families.Domain.Families;
-using GameOver.Families.Infrastructure.Data;
-using GameOver.Families.Infrastructure.Families;
-using GameOver.Families.Infrastructure.Members;
+using Brushka.BuildingBlocks.Infrastructure.Bootstrap;
+using Brushka.Families.Application;
+using Brushka.Families.Application.Callers;
+using Brushka.Families.Application.Families;
+using Brushka.Families.Domain.Children;
+using Brushka.Families.Domain.Families;
+using Brushka.Families.Infrastructure.Data;
+using Brushka.Families.Infrastructure.Families;
+using Brushka.Families.Infrastructure.Members;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Families.Infrastructure.Bootstrap;
+namespace Brushka.Families.Infrastructure.Bootstrap;
 
 public static class FamiliesInfrastructureBootstrap
 {

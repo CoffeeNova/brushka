@@ -1,6 +1,6 @@
 using System.Threading.RateLimiting;
 
-namespace GameOver.Devices.Api.RateLimiting;
+namespace Brushka.Devices.Api.RateLimiting;
 
 internal static class FixedWindow
 {

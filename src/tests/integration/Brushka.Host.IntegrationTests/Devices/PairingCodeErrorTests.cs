@@ -1,8 +1,8 @@
 using System.Net;
-using GameOver.Host.IntegrationTests.Families;
-using GameOver.Host.IntegrationTests.Identity;
+using Brushka.Host.IntegrationTests.Families;
+using Brushka.Host.IntegrationTests.Identity;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 public sealed class PairingCodeErrorTests
 {

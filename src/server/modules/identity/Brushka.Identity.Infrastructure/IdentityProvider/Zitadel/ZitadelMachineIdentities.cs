@@ -1,18 +1,18 @@
 using System.Text;
-using GameOver.BuildingBlocks.Infrastructure.Http;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Domain.Devices;
-using GameOver.Identity.Infrastructure.IdentityProvider.Zitadel.Models;
+using Brushka.BuildingBlocks.Infrastructure.Http;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Domain.Devices;
+using Brushka.Identity.Infrastructure.IdentityProvider.Zitadel.Models;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Identity.Infrastructure.IdentityProvider.Zitadel;
+namespace Brushka.Identity.Infrastructure.IdentityProvider.Zitadel;
 
 // A PC is a Zitadel machine user whose user ID is our device ID: a retry whose lookup missed the user (Zitadel's read
 // side can lag) gets a conflict on create instead of a second user. The family is user metadata, which Zitadel puts
 // into tokens with the metadata scope.
 internal sealed class ZitadelMachineIdentities : IMachineIdentities
 {
-    private const string MachineName = "Game Over device";
+    private const string MachineName = "Brushka device";
     private const string JwtAccessTokens = "ACCESS_TOKEN_TYPE_JWT";
     private const string ActiveState = "USER_STATE_ACTIVE";
     private const string InactiveState = "USER_STATE_INACTIVE";

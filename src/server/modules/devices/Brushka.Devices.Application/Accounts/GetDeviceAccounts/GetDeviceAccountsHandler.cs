@@ -1,10 +1,10 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Domain.Accounts;
-using GameOver.Devices.Domain.Devices;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Domain.Accounts;
+using Brushka.Devices.Domain.Devices;
 using Mediator;
 
-namespace GameOver.Devices.Application.Accounts.GetDeviceAccounts;
+namespace Brushka.Devices.Application.Accounts.GetDeviceAccounts;
 
 public sealed class GetDeviceAccountsHandler : IQueryHandler<GetDeviceAccountsQuery, GetDeviceAccountsResult>
 {

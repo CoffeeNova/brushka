@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\GameOver.Usage.Domain\GameOver.Usage.Domain.csproj" />
-    <ProjectReference Include="..\GameOver.Usage.Contracts\GameOver.Usage.Contracts.csproj" />
-    <ProjectReference Include="..\..\..\building-blocks\GameOver.BuildingBlocks.Application\GameOver.BuildingBlocks.Application.csproj" />
-    <ProjectReference Include="..\..\..\..\shared\contracts\GameOver.Shared.Contracts\GameOver.Shared.Contracts.csproj" />
+    <ProjectReference Include="..\Brushka.Usage.Domain\Brushka.Usage.Domain.csproj" />
+    <ProjectReference Include="..\Brushka.Usage.Contracts\Brushka.Usage.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\building-blocks\Brushka.BuildingBlocks.Application\Brushka.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\shared\contracts\Brushka.Shared.Contracts\Brushka.Shared.Contracts.csproj" />
   </ItemGroup>
 </Project>

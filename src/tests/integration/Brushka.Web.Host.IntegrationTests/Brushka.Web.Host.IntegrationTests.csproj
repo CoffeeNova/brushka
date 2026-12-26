@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\..\..\web\host\GameOver.Web.Host\GameOver.Web.Host.csproj" />
+    <ProjectReference Include="..\..\..\web\host\Brushka.Web.Host\Brushka.Web.Host.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />

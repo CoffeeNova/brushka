@@ -1,7 +1,7 @@
 {
   "openapi": "3.2.0",
   "info": {
-    "title": "Game Over API",
+    "title": "Brushka API",
     "version": "v1"
   },
   "paths": {

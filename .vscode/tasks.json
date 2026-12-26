@@ -2,12 +2,12 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "build: GameOver.Host",
+            "label": "build: Brushka.Host",
             "type": "process",
             "command": "dotnet",
             "args": [
                 "build",
-                "server/host/GameOver.Host/GameOver.Host.csproj",
+                "server/host/Brushka.Host/Brushka.Host.csproj",
                 "-nologo",
                 "-p:GenerateFullPaths=true",
                 "-consoleLoggerParameters:NoSummary"

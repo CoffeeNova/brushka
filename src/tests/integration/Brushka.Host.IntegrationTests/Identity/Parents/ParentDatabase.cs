@@ -1,8 +1,8 @@
 using System.Net;
-using GameOver.Host.IntegrationTests.Migrations;
+using Brushka.Host.IntegrationTests.Migrations;
 using Npgsql;
 
-namespace GameOver.Host.IntegrationTests.Identity.Parents;
+namespace Brushka.Host.IntegrationTests.Identity.Parents;
 
 internal sealed class ParentDatabase
 {

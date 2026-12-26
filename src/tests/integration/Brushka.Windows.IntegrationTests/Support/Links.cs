@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace GameOver.Windows.IntegrationTests.Support;
+namespace Brushka.Windows.IntegrationTests.Support;
 
 internal static class Links
 {

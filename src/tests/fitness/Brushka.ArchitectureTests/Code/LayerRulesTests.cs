@@ -1,6 +1,6 @@
 using ArchUnitNET.Loader;
 
-namespace GameOver.ArchitectureTests.Code;
+namespace Brushka.ArchitectureTests.Code;
 
 public sealed class LayerRulesTests
 {
@@ -44,7 +44,7 @@ public sealed class LayerRulesTests
     public void LayerDependencyViolations_ReturnsNone_WhenRealCodeIsScanned()
     {
         // Act
-        var violations = CodeRules.LayerDependencyViolations(ServerArchitecture.Instance, "GameOver");
+        var violations = CodeRules.LayerDependencyViolations(ServerArchitecture.Instance, "Brushka");
 
         // Assert
         violations.ShouldBeEmpty();
@@ -57,7 +57,7 @@ public sealed class LayerRulesTests
         var empty = new ArchLoader().Build();
 
         // Act
-        var act = () => CodeRules.LayerDependencyViolations(empty, "GameOver");
+        var act = () => CodeRules.LayerDependencyViolations(empty, "Brushka");
 
         // Assert
         act.ShouldThrow<InvalidOperationException>();
@@ -67,7 +67,7 @@ public sealed class LayerRulesTests
     public void ApiInfrastructureViolations_ReturnsNone_WhenRealCodeIsScanned()
     {
         // Act
-        var violations = CodeRules.ApiInfrastructureViolations(ServerArchitecture.Instance, "GameOver");
+        var violations = CodeRules.ApiInfrastructureViolations(ServerArchitecture.Instance, "Brushka");
 
         // Assert
         violations.ShouldBeEmpty();

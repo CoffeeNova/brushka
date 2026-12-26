@@ -1,10 +1,10 @@
-using GameOver.Windows.Application.Accounting;
-using GameOver.Windows.Application.Sessions;
-using GameOver.Windows.UnitTests.Time;
+using Brushka.Windows.Application.Accounting;
+using Brushka.Windows.Application.Sessions;
+using Brushka.Windows.UnitTests.Time;
 using Microsoft.Extensions.Logging.Testing;
-using static GameOver.Windows.UnitTests.Sessions.TestSessions;
+using static Brushka.Windows.UnitTests.Sessions.TestSessions;
 
-namespace GameOver.Windows.UnitTests.Accounting;
+namespace Brushka.Windows.UnitTests.Accounting;
 
 internal sealed class MeterFixture
 {

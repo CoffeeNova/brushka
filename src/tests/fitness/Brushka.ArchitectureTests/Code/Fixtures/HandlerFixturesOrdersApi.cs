@@ -1,6 +1,6 @@
-using GameOver.ArchitectureTests.HandlerFixtures.Orders.Application;
+using Brushka.ArchitectureTests.HandlerFixtures.Orders.Application;
 
-namespace GameOver.ArchitectureTests.HandlerFixtures.Orders.Api;
+namespace Brushka.ArchitectureTests.HandlerFixtures.Orders.Api;
 
 public sealed class OrderEndpoint
 {

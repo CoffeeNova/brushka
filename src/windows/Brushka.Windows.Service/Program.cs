@@ -1,6 +1,6 @@
-using GameOver.Windows.Infrastructure.Bootstrap;
-using GameOver.Windows.Service.Bootstrap;
-using GameOver.Windows.Service.Hosting;
+using Brushka.Windows.Infrastructure.Bootstrap;
+using Brushka.Windows.Service.Bootstrap;
+using Brushka.Windows.Service.Hosting;
 using Microsoft.Extensions.Hosting.WindowsServices;
 
 // First statement of Main: ADR-0030, decision 2.

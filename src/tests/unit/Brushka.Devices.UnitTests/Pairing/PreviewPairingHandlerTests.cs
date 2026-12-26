@@ -1,14 +1,14 @@
 using Ardalis.Specification;
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Application.Pairing;
-using GameOver.Devices.Application.Pairing.Models;
-using GameOver.Devices.Application.Pairing.PreviewPairing;
-using GameOver.Devices.Domain.Pairing;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Application.Pairing;
+using Brushka.Devices.Application.Pairing.Models;
+using Brushka.Devices.Application.Pairing.PreviewPairing;
+using Brushka.Devices.Domain.Pairing;
 using Microsoft.Extensions.Time.Testing;
 
-namespace GameOver.Devices.UnitTests.Pairing;
+namespace Brushka.Devices.UnitTests.Pairing;
 
 public sealed class PreviewPairingHandlerTests
 {

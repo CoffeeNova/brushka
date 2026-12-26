@@ -1,20 +1,20 @@
 using System.Diagnostics;
-using GameOver.BuildingBlocks.Api;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Families.Application;
-using GameOver.Families.Application.Children.AddChild;
-using GameOver.Families.Application.Children.GetChild;
-using GameOver.Families.Application.Children.Models;
-using GameOver.Families.Application.Children.RemoveChild;
-using GameOver.Families.Application.Children.UpdateChild;
-using GameOver.Shared.Contracts.Families;
+using Brushka.BuildingBlocks.Api;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Families.Application;
+using Brushka.Families.Application.Children.AddChild;
+using Brushka.Families.Application.Children.GetChild;
+using Brushka.Families.Application.Children.Models;
+using Brushka.Families.Application.Children.RemoveChild;
+using Brushka.Families.Application.Children.UpdateChild;
+using Brushka.Shared.Contracts.Families;
 using Mediator;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 
-namespace GameOver.Families.Api.Children;
+namespace Brushka.Families.Api.Children;
 
 internal static class ChildEndpoints
 {

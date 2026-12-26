@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Domain.Accounting;
+namespace Brushka.Windows.Domain.Accounting;
 
 public sealed class UsageInterval : AggregateRoot
 {

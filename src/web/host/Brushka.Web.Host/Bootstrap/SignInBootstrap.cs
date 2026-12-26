@@ -1,17 +1,17 @@
-using GameOver.Web.Host.Configuration;
-using GameOver.Web.Host.Provider;
-using GameOver.Web.Host.Sessions;
-using GameOver.Web.Host.SignIn;
+using Brushka.Web.Host.Configuration;
+using Brushka.Web.Host.Provider;
+using Brushka.Web.Host.Sessions;
+using Brushka.Web.Host.SignIn;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
-namespace GameOver.Web.Host.Bootstrap;
+namespace Brushka.Web.Host.Bootstrap;
 
 internal static class SignInBootstrap
 {
-    private const string SessionCookieName = "__Host-Http-gameover";
+    private const string SessionCookieName = "__Host-Http-brushka";
     private const string ProviderHttpClient = "identity-provider";
 
     private static readonly TimeSpan _sessionLifetime = TimeSpan.FromDays(14);

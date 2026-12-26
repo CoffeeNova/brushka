@@ -1,9 +1,9 @@
-using GameOver.Windows.UnitTests.Support;
+using Brushka.Windows.UnitTests.Support;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
-using static GameOver.Windows.UnitTests.Accounting.MeterFixture;
+using static Brushka.Windows.UnitTests.Accounting.MeterFixture;
 
-namespace GameOver.Windows.UnitTests.Accounting;
+namespace Brushka.Windows.UnitTests.Accounting;
 
 public class UsageMeterLogTests
 {

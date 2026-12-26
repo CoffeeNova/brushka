@@ -2,10 +2,10 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.BuildingBlocks.Infrastructure.Http;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Infrastructure.IdentityProvider.Zitadel;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.BuildingBlocks.Infrastructure.Http;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Infrastructure.IdentityProvider.Zitadel;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -14,7 +14,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Microsoft.IdentityModel.Tokens;
 
-namespace GameOver.Host.IntegrationTests.Identity.Parents;
+namespace Brushka.Host.IntegrationTests.Identity.Parents;
 
 public sealed class ZitadelAccountsTests
 {
@@ -28,7 +28,7 @@ public sealed class ZitadelAccountsTests
     private RSA _key = null!;
     private FakeTimeProvider _time = null!;
     private ManagementHandler _handler = null!;
-    private GameOverFactory _factory = null!;
+    private BrushkaFactory _factory = null!;
     private IIdentityProviderAccounts _accounts = null!;
 
     [SetUp]
@@ -450,7 +450,7 @@ public sealed class ZitadelAccountsTests
             }
         );
 
-    private GameOverFactory CreateFactory(string? key) =>
+    private BrushkaFactory CreateFactory(string? key) =>
         new(
             PostgresFixture.ConnectionString,
             services =>

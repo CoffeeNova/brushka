@@ -1,12 +1,12 @@
 using System.Net;
 using System.Text.Json.Nodes;
-using GameOver.Server.E2ETests.Api;
-using GameOver.Server.E2ETests.Api.Models;
-using GameOver.Server.E2ETests.Devices;
-using GameOver.Server.E2ETests.Login;
-using GameOver.Server.E2ETests.Parents;
+using Brushka.Server.E2ETests.Api;
+using Brushka.Server.E2ETests.Api.Models;
+using Brushka.Server.E2ETests.Devices;
+using Brushka.Server.E2ETests.Login;
+using Brushka.Server.E2ETests.Parents;
 
-namespace GameOver.Server.E2ETests.Scenarios;
+namespace Brushka.Server.E2ETests.Scenarios;
 
 public abstract class ApiTest
 {

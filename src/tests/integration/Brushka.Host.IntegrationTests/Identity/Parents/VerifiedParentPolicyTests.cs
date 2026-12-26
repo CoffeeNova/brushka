@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.Json;
 
-namespace GameOver.Host.IntegrationTests.Identity.Parents;
+namespace Brushka.Host.IntegrationTests.Identity.Parents;
 
 public sealed class VerifiedParentPolicyTests
 {

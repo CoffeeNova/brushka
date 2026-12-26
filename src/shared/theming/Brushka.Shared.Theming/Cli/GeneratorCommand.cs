@@ -1,7 +1,7 @@
-using GameOver.Shared.Theming.Emitters;
-using GameOver.Shared.Theming.Themes;
+using Brushka.Shared.Theming.Emitters;
+using Brushka.Shared.Theming.Themes;
 
-namespace GameOver.Shared.Theming.Cli;
+namespace Brushka.Shared.Theming.Cli;
 
 internal sealed class GeneratorCommand
 {

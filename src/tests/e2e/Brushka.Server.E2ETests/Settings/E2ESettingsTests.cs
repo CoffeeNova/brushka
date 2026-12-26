@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Configuration;
 
-namespace GameOver.Server.E2ETests.Settings;
+namespace Brushka.Server.E2ETests.Settings;
 
 public sealed class E2ESettingsTests
 {

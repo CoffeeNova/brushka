@@ -1,11 +1,11 @@
 using System.Text.Json;
-using GameOver.Server.E2ETests.Login;
-using GameOver.Server.E2ETests.Oidc;
-using GameOver.Server.E2ETests.Provider;
-using GameOver.Server.E2ETests.Scenarios;
-using GameOver.Server.E2ETests.Stack;
+using Brushka.Server.E2ETests.Login;
+using Brushka.Server.E2ETests.Oidc;
+using Brushka.Server.E2ETests.Provider;
+using Brushka.Server.E2ETests.Scenarios;
+using Brushka.Server.E2ETests.Stack;
 
-namespace GameOver.Server.E2ETests.Parents;
+namespace Brushka.Server.E2ETests.Parents;
 
 // The browser session stays open: a new authorization in it returns a code without a password step.
 internal sealed class ParentSession : IAsyncDisposable

@@ -1,12 +1,12 @@
-using GameOver.Devices.Application.Pairing.CompensatePairings;
-using GameOver.Host.IntegrationTests.Migrations;
+using Brushka.Devices.Application.Pairing.CompensatePairings;
+using Brushka.Host.IntegrationTests.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 using Npgsql;
 using NSubstitute.ExceptionExtensions;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 public sealed class ExpiredPairingsCleanupFailureTests
 {
@@ -15,7 +15,7 @@ public sealed class ExpiredPairingsCleanupFailureTests
     {
         // Arrange
         var database = await MigratedDatabase.Create();
-        await using var factory = new GameOverFactory(database.ConnectionString, FailCompensation);
+        await using var factory = new BrushkaFactory(database.ConnectionString, FailCompensation);
         var services = factory.Services;
         var logs = services.GetRequiredService<FakeLogCollector>();
         await StoredPairings.DropTable(database.ConnectionString);

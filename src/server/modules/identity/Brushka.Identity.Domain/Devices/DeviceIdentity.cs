@@ -1,6 +1,6 @@
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain;
 
-namespace GameOver.Identity.Domain.Devices;
+namespace Brushka.Identity.Domain.Devices;
 
 // A PC's machine identity at the identity provider; the ID is our device ID. Why the public key is kept: ADR-0024.
 public sealed class DeviceIdentity : AggregateRoot

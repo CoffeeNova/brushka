@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- Theme generator run at build time by build/GameOver.Shared.Theming.targets (ADR-0009). -->
+    <!-- Theme generator run at build time by build/Brushka.Shared.Theming.targets (ADR-0009). -->
     <OutputType>Exe</OutputType>
     <!--
       Consumers reference this project only to build it first (ReferenceOutputAssembly="false") and never ship it,
@@ -9,6 +9,6 @@
     <ShouldBeValidatedAsExecutableReference>false</ShouldBeValidatedAsExecutableReference>
   </PropertyGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="GameOver.Shared.Theming.UnitTests" />
+    <InternalsVisibleTo Include="Brushka.Shared.Theming.UnitTests" />
   </ItemGroup>
 </Project>

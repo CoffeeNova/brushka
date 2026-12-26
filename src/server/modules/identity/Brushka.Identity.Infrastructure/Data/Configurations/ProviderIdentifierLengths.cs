@@ -1,4 +1,4 @@
-namespace GameOver.Identity.Infrastructure.Data.Configurations;
+namespace Brushka.Identity.Infrastructure.Data.Configurations;
 
 // OIDC sets no limit on issuer and subject (Zitadel: digits); a key ID is a provider identifier like a subject.
 internal static class ProviderIdentifierLengths

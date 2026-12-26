@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace GameOver.Shared.Contracts.Devices;
+namespace Brushka.Shared.Contracts.Devices;
 
 /// <summary>
 /// Pending requests include their expiry and polling interval in seconds. Paired requests include identity information.

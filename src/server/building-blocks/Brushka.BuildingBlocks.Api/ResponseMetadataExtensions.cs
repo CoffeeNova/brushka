@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 
-namespace GameOver.BuildingBlocks.Api;
+namespace Brushka.BuildingBlocks.Api;
 
 public static class ResponseMetadataExtensions
 {

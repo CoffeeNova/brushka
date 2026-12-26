@@ -1,11 +1,11 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Domain.Accounts;
-using GameOver.Families.Contracts.Children;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Domain.Accounts;
+using Brushka.Families.Contracts.Children;
 using Mediator;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Devices.Application.Accounts.MapAccount;
+namespace Brushka.Devices.Application.Accounts.MapAccount;
 
 public sealed class MapAccountHandler : ICommandHandler<MapAccountCommand, MapAccountResult>
 {

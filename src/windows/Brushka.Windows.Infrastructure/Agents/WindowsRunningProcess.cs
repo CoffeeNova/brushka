@@ -1,10 +1,10 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using GameOver.Windows.Application.Agents;
+using Brushka.Windows.Application.Agents;
 using Microsoft.Win32.SafeHandles;
 
-namespace GameOver.Windows.Infrastructure.Agents;
+namespace Brushka.Windows.Infrastructure.Agents;
 
 // Process reports a process that has exited with an InvalidOperationException.
 internal sealed partial class WindowsRunningProcess : IRunningProcess

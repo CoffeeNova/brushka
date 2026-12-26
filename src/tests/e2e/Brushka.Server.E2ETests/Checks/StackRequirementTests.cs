@@ -1,6 +1,6 @@
-using GameOver.Server.E2ETests.Scenarios;
+using Brushka.Server.E2ETests.Scenarios;
 
-namespace GameOver.Server.E2ETests.Checks;
+namespace Brushka.Server.E2ETests.Checks;
 
 public sealed class StackRequirementTests
 {

@@ -1,4 +1,4 @@
-namespace GameOver.Devices.Api;
+namespace Brushka.Devices.Api;
 
 internal static class DevicesApiTags
 {

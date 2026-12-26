@@ -1,12 +1,12 @@
 using System.Security.Claims;
-using GameOver.Identity.Contracts.Devices;
-using GameOver.Identity.Contracts.Parents;
+using Brushka.Identity.Contracts.Devices;
+using Brushka.Identity.Contracts.Parents;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Host.IntegrationTests.Identity.Devices;
+namespace Brushka.Host.IntegrationTests.Identity.Devices;
 
 internal sealed class DeviceTokenTestHost : TokenTestHost
 {

@@ -1,4 +1,4 @@
-namespace GameOver.Host.IntegrationTests.Migrations;
+namespace Brushka.Host.IntegrationTests.Migrations;
 
 public sealed class MigrateCommandTests
 {

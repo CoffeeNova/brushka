@@ -1,14 +1,14 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Devices.Application;
-using GameOver.Devices.Application.Devices.Models;
-using GameOver.Devices.Application.Devices.ReportClient;
-using GameOver.Devices.Domain.Devices;
-using GameOver.Host.IntegrationTests.Migrations;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Devices.Application;
+using Brushka.Devices.Application.Devices.Models;
+using Brushka.Devices.Application.Devices.ReportClient;
+using Brushka.Devices.Domain.Devices;
+using Brushka.Host.IntegrationTests.Migrations;
 using Mediator;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 public sealed class DevicePersistenceTests
 {
@@ -16,7 +16,7 @@ public sealed class DevicePersistenceTests
     public async Task SetUp()
     {
         var database = await MigratedDatabase.Create();
-        Factory = new GameOverFactory(database.ConnectionString);
+        Factory = new BrushkaFactory(database.ConnectionString);
     }
 
     [OneTimeTearDown]
@@ -88,7 +88,7 @@ public sealed class DevicePersistenceTests
         stored.ClientVersion.ShouldBe(second.ClientVersion);
     }
 
-    private GameOverFactory? Factory { get; set; }
+    private BrushkaFactory? Factory { get; set; }
 
     private static CancellationToken CancellationToken => TestContext.CurrentContext.CancellationToken;
 

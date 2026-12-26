@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
-using GameOver.Identity.Infrastructure.IdentityProvider.Models;
+using Brushka.Identity.Infrastructure.IdentityProvider.Models;
 
-namespace GameOver.Identity.Infrastructure.IdentityProvider;
+namespace Brushka.Identity.Infrastructure.IdentityProvider;
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower)]
 [JsonSerializable(typeof(UserInfoResponse))]

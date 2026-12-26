@@ -1,7 +1,7 @@
-using GameOver.Families.Contracts.Callers;
+using Brushka.Families.Contracts.Callers;
 using Microsoft.AspNetCore.Http;
 
-namespace GameOver.Families.Api.Callers;
+namespace Brushka.Families.Api.Callers;
 
 // Runs after authorization, so a refused request never reaches the membership query. Without a matched endpoint no
 // handler runs, so the caller context stays anonymous and nothing is resolved.

@@ -1,4 +1,4 @@
-namespace GameOver.Identity.Application.Devices;
+namespace Brushka.Identity.Application.Devices;
 
 public interface IDeviceIdentityLock
 {

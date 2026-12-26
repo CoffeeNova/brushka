@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace GameOver.Shared.Theming.UnitTests.Snapshots;
+namespace Brushka.Shared.Theming.UnitTests.Snapshots;
 
 internal static class Snapshot
 {

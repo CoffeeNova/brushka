@@ -4,8 +4,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\GameOver.Windows.Application\GameOver.Windows.Application.csproj" />
-    <ProjectReference Include="..\GameOver.Windows.Domain\GameOver.Windows.Domain.csproj" />
+    <ProjectReference Include="..\Brushka.Windows.Application\Brushka.Windows.Application.csproj" />
+    <ProjectReference Include="..\Brushka.Windows.Domain\Brushka.Windows.Domain.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Ardalis.Specification.EntityFrameworkCore" />
@@ -20,6 +20,6 @@
     <PackageReference Include="System.Security.Cryptography.ProtectedData" />
   </ItemGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="GameOver.Windows.IntegrationTests" />
+    <InternalsVisibleTo Include="Brushka.Windows.IntegrationTests" />
   </ItemGroup>
 </Project>

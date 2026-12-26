@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace GameOver.Host.IntegrationTests.RateLimiting;
+namespace Brushka.Host.IntegrationTests.RateLimiting;
 
 [TestFixture]
 public sealed class RateLimitRejectionTests

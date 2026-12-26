@@ -1,13 +1,13 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Host.IntegrationTests.Migrations;
-using GameOver.Identity.Application.Devices.Models;
-using GameOver.Identity.Application.Devices.Specifications;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Domain.Devices;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Host.IntegrationTests.Migrations;
+using Brushka.Identity.Application.Devices.Models;
+using Brushka.Identity.Application.Devices.Specifications;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Domain.Devices;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace GameOver.Host.IntegrationTests.Identity.Devices;
+namespace Brushka.Host.IntegrationTests.Identity.Devices;
 
 public sealed class DeviceIdentityByProviderAccountTests
 {
@@ -18,13 +18,13 @@ public sealed class DeviceIdentityByProviderAccountTests
         """;
 
     private MigratedDatabase _database = null!;
-    private GameOverFactory _factory = null!;
+    private BrushkaFactory _factory = null!;
 
     [SetUp]
     public async Task SetUp()
     {
         _database = await MigratedDatabase.Create();
-        _factory = new GameOverFactory(_database.ConnectionString, _ => { });
+        _factory = new BrushkaFactory(_database.ConnectionString, _ => { });
     }
 
     [TearDown]

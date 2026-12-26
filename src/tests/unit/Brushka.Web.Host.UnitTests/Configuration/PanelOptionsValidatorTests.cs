@@ -1,6 +1,6 @@
-using GameOver.Web.Host.Configuration;
+using Brushka.Web.Host.Configuration;
 
-namespace GameOver.Web.Host.UnitTests.Configuration;
+namespace Brushka.Web.Host.UnitTests.Configuration;
 
 public sealed class PanelOptionsValidatorTests
 {

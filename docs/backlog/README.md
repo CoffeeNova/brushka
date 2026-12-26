@@ -72,8 +72,6 @@ E01-F02-S01 (hosting cost and sizing spike) moved to M3: it needs the SignalR hu
 
 ### M1 story order (58 stories, walking skeleton)
 
-Next, before any other story: E01-F01-S13 (rename to Brushka). It touches almost every file, so no other story runs in parallel.
-
 Three tracks; within a track follow the order, across tracks follow the `Depends on` fields.
 
 1. Server: E01-F04-S07, E10-F01-S01, E03-F01-S02, E02-F01-S01, E15-F01-S01, E01-F01-S06, E02-F01-S02, E02-F05-S05, E02-F05-S02, E02-F05-S06, E02-F01-S06, E02-F05-S03, E02-F05-S04, E02-F01-S08, E03-F01-S01, E02-F02-S01, E02-F02-S03, E03-F02-S01, E05-F01-S01, E04-F01-S01, E04-F01-S02, E04-F02-S01, E01-F01-S09, E05-F02-S01, E01-F03-S08, E01-F03-S09, E06-F06-S01, E05-F02-S02, E15-F02-S01, E02-F05-S07, E01-F01-S08. Parents sign in through an external provider since [ADR-0024](../architecture/decisions/0024-external-identity-provider.md); E02-F05-S07 decides where it runs before the first deployment that needs sign-in.

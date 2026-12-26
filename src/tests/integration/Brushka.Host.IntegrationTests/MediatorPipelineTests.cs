@@ -1,11 +1,11 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Devices.Application;
-using GameOver.Devices.Application.Diagnostics.Ping;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Devices.Application;
+using Brushka.Devices.Application.Diagnostics.Ping;
 using Mediator;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Testing;
 
-namespace GameOver.Host.IntegrationTests;
+namespace Brushka.Host.IntegrationTests;
 
 public sealed class MediatorPipelineTests
 {
@@ -58,7 +58,7 @@ public sealed class MediatorPipelineTests
             .ShouldContain(record => record.Message.Contains(nameof(PingCommand)));
     }
 
-    private static GameOverFactory CreateFactory(IUnitOfWork unitOfWork) =>
+    private static BrushkaFactory CreateFactory(IUnitOfWork unitOfWork) =>
         new(PostgresFixture.ConnectionString, services =>
         {
             services.AddKeyedScoped(DevicesModule.Key, (_, _) => unitOfWork);

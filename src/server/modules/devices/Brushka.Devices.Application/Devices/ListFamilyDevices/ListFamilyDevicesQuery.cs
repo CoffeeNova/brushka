@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Application.Devices.Models;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Application.Devices.Models;
 using Mediator;
 
-namespace GameOver.Devices.Application.Devices.ListFamilyDevices;
+namespace Brushka.Devices.Application.Devices.ListFamilyDevices;
 
 public sealed record ListFamilyDevicesQuery(Guid FamilyId) : IQuery<ListFamilyDevicesResult>;
 

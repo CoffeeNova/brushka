@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Data;
+namespace Brushka.BuildingBlocks.Infrastructure.Data;
 
 internal sealed class AuditInterceptor : SaveChangesInterceptor
 {

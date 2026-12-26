@@ -1,8 +1,8 @@
 using System.Net;
-using GameOver.Identity.Contracts.Parents;
+using Brushka.Identity.Contracts.Parents;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Host.IntegrationTests.Identity.Parents;
+namespace Brushka.Host.IntegrationTests.Identity.Parents;
 
 public sealed class ParentProfilesTests
 {

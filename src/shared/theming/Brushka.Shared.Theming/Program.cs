@@ -1,6 +1,6 @@
-using GameOver.Shared.Theming.Cli;
+using Brushka.Shared.Theming.Cli;
 
-namespace GameOver.Shared.Theming;
+namespace Brushka.Shared.Theming;
 
 internal static class Program
 {

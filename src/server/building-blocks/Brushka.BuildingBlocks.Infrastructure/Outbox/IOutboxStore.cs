@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Outbox;
+namespace Brushka.BuildingBlocks.Infrastructure.Outbox;
 
 // ReSharper disable once UnusedTypeParameter : Selects the module's context in dependency injection.
 internal interface IOutboxStore<TContext>

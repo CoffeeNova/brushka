@@ -1,4 +1,4 @@
-namespace GameOver.Families.Contracts.Children;
+namespace Brushka.Families.Contracts.Children;
 
 public interface IChildProfiles
 {

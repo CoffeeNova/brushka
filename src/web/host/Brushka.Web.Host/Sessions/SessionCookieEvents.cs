@@ -1,10 +1,10 @@
 using System.Diagnostics;
-using GameOver.Web.Host.ErrorHandling;
-using GameOver.Web.Host.Provider;
+using Brushka.Web.Host.ErrorHandling;
+using Brushka.Web.Host.Provider;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
-namespace GameOver.Web.Host.Sessions;
+namespace Brushka.Web.Host.Sessions;
 
 internal sealed class SessionCookieEvents : CookieAuthenticationEvents
 {

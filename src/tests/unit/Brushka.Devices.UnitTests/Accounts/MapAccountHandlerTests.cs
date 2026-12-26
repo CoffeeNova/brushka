@@ -1,11 +1,11 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Application.Accounts.MapAccount;
-using GameOver.Devices.Domain.Accounts;
-using GameOver.Families.Contracts.Children;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Application.Accounts.MapAccount;
+using Brushka.Devices.Domain.Accounts;
+using Brushka.Families.Contracts.Children;
 using Microsoft.Extensions.Logging.Abstractions;
 
-namespace GameOver.Devices.UnitTests.Accounts;
+namespace Brushka.Devices.UnitTests.Accounts;
 
 public sealed class MapAccountHandlerTests
 {

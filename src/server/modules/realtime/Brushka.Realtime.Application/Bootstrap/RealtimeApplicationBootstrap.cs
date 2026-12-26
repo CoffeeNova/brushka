@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Realtime.Application.Bootstrap;
+namespace Brushka.Realtime.Application.Bootstrap;
 
 public static class RealtimeApplicationBootstrap
 {

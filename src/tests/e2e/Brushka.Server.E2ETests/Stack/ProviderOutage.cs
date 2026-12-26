@@ -1,4 +1,4 @@
-namespace GameOver.Server.E2ETests.Stack;
+namespace Brushka.Server.E2ETests.Stack;
 
 // Always starts the provider again: also after a failed assertion, a timeout, or a failed stop.
 internal sealed class ProviderOutage : IAsyncDisposable

@@ -1,6 +1,6 @@
-using GameOver.Windows.Application.Time;
+using Brushka.Windows.Application.Time;
 
-namespace GameOver.Windows.UnitTests.Time;
+namespace Brushka.Windows.UnitTests.Time;
 
 internal sealed class FakeUnbiasedClock : IUnbiasedClock
 {

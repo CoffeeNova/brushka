@@ -1,14 +1,14 @@
-using GameOver.BuildingBlocks.Api;
-using GameOver.Families.Api.Callers;
-using GameOver.Families.Api.Children;
-using GameOver.Families.Api.Families;
-using GameOver.Families.Application.Bootstrap;
-using GameOver.Families.Infrastructure.Bootstrap;
+using Brushka.BuildingBlocks.Api;
+using Brushka.Families.Api.Callers;
+using Brushka.Families.Api.Children;
+using Brushka.Families.Api.Families;
+using Brushka.Families.Application.Bootstrap;
+using Brushka.Families.Infrastructure.Bootstrap;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Families.Api.Bootstrap;
+namespace Brushka.Families.Api.Bootstrap;
 
 /// <summary>
 /// Registration entry point of the Families module, called by the host.

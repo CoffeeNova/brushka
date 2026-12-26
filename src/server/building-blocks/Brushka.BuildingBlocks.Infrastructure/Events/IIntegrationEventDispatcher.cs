@@ -1,4 +1,4 @@
-namespace GameOver.BuildingBlocks.Infrastructure.Events;
+namespace Brushka.BuildingBlocks.Infrastructure.Events;
 
 internal interface IIntegrationEventDispatcher
 {

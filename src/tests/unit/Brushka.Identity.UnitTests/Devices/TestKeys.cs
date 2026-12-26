@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 
-namespace GameOver.Identity.UnitTests.Devices;
+namespace Brushka.Identity.UnitTests.Devices;
 
 internal static class TestKeys
 {

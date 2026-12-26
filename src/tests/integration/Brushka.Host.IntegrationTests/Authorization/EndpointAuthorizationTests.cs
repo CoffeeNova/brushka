@@ -1,5 +1,5 @@
-using GameOver.Identity.Contracts.Devices;
-using GameOver.Identity.Contracts.Parents;
+using Brushka.Identity.Contracts.Devices;
+using Brushka.Identity.Contracts.Parents;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Host.IntegrationTests.Authorization;
+namespace Brushka.Host.IntegrationTests.Authorization;
 
 public sealed class EndpointAuthorizationTests
 {
@@ -22,7 +22,7 @@ public sealed class EndpointAuthorizationTests
     public void Violations_ReturnsNone_WhenProductionHostIsBuilt()
     {
         // Arrange
-        using var factory = new GameOverFactory(PostgresFixture.ConnectionString);
+        using var factory = new BrushkaFactory(PostgresFixture.ConnectionString);
         using var client = factory.CreateClient();
 
         // Act
@@ -73,7 +73,7 @@ public sealed class EndpointAuthorizationTests
     public void Violations_ReturnsNone_WhenProductionHostMapsHealthEndpoints()
     {
         // Arrange
-        using var factory = new GameOverFactory(PostgresFixture.ConnectionString);
+        using var factory = new BrushkaFactory(PostgresFixture.ConnectionString);
         using var client = factory.CreateClient();
         var endpoints = Endpoints(factory)
             .OfType<RouteEndpoint>()
@@ -143,12 +143,12 @@ public sealed class EndpointAuthorizationTests
         violations.ShouldBeEmpty();
     }
 
-    private static GameOverFactory PlantedFactory(Action<IEndpointRouteBuilder> map) =>
+    private static BrushkaFactory PlantedFactory(Action<IEndpointRouteBuilder> map) =>
         new(PostgresFixture.ConnectionString, services =>
             services.AddSingleton<IStartupFilter>(new ProbeStartupFilter(map))
         );
 
-    private static IReadOnlyList<Endpoint> Endpoints(GameOverFactory factory) =>
+    private static IReadOnlyList<Endpoint> Endpoints(BrushkaFactory factory) =>
         [.. factory.Services.GetRequiredService<EndpointDataSource>().Endpoints];
 
     private static void MapPlanted(IEndpointRouteBuilder endpoints)

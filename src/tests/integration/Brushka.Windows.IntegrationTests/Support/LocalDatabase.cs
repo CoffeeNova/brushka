@@ -1,15 +1,15 @@
 using System.Data.Common;
 using System.Globalization;
-using GameOver.Windows.Domain.Accounting;
-using GameOver.Windows.Domain.Time;
-using GameOver.Windows.Infrastructure.Bootstrap;
-using GameOver.Windows.Infrastructure.Data;
+using Brushka.Windows.Domain.Accounting;
+using Brushka.Windows.Domain.Time;
+using Brushka.Windows.Infrastructure.Bootstrap;
+using Brushka.Windows.Infrastructure.Data;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-namespace GameOver.Windows.IntegrationTests.Support;
+namespace Brushka.Windows.IntegrationTests.Support;
 
 // Migrates a local database the way the service does at start, then runs single statements against it.
 internal sealed class LocalDatabase : IAsyncDisposable

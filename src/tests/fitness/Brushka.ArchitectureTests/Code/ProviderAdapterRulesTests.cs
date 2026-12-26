@@ -1,4 +1,4 @@
-namespace GameOver.ArchitectureTests.Code;
+namespace Brushka.ArchitectureTests.Code;
 
 public sealed class ProviderAdapterRulesTests
 {
@@ -9,7 +9,7 @@ public sealed class ProviderAdapterRulesTests
         var architecture = ServerArchitecture.Instance;
 
         // Act
-        var violations = CodeRules.ProviderAdapterViolations(architecture, "GameOver");
+        var violations = CodeRules.ProviderAdapterViolations(architecture, "Brushka");
 
         // Assert
         architecture.Types.ShouldContain(type =>

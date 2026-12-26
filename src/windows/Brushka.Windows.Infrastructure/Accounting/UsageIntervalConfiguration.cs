@@ -1,8 +1,8 @@
-using GameOver.Windows.Domain.Accounting;
+using Brushka.Windows.Domain.Accounting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace GameOver.Windows.Infrastructure.Accounting;
+namespace Brushka.Windows.Infrastructure.Accounting;
 
 internal sealed class UsageIntervalConfiguration : IEntityTypeConfiguration<UsageInterval>
 {

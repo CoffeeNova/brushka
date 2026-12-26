@@ -7,7 +7,7 @@ using System.Text.Json.Serialization.Metadata;
 using Polly.CircuitBreaker;
 using Polly.Timeout;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Http;
+namespace Brushka.BuildingBlocks.Infrastructure.Http;
 
 internal sealed class ApiClient : IApiClient
 {

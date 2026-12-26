@@ -1,4 +1,4 @@
-namespace GameOver.Web.Host.Provider;
+namespace Brushka.Web.Host.Provider;
 
 internal enum RenewalFailureKind
 {

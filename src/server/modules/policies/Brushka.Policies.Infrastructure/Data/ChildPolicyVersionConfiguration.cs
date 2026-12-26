@@ -1,9 +1,9 @@
-using GameOver.BuildingBlocks.Infrastructure.Data;
-using GameOver.Policies.Domain.Limits;
+using Brushka.BuildingBlocks.Infrastructure.Data;
+using Brushka.Policies.Domain.Limits;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace GameOver.Policies.Infrastructure.Data;
+namespace Brushka.Policies.Infrastructure.Data;
 
 internal sealed class ChildPolicyVersionConfiguration : IEntityTypeConfiguration<ChildPolicyVersion>
 {

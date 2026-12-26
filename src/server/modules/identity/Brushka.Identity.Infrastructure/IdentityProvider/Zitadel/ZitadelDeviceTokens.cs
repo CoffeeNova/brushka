@@ -1,9 +1,9 @@
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
-using GameOver.Identity.Application.IdentityProvider;
+using Brushka.Identity.Application.IdentityProvider;
 
-namespace GameOver.Identity.Infrastructure.IdentityProvider.Zitadel;
+namespace Brushka.Identity.Infrastructure.IdentityProvider.Zitadel;
 
 // Device access token shape of Zitadel v4.22.0: ADR-0024, implementation note E02-F05-S04.
 internal sealed class ZitadelDeviceTokens : IDeviceTokens

@@ -1,10 +1,10 @@
-using GameOver.Shared.Contracts.Panel;
-using GameOver.Web.Host.Configuration;
-using GameOver.Web.Host.ErrorHandling;
+using Brushka.Shared.Contracts.Panel;
+using Brushka.Web.Host.Configuration;
+using Brushka.Web.Host.ErrorHandling;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Web.Host.Csrf;
+namespace Brushka.Web.Host.Csrf;
 
 internal sealed class CsrfMiddleware
 {

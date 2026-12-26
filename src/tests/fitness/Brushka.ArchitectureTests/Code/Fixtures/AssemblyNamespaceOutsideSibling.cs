@@ -1,3 +1,3 @@
-namespace GameOver.ArchitectureFixtures;
+namespace Brushka.ArchitectureFixtures;
 
 public sealed class SiblingNamespace;

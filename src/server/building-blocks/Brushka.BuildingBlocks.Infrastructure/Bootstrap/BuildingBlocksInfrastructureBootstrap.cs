@@ -1,11 +1,11 @@
-using GameOver.BuildingBlocks.Application.Bootstrap;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Domain;
-using GameOver.BuildingBlocks.Infrastructure.Data;
-using GameOver.BuildingBlocks.Infrastructure.Events;
-using GameOver.BuildingBlocks.Infrastructure.Http;
-using GameOver.BuildingBlocks.Infrastructure.Jobs;
-using GameOver.BuildingBlocks.Infrastructure.Outbox;
+using Brushka.BuildingBlocks.Application.Bootstrap;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Infrastructure.Data;
+using Brushka.BuildingBlocks.Infrastructure.Events;
+using Brushka.BuildingBlocks.Infrastructure.Http;
+using Brushka.BuildingBlocks.Infrastructure.Jobs;
+using Brushka.BuildingBlocks.Infrastructure.Outbox;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,7 +14,7 @@ using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Options;
 using Npgsql;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Bootstrap;
+namespace Brushka.BuildingBlocks.Infrastructure.Bootstrap;
 
 public static class BuildingBlocksInfrastructureBootstrap
 {

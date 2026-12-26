@@ -1,20 +1,20 @@
-using GameOver.BuildingBlocks.Infrastructure.Bootstrap;
-using GameOver.Identity.Application;
-using GameOver.Identity.Application.Devices;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Application.Parents;
-using GameOver.Identity.Application.Parents.IdentifyParent;
-using GameOver.Identity.Domain.Devices;
-using GameOver.Identity.Domain.Parents;
-using GameOver.Identity.Infrastructure.Data;
-using GameOver.Identity.Infrastructure.Devices;
-using GameOver.Identity.Infrastructure.IdentityProvider;
-using GameOver.Identity.Infrastructure.IdentityProvider.Zitadel;
-using GameOver.Identity.Infrastructure.Parents;
+using Brushka.BuildingBlocks.Infrastructure.Bootstrap;
+using Brushka.Identity.Application;
+using Brushka.Identity.Application.Devices;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Application.Parents;
+using Brushka.Identity.Application.Parents.IdentifyParent;
+using Brushka.Identity.Domain.Devices;
+using Brushka.Identity.Domain.Parents;
+using Brushka.Identity.Infrastructure.Data;
+using Brushka.Identity.Infrastructure.Devices;
+using Brushka.Identity.Infrastructure.IdentityProvider;
+using Brushka.Identity.Infrastructure.IdentityProvider.Zitadel;
+using Brushka.Identity.Infrastructure.Parents;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Identity.Infrastructure.Bootstrap;
+namespace Brushka.Identity.Infrastructure.Bootstrap;
 
 public static class IdentityInfrastructureBootstrap
 {

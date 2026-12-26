@@ -1,10 +1,10 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using GameOver.Windows.Application.Security;
-using GameOver.Windows.Infrastructure.Security;
-using GameOver.Windows.IntegrationTests.Support;
+using Brushka.Windows.Application.Security;
+using Brushka.Windows.Infrastructure.Security;
+using Brushka.Windows.IntegrationTests.Support;
 
-namespace GameOver.Windows.IntegrationTests.Security;
+namespace Brushka.Windows.IntegrationTests.Security;
 
 // The policy cannot be turned off for a process. This is the only fixture that enables it, and it does not run
 // in parallel with other fixtures.

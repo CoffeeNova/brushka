@@ -1,8 +1,8 @@
-using GameOver.Realtime.Application.Bootstrap;
+using Brushka.Realtime.Application.Bootstrap;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Realtime.Api.Bootstrap;
+namespace Brushka.Realtime.Api.Bootstrap;
 
 /// <summary>
 /// Registration entry point of the Realtime module, called by the host.

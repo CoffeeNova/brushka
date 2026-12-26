@@ -1,4 +1,4 @@
-namespace GameOver.Shared.Contracts.Devices;
+namespace Brushka.Shared.Contracts.Devices;
 
 /// <param name="PairingId">The ID to use when polling for the pairing status.</param>
 /// <param name="UserCode">The code to display for entry by a parent.</param>

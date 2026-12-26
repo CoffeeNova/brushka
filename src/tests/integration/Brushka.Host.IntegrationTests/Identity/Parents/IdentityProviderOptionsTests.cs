@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Host.IntegrationTests.Identity.Parents;
+namespace Brushka.Host.IntegrationTests.Identity.Parents;
 
 public sealed class IdentityProviderOptionsTests
 {
@@ -38,7 +38,7 @@ public sealed class IdentityProviderOptionsTests
             [Authority] = "http://issuer.test",
             [AllowInsecureHttp] = "true",
         };
-        await using var factory = new GameOverFactory(PostgresFixture.ConnectionString, settings: settings);
+        await using var factory = new BrushkaFactory(PostgresFixture.ConnectionString, settings: settings);
 
         // Act
         using var client = factory.CreateClient();
@@ -59,9 +59,9 @@ public sealed class IdentityProviderOptionsTests
         start.ShouldThrow<OptionsValidationException>().Message.ShouldContain(expected);
     }
 
-    private static GameOverFactory CreateFactory(string key, string? value, string environment = "Testing")
+    private static BrushkaFactory CreateFactory(string key, string? value, string environment = "Testing")
     {
         Dictionary<string, string?> settings = new() { [key] = value };
-        return new GameOverFactory(PostgresFixture.ConnectionString, settings: settings, environmentName: environment);
+        return new BrushkaFactory(PostgresFixture.ConnectionString, settings: settings, environmentName: environment);
     }
 }

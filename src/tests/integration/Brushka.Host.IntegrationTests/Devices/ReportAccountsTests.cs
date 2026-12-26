@@ -2,13 +2,13 @@ using System.Net;
 using System.Text;
 using System.Text.Json.Nodes;
 using Ardalis.Specification;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Devices.Domain.Accounts;
-using GameOver.Host.IntegrationTests.Families;
-using GameOver.Host.IntegrationTests.Identity.Devices;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Devices.Domain.Accounts;
+using Brushka.Host.IntegrationTests.Families;
+using Brushka.Host.IntegrationTests.Identity.Devices;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 public sealed class ReportAccountsTests
 {

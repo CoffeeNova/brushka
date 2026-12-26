@@ -1,7 +1,7 @@
-using GameOver.Shared.Theming.Themes;
-using GameOver.Shared.Theming.Tokens;
+using Brushka.Shared.Theming.Themes;
+using Brushka.Shared.Theming.Tokens;
 
-namespace GameOver.Shared.Theming.UnitTests.Themes;
+namespace Brushka.Shared.Theming.UnitTests.Themes;
 
 internal sealed class ThemeLoaderTests
 {

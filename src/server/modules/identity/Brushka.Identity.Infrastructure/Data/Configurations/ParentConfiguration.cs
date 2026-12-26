@@ -1,9 +1,9 @@
-using GameOver.BuildingBlocks.Infrastructure.Data;
-using GameOver.Identity.Domain.Parents;
+using Brushka.BuildingBlocks.Infrastructure.Data;
+using Brushka.Identity.Domain.Parents;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace GameOver.Identity.Infrastructure.Data.Configurations;
+namespace Brushka.Identity.Infrastructure.Data.Configurations;
 
 internal sealed class ParentConfiguration : IEntityTypeConfiguration<Parent>
 {

@@ -1,11 +1,11 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Application.Events;
-using GameOver.Devices.Domain.Accounts;
-using GameOver.Families.Contracts.Children;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Application.Events;
+using Brushka.Devices.Domain.Accounts;
+using Brushka.Families.Contracts.Children;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Devices.Application.Accounts.UnmapRemovedChild;
+namespace Brushka.Devices.Application.Accounts.UnmapRemovedChild;
 
 internal sealed class UnmapRemovedChildHandler : IIntegrationEventHandler<ChildProfileRemoved>
 {

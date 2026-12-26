@@ -1,23 +1,23 @@
 using Ardalis.Specification;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Devices.Application.Pairing.CompensatePairings;
-using GameOver.Devices.Domain.Pairing;
-using GameOver.Host.IntegrationTests.Migrations;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Devices.Application.Pairing.CompensatePairings;
+using Brushka.Devices.Domain.Pairing;
+using Brushka.Host.IntegrationTests.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 // Each test counts rows of one state only, so both can share one database.
 public sealed class PairingBacklogTests
 {
     private static readonly DateTimeOffset _now = new(2026, 12, 17, 10, 0, 0, TimeSpan.Zero);
-    private GameOverFactory? _factory;
+    private BrushkaFactory? _factory;
 
     [OneTimeSetUp]
     public async Task SetUp()
     {
         var database = await MigratedDatabase.Create();
-        _factory = new GameOverFactory(database.ConnectionString);
+        _factory = new BrushkaFactory(database.ConnectionString);
     }
 
     [OneTimeTearDown]

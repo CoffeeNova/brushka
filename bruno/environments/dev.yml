@@ -14,7 +14,7 @@ variables:
     description: Placeholder until E02-F05-S07 decides where the dev identity provider runs.
   - name: identityProviderProjectId
     value: ""
-    description: ID of the project `GameOver` at the dev identity provider. Not a secret; fill in when dev is provisioned.
+    description: ID of the project `Brushka` at the dev identity provider. Not a secret; fill in when dev is provisioned.
   - name: webPanelClientId
     value: ""
     description: Client ID of the client `web-panel` at the dev identity provider. Not a secret; fill in when dev is provisioned.

@@ -33,7 +33,7 @@ internal static class CommandLine
     public const string Usage = """
         Usage: dotnet run ../deploy/compose/scripts/dev-test.cs -- <command>
 
-          up                         Start the stack, the database gameover_test, and the API of this checkout.
+          up                         Start the stack, the database brushka_test, and the API of this checkout.
                                      Run it again to rebuild and restart the API; the data stays.
           parent [--no-family]       Create a verified parent with an account and a family.
           fake-device [--parent <n>] Pair a simulated PC with the family of a parent.
@@ -42,7 +42,7 @@ internal static class CommandLine
                                      Simulates a paired PC for server tests. It does not run Windows.
           bru <request> [--parent <n>] [--device <n>] [--var <name>=<value>]... [--collection <folder>]
                                      Run one request of the Bruno collection with valid tokens.
-          cleanup                    Run the cleanup job of the API against gameover_test.
+          cleanup                    Run the cleanup job of the API against brushka_test.
           status                     Show the environment, its parents, and its PCs.
           down                       Remove everything these commands created.
 

@@ -1,6 +1,6 @@
 using Mediator;
 
-namespace GameOver.Devices.Application.Pairing.PreviewPairing;
+namespace Brushka.Devices.Application.Pairing.PreviewPairing;
 
 public sealed record PreviewPairingQuery(Guid FamilyId, string UserCode) : IQuery<PreviewPairingResult>
 {

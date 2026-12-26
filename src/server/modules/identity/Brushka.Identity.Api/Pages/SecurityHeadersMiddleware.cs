@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.Net.Http.Headers;
 
-namespace GameOver.Identity.Api.Pages;
+namespace Brushka.Identity.Api.Pages;
 
 // The pages load nothing from other origins and must not be framed, cached, or leak the link in a Referer header.
 // Middleware instead of an endpoint filter so that binding errors (400, 415) and exception-handler responses carry

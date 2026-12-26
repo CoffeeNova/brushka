@@ -1,10 +1,10 @@
 using System.Runtime.CompilerServices;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
 using Mediator;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.BuildingBlocks.Application.Behaviors;
+namespace Brushka.BuildingBlocks.Application.Behaviors;
 
 /// <summary>
 /// Commits the module's unit of work after a command succeeds. A union result whose case is an <see cref="IError"/>

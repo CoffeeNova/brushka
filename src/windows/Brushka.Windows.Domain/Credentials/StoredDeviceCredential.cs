@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Domain.Credentials;
+namespace Brushka.Windows.Domain.Credentials;
 
 public sealed class StoredDeviceCredential : AggregateRoot
 {

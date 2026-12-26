@@ -1,7 +1,7 @@
 using System.Text.Json;
-using GameOver.Shared.Theming.Tokens;
+using Brushka.Shared.Theming.Tokens;
 
-namespace GameOver.Shared.Theming.Themes;
+namespace Brushka.Shared.Theming.Themes;
 
 internal static class TokenValueReader
 {

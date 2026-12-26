@@ -1,9 +1,9 @@
-using GameOver.ArchitectureTests.Fixtures.Billing.Contracts;
-using GameOver.ArchitectureTests.Fixtures.BuildingBlocks.Application;
-using GameOver.ArchitectureTests.Fixtures.Shared.Contracts;
-using GameOver.ArchitectureTests.Fixtures.Shop.Application;
+using Brushka.ArchitectureTests.Fixtures.Billing.Contracts;
+using Brushka.ArchitectureTests.Fixtures.BuildingBlocks.Application;
+using Brushka.ArchitectureTests.Fixtures.Shared.Contracts;
+using Brushka.ArchitectureTests.Fixtures.Shop.Application;
 
-namespace GameOver.ArchitectureTests.Fixtures.Shop.Api.Endpoints;
+namespace Brushka.ArchitectureTests.Fixtures.Shop.Api.Endpoints;
 
 public sealed class CrossModuleContractsEndpoint
 {

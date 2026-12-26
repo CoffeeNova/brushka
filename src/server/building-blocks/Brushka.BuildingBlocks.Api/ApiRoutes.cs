@@ -1,4 +1,4 @@
-namespace GameOver.BuildingBlocks.Api;
+namespace Brushka.BuildingBlocks.Api;
 
 public static class ApiRoutes
 {

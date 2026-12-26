@@ -1,8 +1,8 @@
-using GameOver.Devices.Application.Devices.Models;
-using GameOver.Shared.Contracts.Devices;
+using Brushka.Devices.Application.Devices.Models;
+using Brushka.Shared.Contracts.Devices;
 using Riok.Mapperly.Abstractions;
 
-namespace GameOver.Devices.Api.Devices;
+namespace Brushka.Devices.Api.Devices;
 
 [Mapper]
 internal static partial class DeviceResponseMapper

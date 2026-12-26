@@ -1,9 +1,9 @@
 using System.Text;
 using System.Text.Json;
-using GameOver.Shared.Theming.Themes;
-using GameOver.Shared.Theming.Tokens;
+using Brushka.Shared.Theming.Themes;
+using Brushka.Shared.Theming.Tokens;
 
-namespace GameOver.Shared.Theming.Emitters;
+namespace Brushka.Shared.Theming.Emitters;
 
 // The schema only serves editor completion and highlighting. ThemeLoader is the validator and is stricter (for example
 // safe font names), so a rule missing here is not a bug, but a rule here that ThemeLoader lacks is.
@@ -36,7 +36,7 @@ internal static class SchemaEmitter
     {
         writer.WriteStartObject();
         writer.WriteString("$schema", "https://json-schema.org/draft/2020-12/schema");
-        writer.WriteString("title", "Game Over theme");
+        writer.WriteString("title", "Brushka theme");
         writer.WriteString(
             "description",
             $"Generated from the token catalog in {GeneratedNotice.GeneratorName}. Do not edit. See docs/architecture/theming.md."

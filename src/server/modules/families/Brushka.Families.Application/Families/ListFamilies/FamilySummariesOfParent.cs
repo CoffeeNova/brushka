@@ -1,8 +1,8 @@
 using Ardalis.Specification;
-using GameOver.Families.Application.Families.Models;
-using GameOver.Families.Domain.Families;
+using Brushka.Families.Application.Families.Models;
+using Brushka.Families.Domain.Families;
 
-namespace GameOver.Families.Application.Families.ListFamilies;
+namespace Brushka.Families.Application.Families.ListFamilies;
 
 // The family query filter limits the rows to the caller's families; the parent ID selects the caller's own role. The
 // Where guard drops a family whose membership for this parent was removed after the caller's scope was resolved, so

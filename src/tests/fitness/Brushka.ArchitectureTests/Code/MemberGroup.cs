@@ -1,4 +1,4 @@
-namespace GameOver.ArchitectureTests.Code;
+namespace Brushka.ArchitectureTests.Code;
 
 // Declared in the order that csharp-style.md (Types and members) requires.
 internal enum MemberGroup

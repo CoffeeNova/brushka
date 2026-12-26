@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 
-namespace GameOver.Server.E2ETests.Devices;
+namespace Brushka.Server.E2ETests.Devices;
 
 internal static class UserCodes
 {

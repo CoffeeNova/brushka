@@ -1,6 +1,6 @@
-using GameOver.Windows.Application.Sessions;
+using Brushka.Windows.Application.Sessions;
 
-namespace GameOver.Windows.UnitTests.Sessions;
+namespace Brushka.Windows.UnitTests.Sessions;
 
 internal static class TestSessions
 {

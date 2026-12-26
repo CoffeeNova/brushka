@@ -1,7 +1,7 @@
-using GameOver.Web.Host.Configuration;
+using Brushka.Web.Host.Configuration;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Web.Host.UnitTests.Configuration;
+namespace Brushka.Web.Host.UnitTests.Configuration;
 
 public sealed class OidcOptionsValidatorTests
 {

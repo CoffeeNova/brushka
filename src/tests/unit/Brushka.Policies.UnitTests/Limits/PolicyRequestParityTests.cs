@@ -1,9 +1,9 @@
 using System.Reflection;
-using GameOver.Shared.Contracts.Policies;
-using GameOver.Shared.Policy.Limits;
+using Brushka.Shared.Contracts.Policies;
+using Brushka.Shared.Policy.Limits;
 using RangeAttribute = System.ComponentModel.DataAnnotations.RangeAttribute;
 
-namespace GameOver.Policies.UnitTests.Limits;
+namespace Brushka.Policies.UnitTests.Limits;
 
 public sealed class PolicyRequestParityTests
 {

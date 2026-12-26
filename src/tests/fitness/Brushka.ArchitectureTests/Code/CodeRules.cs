@@ -4,10 +4,10 @@ using ArchUnitNET.Domain.Extensions;
 using ArchUnitNET.Fluent;
 using ArchUnitNET.Fluent.Conditions;
 using ArchUnitNET.Fluent.Syntax.Elements.Types;
-using GameOver.ArchitectureTests.Graph;
+using Brushka.ArchitectureTests.Graph;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 
-namespace GameOver.ArchitectureTests.Code;
+namespace Brushka.ArchitectureTests.Code;
 
 public static partial class CodeRules
 {

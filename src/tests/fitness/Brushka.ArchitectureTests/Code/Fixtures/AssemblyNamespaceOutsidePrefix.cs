@@ -1,3 +1,3 @@
-namespace GameOver.ArchitectureTestsExtras;
+namespace Brushka.ArchitectureTestsExtras;
 
 public sealed class SharedPrefixNamespace;

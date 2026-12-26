@@ -1,13 +1,13 @@
 using System.Net.Http.Headers;
-using GameOver.Shared.Contracts.Panel;
-using GameOver.Web.Host.Configuration;
-using GameOver.Web.Host.Sessions;
+using Brushka.Shared.Contracts.Panel;
+using Brushka.Web.Host.Configuration;
+using Brushka.Web.Host.Sessions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Net.Http.Headers;
 using Yarp.ReverseProxy.Forwarder;
 
-namespace GameOver.Web.Host.Forwarding;
+namespace Brushka.Web.Host.Forwarding;
 
 internal sealed class ApiRequestTransformer : HttpTransformer
 {

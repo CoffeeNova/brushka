@@ -1,7 +1,7 @@
-using GameOver.Windows.Infrastructure.Storage;
-using GameOver.Windows.Service.Hosting;
+using Brushka.Windows.Infrastructure.Storage;
+using Brushka.Windows.Service.Hosting;
 
-namespace GameOver.Windows.IntegrationTests.Hosting;
+namespace Brushka.Windows.IntegrationTests.Hosting;
 
 public class SingleInstanceLockTests
 {
@@ -24,7 +24,7 @@ public class SingleInstanceLockTests
         // Assert
         acquire
             .ShouldThrow<InvalidOperationException>()
-            .Message.ShouldBe("Another GameOver service instance is running.");
+            .Message.ShouldBe("Another Brushka service instance is running.");
     }
 
     [Test]

@@ -1,5 +1,5 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
+using Brushka.BuildingBlocks.Contracts.Errors;
 
-namespace GameOver.Devices.Application.Pairing.StartPairing;
+namespace Brushka.Devices.Application.Pairing.StartPairing;
 
 public sealed record PairingCapacityError : IError;

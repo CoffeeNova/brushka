@@ -1,10 +1,10 @@
-using GameOver.Windows.Application.Time;
-using GameOver.Windows.UnitTests.Support;
+using Brushka.Windows.Application.Time;
+using Brushka.Windows.UnitTests.Support;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Time.Testing;
 
-namespace GameOver.Windows.UnitTests.Time;
+namespace Brushka.Windows.UnitTests.Time;
 
 public class ServiceClockLogTests
 {

@@ -1,6 +1,6 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
+using Brushka.BuildingBlocks.Contracts.Errors;
 
-namespace GameOver.Identity.Contracts.Devices;
+namespace Brushka.Identity.Contracts.Devices;
 
 // PublicKey: the PC's RSA public key as PEM-encoded SubjectPublicKeyInfo ("-----BEGIN PUBLIC KEY-----").
 // NotAfter: a create that starts at or after this time is refused with a conflict, before any provider call.

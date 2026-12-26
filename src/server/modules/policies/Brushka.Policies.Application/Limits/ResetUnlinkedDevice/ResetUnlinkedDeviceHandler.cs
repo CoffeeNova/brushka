@@ -1,11 +1,11 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Application.Events;
-using GameOver.Devices.Contracts.Accounts;
-using GameOver.Policies.Domain.Limits;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Application.Events;
+using Brushka.Devices.Contracts.Accounts;
+using Brushka.Policies.Domain.Limits;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Policies.Application.Limits.ResetUnlinkedDevice;
+namespace Brushka.Policies.Application.Limits.ResetUnlinkedDevice;
 
 internal sealed class ResetUnlinkedDeviceHandler : IIntegrationEventHandler<ChildAccountUnmapped>, IUnlinkedDeviceReset
 {

@@ -1,8 +1,8 @@
 using System.Globalization;
-using GameOver.Windows.Application.Sessions;
+using Brushka.Windows.Application.Sessions;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Windows.UnitTests.Sessions;
+namespace Brushka.Windows.UnitTests.Sessions;
 
 public class SessionOptionsValidatorTests
 {

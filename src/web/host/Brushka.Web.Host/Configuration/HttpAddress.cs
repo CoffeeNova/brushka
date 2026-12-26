@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 
-namespace GameOver.Web.Host.Configuration;
+namespace Brushka.Web.Host.Configuration;
 
 internal static class HttpAddress
 {

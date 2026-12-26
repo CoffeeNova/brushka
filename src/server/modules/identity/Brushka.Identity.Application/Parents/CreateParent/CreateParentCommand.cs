@@ -1,7 +1,7 @@
-using GameOver.Identity.Application.IdentityProvider;
+using Brushka.Identity.Application.IdentityProvider;
 using Mediator;
 
-namespace GameOver.Identity.Application.Parents.CreateParent;
+namespace Brushka.Identity.Application.Parents.CreateParent;
 
 public sealed record CreateParentCommand(ProviderAccount Account, string? VerifiedEmail, string? Login)
     : ICommand<CreateParentResult>

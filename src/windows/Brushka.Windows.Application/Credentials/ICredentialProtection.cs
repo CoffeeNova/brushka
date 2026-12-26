@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Application.Credentials;
+namespace Brushka.Windows.Application.Credentials;
 
 public interface ICredentialProtection
 {

@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
-using GameOver.ArchitectureTests.Graph;
+using Brushka.ArchitectureTests.Graph;
 
-namespace GameOver.ArchitectureTests.Code;
+namespace Brushka.ArchitectureTests.Code;
 
 // ADR-0030, decision 6. The Windows projects target net11.0-windows, which this cross-platform test project cannot
 // load, so the rule reads the source files.

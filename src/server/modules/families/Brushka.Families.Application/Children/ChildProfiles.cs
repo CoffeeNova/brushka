@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Families.Contracts.Children;
-using GameOver.Families.Domain.Children;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Families.Contracts.Children;
+using Brushka.Families.Domain.Children;
 
-namespace GameOver.Families.Application.Children;
+namespace Brushka.Families.Application.Children;
 
 internal sealed class ChildProfiles : IChildProfiles
 {

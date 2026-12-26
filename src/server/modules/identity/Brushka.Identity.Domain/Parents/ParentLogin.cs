@@ -1,4 +1,4 @@
-namespace GameOver.Identity.Domain.Parents;
+namespace Brushka.Identity.Domain.Parents;
 
 public static class ParentLogin
 {

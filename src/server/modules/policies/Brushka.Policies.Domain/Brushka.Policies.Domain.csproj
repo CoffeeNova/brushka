@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\..\..\building-blocks\GameOver.BuildingBlocks.Domain\GameOver.BuildingBlocks.Domain.csproj" />
-    <ProjectReference Include="..\..\..\..\shared\policy\GameOver.Shared.Policy\GameOver.Shared.Policy.csproj" />
+    <ProjectReference Include="..\..\..\building-blocks\Brushka.BuildingBlocks.Domain\Brushka.BuildingBlocks.Domain.csproj" />
+    <ProjectReference Include="..\..\..\..\shared\policy\Brushka.Shared.Policy\Brushka.Shared.Policy.csproj" />
   </ItemGroup>
 </Project>

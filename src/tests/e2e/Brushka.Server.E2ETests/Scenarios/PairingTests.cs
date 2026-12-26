@@ -1,11 +1,11 @@
 using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using GameOver.Server.E2ETests.Api;
-using GameOver.Server.E2ETests.Api.Models;
-using GameOver.Server.E2ETests.Devices;
+using Brushka.Server.E2ETests.Api;
+using Brushka.Server.E2ETests.Api.Models;
+using Brushka.Server.E2ETests.Devices;
 
-namespace GameOver.Server.E2ETests.Scenarios;
+namespace Brushka.Server.E2ETests.Scenarios;
 
 public sealed partial class PairingTests : TwoFamiliesApiTest
 {

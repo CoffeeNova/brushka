@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Application.Server;
+namespace Brushka.Windows.Application.Server;
 
 // BaseUrl is a string, not a Uri: an empty or malformed value must reach the validator and produce its named message.
 public sealed class ServerOptions

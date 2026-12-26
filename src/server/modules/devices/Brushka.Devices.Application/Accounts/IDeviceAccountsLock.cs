@@ -1,4 +1,4 @@
-namespace GameOver.Devices.Application.Accounts;
+namespace Brushka.Devices.Application.Accounts;
 
 public interface IDeviceAccountsLock
 {

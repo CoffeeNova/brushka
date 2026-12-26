@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
-using GameOver.Web.Host.Provider;
+using Brushka.Web.Host.Provider;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Logging;
@@ -15,7 +15,7 @@ using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
 
-namespace GameOver.Web.Host.UnitTests.Provider;
+namespace Brushka.Web.Host.UnitTests.Provider;
 
 internal sealed class ScriptedProvider : IDisposable
 {

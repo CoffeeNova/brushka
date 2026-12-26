@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Application.Events;
-using GameOver.Host.IntegrationTests.Identity.Parents;
+using Brushka.BuildingBlocks.Application.Events;
+using Brushka.Host.IntegrationTests.Identity.Parents;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Host.IntegrationTests;
+namespace Brushka.Host.IntegrationTests;
 
 public sealed class IntegrationEventRegistrationTests
 {

@@ -1,4 +1,4 @@
-namespace GameOver.Identity.Contracts.Devices;
+namespace Brushka.Identity.Contracts.Devices;
 
 // The identity of a paired PC at the identity provider (ADR-0024). Calls write in the Identity module only and commit
 // on their own, so a caller that also writes elsewhere designs the order and compensation (E04-F01-S02).

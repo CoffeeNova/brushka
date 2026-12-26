@@ -1,7 +1,7 @@
-using GameOver.Server.E2ETests.Login;
+using Brushka.Server.E2ETests.Login;
 using Microsoft.Playwright;
 
-namespace GameOver.Server.E2ETests.Checks;
+namespace Brushka.Server.E2ETests.Checks;
 
 public sealed class RedirectCaptureTests
 {

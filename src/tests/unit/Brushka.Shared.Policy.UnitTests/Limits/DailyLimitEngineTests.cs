@@ -1,8 +1,8 @@
-using GameOver.Shared.Policy.Days;
-using GameOver.Shared.Policy.Limits;
-using static GameOver.Shared.Policy.UnitTests.Limits.DailyLimitInputBuilder;
+using Brushka.Shared.Policy.Days;
+using Brushka.Shared.Policy.Limits;
+using static Brushka.Shared.Policy.UnitTests.Limits.DailyLimitInputBuilder;
 
-namespace GameOver.Shared.Policy.UnitTests.Limits;
+namespace Brushka.Shared.Policy.UnitTests.Limits;
 
 internal sealed class DailyLimitEngineTests
 {

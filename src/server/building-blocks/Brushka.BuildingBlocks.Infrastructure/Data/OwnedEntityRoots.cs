@@ -1,9 +1,9 @@
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Data;
+namespace Brushka.BuildingBlocks.Infrastructure.Data;
 
 // An owned entity stored in its own table is saved without its root row, and the tracker only holds what the caller
 // claims about its owners. A change of an owned entity therefore makes the database verify every link of its ownership

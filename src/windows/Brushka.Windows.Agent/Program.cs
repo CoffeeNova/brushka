@@ -1,7 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 
-namespace GameOver.Windows.Agent;
+namespace Brushka.Windows.Agent;
 
 internal static class Program
 {

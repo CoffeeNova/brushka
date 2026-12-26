@@ -1,6 +1,6 @@
-using GameOver.Windows.Service.Hosting;
+using Brushka.Windows.Service.Hosting;
 
-namespace GameOver.Windows.Service.Bootstrap;
+namespace Brushka.Windows.Service.Bootstrap;
 
 internal static class ServiceHostFactory
 {

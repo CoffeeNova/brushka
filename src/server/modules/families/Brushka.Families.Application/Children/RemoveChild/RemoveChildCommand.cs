@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
+using Brushka.BuildingBlocks.Contracts.Errors;
 using Mediator;
 
-namespace GameOver.Families.Application.Children.RemoveChild;
+namespace Brushka.Families.Application.Children.RemoveChild;
 
 public sealed record RemoveChildCommand(Guid FamilyId, Guid ChildId) : ICommand<RemoveChildResult>;
 

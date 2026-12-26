@@ -1,6 +1,6 @@
-using GameOver.Windows.Application.Storage;
+using Brushka.Windows.Application.Storage;
 
-namespace GameOver.Windows.Service.Hosting;
+namespace Brushka.Windows.Service.Hosting;
 
 // A file opened without sharing, held for the life of the process. A global named mutex is not used: any user can
 // create one while the service is stopped and block every later start.
@@ -16,7 +16,7 @@ internal sealed class SingleInstanceLock : IDisposable
     {
         var file = files.OpenExclusively(Path.Combine(dataRoot, FileName));
         if (file is null)
-            throw new InvalidOperationException("Another GameOver service instance is running.");
+            throw new InvalidOperationException("Another Brushka service instance is running.");
 
         return new SingleInstanceLock(file);
     }

@@ -1,4 +1,4 @@
-namespace GameOver.ArchitectureTests.Graph;
+namespace Brushka.ArchitectureTests.Graph;
 
 public static class ReferenceRules
 {

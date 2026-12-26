@@ -1,9 +1,9 @@
-using GameOver.Windows.Application.Sessions;
-using GameOver.Windows.Service.Hosting;
+using Brushka.Windows.Application.Sessions;
+using Brushka.Windows.Service.Hosting;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 
-namespace GameOver.Windows.IntegrationTests.Hosting;
+namespace Brushka.Windows.IntegrationTests.Hosting;
 
 public class SessionMonitorTests
 {

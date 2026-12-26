@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Identity.Domain.Devices;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Identity.Domain.Devices;
 
-namespace GameOver.Identity.UnitTests.Devices;
+namespace Brushka.Identity.UnitTests.Devices;
 
 public sealed class DevicePublicKeyTests
 {

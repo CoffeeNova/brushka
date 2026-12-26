@@ -1,3 +1,3 @@
-namespace GameOver.ArchitectureTests.Fixtures.Billing.Contracts;
+namespace Brushka.ArchitectureTests.Fixtures.Billing.Contracts;
 
 public interface IBillingContract;

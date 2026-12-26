@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.Json.Serialization.Metadata;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Http;
+namespace Brushka.BuildingBlocks.Infrastructure.Http;
 
 public interface IApiClient
 {

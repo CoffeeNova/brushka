@@ -1,6 +1,6 @@
 using Microsoft.Playwright;
 
-namespace GameOver.Server.E2ETests.Login;
+namespace Brushka.Server.E2ETests.Login;
 
 public sealed class SecondResponseWatchTests
 {

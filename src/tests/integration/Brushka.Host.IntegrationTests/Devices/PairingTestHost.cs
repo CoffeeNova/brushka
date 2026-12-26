@@ -1,13 +1,13 @@
 using System.Net;
 using System.Text.Json.Nodes;
-using GameOver.Host.IntegrationTests.Identity;
-using GameOver.Host.IntegrationTests.RateLimiting;
+using Brushka.Host.IntegrationTests.Identity;
+using Brushka.Host.IntegrationTests.RateLimiting;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Npgsql;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 internal sealed class PairingTestHost : TokenTestHost
 {

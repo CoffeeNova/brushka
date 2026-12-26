@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Application.Sessions;
+namespace Brushka.Windows.Application.Sessions;
 
 public interface ISessionTracker
 {

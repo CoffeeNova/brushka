@@ -1,6 +1,6 @@
-using GameOver.Identity.Contracts.Parents;
+using Brushka.Identity.Contracts.Parents;
 
-namespace GameOver.Families.Application;
+namespace Brushka.Families.Application;
 
 // See ADR-0014, Cross-module authorization policies.
 public static class FamilyPolicies

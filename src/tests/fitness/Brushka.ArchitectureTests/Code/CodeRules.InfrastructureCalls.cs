@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
-using GameOver.ArchitectureTests.Graph;
+using Brushka.ArchitectureTests.Graph;
 
-namespace GameOver.ArchitectureTests.Code;
+namespace Brushka.ArchitectureTests.Code;
 
 // ADR-0014, Infrastructure calls. Reads the source files, because the net11.0-windows projects cannot be loaded here.
 public static partial class CodeRules
@@ -10,7 +10,7 @@ public static partial class CodeRules
     private const string InfrastructureProject = ".Infrastructure/";
 
     // The theme generator has no Infrastructure project, so its one adapter is named here.
-    private const string ThemeFilesAdapter = "shared/theming/GameOver.Shared.Theming/Cli/ThemeFiles.cs";
+    private const string ThemeFilesAdapter = "shared/theming/Brushka.Shared.Theming/Cli/ThemeFiles.cs";
 
     public static async Task<IReadOnlyList<Violation>> DirectInfrastructureCallViolations(
         string sourceRoot,

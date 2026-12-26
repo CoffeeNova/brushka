@@ -1,5 +1,5 @@
 using Mediator;
 
-namespace GameOver.Devices.Application.Pairing.GetPairingStatus;
+namespace Brushka.Devices.Application.Pairing.GetPairingStatus;
 
 public sealed record GetPairingStatusQuery(Guid PairingId) : IQuery<GetPairingStatusResult>;

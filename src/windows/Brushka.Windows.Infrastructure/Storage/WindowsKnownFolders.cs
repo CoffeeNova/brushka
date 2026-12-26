@@ -1,6 +1,6 @@
-using GameOver.Windows.Application.Storage;
+using Brushka.Windows.Application.Storage;
 
-namespace GameOver.Windows.Infrastructure.Storage;
+namespace Brushka.Windows.Infrastructure.Storage;
 
 internal sealed class WindowsKnownFolders : IKnownFolders
 {

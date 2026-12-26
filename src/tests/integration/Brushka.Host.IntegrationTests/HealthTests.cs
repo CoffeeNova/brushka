@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace GameOver.Host.IntegrationTests;
+namespace Brushka.Host.IntegrationTests;
 
 public sealed class HealthTests
 {
@@ -8,7 +8,7 @@ public sealed class HealthTests
     public async Task Live_Returns200_WhenProcessIsUp()
     {
         // Arrange
-        await using var factory = new GameOverFactory(PostgresFixture.ConnectionString);
+        await using var factory = new BrushkaFactory(PostgresFixture.ConnectionString);
         using var client = factory.CreateClient();
 
         // Act
@@ -22,7 +22,7 @@ public sealed class HealthTests
     public async Task Ready_Returns200_WhenDatabaseIsReachable()
     {
         // Arrange
-        await using var factory = new GameOverFactory(PostgresFixture.ConnectionString);
+        await using var factory = new BrushkaFactory(PostgresFixture.ConnectionString);
         using var client = factory.CreateClient();
 
         // Act
@@ -36,7 +36,7 @@ public sealed class HealthTests
     public async Task Ready_Returns503_WhenDatabaseIsUnreachable()
     {
         // Arrange
-        await using var factory = new GameOverFactory(
+        await using var factory = new BrushkaFactory(
             "Host=127.0.0.1;Port=1;Timeout=2;Username=x;Password=x;Database=x"
         );
         using var client = factory.CreateClient();

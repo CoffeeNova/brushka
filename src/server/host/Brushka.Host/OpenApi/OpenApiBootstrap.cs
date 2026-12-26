@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace GameOver.Host.OpenApi;
+namespace Brushka.Host.OpenApi;
 
 /// <summary>
 /// The API contract (ADR-0017): one OpenAPI document per API version, written to <c>src/server/host/openapi/</c> at
@@ -10,7 +10,7 @@ internal static class OpenApiBootstrap
 {
     public const string DocumentName = "v1";
     public const string RoutePrefix = "api/v1/";
-    private const string DocumentTitle = "Game Over API";
+    private const string DocumentTitle = "Brushka API";
     private const string GeneratorAssemblyName = "GetDocument.Insider";
     private const string PlaceholderConnectionString = "Host=openapi-generation";
 
@@ -40,7 +40,7 @@ internal static class OpenApiBootstrap
 
     extension(IServiceCollection services)
     {
-        public IServiceCollection AddGameOverOpenApi()
+        public IServiceCollection AddBrushkaOpenApi()
         {
             services.AddOpenApi(DocumentName, options =>
             {

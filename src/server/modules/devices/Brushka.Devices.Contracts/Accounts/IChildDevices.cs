@@ -1,4 +1,4 @@
-namespace GameOver.Devices.Contracts.Accounts;
+namespace Brushka.Devices.Contracts.Accounts;
 
 public interface IChildDevices
 {

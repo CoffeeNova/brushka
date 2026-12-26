@@ -1,11 +1,11 @@
 using System.Net;
 using System.Text;
-using GameOver.Web.Host.IntegrationTests.Provider;
-using GameOver.Web.Host.IntegrationTests.Sessions;
+using Brushka.Web.Host.IntegrationTests.Provider;
+using Brushka.Web.Host.IntegrationTests.Sessions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Time.Testing;
 
-namespace GameOver.Web.Host.IntegrationTests.Forwarding;
+namespace Brushka.Web.Host.IntegrationTests.Forwarding;
 
 public sealed class ApiForwardingTests
 {

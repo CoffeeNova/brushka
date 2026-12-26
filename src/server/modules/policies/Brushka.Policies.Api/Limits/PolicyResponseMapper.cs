@@ -1,8 +1,8 @@
-using GameOver.Policies.Application.Limits.Models;
-using GameOver.Shared.Contracts.Policies;
-using GameOver.Shared.Policy.Limits;
+using Brushka.Policies.Application.Limits.Models;
+using Brushka.Shared.Contracts.Policies;
+using Brushka.Shared.Policy.Limits;
 
-namespace GameOver.Policies.Api.Limits;
+namespace Brushka.Policies.Api.Limits;
 
 // By hand: Mapperly cannot read DailyLimits.For.
 internal static class PolicyResponseMapper

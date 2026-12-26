@@ -1,4 +1,4 @@
-namespace GameOver.Web.Host.ErrorHandling;
+namespace Brushka.Web.Host.ErrorHandling;
 
 internal static class ProblemResponses
 {

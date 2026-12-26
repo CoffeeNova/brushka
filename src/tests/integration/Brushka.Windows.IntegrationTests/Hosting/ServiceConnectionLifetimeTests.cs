@@ -1,8 +1,8 @@
-using GameOver.Windows.Application.Sessions;
-using GameOver.Windows.Service.Hosting;
+using Brushka.Windows.Application.Sessions;
+using Brushka.Windows.Service.Hosting;
 using Microsoft.Extensions.Hosting;
 
-namespace GameOver.Windows.IntegrationTests.Hosting;
+namespace Brushka.Windows.IntegrationTests.Hosting;
 
 public class ServiceConnectionLifetimeTests
 {

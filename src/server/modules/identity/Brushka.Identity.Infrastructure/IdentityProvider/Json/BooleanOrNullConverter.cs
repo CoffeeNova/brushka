@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace GameOver.Identity.Infrastructure.IdentityProvider.Json;
+namespace Brushka.Identity.Infrastructure.IdentityProvider.Json;
 
 // A claim that is not a JSON Boolean counts as missing, the same as the token claim reader treats it.
 internal sealed class BooleanOrNullConverter : JsonConverter<bool?>

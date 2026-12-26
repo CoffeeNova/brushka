@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Web.Host.IntegrationTests.Forwarding;
+namespace Brushka.Web.Host.IntegrationTests.Forwarding;
 
 internal sealed class StubApi : IAsyncDisposable
 {

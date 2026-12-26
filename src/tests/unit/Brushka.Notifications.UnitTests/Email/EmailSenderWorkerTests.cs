@@ -1,11 +1,11 @@
-using GameOver.BuildingBlocks.Contracts.Localization;
-using GameOver.Notifications.Application.Email;
-using GameOver.Notifications.Contracts.Email;
+using Brushka.BuildingBlocks.Contracts.Localization;
+using Brushka.Notifications.Application.Email;
+using Brushka.Notifications.Contracts.Email;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Time.Testing;
 
-namespace GameOver.Notifications.UnitTests.Email;
+namespace Brushka.Notifications.UnitTests.Email;
 
 public sealed class EmailSenderWorkerTests
 {

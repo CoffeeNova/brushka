@@ -1,6 +1,6 @@
-using GameOver.Windows.Application.Sessions;
+using Brushka.Windows.Application.Sessions;
 
-namespace GameOver.Windows.Service.Hosting;
+namespace Brushka.Windows.Service.Hosting;
 
 internal sealed class ServiceConnectionLifetime : IHostLifetime
 {

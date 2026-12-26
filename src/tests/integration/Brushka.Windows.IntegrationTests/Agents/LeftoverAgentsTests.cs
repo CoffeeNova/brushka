@@ -1,10 +1,10 @@
 using System.Runtime.InteropServices;
-using GameOver.Windows.Application.Agents;
-using GameOver.Windows.Infrastructure.Agents;
-using GameOver.Windows.IntegrationTests.Support;
+using Brushka.Windows.Application.Agents;
+using Brushka.Windows.Infrastructure.Agents;
+using Brushka.Windows.IntegrationTests.Support;
 using Microsoft.Extensions.Logging.Testing;
 
-namespace GameOver.Windows.IntegrationTests.Agents;
+namespace Brushka.Windows.IntegrationTests.Agents;
 
 public partial class LeftoverAgentsTests
 {

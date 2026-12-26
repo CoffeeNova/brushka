@@ -1,14 +1,14 @@
-using GameOver.BuildingBlocks.Api;
-using GameOver.Identity.Api.Pages;
-using GameOver.Identity.Api.Parents;
-using GameOver.Identity.Application.Bootstrap;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Infrastructure.Bootstrap;
+using Brushka.BuildingBlocks.Api;
+using Brushka.Identity.Api.Pages;
+using Brushka.Identity.Api.Parents;
+using Brushka.Identity.Application.Bootstrap;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Infrastructure.Bootstrap;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Identity.Api.Bootstrap;
+namespace Brushka.Identity.Api.Bootstrap;
 
 /// <summary>
 /// Registration entry point of the Identity module, called by the host.

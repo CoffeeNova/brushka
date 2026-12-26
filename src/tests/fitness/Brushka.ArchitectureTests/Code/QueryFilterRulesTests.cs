@@ -1,14 +1,14 @@
 using ArchUnitNET.Loader;
 
-namespace GameOver.ArchitectureTests.Code;
+namespace Brushka.ArchitectureTests.Code;
 
 public sealed class QueryFilterRulesTests
 {
     private const string Root = FixtureArchitecture.QueryFilterRoot;
 
-    private const string OptOutRoot = "GameOver.ArchitectureTests.OptOutFixtures";
-    private const string DbContextRoot = "GameOver.ArchitectureTests.DbContextFixtures";
-    private const string RealFamilyScope = "GameOver.BuildingBlocks.Infrastructure.Data.FamilyScope";
+    private const string OptOutRoot = "Brushka.ArchitectureTests.OptOutFixtures";
+    private const string DbContextRoot = "Brushka.ArchitectureTests.DbContextFixtures";
+    private const string RealFamilyScope = "Brushka.BuildingBlocks.Infrastructure.Data.FamilyScope";
 
     private static readonly string[] _brokenFixtures =
     [
@@ -19,7 +19,7 @@ public sealed class QueryFilterRulesTests
         $"{Root}.Specs.LambdaIgnoringQueryService",
         $"{Root}.Specs.NestedIgnoringHolder",
         $"{Root}.Specs.FamilyScope",
-        "GameOver.ArchitectureTests.OutsideRootFixtures.OutsideRootIgnoringService",
+        "Brushka.ArchitectureTests.OutsideRootFixtures.OutsideRootIgnoringService",
         "GlobalNamespaceIgnoringService",
     ];
 
@@ -92,7 +92,7 @@ public sealed class QueryFilterRulesTests
     public void FamilyScopeOptOutViolations_ReturnsNone_WhenRealCodeIsScanned()
     {
         // Act
-        var violations = CodeRules.FamilyScopeOptOutViolations(ServerArchitecture.Instance, "GameOver");
+        var violations = CodeRules.FamilyScopeOptOutViolations(ServerArchitecture.Instance, "Brushka");
 
         // Assert
         violations.ShouldBeEmpty();
@@ -161,7 +161,7 @@ public sealed class QueryFilterRulesTests
     public void DbContextRegistrationViolations_ReturnsNone_WhenRealCodeIsScanned()
     {
         // Act
-        var violations = CodeRules.DbContextRegistrationViolations(ServerArchitecture.Instance, "GameOver");
+        var violations = CodeRules.DbContextRegistrationViolations(ServerArchitecture.Instance, "Brushka");
 
         // Assert
         violations.ShouldBeEmpty();
@@ -192,7 +192,7 @@ public sealed class QueryFilterRulesTests
         var empty = new ArchLoader().Build();
 
         // Act
-        var act = () => CodeRules.DbContextRegistrationViolations(empty, "GameOver");
+        var act = () => CodeRules.DbContextRegistrationViolations(empty, "Brushka");
 
         // Assert
         act.ShouldThrow<InvalidOperationException>();
@@ -205,7 +205,7 @@ public sealed class QueryFilterRulesTests
         var empty = new ArchLoader().Build();
 
         // Act
-        var act = () => CodeRules.FamilyScopeOptOutViolations(empty, "GameOver");
+        var act = () => CodeRules.FamilyScopeOptOutViolations(empty, "Brushka");
 
         // Assert
         act.ShouldThrow<InvalidOperationException>();

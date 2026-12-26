@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Devices.Contracts.Accounts;
-using GameOver.Devices.Domain.Accounts;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Devices.Contracts.Accounts;
+using Brushka.Devices.Domain.Accounts;
 
-namespace GameOver.Devices.Application.Accounts;
+namespace Brushka.Devices.Application.Accounts;
 
 internal sealed class ChildDevices : IChildDevices
 {

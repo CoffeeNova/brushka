@@ -1,8 +1,8 @@
-using GameOver.Identity.Application.IdentityProvider;
+using Brushka.Identity.Application.IdentityProvider;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http;
 
-namespace GameOver.Identity.Api.Authentication;
+namespace Brushka.Identity.Api.Authentication;
 
 internal abstract class ProviderTokenEvents : JwtBearerEvents
 {

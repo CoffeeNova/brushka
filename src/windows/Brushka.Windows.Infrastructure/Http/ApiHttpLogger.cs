@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Http.Logging;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Windows.Infrastructure.Http;
+namespace Brushka.Windows.Infrastructure.Http;
 
 // What may be logged: ADR-0029, decision 4.
 internal sealed class ApiHttpLogger : IHttpClientLogger

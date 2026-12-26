@@ -1,14 +1,14 @@
-using GameOver.Identity.Contracts;
-using GameOver.Identity.Contracts.Parents;
+using Brushka.Identity.Contracts;
+using Brushka.Identity.Contracts.Parents;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.AspNetCore.Authorization.Policy;
 using Microsoft.AspNetCore.Http;
 
-namespace GameOver.Identity.Api.Parents;
+namespace Brushka.Identity.Api.Parents;
 
 // ASP.NET Core resolves one IAuthorizationMiddlewareResultHandler for the whole application. The Identity module owns
-// it while it is the only module with such a policy; a second module needs it moved to GameOver.BuildingBlocks.Api.
+// it while it is the only module with such a policy; a second module needs it moved to Brushka.BuildingBlocks.Api.
 internal sealed class ParentAuthorizationResultHandler : IAuthorizationMiddlewareResultHandler
 {
     private const string ParentAccountRequired = "parent-account-required";

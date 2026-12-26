@@ -3,16 +3,16 @@
     <NeutralLanguage>en-US</NeutralLanguage>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\GameOver.Notifications.Domain\GameOver.Notifications.Domain.csproj" />
-    <ProjectReference Include="..\GameOver.Notifications.Contracts\GameOver.Notifications.Contracts.csproj" />
-    <ProjectReference Include="..\..\..\building-blocks\GameOver.BuildingBlocks.Application\GameOver.BuildingBlocks.Application.csproj" />
-    <ProjectReference Include="..\..\..\..\shared\contracts\GameOver.Shared.Contracts\GameOver.Shared.Contracts.csproj" />
+    <ProjectReference Include="..\Brushka.Notifications.Domain\Brushka.Notifications.Domain.csproj" />
+    <ProjectReference Include="..\Brushka.Notifications.Contracts\Brushka.Notifications.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\building-blocks\Brushka.BuildingBlocks.Application\Brushka.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\shared\contracts\Brushka.Shared.Contracts\Brushka.Shared.Contracts.csproj" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Email\Templates\layout.html" />
     <EmbeddedResource Include="Email\Templates\layout.txt" />
-    <InternalsVisibleTo Include="GameOver.Notifications.UnitTests" />
-    <InternalsVisibleTo Include="GameOver.Notifications.IntegrationTests" />
+    <InternalsVisibleTo Include="Brushka.Notifications.UnitTests" />
+    <InternalsVisibleTo Include="Brushka.Notifications.IntegrationTests" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference

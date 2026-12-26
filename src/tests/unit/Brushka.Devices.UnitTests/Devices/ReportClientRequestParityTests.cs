@@ -1,9 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using System.Reflection;
-using GameOver.Devices.Domain.Devices;
-using GameOver.Shared.Contracts.Devices;
+using Brushka.Devices.Domain.Devices;
+using Brushka.Shared.Contracts.Devices;
 
-namespace GameOver.Devices.UnitTests.Devices;
+namespace Brushka.Devices.UnitTests.Devices;
 
 [TestFixture]
 public sealed class ReportClientRequestParityTests

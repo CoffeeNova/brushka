@@ -10,7 +10,7 @@ Run `dotnet` commands from `src/`, and `docker compose` and `bash build/...` com
 
 | Service | Address | Purpose |
 |---|---|---|
-| PostgreSQL 18 | `localhost:5432`, database `gameover`, user `postgres`, no password (trust authentication) | Application database; also holds Zitadel's database `zitadel` |
+| PostgreSQL 18 | `localhost:5432`, database `brushka`, user `postgres`, no password (trust authentication) | Application database; also holds Zitadel's database `zitadel` |
 | Mailpit | SMTP `localhost:1025`, web UI [http://localhost:8025](http://localhost:8025) | Mail catcher: accepts every email and shows it in the UI; nothing is delivered |
 | `migrate` | none | One-shot: applies the migrations of all modules on every `up`, then exits |
 | `api` (profile `api`) | [http://localhost:5081](http://localhost:5081) | The API image of your working tree, to check the image itself; starts after `migrate` succeeded |
@@ -37,13 +37,13 @@ Database tables and columns are snake_case ([ADR-0020](../architecture/decisions
 The API never migrates on its own. The dev stack applies migrations through the `migrate` service on every `up` (see above). To apply them without the container, for example after adding a migration while the stack runs, run the `migrate` launch profile (Rider and Visual Studio list it too); running it again when nothing is pending changes nothing:
 
 ```
-dotnet run --project server/host/GameOver.Host --launch-profile migrate
+dotnet run --project server/host/Brushka.Host --launch-profile migrate
 ```
 
 Without launch profiles, set the variables shown in [Run the API](#run-the-api), then pass the command:
 
 ```
-dotnet run --project server/host/GameOver.Host --no-launch-profile -- migrate
+dotnet run --project server/host/Brushka.Host --no-launch-profile -- migrate
 ```
 
 The command exits with 0 on success, a non-zero code on any failure, and 2 for an unknown command. Deploys run the same command as a one-shot job before the API starts.
@@ -55,35 +55,35 @@ The `migrate` and `cleanup` commands build the same host as the API and validate
 `cleanup` runs every registered cleanup job and exits ([ADR-0022](../architecture/decisions/0022-scheduled-jobs-as-container-jobs.md)). The Devices job `devices-pairings` deletes unconfirmed pairing requests at least one hour past expiry and confirmed ones at least 24 hours past confirmation. The Devices job `devices-accounts` deletes device accounts 90 days after they were removed from the PC. The job `families-outbox` delivers integration events that are at least 5 minutes old and still stored, because a handler failed or the API stopped before delivery ([ADR-0031](../architecture/decisions/0031-transactional-outbox.md)); every module has such a job, and it does nothing in a module without an outbox table. In Azure it is to run as a container job; locally you run it by hand with the `cleanup` launch profile (Rider and Visual Studio list it too):
 
 ```
-dotnet run --project server/host/GameOver.Host --launch-profile cleanup
+dotnet run --project server/host/Brushka.Host --launch-profile cleanup
 ```
 
 Without launch profiles, set the same variables as for `migrate` and pass `cleanup` instead. A failed job does not stop the others: the command runs them all, logs `Cleanup <job> failed with <exception type>` and the stack trace without the exception message (or `Cleanup <job> failed for <n> rows.` when a job reports failed rows), and exits with 1. It exits with 0 when every job succeeded. `devices-pairings` also fails when the identity provider did not answer for a pairing whose identity must be deactivated; the next run repeats it. A `<schema>-outbox` job fails when an event could not be delivered. Running it again right after deletes nothing more.
 
 ## Run the API
 
-With the dev stack running and the [identity provider bootstrap](#identity-provider) applied, run or debug the `GameOver.Host` launch profile ([launchSettings.json](../../src/server/host/GameOver.Host/Properties/launchSettings.json)), then check `http://localhost:5080/health/ready`. Rider and Visual Studio list the profile; from a terminal:
+With the dev stack running and the [identity provider bootstrap](#identity-provider) applied, run or debug the `Brushka.Host` launch profile ([launchSettings.json](../../src/server/host/Brushka.Host/Properties/launchSettings.json)), then check `http://localhost:5080/health/ready`. Rider and Visual Studio list the profile; from a terminal:
 
 ```
-dotnet run --project server/host/GameOver.Host
+dotnet run --project server/host/Brushka.Host
 ```
 
 The profile sets `ASPNETCORE_ENVIRONMENT=Development`, the URL, the dev connection string, the provider authority, and optional settings; the bootstrap writes the provider audience and parent client ID to User Secrets. Without launch profiles, set the variables yourself, including the provider authority; the examples use the audience and parent client ID written by the bootstrap:
 
 ```bash
 export ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:5080
-export Database__ConnectionString="Host=localhost;Port=5432;Username=postgres;Database=gameover"
+export Database__ConnectionString="Host=localhost;Port=5432;Username=postgres;Database=brushka"
 export IdentityProvider__Authority=http://localhost:8080 IdentityProvider__AllowInsecureHttp=true
-export Notifications__Smtp__Host=localhost Notifications__Smtp__Security=None Notifications__Smtp__SenderAddress=no-reply@gameover.local
-dotnet run --project server/host/GameOver.Host --no-launch-profile
+export Notifications__Smtp__Host=localhost Notifications__Smtp__Security=None Notifications__Smtp__SenderAddress=no-reply@brushka.local
+dotnet run --project server/host/Brushka.Host --no-launch-profile
 ```
 
 ```powershell
 $env:ASPNETCORE_ENVIRONMENT = "Development"; $env:ASPNETCORE_URLS = "http://localhost:5080"
-$env:Database__ConnectionString = "Host=localhost;Port=5432;Username=postgres;Database=gameover"
+$env:Database__ConnectionString = "Host=localhost;Port=5432;Username=postgres;Database=brushka"
 $env:IdentityProvider__Authority = "http://localhost:8080"; $env:IdentityProvider__AllowInsecureHttp = "true"
-$env:Notifications__Smtp__Host = "localhost"; $env:Notifications__Smtp__Security = "None"; $env:Notifications__Smtp__SenderAddress = "no-reply@gameover.local"
-dotnet run --project server/host/GameOver.Host --no-launch-profile
+$env:Notifications__Smtp__Host = "localhost"; $env:Notifications__Smtp__Security = "None"; $env:Notifications__Smtp__SenderAddress = "no-reply@brushka.local"
+dotnet run --project server/host/Brushka.Host --no-launch-profile
 ```
 
 Required settings (no default; the host does not start without a valid value):
@@ -109,7 +109,7 @@ Optional settings:
 | `Notifications__Smtp__Security` | `StartTls` | `None`, `StartTls`, or `SslOnConnect`. The launch profiles and the compose file set `None` for Mailpit, which has no TLS |
 | `Notifications__Smtp__UserName` | none | Optional SMTP user name. Leave it unset for no authentication; an empty value can trigger authentication, so the launch profiles do not set it |
 | `Notifications__Smtp__Password` | empty | SMTP password. A secret: User Secrets locally (`Notifications:Smtp:Password`, see [Local secrets](#local-secrets)), Key Vault in Azure; never in `launchSettings.json` |
-| `Notifications__Smtp__SenderName` | `Game Over` | Display name of the sender |
+| `Notifications__Smtp__SenderName` | `Brushka` | Display name of the sender |
 | `Notifications__Smtp__Timeout` | `00:00:30` | Timeout of each SMTP operation, from `00:00:01` to `00:10:00` |
 
 Emails are queued in memory (capacity 1000; a full queue drops the message and logs a warning) and sent by a background worker with the `Notifications__Smtp__Timeout` SMTP timeout and up to 3 attempts (waits of 1 s and 5 s). Logs carry only the email kind, a message ID, and the SMTP status code.
@@ -118,15 +118,15 @@ Never add `Include Error Detail` or `Log Parameters` to `Database__ConnectionStr
 
 ## Run the panel host
 
-The panel host (`GameOver.Web.Host`) serves the web panel, signs parents in, and forwards `/api` and `/hubs` to the API ([ADR-0016](../architecture/decisions/0016-web-panel-bff.md)). With the dev stack running, the [bootstrap](#identity-provider) applied, and the API running on `http://localhost:5080`:
+The panel host (`Brushka.Web.Host`) serves the web panel, signs parents in, and forwards `/api` and `/hubs` to the API ([ADR-0016](../architecture/decisions/0016-web-panel-bff.md)). With the dev stack running, the [bootstrap](#identity-provider) applied, and the API running on `http://localhost:5080`:
 
 ```
-dotnet run --project web/host/GameOver.Web.Host
+dotnet run --project web/host/Brushka.Web.Host
 ```
 
 Open [http://localhost:5090](http://localhost:5090). To sign in, open [http://localhost:5090/auth/login](http://localhost:5090/auth/login). Always use `localhost`, not `127.0.0.1`: the redirect addresses are registered for it.
 
-The host reads environment variables, and User Secrets (`gameover-web-host`) in `Development`. It checks all values at startup and names the wrong key:
+The host reads environment variables, and User Secrets (`brushka-web-host`) in `Development`. It checks all values at startup and names the wrong key:
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -142,7 +142,7 @@ For work on the panel and its host alone, `web.slnf` builds only them, their tes
 
 ## Test environment
 
-For testing the server by hand without touching your development data: a separate, empty database `gameover_test`, the API of the current checkout, verified parents, and simulated PCs. It needs the [identity provider set up](#set-up) once and Node.js for the Bruno CLI. Agents use it through the skill [manual-test](../../.agents/skills/manual-test/SKILL.md). From `src/`, also in a worktree:
+For testing the server by hand without touching your development data: a separate, empty database `brushka_test`, the API of the current checkout, verified parents, and simulated PCs. It needs the [identity provider set up](#set-up) once and Node.js for the Bruno CLI. Agents use it through the skill [manual-test](../../.agents/skills/manual-test/SKILL.md). From `src/`, also in a worktree:
 
 ```
 dotnet run ../deploy/compose/scripts/dev-test.cs -- <command>
@@ -150,19 +150,19 @@ dotnet run ../deploy/compose/scripts/dev-test.cs -- <command>
 
 | Command | What it does |
 |---|---|
-| `up` | Starts what is missing of the dev stack, creates `gameover_test`, builds the API from the current checkout, applies the migrations, and starts the API on `http://localhost:5080`. Run it again to rebuild and restart the API; the data stays |
+| `up` | Starts what is missing of the dev stack, creates `brushka_test`, builds the API from the current checkout, applies the migrations, and starts the API on `http://localhost:5080`. Run it again to rebuild and restart the API; the data stays |
 | `parent [--no-family]` | Creates a parent with a verified email, an account, and a family, without a browser or an email |
 | `fake-device [--parent <n>]` | Pairs a simulated PC with the family of a parent. To the server a PC is a key and a device record; no Windows runs |
 | `fake-device --start-only` | Only starts a pairing and prints its ID and the code that a PC would show. The parent who confirms it decides the family |
 | `fake-device --finish <n>` | Gets the token of a PC whose pairing was confirmed |
 | `bru <request> [--parent <n>] [--device <n>] [--var <name>=<value>]... [--collection <folder>]` | Runs one request of the [Bruno collection](api-requests.md) with valid tokens, which it renews itself. `baseUrl` and `identityProviderUrl` cannot be changed, so the tokens stay on this machine |
-| `cleanup` | Runs the [cleanup job](#run-the-cleanup-job) against `gameover_test` |
+| `cleanup` | Runs the [cleanup job](#run-the-cleanup-job) against `brushka_test` |
 | `status` | Shows the environment, its parents, and its PCs |
-| `down` | Removes the API process, the database, and the Zitadel users it created, and stops the services that `up` started. It keeps the user of a PC that the database `gameover` knows too, in case a copy of it was loaded into `gameover_test` |
+| `down` | Removes the API process, the database, and the Zitadel users it created, and stops the services that `up` started. It keeps the user of a PC that the database `brushka` knows too, in case a copy of it was loaded into `brushka_test` |
 
 `<n>` counts from 1 in the order of creation; the default is the last one created. Exit codes: 0 success, 1 failure, 2 wrong usage; `bru` and `cleanup` return the code of the program they run.
 
-- One environment per machine: the containers, ports, and database are shared by all worktrees, so `up` from another checkout is refused until `down`. Port 5080 is also the port of the `GameOver.Host` launch profile: stop that API first.
+- One environment per machine: the containers, ports, and database are shared by all worktrees, so `up` from another checkout is refused until `down`. Port 5080 is also the port of the `Brushka.Host` launch profile: stop that API first.
 - The state, the published API, and `api.log` are in `.scratch/dev-test/` of the main checkout. `state.json` holds tokens and private keys of the test users: never print or share it.
 - `down` stops the services that did not run before the first `up`. If you started using the dev stack after that, start it again.
 - If the state folder is lost, `down` still removes the users of the PCs and drops the database, but the parents stay. In the [console](#use), delete the users named `dev-test-...`.
@@ -181,18 +181,18 @@ Parents and devices sign in with Zitadel ([ADR-0024](../architecture/decisions/0
 
 From `src/`, with Docker running:
 
-1. `dotnet run ../deploy/compose/scripts/zitadel-bootstrap.cs -- init` creates `deploy/compose/.env` with a random masterkey (`ZITADEL_MASTERKEY`), console admin password (`ZITADEL_ADMIN_PASSWORD`), and Login V2 cookie secret (`ZITADEL_LOGIN_COOKIE_SECRET`). The file is git-ignored. `init` only adds the settings that are missing and never changes a line that exists, so run it again after an update that needs a new setting. It refuses to generate a masterkey or admin password while the Docker volume `gameover-dev_zitadel-bootstrap` exists, because Zitadel already ran and a new value does not fit its data: see [When .env is lost](#when-env-is-lost).
-2. Start the stack (see [Dev environment](#dev-environment)). On the first start Zitadel creates its database, the organization `GameOver`, the console user `admin`, and two machine users with tokens in Docker volumes: `bootstrap` (instance owner, used only by the next step) and `login-client` (used by Login V2).
+1. `dotnet run ../deploy/compose/scripts/zitadel-bootstrap.cs -- init` creates `deploy/compose/.env` with a random masterkey (`ZITADEL_MASTERKEY`), console admin password (`ZITADEL_ADMIN_PASSWORD`), and Login V2 cookie secret (`ZITADEL_LOGIN_COOKIE_SECRET`). The file is git-ignored. `init` only adds the settings that are missing and never changes a line that exists, so run it again after an update that needs a new setting. It refuses to generate a masterkey or admin password while the Docker volume `brushka-dev_zitadel-bootstrap` exists, because Zitadel already ran and a new value does not fit its data: see [When .env is lost](#when-env-is-lost).
+2. Start the stack (see [Dev environment](#dev-environment)). On the first start Zitadel creates its database, the organization `Brushka`, the console user `admin`, and two machine users with tokens in Docker volumes: `bootstrap` (instance owner, used only by the next step) and `login-client` (used by Login V2).
 3. `dotnet run ../deploy/compose/scripts/zitadel-bootstrap.cs -- apply` configures the instance and writes the generated values into User Secrets (table below). Run it again whenever you like: it changes only what differs and prints `unchanged` for the rest.
 4. `apply` also writes the API's audience, parent client ID, and service account key into `deploy/compose/.env` (`IDENTITY_PROVIDER_AUDIENCE`, `IDENTITY_PROVIDER_PARENT_CLIENT_ID`, `IDENTITY_PROVIDER_SERVICE_ACCOUNT_KEY`) for the compose `api` service. Recreate it afterwards: `docker compose -f ../deploy/compose/docker-compose.dev.yml --profile api up -d --build api`. Without these entries the service starts with placeholders and rejects parent tokens.
 5. `apply` also writes `bruno/.env` (git-ignored) with `IDENTITY_PROVIDER_PROJECT_ID`, `WEB_PANEL_CLIENT_ID`, and `WEB_PANEL_CLIENT_SECRET` for the Bruno `Identity provider` requests. Other lines in that file stay as they are. Bruno reads these values from it, so after a new bootstrap nothing needs copying by hand.
 
 `apply` sets:
 
-- Instance: access tokens 15 minutes, refresh tokens 14 days idle, lockout off, "Ignore unknown usernames" on, password complexity (at least 8 characters with a digit; the product policy cannot be expressed in Zitadel), SMTP to Mailpit (`mailpit:1025`, sender `no-reply@gameover.local`), allowed languages `en`, `ru`, `es`, `pt`, `zh`, `it`, `fr` with `en` as default. Zitadel has no regional tags: `pt` is used for `pt-BR` and `zh` (Simplified Chinese) for `zh-Hans`.
-- Project `GameOver`; its ID is the API audience. A parent or device token carries it in `aud` when the client asks for the scope `urn:zitadel:iam:org:project:id:<project ID>:aud`.
+- Instance: access tokens 15 minutes, refresh tokens 14 days idle, lockout off, "Ignore unknown usernames" on, password complexity (at least 8 characters with a digit; the product policy cannot be expressed in Zitadel), SMTP to Mailpit (`mailpit:1025`, sender `no-reply@brushka.local`), allowed languages `en`, `ru`, `es`, `pt`, `zh`, `it`, `fr` with `en` as default. Zitadel has no regional tags: `pt` is used for `pt-BR` and `zh` (Simplified Chinese) for `zh-Hans`.
+- Project `Brushka`; its ID is the API audience. A parent or device token carries it in `aud` when the client asks for the scope `urn:zitadel:iam:org:project:id:<project ID>:aud`.
 - Confidential client `web-panel` of the panel host: authorization code with PKCE (the client sends `S256`), client secret by HTTP Basic, refresh tokens, JWT access tokens, redirect URIs `http://localhost:5090/signin-oidc` (panel host) and `https://oauth.usebruno.com/callback` (Bruno System Browser sign-in), post-logout redirect URI `http://localhost:5090/signout-callback-oidc`. Dev mode is on because the URIs use `http`.
-- Machine user `gameover-api` for the API's calls to the management API, with the role `ORG_USER_MANAGER` in the organization `GameOver` only (create, change, and delete users, their keys and metadata, and end their sessions) and one JSON key. Keys other than the one in User Secrets are removed.
+- Machine user `brushka-api` for the API's calls to the management API, with the role `ORG_USER_MANAGER` in the organization `Brushka` only (create, change, and delete users, their keys and metadata, and end their sessions) and one JSON key. Keys other than the one in User Secrets are removed.
 
 For parent API calls, request `openid profile email urn:zitadel:iam:org:project:id:<project ID>:aud` from `web-panel`. The API reads the verified flag from the access token or userinfo; without `email` a missing flag is treated as false. Without `profile` the parent's login (the first name) is not copied. Both the API on the host and the compose `api` container accept parent tokens. Inside the container `http://localhost:8080` is the container itself, so it reaches Zitadel through `IdentityProvider__BackchannelAddress` and reads the audience and client ID from `deploy/compose/.env` (step 4 above).
 
@@ -202,19 +202,19 @@ For parent API calls, request `openid profile email urn:zitadel:iam:org:project:
 
 | User Secrets ID | Key | Value |
 |---|---|---|
-| `gameover-host` (API) | `IdentityProvider:Authority` | `http://localhost:8080` |
-| `gameover-host` | `IdentityProvider:Audience` | ID of the project `GameOver` |
-| `gameover-host` | `IdentityProvider:ParentClientId` | Client ID of `web-panel` |
-| `gameover-host` | `IdentityProvider:Management:ServiceAccountKey` | JSON key of the machine user `gameover-api` (secret) |
-| `gameover-web-host` (panel host) | `Oidc:Authority` | `http://localhost:8080` |
-| `gameover-web-host` | `Oidc:Audience` | ID of the project `GameOver`, for the e2e tests; the panel host does not read it |
-| `gameover-web-host` | `Oidc:AudienceScope` | `urn:zitadel:iam:org:project:id:<project ID>:aud`, the scope that puts the API's audience into the access token |
-| `gameover-web-host` | `Oidc:ClientId` | Client ID of `web-panel` |
-| `gameover-web-host` | `Oidc:ClientSecret` | Client secret of `web-panel` (secret) |
+| `brushka-host` (API) | `IdentityProvider:Authority` | `http://localhost:8080` |
+| `brushka-host` | `IdentityProvider:Audience` | ID of the project `Brushka` |
+| `brushka-host` | `IdentityProvider:ParentClientId` | Client ID of `web-panel` |
+| `brushka-host` | `IdentityProvider:Management:ServiceAccountKey` | JSON key of the machine user `brushka-api` (secret) |
+| `brushka-web-host` (panel host) | `Oidc:Authority` | `http://localhost:8080` |
+| `brushka-web-host` | `Oidc:Audience` | ID of the project `Brushka`, for the e2e tests; the panel host does not read it |
+| `brushka-web-host` | `Oidc:AudienceScope` | `urn:zitadel:iam:org:project:id:<project ID>:aud`, the scope that puts the API's audience into the access token |
+| `brushka-web-host` | `Oidc:ClientId` | Client ID of `web-panel` |
+| `brushka-web-host` | `Oidc:ClientSecret` | Client secret of `web-panel` (secret) |
 
 ### Use
 
-- Console: [http://localhost:8080/ui/console](http://localhost:8080/ui/console), user `admin@gameover.localhost`, password `ZITADEL_ADMIN_PASSWORD` from `deploy/compose/.env`.
+- Console: [http://localhost:8080/ui/console](http://localhost:8080/ui/console), user `admin@brushka.localhost`, password `ZITADEL_ADMIN_PASSWORD` from `deploy/compose/.env`.
 - Registration and sign-in run on Login V2. Registration asks for first and last name (required by Login V2 v4.22.0, no setting turns it off), then sends a verification code to Mailpit; sign-in continues only after the code is entered.
 - The proxy allows 1 request per 10 seconds per client IP on every password step (`POST` to a Login V2 page with `password` in its path, and the Session API) and answers `429` beyond it; reset requests and set-password submissions count as password steps. Wait 10 seconds between password attempts. `/ui/login` (Login V1) answers `403`. Scenarios: [identity-provider.md](test-scenarios/e2e/server/identity-provider.md).
 - Healthchecks run every 60 seconds, and every 5 seconds until a container is healthy ([ADR-0024](../architecture/decisions/0024-external-identity-provider.md): each Zitadel check starts the whole binary).
@@ -258,7 +258,7 @@ dotnet run ../deploy/compose/scripts/zitadel-bootstrap.cs -- init
 docker compose -f ../deploy/compose/docker-compose.dev.yml -f ../deploy/compose/docker-compose.e2e.yml up -d --wait --build
 dotnet run ../deploy/compose/scripts/zitadel-bootstrap.cs -- apply
 docker compose -f ../deploy/compose/docker-compose.dev.yml -f ../deploy/compose/docker-compose.e2e.yml --profile api up -d --wait --build
-dotnet test --project tests/e2e/GameOver.Server.E2ETests/GameOver.Server.E2ETests.csproj -e E2E_RUN=true
+dotnet test --project tests/e2e/Brushka.Server.E2ETests/Brushka.Server.E2ETests.csproj -e E2E_RUN=true
 ```
 
 `init` and `apply` keep what exists, so the order is the same for a new and an existing stack. Add `--filter "Name~SRV_DEV"` to run one area. `dotnet test --solution linux.slnf` runs only the helper tests of the project; `server.slnf` leaves the project out.
@@ -271,16 +271,16 @@ A run that was killed during an outage test can leave Zitadel stopped. Start it 
 docker compose -f deploy/compose/docker-compose.dev.yml start zitadel
 ```
 
-Environment variables override the `gameover-web-host` User Secrets written by the bootstrap:
+Environment variables override the `brushka-web-host` User Secrets written by the bootstrap:
 
 | Setting | Default or source |
 |---|---|
 | `E2E__Api__BaseUrl` | `http://localhost:5081` |
 | `E2E__IdentityProvider__Authority` | `http://localhost:8080` |
 | `E2E__Mailpit__BaseUrl` | `http://localhost:8025` |
-| `Oidc:ClientId` | `gameover-web-host` User Secrets |
-| `Oidc:ClientSecret` | `gameover-web-host` User Secrets |
-| `Oidc:Audience` | `gameover-web-host` User Secrets, the project ID |
+| `Oidc:ClientId` | `brushka-web-host` User Secrets |
+| `Oidc:ClientSecret` | `brushka-web-host` User Secrets |
+| `Oidc:Audience` | `brushka-web-host` User Secrets, the project ID |
 
 Use `Oidc__ClientId`, `Oidc__ClientSecret`, and `Oidc__Audience` to override the corresponding secret keys through environment variables.
 
@@ -295,25 +295,25 @@ GitHub sends the failure mail of a scheduled run to [whoever last changed its cr
 Settings that are secret go into .NET User Secrets, never into the repository or `launchSettings.json` ([ADR-0019](../architecture/decisions/0019-local-development-configuration.md)). Use the configuration key with `:` as the separator:
 
 ```
-dotnet user-secrets set <Section>:<Key> <Value> --project server/host/GameOver.Host
-dotnet user-secrets list --project server/host/GameOver.Host
+dotnet user-secrets set <Section>:<Key> <Value> --project server/host/Brushka.Host
+dotnet user-secrets list --project server/host/Brushka.Host
 ```
 
-The values are stored in plain text in `%APPDATA%\Microsoft\UserSecrets\gameover-host\secrets.json` (Windows) or `~/.microsoft/usersecrets/gameover-host/secrets.json` (Linux, macOS); you can also edit that file directly. The host reads it only when `ASPNETCORE_ENVIRONMENT` is `Development`, and an environment variable with the same key (`<Section>__<Key>`) overrides it. Integration tests run in the `Testing` environment and never read it.
+The values are stored in plain text in `%APPDATA%\Microsoft\UserSecrets\brushka-host\secrets.json` (Windows) or `~/.microsoft/usersecrets/brushka-host/secrets.json` (Linux, macOS); you can also edit that file directly. The host reads it only when `ASPNETCORE_ENVIRONMENT` is `Development`, and an environment variable with the same key (`<Section>__<Key>`) overrides it. Integration tests run in the `Testing` environment and never read it.
 
 ## Add a migration
 
-Each module keeps its migrations in `src/server/modules/<module>/GameOver.<Module>.Infrastructure/Data/Migrations`. After changing a module's entities or their configuration, with `Database__ConnectionString` set as in [Run the API](#run-the-api) (no connection is made):
+Each module keeps its migrations in `src/server/modules/<module>/Brushka.<Module>.Infrastructure/Data/Migrations`. After changing a module's entities or their configuration, with `Database__ConnectionString` set as in [Run the API](#run-the-api) (no connection is made):
 
 ```
-dotnet ef migrations add <Name> --project server/modules/<module>/GameOver.<Module>.Infrastructure --startup-project server/host/GameOver.Host --context <Module>DbContext --output-dir Data/Migrations
+dotnet ef migrations add <Name> --project server/modules/<module>/Brushka.<Module>.Infrastructure --startup-project server/host/Brushka.Host --context <Module>DbContext --output-dir Data/Migrations
 ```
 
 Migrations must keep the previous release working (expand/contract): see the migration rules in [backend.md](../../.agents/rules/backend.md).
 
 ## Update the OpenAPI document
 
-Every build of `GameOver.Host` (also through `server.slnf` or `linux.slnf`) regenerates the API contract [src/server/host/openapi/gameover-api-v1.json](../../src/server/host/openapi/gameover-api-v1.json) from the endpoints under `/api/v1` ([ADR-0017](../architecture/decisions/0017-independent-web-panel.md)). No database or environment variables are needed. Commit the file together with the endpoint change: the `API contract` workflow fails when the committed file differs from a fresh build.
+Every build of `Brushka.Host` (also through `server.slnf` or `linux.slnf`) regenerates the API contract [src/server/host/openapi/brushka-api-v1.json](../../src/server/host/openapi/brushka-api-v1.json) from the endpoints under `/api/v1` ([ADR-0017](../architecture/decisions/0017-independent-web-panel.md)). No database or environment variables are needed. Commit the file together with the endpoint change: the `API contract` workflow fails when the committed file differs from a fresh build.
 
 Within `/api/v1` only additive changes pass. To check a change against `main` before pushing, install [oasdiff](https://github.com/oasdiff/oasdiff/releases/tag/v1.41.0) (the version pinned in `.github/workflows/api-contract.yml`) on `PATH` and run from Git Bash or Linux:
 

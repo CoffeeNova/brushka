@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Security.Application.Bootstrap;
+namespace Brushka.Security.Application.Bootstrap;
 
 public static class SecurityApplicationBootstrap
 {

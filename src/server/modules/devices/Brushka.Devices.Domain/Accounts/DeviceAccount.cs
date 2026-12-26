@@ -1,6 +1,6 @@
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain;
 
-namespace GameOver.Devices.Domain.Accounts;
+namespace Brushka.Devices.Domain.Accounts;
 
 // An aggregate of its own, not part of Device: the PC writes the name and admin flag and the parent writes the
 // mapping, and neither overwrites the other.

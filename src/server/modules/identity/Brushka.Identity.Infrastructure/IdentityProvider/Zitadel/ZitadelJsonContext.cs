@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
-using GameOver.Identity.Infrastructure.IdentityProvider.Zitadel.Models;
+using Brushka.Identity.Infrastructure.IdentityProvider.Zitadel.Models;
 
-namespace GameOver.Identity.Infrastructure.IdentityProvider.Zitadel;
+namespace Brushka.Identity.Infrastructure.IdentityProvider.Zitadel;
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(SessionSearchRequest))]

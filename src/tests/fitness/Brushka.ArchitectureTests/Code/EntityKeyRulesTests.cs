@@ -1,11 +1,11 @@
 using ArchUnitNET.Loader;
 
-namespace GameOver.ArchitectureTests.Code;
+namespace Brushka.ArchitectureTests.Code;
 
 public sealed class EntityKeyRulesTests
 {
-    private const string DomainRoot = "GameOver.EntityKeyFixtures.Domain";
-    private const string MappingRoot = "GameOver.EntityKeyFixtures.Mapping";
+    private const string DomainRoot = "Brushka.EntityKeyFixtures.Domain";
+    private const string MappingRoot = "Brushka.EntityKeyFixtures.Mapping";
 
     private static readonly string[] _brokenMappingFixtures =
     [
@@ -25,7 +25,7 @@ public sealed class EntityKeyRulesTests
     public void EntityBaseViolations_ReturnsNone_WhenRealCodeIsScanned()
     {
         // Act
-        var violations = CodeRules.EntityBaseViolations(ServerArchitecture.Instance, "GameOver");
+        var violations = CodeRules.EntityBaseViolations(ServerArchitecture.Instance, "Brushka");
 
         // Assert
         violations.ShouldBeEmpty();
@@ -35,7 +35,7 @@ public sealed class EntityKeyRulesTests
     public void EntityBaseViolations_ReportsOnlyDomainTypesWithIdAndNoEntityBase_WhenFixturesAreScanned()
     {
         // Act
-        var violations = CodeRules.EntityBaseViolations(FixtureArchitecture.Instance, "GameOver");
+        var violations = CodeRules.EntityBaseViolations(FixtureArchitecture.Instance, "Brushka");
 
         // Assert
         violations
@@ -51,7 +51,7 @@ public sealed class EntityKeyRulesTests
         var empty = new ArchLoader().Build();
 
         // Act
-        var act = () => CodeRules.EntityBaseViolations(empty, "GameOver");
+        var act = () => CodeRules.EntityBaseViolations(empty, "Brushka");
 
         // Assert
         act.ShouldThrow<InvalidOperationException>();

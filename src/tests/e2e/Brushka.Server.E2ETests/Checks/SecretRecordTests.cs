@@ -1,10 +1,10 @@
-using GameOver.Server.E2ETests.Api.Models;
-using GameOver.Server.E2ETests.Login;
-using GameOver.Server.E2ETests.Mail;
-using GameOver.Server.E2ETests.Oidc;
-using GameOver.Server.E2ETests.Settings;
+using Brushka.Server.E2ETests.Api.Models;
+using Brushka.Server.E2ETests.Login;
+using Brushka.Server.E2ETests.Mail;
+using Brushka.Server.E2ETests.Oidc;
+using Brushka.Server.E2ETests.Settings;
 
-namespace GameOver.Server.E2ETests.Checks;
+namespace Brushka.Server.E2ETests.Checks;
 
 public sealed class SecretRecordTests
 {

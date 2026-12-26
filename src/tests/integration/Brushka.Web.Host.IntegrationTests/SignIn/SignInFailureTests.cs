@@ -1,9 +1,9 @@
 using System.Net;
-using GameOver.Web.Host.IntegrationTests.Provider;
+using Brushka.Web.Host.IntegrationTests.Provider;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 
-namespace GameOver.Web.Host.IntegrationTests.SignIn;
+namespace Brushka.Web.Host.IntegrationTests.SignIn;
 
 public sealed class SignInFailureTests
 {
@@ -131,5 +131,5 @@ public sealed class SignInFailureTests
     }
 
     private IEnumerable<FakeLogRecord> OwnRecords(LogLevel level) =>
-        _host.Logs().Where(record => record.Level == level && LogCapture.IsFrom(record, "GameOver."));
+        _host.Logs().Where(record => record.Level == level && LogCapture.IsFrom(record, "Brushka."));
 }

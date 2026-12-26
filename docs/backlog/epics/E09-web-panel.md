@@ -24,14 +24,14 @@ Architecture: [ADR-0007](../../architecture/decisions/0007-blazor-wasm-web-panel
 Milestone: M1 | Status: Done | Depends on: E02-F05-S02, E02-F05-S06
 
 Acceptance criteria:
-- A `GameOver.Web.Host` project serves the Blazor WASM panel and offers `/auth/login`, `/auth/logout`, and `/auth/user` (the signed-in parent's first name, never tokens).
+- A `Brushka.Web.Host` project serves the Blazor WASM panel and offers `/auth/login`, `/auth/logout`, and `/auth/user` (the signed-in parent's first name, never tokens).
 - Sign-in uses the `OpenIdConnect` handler against the identity provider (Zitadel in the dev compose, [ADR-0024](../../architecture/decisions/0024-external-identity-provider.md)) as the confidential `web-panel` client with code + PKCE (`S256`); provider-specific values (authority, the scope that puts the API audience into the access token) come only from configuration. Tokens are saved in the encrypted authentication cookie (HttpOnly, Secure, SameSite=Strict, host-only). No server-side session store.
 - `/api/*` and `/hubs/*` (including WebSocket) are forwarded to the API with YARP and carry the access token as a bearer header; requests without a session get 401, never a redirect.
 - The access token is refreshed before expiry and the rotated refresh token is written back into the cookie; concurrent requests do not revoke the session (test with parallel requests).
 - Requests to `/auth/*`, `/api/*`, and `/hubs/*` without the CSRF header are rejected (test). Exceptions: `GET /auth/login` has no check, and `POST /auth/logout` and WebSocket connections are checked by `Origin` ([ADR-0016](../../architecture/decisions/0016-web-panel-bff.md), HTTP contract).
 - Integration tests cover sign-in, forwarding, refresh, sign-out (end session at the provider and cookie deleted), and the CSRF check; the cookie size after sign-in is recorded in the notes.
 
-- Architecture tests classify the host as a web project and fail when the panel or the host references a server project or `GameOver.Shared.Policy` ([ADR-0014](../../architecture/decisions/0014-clean-architecture-modules.md) Enforcement); the panel's existing `GameOver.Shared.Policy` reference is removed.
+- Architecture tests classify the host as a web project and fail when the panel or the host references a server project or `Brushka.Shared.Policy` ([ADR-0014](../../architecture/decisions/0014-clean-architecture-modules.md) Enforcement); the panel's existing `Brushka.Shared.Policy` reference is removed.
 - Solution filter `web.slnf` (panel, host, their tests, and the shared projects they reference) builds on Linux ([ADR-0017](../../architecture/decisions/0017-independent-web-panel.md)).
 
 Notes: YARP is MIT; check the license job.

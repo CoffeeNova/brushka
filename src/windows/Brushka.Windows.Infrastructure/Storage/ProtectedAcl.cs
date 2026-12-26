@@ -1,7 +1,7 @@
 using System.Security.AccessControl;
 using System.Security.Principal;
 
-namespace GameOver.Windows.Infrastructure.Storage;
+namespace Brushka.Windows.Infrastructure.Storage;
 
 internal static class ProtectedAcl
 {

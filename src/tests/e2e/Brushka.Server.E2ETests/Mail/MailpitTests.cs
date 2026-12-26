@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text;
 
-namespace GameOver.Server.E2ETests.Mail;
+namespace Brushka.Server.E2ETests.Mail;
 
 public sealed class MailpitTests
 {

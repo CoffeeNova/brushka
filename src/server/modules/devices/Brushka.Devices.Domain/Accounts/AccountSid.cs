@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace GameOver.Devices.Domain.Accounts;
+namespace Brushka.Devices.Domain.Accounts;
 
 // The SIDs of accounts of real people: S-1-5-21 (local and domain) and S-1-12-1 (Microsoft Entra).
 public static partial class AccountSid

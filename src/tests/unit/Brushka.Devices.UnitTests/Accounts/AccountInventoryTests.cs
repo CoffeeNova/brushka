@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Domain.Accounts;
-using GameOver.Devices.Domain.Devices;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Domain.Accounts;
+using Brushka.Devices.Domain.Devices;
 
-namespace GameOver.Devices.UnitTests.Accounts;
+namespace Brushka.Devices.UnitTests.Accounts;
 
 public sealed class AccountInventoryTests
 {

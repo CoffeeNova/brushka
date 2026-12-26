@@ -1,6 +1,6 @@
 using Mediator;
 
-namespace GameOver.Devices.Application.Diagnostics.Ping;
+namespace Brushka.Devices.Application.Diagnostics.Ping;
 
 public sealed class PingHandler : ICommandHandler<PingCommand, PingResult>
 {

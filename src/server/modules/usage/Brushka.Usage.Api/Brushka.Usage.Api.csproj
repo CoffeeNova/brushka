@@ -3,9 +3,9 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\GameOver.Usage.Application\GameOver.Usage.Application.csproj" />
-    <ProjectReference Include="..\GameOver.Usage.Infrastructure\GameOver.Usage.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\..\building-blocks\GameOver.BuildingBlocks.Api\GameOver.BuildingBlocks.Api.csproj" />
-    <ProjectReference Include="..\..\..\..\shared\contracts\GameOver.Shared.Contracts\GameOver.Shared.Contracts.csproj" />
+    <ProjectReference Include="..\Brushka.Usage.Application\Brushka.Usage.Application.csproj" />
+    <ProjectReference Include="..\Brushka.Usage.Infrastructure\Brushka.Usage.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\building-blocks\Brushka.BuildingBlocks.Api\Brushka.BuildingBlocks.Api.csproj" />
+    <ProjectReference Include="..\..\..\..\shared\contracts\Brushka.Shared.Contracts\Brushka.Shared.Contracts.csproj" />
   </ItemGroup>
 </Project>

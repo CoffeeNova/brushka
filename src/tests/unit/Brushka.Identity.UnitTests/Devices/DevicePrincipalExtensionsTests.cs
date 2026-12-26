@@ -1,7 +1,7 @@
 using System.Security.Claims;
-using GameOver.Identity.Contracts.Devices;
+using Brushka.Identity.Contracts.Devices;
 
-namespace GameOver.Identity.UnitTests.Devices;
+namespace Brushka.Identity.UnitTests.Devices;
 
 public sealed class DevicePrincipalExtensionsTests
 {
@@ -10,7 +10,7 @@ public sealed class DevicePrincipalExtensionsTests
     {
         // Arrange
         var id = Guid.NewGuid();
-        var principal = Principal(DeviceIdentity("gameover_device_id", id.ToString()));
+        var principal = Principal(DeviceIdentity("brushka_device_id", id.ToString()));
 
         // Act
         var result = principal.DeviceId;
@@ -24,7 +24,7 @@ public sealed class DevicePrincipalExtensionsTests
     {
         // Arrange
         var id = Guid.NewGuid();
-        var principal = Principal(DeviceIdentity("gameover_device_family_id", id.ToString()));
+        var principal = Principal(DeviceIdentity("brushka_device_family_id", id.ToString()));
 
         // Act
         var result = principal.DeviceFamilyId;
@@ -37,7 +37,7 @@ public sealed class DevicePrincipalExtensionsTests
     public void DeviceId_ReturnsNull_WhenClaimIsOnlyInTokenIdentity()
     {
         // Arrange
-        var claim = new Claim("gameover_device_id", Guid.NewGuid().ToString());
+        var claim = new Claim("brushka_device_id", Guid.NewGuid().ToString());
         var principal = Principal(new ClaimsIdentity([claim], "Federation"));
 
         // Act
@@ -52,10 +52,10 @@ public sealed class DevicePrincipalExtensionsTests
     {
         // Arrange
         var registryId = Guid.NewGuid();
-        var forged = new Claim("GAMEOVER_DEVICE_ID", Guid.NewGuid().ToString());
+        var forged = new Claim("BRUSHKA_DEVICE_ID", Guid.NewGuid().ToString());
         var principal = Principal(
             new ClaimsIdentity([forged], "Federation"),
-            DeviceIdentity("gameover_device_id", registryId.ToString())
+            DeviceIdentity("brushka_device_id", registryId.ToString())
         );
 
         // Act
@@ -69,7 +69,7 @@ public sealed class DevicePrincipalExtensionsTests
     public void DeviceId_ReturnsNull_WhenClaimIsMalformed()
     {
         // Arrange
-        var principal = Principal(DeviceIdentity("gameover_device_id", "invalid"));
+        var principal = Principal(DeviceIdentity("brushka_device_id", "invalid"));
 
         // Act
         var result = principal.DeviceId;
@@ -79,7 +79,7 @@ public sealed class DevicePrincipalExtensionsTests
     }
 
     private static ClaimsIdentity DeviceIdentity(string type, string value) =>
-        new([new Claim(type, value)], "GameOver.Device");
+        new([new Claim(type, value)], "Brushka.Device");
 
     private static ClaimsPrincipal Principal(params ClaimsIdentity[] identities) => new(identities);
 }

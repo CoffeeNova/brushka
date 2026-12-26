@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace GameOver.Identity.Application.Parents.IdentifyParent;
+namespace Brushka.Identity.Application.Parents.IdentifyParent;
 
 public interface IUserInfoClient
 {

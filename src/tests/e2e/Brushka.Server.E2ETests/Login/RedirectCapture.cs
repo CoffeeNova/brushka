@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Web;
-using GameOver.Server.E2ETests.Settings;
+using Brushka.Server.E2ETests.Settings;
 using Microsoft.Playwright;
 
-namespace GameOver.Server.E2ETests.Login;
+namespace Brushka.Server.E2ETests.Login;
 
 internal sealed class RedirectCapture : IDisposable
 {

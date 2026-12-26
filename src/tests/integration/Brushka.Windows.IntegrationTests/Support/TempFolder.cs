@@ -1,10 +1,10 @@
-namespace GameOver.Windows.IntegrationTests.Support;
+namespace Brushka.Windows.IntegrationTests.Support;
 
 internal sealed class TempFolder : IDisposable
 {
     public TempFolder()
     {
-        Path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "gameover-storage-" + Guid.NewGuid().ToString("N"));
+        Path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "brushka-storage-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Path);
     }
 

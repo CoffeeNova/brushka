@@ -1,8 +1,8 @@
 using System.Buffers;
 using System.Text;
-using GameOver.Devices.Domain.Text;
+using Brushka.Devices.Domain.Text;
 
-namespace GameOver.Devices.Domain.Accounts;
+namespace Brushka.Devices.Domain.Accounts;
 
 // A name is cleaned, never refused: a refused name would stop the report of the whole PC.
 public static class AccountName

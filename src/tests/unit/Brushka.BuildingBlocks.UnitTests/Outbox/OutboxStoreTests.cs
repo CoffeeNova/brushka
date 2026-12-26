@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Infrastructure.Outbox;
+using Brushka.BuildingBlocks.Infrastructure.Outbox;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.BuildingBlocks.UnitTests.Outbox;
+namespace Brushka.BuildingBlocks.UnitTests.Outbox;
 
 public sealed class OutboxStoreTests
 {

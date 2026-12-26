@@ -1,12 +1,12 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Infrastructure.Data;
-using GameOver.BuildingBlocks.IntegrationTests.TestModel;
-using GameOver.BuildingBlocks.IntegrationTests.TestModel.Specifications;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Infrastructure.Data;
+using Brushka.BuildingBlocks.IntegrationTests.TestModel;
+using Brushka.BuildingBlocks.IntegrationTests.TestModel.Specifications;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.BuildingBlocks.IntegrationTests;
+namespace Brushka.BuildingBlocks.IntegrationTests;
 
 public sealed class FamilyScopeTests : DataTestBase
 {

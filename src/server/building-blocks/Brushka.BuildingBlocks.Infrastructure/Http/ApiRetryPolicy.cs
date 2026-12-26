@@ -2,7 +2,7 @@ using Microsoft.Extensions.Http.Resilience;
 using Polly;
 using Polly.Retry;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Http;
+namespace Brushka.BuildingBlocks.Infrastructure.Http;
 
 internal static class ApiRetryPolicy
 {

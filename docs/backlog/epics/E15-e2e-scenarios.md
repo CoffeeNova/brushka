@@ -39,7 +39,7 @@ Acceptance criteria:
 
 Notes:
 - An overlay on the dev compose instead of a second stack: the identity provider, its bootstrap, and the settings exist once. The overlay only lets the API trust `X-Forwarded-For`, so each simulated PC has its own network address and rate limit. A local run writes into the dev database and stops the dev Zitadel for a short time.
-- One project for the identity provider and the API scenarios (`GameOver.IdentityProvider.E2ETests` was renamed to `GameOver.Server.E2ETests`): the proxy limits password steps per address, and only one process can pace them.
+- One project for the identity provider and the API scenarios (`Brushka.IdentityProvider.E2ETests` was renamed to `Brushka.Server.E2ETests`): the proxy limits password steps per address, and only one process can pace them.
 - The pairing expiry is the real 10 minutes. It starts with the run and passes while other scenarios run, so the API needs no test setting.
 - Not automated: `SRV-DID-03` and `SRV-DID-04` need unpairing (E04-F04), and `SRV-PAIR-11` needs a second parent in a family (E03-F03). Those features automate them.
 - Login V2 can fail a registration although it created the user, when the read model of Zitadel needs longer than its retries of about 1.5 seconds. The setup of a scenario then signs in with the created user. The registration scenario itself stays strict, because a real parent would see the same error.

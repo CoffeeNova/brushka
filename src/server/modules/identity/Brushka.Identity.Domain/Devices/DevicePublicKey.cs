@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
-using GameOver.BuildingBlocks.Contracts.Errors;
+using Brushka.BuildingBlocks.Contracts.Errors;
 
-namespace GameOver.Identity.Domain.Devices;
+namespace Brushka.Identity.Domain.Devices;
 
 // The PC's RSA public key, normalized to PEM-encoded SubjectPublicKeyInfo. The upper size bound and the input length
 // cap keep a caller from making the API parse or the provider store arbitrarily large keys.

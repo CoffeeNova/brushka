@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Domain.Pairing;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Domain.Pairing;
 
-namespace GameOver.Devices.UnitTests.Pairing;
+namespace Brushka.Devices.UnitTests.Pairing;
 
 [TestFixture]
 public sealed class PairingRequestTests

@@ -1,10 +1,10 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Identity.Application.Parents.Specifications;
-using GameOver.Identity.Contracts.Parents;
-using GameOver.Identity.Domain.Parents;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Identity.Application.Parents.Specifications;
+using Brushka.Identity.Contracts.Parents;
+using Brushka.Identity.Domain.Parents;
 using Mediator;
 
-namespace GameOver.Identity.Application.Parents.ListParentProfiles;
+namespace Brushka.Identity.Application.Parents.ListParentProfiles;
 
 public sealed class ListParentProfilesHandler
     : IQueryHandler<ListParentProfilesQuery, IReadOnlyList<ParentProfileModel>>

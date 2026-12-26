@@ -1,9 +1,9 @@
 using System.Net;
 using System.Text.Json.Nodes;
-using GameOver.Host.IntegrationTests.RateLimiting;
-using GameOver.Identity.Contracts.Devices;
+using Brushka.Host.IntegrationTests.RateLimiting;
+using Brushka.Identity.Contracts.Devices;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 public sealed class PairingStatusTests
 {

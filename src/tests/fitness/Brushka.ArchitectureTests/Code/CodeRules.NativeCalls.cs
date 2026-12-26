@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
-using GameOver.ArchitectureTests.Graph;
+using Brushka.ArchitectureTests.Graph;
 
-namespace GameOver.ArchitectureTests.Code;
+namespace Brushka.ArchitectureTests.Code;
 
 // ADR-0014, Infrastructure calls: native functions are private members of an adapter. DirectInfrastructureCallViolations
 // keeps them inside Infrastructure projects; this rule keeps them behind a port there.

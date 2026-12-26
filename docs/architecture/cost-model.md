@@ -1,8 +1,8 @@
 # Cost Model
 
-Budget: **at most $20/month for all Game Over resources (dev and prod together)** at <= 10 families. Any new paid resource requires owner approval and an update to this file.
+Budget: **at most $20/month for all Brushka resources (dev and prod together)** at <= 10 families. Any new paid resource requires owner approval and an update to this file.
 
-The Azure subscription is a Visual Studio Professional subscription with $50/month credit and a spending limit: when the credit is used up, all resources stop until the next billing month ([docs](https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/spending-limit)). The owner's personal VM shares the credit, so Game Over must stay within its budget to keep a margin. Hosting design: [ADR-0018](decisions/0018-azure-container-apps-shared-vm-postgresql.md).
+The Azure subscription is a Visual Studio Professional subscription with $50/month credit and a spending limit: when the credit is used up, all resources stop until the next billing month ([docs](https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/spending-limit)). The owner's personal VM shares the credit, so Brushka must stay within its budget to keep a margin. Hosting design: [ADR-0018](decisions/0018-azure-container-apps-shared-vm-postgresql.md).
 
 Prices are pay-as-you-go list prices, region North Europe, retrieved 2026-12-05 from the [Azure Retail Prices API](https://prices.azure.com/api/retail/prices). Monthly values are computed with 730 hours per month.
 
@@ -16,16 +16,16 @@ Prices are pay-as-you-go list prices, region North Europe, retrieved 2026-12-05 
 | Jobs (`migrate`, `backup`, `cleanup`) | `migrate` and `backup`: minutes per month. `cleanup` runs hourly in both environments: 730 runs x 2 x 30 s (assumed, not measured) at 0.25 vCPU / 0.5 GiB with the `api` rates above (assumes jobs bill like apps, not verified): about $0.33. A run can take about 10 minutes plus the deletes, but only during an identity provider outage or with a large pairing backlog, so the estimate stays | ~0.4 (not verified) |
 | HTTP requests | under 2 million free per month | 0 |
 | Key Vault (2) | a few thousand operations at $0.03 per 10,000 | <0.05 |
-| Log Analytics and Application Insights | ingestion free up to 5 GB/month per billing account, then $2.76/GB; daily caps keep Game Over below it. The existing workspace `DefaultWorkspace-...-NEU` in the subscription shares the same allowance; its usage is checked in E01-F05 | 0 |
+| Log Analytics and Application Insights | ingestion free up to 5 GB/month per billing account, then $2.76/GB; daily caps keep Brushka below it. The existing workspace `DefaultWorkspace-...-NEU` in the subscription shares the same allowance; its usage is checked in E01-F05 | 0 |
 | Blob Storage backups | under 1 GB Hot LRS at $0.022/GB | <0.05 |
 | VM outbound traffic to Container Apps | well inside the first 100 GB free | 0 |
 | Budgets, managed certificates, managed identities, DNS name label | free | 0 |
 | Container images on GitHub Container Registry | public packages are free; container storage and bandwidth are currently free ([GitHub Packages billing](https://docs.github.com/en/billing/concepts/product-billing/github-packages), retrieved 2026-12-03) | 0 |
 | Transactional email (free tier of a provider, to be selected) | not verified | 0 |
-| **Game Over Azure total** | | **~18** |
+| **Brushka Azure total** | | **~18** |
 | Domain name (estimate, depends on registrar and TLD) | | ~1 |
 
-Until prod exists, Game Over costs only the dev line (about $2) plus the free items. Prod is created before the first external family joins.
+Until prod exists, Brushka costs only the dev line (about $2) plus the free items. Prod is created before the first external family joins.
 
 Identity provider for parents and devices ([ADR-0024](decisions/0024-external-identity-provider.md)): Zitadel runs only in local development for now and adds no Azure cost. Where it runs for `dev` and `prod` is decided in E02-F05-S07, which updates the table above. Numbers for that decision (spike of 2026-12-09, rates above):
 
@@ -42,10 +42,10 @@ Subscription context:
 | Item | $/month |
 |---|---|
 | Personal VM `Vpn` (B1ms $16.57, Standard SSD E6 $4.80, Basic static IP $2.63, traffic about $2.5) | ~26.5 |
-| Game Over (above) | ~18 |
+| Brushka (above) | ~18 |
 | **Subscription forecast** | **~44.5 of 50** |
 
-Azure Budgets (free): $45 on the subscription, $20 on the Game Over resource groups `gameover-dev` and `gameover-prod` together, both alerting the owner at 80% and 100% of actual and forecast cost.
+Azure Budgets (free): $45 on the subscription, $20 on the Brushka resource groups `brushka-dev` and `brushka-prod` together, both alerting the owner at 80% and 100% of actual and forecast cost.
 
 ## 2. Load assumptions
 

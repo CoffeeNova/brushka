@@ -1,4 +1,4 @@
-namespace GameOver.ArchitectureTests.Graph;
+namespace Brushka.ArchitectureTests.Graph;
 
 public sealed class ProjectClassifierTests
 {
@@ -24,62 +24,62 @@ public sealed class ProjectClassifierTests
 
     private static IEnumerable<TestCaseData> KnownProjects()
     {
-        yield return new TestCaseData("server/host/GameOver.Host", "GameOver.Host", new HostKind());
+        yield return new TestCaseData("server/host/Brushka.Host", "Brushka.Host", new HostKind());
         yield return new TestCaseData(
-            "server/building-blocks/GameOver.BuildingBlocks.Domain",
-            "GameOver.BuildingBlocks.Domain",
+            "server/building-blocks/Brushka.BuildingBlocks.Domain",
+            "Brushka.BuildingBlocks.Domain",
             new BuildingBlockKind("Domain")
         );
         yield return new TestCaseData(
-            "server/modules/devices/GameOver.Devices.Api",
-            "GameOver.Devices.Api",
+            "server/modules/devices/Brushka.Devices.Api",
+            "Brushka.Devices.Api",
             new ModuleLayerKind("Devices", "Api")
         );
         yield return new TestCaseData(
-            "server/modules/audit-log/GameOver.AuditLog.Api",
-            "GameOver.AuditLog.Api",
+            "server/modules/audit-log/Brushka.AuditLog.Api",
+            "Brushka.AuditLog.Api",
             new ModuleLayerKind("AuditLog", "Api")
         );
         yield return new TestCaseData(
-            "shared/policy/GameOver.Shared.Policy",
-            "GameOver.Shared.Policy",
+            "shared/policy/Brushka.Shared.Policy",
+            "Brushka.Shared.Policy",
             new SharedKind("Policy")
         );
-        yield return new TestCaseData("web/panel/GameOver.Web.Panel", "GameOver.Web.Panel", new WebKind("Panel"));
-        yield return new TestCaseData("web/host/GameOver.Web.Host", "GameOver.Web.Host", new WebKind("Host"));
+        yield return new TestCaseData("web/panel/Brushka.Web.Panel", "Brushka.Web.Panel", new WebKind("Panel"));
+        yield return new TestCaseData("web/host/Brushka.Web.Host", "Brushka.Web.Host", new WebKind("Host"));
         yield return new TestCaseData(
-            "windows/GameOver.Windows.Agent",
-            "GameOver.Windows.Agent",
+            "windows/Brushka.Windows.Agent",
+            "Brushka.Windows.Agent",
             new WindowsLayerKind("Agent")
         );
     }
 
     private static IEnumerable<TestCaseData> OffPatternProjects()
     {
-        yield return new TestCaseData("server/modules/devices/GameOver.Devices.Services", "GameOver.Devices.Services");
-        yield return new TestCaseData("server/modules/devices/GameOver.Families.Api", "GameOver.Families.Api");
-        yield return new TestCaseData("tools/GameOver.Tools", "GameOver.Tools");
-        yield return new TestCaseData("windows/GameOver.Windows.Foo", "GameOver.Windows.Foo");
+        yield return new TestCaseData("server/modules/devices/Brushka.Devices.Services", "Brushka.Devices.Services");
+        yield return new TestCaseData("server/modules/devices/Brushka.Families.Api", "Brushka.Families.Api");
+        yield return new TestCaseData("tools/Brushka.Tools", "Brushka.Tools");
+        yield return new TestCaseData("windows/Brushka.Windows.Foo", "Brushka.Windows.Foo");
         yield return new TestCaseData(
-            "server/building-blocks/GameOver.BuildingBlocks.Foo",
-            "GameOver.BuildingBlocks.Foo"
+            "server/building-blocks/Brushka.BuildingBlocks.Foo",
+            "Brushka.BuildingBlocks.Foo"
         );
-        yield return new TestCaseData("server/modules/devices/GameOver.Devices.Api", "GameOver.Devices.Domain");
-        yield return new TestCaseData("server/host/GameOver.Other", "GameOver.Other");
-        yield return new TestCaseData("shared/policy/GameOver.Shared.Other", "GameOver.Shared.Other");
-        yield return new TestCaseData("web/panel/GameOver.Web.Other", "GameOver.Web.Other");
-        yield return new TestCaseData("tools/server/host/GameOver.Host", "GameOver.Host");
-        yield return new TestCaseData("windows/extra/GameOver.Windows.Agent", "GameOver.Windows.Agent");
-        yield return new TestCaseData("server/modules/devices/GameOver.devices.Api", "GameOver.devices.Api");
-        yield return new TestCaseData("server/modules/Devices/GameOver.Devices.Api", "GameOver.Devices.Api");
-        yield return new TestCaseData("server/modules/auditlog/GameOver.AuditLog.Api", "GameOver.AuditLog.Api");
+        yield return new TestCaseData("server/modules/devices/Brushka.Devices.Api", "Brushka.Devices.Domain");
+        yield return new TestCaseData("server/host/Brushka.Other", "Brushka.Other");
+        yield return new TestCaseData("shared/policy/Brushka.Shared.Other", "Brushka.Shared.Other");
+        yield return new TestCaseData("web/panel/Brushka.Web.Other", "Brushka.Web.Other");
+        yield return new TestCaseData("tools/server/host/Brushka.Host", "Brushka.Host");
+        yield return new TestCaseData("windows/extra/Brushka.Windows.Agent", "Brushka.Windows.Agent");
+        yield return new TestCaseData("server/modules/devices/Brushka.devices.Api", "Brushka.devices.Api");
+        yield return new TestCaseData("server/modules/Devices/Brushka.Devices.Api", "Brushka.Devices.Api");
+        yield return new TestCaseData("server/modules/auditlog/Brushka.AuditLog.Api", "Brushka.AuditLog.Api");
         yield return new TestCaseData(
-            "server/BuildingBlocks/GameOver.BuildingBlocks.Domain",
-            "GameOver.BuildingBlocks.Domain"
+            "server/BuildingBlocks/Brushka.BuildingBlocks.Domain",
+            "Brushka.BuildingBlocks.Domain"
         );
-        yield return new TestCaseData("Server/host/GameOver.Host", "GameOver.Host");
-        yield return new TestCaseData("shared/Policy/GameOver.Shared.Policy", "GameOver.Shared.Policy");
-        yield return new TestCaseData("Windows/GameOver.Windows.Agent", "GameOver.Windows.Agent");
-        yield return new TestCaseData("src/server/host/GameOver.Host", "GameOver.Host");
+        yield return new TestCaseData("Server/host/Brushka.Host", "Brushka.Host");
+        yield return new TestCaseData("shared/Policy/Brushka.Shared.Policy", "Brushka.Shared.Policy");
+        yield return new TestCaseData("Windows/Brushka.Windows.Agent", "Brushka.Windows.Agent");
+        yield return new TestCaseData("src/server/host/Brushka.Host", "Brushka.Host");
     }
 }

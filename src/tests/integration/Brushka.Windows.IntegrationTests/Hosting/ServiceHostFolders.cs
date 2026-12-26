@@ -1,17 +1,14 @@
 using System.Net;
 using System.Net.Sockets;
-using GameOver.Windows.Service.Hosting;
+using Brushka.Windows.Service.Hosting;
 using Microsoft.Data.Sqlite;
 
-namespace GameOver.Windows.IntegrationTests.Hosting;
+namespace Brushka.Windows.IntegrationTests.Hosting;
 
 // The data root is created, as the service startup does before the host is built.
 internal sealed class ServiceHostFolders : IDisposable
 {
-    private readonly string _root = Path.Combine(
-        Path.GetTempPath(),
-        "gameover-service-" + Guid.NewGuid().ToString("N")
-    );
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "brushka-service-" + Guid.NewGuid().ToString("N"));
 
     public ServiceHostFolders()
     {
@@ -28,7 +25,7 @@ internal sealed class ServiceHostFolders : IDisposable
 
     // The agent does not exist, so a host test never starts or ends an agent installed on this PC.
     public ServiceHostPaths Paths =>
-        new(DataRoot, ContentRoot, Path.Combine(_root, "agent", "GameOver.Windows.Agent.exe"));
+        new(DataRoot, ContentRoot, Path.Combine(_root, "agent", "Brushka.Windows.Agent.exe"));
 
     public string LogsFolder => Path.Combine(DataRoot, "logs");
 

@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
-namespace GameOver.Shared.Contracts.Policies;
+namespace Brushka.Shared.Contracts.Policies;
 
 // Minutes per weekday, null for unlimited. Every day is required: a missing one must not silently mean unlimited.
 public sealed record WeekdayLimits(

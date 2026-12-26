@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Data;
+namespace Brushka.BuildingBlocks.Infrastructure.Data;
 
 // A tracked, unchanged family-owned root whose FamilyId is part of a key: EF cannot mark a key property as modified, so
 // no command on the root row checks its stored family when only its owned entities are written.

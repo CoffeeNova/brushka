@@ -1,8 +1,8 @@
-using GameOver.Identity.Application.Parents.ListParentProfiles;
-using GameOver.Identity.Contracts.Parents;
+using Brushka.Identity.Application.Parents.ListParentProfiles;
+using Brushka.Identity.Contracts.Parents;
 using Mediator;
 
-namespace GameOver.Identity.Application.Parents;
+namespace Brushka.Identity.Application.Parents;
 
 internal sealed class ParentProfiles : IParentProfiles
 {

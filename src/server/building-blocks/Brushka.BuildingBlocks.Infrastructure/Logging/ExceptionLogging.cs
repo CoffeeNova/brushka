@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Logging;
+namespace Brushka.BuildingBlocks.Infrastructure.Logging;
 
 public static class ExceptionLogging
 {

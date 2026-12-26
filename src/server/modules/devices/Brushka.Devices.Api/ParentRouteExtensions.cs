@@ -1,9 +1,9 @@
-using GameOver.BuildingBlocks.Api;
-using GameOver.Devices.Application;
+using Brushka.BuildingBlocks.Api;
+using Brushka.Devices.Application;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 
-namespace GameOver.Devices.Api;
+namespace Brushka.Devices.Api;
 
 internal static class ParentRouteExtensions
 {

@@ -1,16 +1,16 @@
 using System.Security.Claims;
-using GameOver.Identity.Api.Authentication;
-using GameOver.Identity.Application.Parents.CreateParent;
-using GameOver.Identity.Application.Parents.ListParentProfiles;
-using GameOver.Identity.Contracts.Parents;
-using GameOver.Shared.Contracts.Identity.Parents;
+using Brushka.Identity.Api.Authentication;
+using Brushka.Identity.Application.Parents.CreateParent;
+using Brushka.Identity.Application.Parents.ListParentProfiles;
+using Brushka.Identity.Contracts.Parents;
+using Brushka.Shared.Contracts.Identity.Parents;
 using Mediator;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 
-namespace GameOver.Identity.Api.Parents;
+namespace Brushka.Identity.Api.Parents;
 
 internal static class ParentEndpoints
 {

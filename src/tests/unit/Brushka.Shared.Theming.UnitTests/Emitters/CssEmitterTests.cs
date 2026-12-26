@@ -1,10 +1,10 @@
-using GameOver.Shared.Theming.Emitters;
-using GameOver.Shared.Theming.Themes;
-using GameOver.Shared.Theming.Tokens;
-using GameOver.Shared.Theming.UnitTests.Snapshots;
-using GameOver.Shared.Theming.UnitTests.Themes;
+using Brushka.Shared.Theming.Emitters;
+using Brushka.Shared.Theming.Themes;
+using Brushka.Shared.Theming.Tokens;
+using Brushka.Shared.Theming.UnitTests.Snapshots;
+using Brushka.Shared.Theming.UnitTests.Themes;
 
-namespace GameOver.Shared.Theming.UnitTests.Emitters;
+namespace Brushka.Shared.Theming.UnitTests.Emitters;
 
 internal sealed class CssEmitterTests
 {
@@ -18,7 +18,7 @@ internal sealed class CssEmitterTests
         var css = CssEmitter.Emit(theme);
 
         // Assert
-        Snapshot.Match(css, "tests/unit/GameOver.Shared.Theming.UnitTests/Snapshots/light.css");
+        Snapshot.Match(css, "tests/unit/Brushka.Shared.Theming.UnitTests/Snapshots/light.css");
     }
 
     [Test]

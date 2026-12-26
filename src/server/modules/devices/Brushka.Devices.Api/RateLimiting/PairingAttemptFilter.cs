@@ -1,11 +1,11 @@
-using GameOver.BuildingBlocks.Api.RateLimiting;
-using GameOver.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Api.RateLimiting;
+using Brushka.BuildingBlocks.Application.Callers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Devices.Api.RateLimiting;
+namespace Brushka.Devices.Api.RateLimiting;
 
 internal static class PairingAttemptFilter
 {

@@ -1,19 +1,19 @@
 using Ardalis.Specification;
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Contracts.Accounts;
-using GameOver.Families.Contracts.Children;
-using GameOver.Policies.Application.Limits;
-using GameOver.Policies.Application.Limits.Models;
-using GameOver.Policies.Application.Limits.SavePolicy;
-using GameOver.Policies.Domain.Limits;
-using GameOver.Shared.Policy.Limits;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Contracts.Accounts;
+using Brushka.Families.Contracts.Children;
+using Brushka.Policies.Application.Limits;
+using Brushka.Policies.Application.Limits.Models;
+using Brushka.Policies.Application.Limits.SavePolicy;
+using Brushka.Policies.Domain.Limits;
+using Brushka.Shared.Policy.Limits;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Time.Testing;
-using static GameOver.Policies.UnitTests.Limits.TestLimits;
+using static Brushka.Policies.UnitTests.Limits.TestLimits;
 
-namespace GameOver.Policies.UnitTests.Limits;
+namespace Brushka.Policies.UnitTests.Limits;
 
 public sealed class SavePolicyHandlerTests
 {

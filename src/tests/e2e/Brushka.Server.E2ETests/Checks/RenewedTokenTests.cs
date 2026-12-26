@@ -1,7 +1,7 @@
-using GameOver.Server.E2ETests.Parents;
+using Brushka.Server.E2ETests.Parents;
 using Microsoft.Extensions.Time.Testing;
 
-namespace GameOver.Server.E2ETests.Checks;
+namespace Brushka.Server.E2ETests.Checks;
 
 public sealed class RenewedTokenTests
 {

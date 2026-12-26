@@ -3,6 +3,6 @@
     <TargetFramework>net11.0-windows</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\windows\GameOver.Windows.Agent\GameOver.Windows.Agent.csproj" />
+    <ProjectReference Include="..\..\..\windows\Brushka.Windows.Agent\Brushka.Windows.Agent.csproj" />
   </ItemGroup>
 </Project>

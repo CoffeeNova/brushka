@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Configuration;
 
-namespace GameOver.Server.E2ETests.Provider;
+namespace Brushka.Server.E2ETests.Provider;
 
 // The values the bootstrap writes for the API and the web panel. Reports key names only, never a value.
 internal sealed class UserSecretsSnapshot
@@ -15,8 +15,8 @@ internal sealed class UserSecretsSnapshot
     public static UserSecretsSnapshot Read()
     {
         var configuration = new ConfigurationBuilder()
-            .AddUserSecrets("gameover-host")
-            .AddUserSecrets("gameover-web-host")
+            .AddUserSecrets("brushka-host")
+            .AddUserSecrets("brushka-web-host")
             .Build();
         return new UserSecretsSnapshot(configuration.AsEnumerable().ToDictionary());
     }

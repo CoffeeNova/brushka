@@ -1,7 +1,7 @@
 using System.Net;
-using GameOver.Windows.Infrastructure.Http;
+using Brushka.Windows.Infrastructure.Http;
 
-namespace GameOver.Windows.IntegrationTests.Server;
+namespace Brushka.Windows.IntegrationTests.Server;
 
 internal sealed class StubServerHandler : HttpMessageHandler
 {

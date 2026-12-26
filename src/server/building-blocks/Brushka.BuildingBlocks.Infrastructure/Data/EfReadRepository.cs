@@ -1,9 +1,9 @@
 using Ardalis.Specification;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Domain;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Data;
+namespace Brushka.BuildingBlocks.Infrastructure.Data;
 
 internal sealed class EfReadRepository<T, TContext> : EfRepositoryBase<T>, IReadRepository<T>
     where T : AggregateRoot

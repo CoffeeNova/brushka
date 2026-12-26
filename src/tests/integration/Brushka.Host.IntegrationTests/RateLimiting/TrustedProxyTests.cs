@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Host.IntegrationTests.RateLimiting;
+namespace Brushka.Host.IntegrationTests.RateLimiting;
 
 [TestFixture]
 public sealed class TrustedProxyTests

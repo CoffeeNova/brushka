@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace GameOver.Web.Host.IntegrationTests.SignIn;
+namespace Brushka.Web.Host.IntegrationTests.SignIn;
 
 public sealed class UserEndpointTests
 {

@@ -1,6 +1,6 @@
-using GameOver.Identity.Domain.Parents;
+using Brushka.Identity.Domain.Parents;
 
-namespace GameOver.Identity.UnitTests.Parents;
+namespace Brushka.Identity.UnitTests.Parents;
 
 public sealed class ParentTests
 {

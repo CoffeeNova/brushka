@@ -1,9 +1,9 @@
 using System.Diagnostics;
-using GameOver.Windows.Application.Data;
-using GameOver.Windows.Domain.Credentials;
+using Brushka.Windows.Application.Data;
+using Brushka.Windows.Domain.Credentials;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Windows.Application.Credentials;
+namespace Brushka.Windows.Application.Credentials;
 
 internal sealed class DeviceCredentials : IDeviceCredentials
 {

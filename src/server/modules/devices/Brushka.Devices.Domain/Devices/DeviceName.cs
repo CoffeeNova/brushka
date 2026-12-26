@@ -1,9 +1,9 @@
 using System.Buffers;
 using System.Text;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Domain.Text;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Domain.Text;
 
-namespace GameOver.Devices.Domain.Devices;
+namespace Brushka.Devices.Domain.Devices;
 
 public static class DeviceName
 {

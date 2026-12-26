@@ -1,10 +1,10 @@
 using System.Globalization;
 using System.Security;
 using System.Text;
-using GameOver.Shared.Theming.Themes;
-using GameOver.Shared.Theming.Tokens;
+using Brushka.Shared.Theming.Themes;
+using Brushka.Shared.Theming.Tokens;
 
-namespace GameOver.Shared.Theming.Emitters;
+namespace Brushka.Shared.Theming.Emitters;
 
 internal static class AxamlEmitter
 {

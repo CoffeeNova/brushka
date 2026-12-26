@@ -1,11 +1,11 @@
 using System.Security.Cryptography;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Devices.Application;
-using GameOver.Devices.Domain.Pairing;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Devices.Application;
+using Brushka.Devices.Domain.Pairing;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 internal static class StoredPairings
 {

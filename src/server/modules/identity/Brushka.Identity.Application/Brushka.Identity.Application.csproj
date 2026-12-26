@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\GameOver.Identity.Domain\GameOver.Identity.Domain.csproj" />
-    <ProjectReference Include="..\GameOver.Identity.Contracts\GameOver.Identity.Contracts.csproj" />
-    <ProjectReference Include="..\..\..\building-blocks\GameOver.BuildingBlocks.Application\GameOver.BuildingBlocks.Application.csproj" />
-    <ProjectReference Include="..\..\..\..\shared\contracts\GameOver.Shared.Contracts\GameOver.Shared.Contracts.csproj" />
+    <ProjectReference Include="..\Brushka.Identity.Domain\Brushka.Identity.Domain.csproj" />
+    <ProjectReference Include="..\Brushka.Identity.Contracts\Brushka.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\building-blocks\Brushka.BuildingBlocks.Application\Brushka.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\shared\contracts\Brushka.Shared.Contracts\Brushka.Shared.Contracts.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Riok.Mapperly" ExcludeAssets="runtime" PrivateAssets="all" />
@@ -13,6 +13,6 @@
     />
   </ItemGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="GameOver.Identity.UnitTests" />
+    <InternalsVisibleTo Include="Brushka.Identity.UnitTests" />
   </ItemGroup>
 </Project>

@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Domain;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Data;
+namespace Brushka.BuildingBlocks.Infrastructure.Data;
 
 internal sealed class EfRepository<T, TContext> : EfRepositoryBase<T>, IRepository<T>
     where T : AggregateRoot

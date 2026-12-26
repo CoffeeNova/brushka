@@ -1,4 +1,4 @@
-namespace GameOver.Shared.Contracts.Policies;
+namespace Brushka.Shared.Contracts.Policies;
 
 // Mirrors the range of the policy engine's DailyLimits; shared contracts cannot reference it.
 public static class LimitFields

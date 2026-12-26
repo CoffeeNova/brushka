@@ -1,15 +1,15 @@
 using System.Xml.Linq;
 
-namespace GameOver.ArchitectureTests.Graph;
+namespace Brushka.ArchitectureTests.Graph;
 
 /// <summary>
-/// The production projects under the source root (the folder with <c>GameOver.slnx</c>), read from their
+/// The production projects under the source root (the folder with <c>Brushka.slnx</c>), read from their
 /// <c>.csproj</c> files. Test projects under <c>tests/</c> are not part of the graph. Item conditions are ignored, so
 /// a conditional reference counts as unconditional.
 /// </summary>
 public sealed class ProjectGraph
 {
-    private const string SolutionFile = "GameOver.slnx";
+    private const string SolutionFile = "Brushka.slnx";
     private const string TestsFolder = "tests";
 
     private ProjectGraph(IReadOnlyDictionary<string, ProjectInfo> projects)

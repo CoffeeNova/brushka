@@ -1,9 +1,9 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.IntegrationTests.TestModel;
-using GameOver.BuildingBlocks.IntegrationTests.TestModel.Specifications;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.IntegrationTests.TestModel;
+using Brushka.BuildingBlocks.IntegrationTests.TestModel.Specifications;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.BuildingBlocks.IntegrationTests;
+namespace Brushka.BuildingBlocks.IntegrationTests;
 
 public sealed class RepositoryTests : DataTestBase
 {

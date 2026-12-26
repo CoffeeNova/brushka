@@ -1,9 +1,9 @@
-using GameOver.Families.Application.Children.Models;
-using GameOver.Families.Application.Families.Models;
-using GameOver.Families.Domain.Families;
-using GameOver.Identity.Contracts.Parents;
+using Brushka.Families.Application.Children.Models;
+using Brushka.Families.Application.Families.Models;
+using Brushka.Families.Domain.Families;
+using Brushka.Identity.Contracts.Parents;
 
-namespace GameOver.Families.Application.Families;
+namespace Brushka.Families.Application.Families;
 
 // Joins the family with the profiles of its members, which another module owns; Mapperly cannot express the join.
 internal static class FamilyMapper

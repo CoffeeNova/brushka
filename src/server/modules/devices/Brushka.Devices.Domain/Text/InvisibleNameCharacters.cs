@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace GameOver.Devices.Domain.Text;
+namespace Brushka.Devices.Domain.Text;
 
 internal static class InvisibleNameCharacters
 {

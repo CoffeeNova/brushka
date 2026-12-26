@@ -1,4 +1,4 @@
-namespace GameOver.ArchitectureTests.Fixtures.Shop.Infrastructure.Payments;
+namespace Brushka.ArchitectureTests.Fixtures.Shop.Infrastructure.Payments;
 
 public sealed class ShopHttpLeak
 {

@@ -1,7 +1,7 @@
 using Ardalis.Specification;
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain;
 
-namespace GameOver.BuildingBlocks.Application.Data;
+namespace Brushka.BuildingBlocks.Application.Data;
 
 /// <summary>
 /// Tracked access to aggregates for changes. Repositories never save; <see cref="IUnitOfWork"/> does.

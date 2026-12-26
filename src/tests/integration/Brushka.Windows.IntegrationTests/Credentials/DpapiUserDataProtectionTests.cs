@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
-using GameOver.Windows.Application.Credentials;
-using GameOver.Windows.Infrastructure.Credentials;
+using Brushka.Windows.Application.Credentials;
+using Brushka.Windows.Infrastructure.Credentials;
 
-namespace GameOver.Windows.IntegrationTests.Credentials;
+namespace Brushka.Windows.IntegrationTests.Credentials;
 
 public class DpapiUserDataProtectionTests
 {

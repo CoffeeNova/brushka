@@ -1,6 +1,6 @@
 using System.Security.Claims;
 
-namespace GameOver.Identity.Contracts;
+namespace Brushka.Identity.Contracts;
 
 public static class CallerIdentityExtensions
 {

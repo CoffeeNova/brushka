@@ -4,7 +4,7 @@ using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-namespace GameOver.Host.IntegrationTests;
+namespace Brushka.Host.IntegrationTests;
 
 public sealed class UserSecretsTests
 {
@@ -12,7 +12,7 @@ public sealed class UserSecretsTests
     public async Task Configuration_IncludesUserSecrets_WhenEnvironmentIsDevelopment()
     {
         // Arrange
-        await using var factory = new GameOverFactory(PostgresFixture.ConnectionString, environmentName: "Development");
+        await using var factory = new BrushkaFactory(PostgresFixture.ConnectionString, environmentName: "Development");
 
         // Act
         var providers = Providers(factory);
@@ -25,7 +25,7 @@ public sealed class UserSecretsTests
     public async Task Configuration_ExcludesUserSecrets_WhenEnvironmentIsProduction()
     {
         // Arrange
-        await using var factory = new GameOverFactory(PostgresFixture.ConnectionString, environmentName: "Production");
+        await using var factory = new BrushkaFactory(PostgresFixture.ConnectionString, environmentName: "Production");
 
         // Act
         var providers = Providers(factory);
@@ -38,7 +38,7 @@ public sealed class UserSecretsTests
     public async Task Configuration_OrdersUserSecretsBeforeEnvironmentVariables()
     {
         // Arrange
-        await using var factory = new GameOverFactory(PostgresFixture.ConnectionString, environmentName: "Development");
+        await using var factory = new BrushkaFactory(PostgresFixture.ConnectionString, environmentName: "Development");
 
         // Act
         var providers = Providers(factory);
@@ -56,7 +56,7 @@ public sealed class UserSecretsTests
     public async Task Host_RunsOutsideDevelopment_ByDefault()
     {
         // Arrange
-        await using var factory = new GameOverFactory(PostgresFixture.ConnectionString);
+        await using var factory = new BrushkaFactory(PostgresFixture.ConnectionString);
 
         // Act
         var environment = factory.Services.GetRequiredService<IHostEnvironment>();
@@ -65,7 +65,7 @@ public sealed class UserSecretsTests
         environment.IsDevelopment().ShouldBeFalse();
     }
 
-    private static List<IConfigurationProvider> Providers(GameOverFactory factory) =>
+    private static List<IConfigurationProvider> Providers(BrushkaFactory factory) =>
         [.. ((IConfigurationRoot)factory.Services.GetRequiredService<IConfiguration>()).Providers];
 
     private static bool IsUserSecrets(IConfigurationProvider provider) =>

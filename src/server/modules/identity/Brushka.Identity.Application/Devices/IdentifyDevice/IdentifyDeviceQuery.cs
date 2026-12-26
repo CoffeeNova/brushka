@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Identity.Application.IdentityProvider;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Identity.Application.IdentityProvider;
 using Mediator;
 
-namespace GameOver.Identity.Application.Devices.IdentifyDevice;
+namespace Brushka.Identity.Application.Devices.IdentifyDevice;
 
 public sealed record IdentifyDeviceQuery(ProviderAccount Account, Guid FamilyId) : IQuery<IdentifyDeviceResult>
 {

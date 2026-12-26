@@ -1,10 +1,10 @@
 using System.Net;
-using GameOver.Web.Host.IntegrationTests.Sessions;
+using Brushka.Web.Host.IntegrationTests.Sessions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Net.Http.Headers;
 
-namespace GameOver.Web.Host.IntegrationTests.SignIn;
+namespace Brushka.Web.Host.IntegrationTests.SignIn;
 
 public sealed class SignInTests
 {

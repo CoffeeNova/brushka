@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
-namespace GameOver.Shared.Contracts.Devices;
+namespace Brushka.Shared.Contracts.Devices;
 
 public sealed record ReportAccountsRequest(
     [property: Required, MinLength(1), MaxLength(AccountFields.MaxReported)] IReadOnlyList<ReportedAccount> Accounts

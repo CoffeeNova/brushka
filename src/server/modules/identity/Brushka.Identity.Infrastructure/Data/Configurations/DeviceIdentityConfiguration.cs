@@ -1,9 +1,9 @@
-using GameOver.BuildingBlocks.Infrastructure.Data;
-using GameOver.Identity.Domain.Devices;
+using Brushka.BuildingBlocks.Infrastructure.Data;
+using Brushka.Identity.Domain.Devices;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace GameOver.Identity.Infrastructure.Data.Configurations;
+namespace Brushka.Identity.Infrastructure.Data.Configurations;
 
 internal sealed class DeviceIdentityConfiguration : IEntityTypeConfiguration<DeviceIdentity>
 {

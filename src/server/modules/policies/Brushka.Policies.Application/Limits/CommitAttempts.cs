@@ -1,6 +1,6 @@
-using GameOver.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Application.Data;
 
-namespace GameOver.Policies.Application.Limits;
+namespace Brushka.Policies.Application.Limits;
 
 // The attempt reads again each time. After the last conflict it throws, so that an event is delivered again.
 internal static class CommitAttempts

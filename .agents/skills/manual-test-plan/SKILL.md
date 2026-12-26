@@ -20,7 +20,7 @@ Commands here are for PowerShell 5.1, which breaks double quotes inside a `--jq`
 gh pr view <n> --json title,state,baseRefName,headRefName,headRefOid,reviews
 gh pr diff <n> --name-only
 gh api 'repos/{owner}/{repo}/pulls/<n>/comments' --paginate --jq '.[] | .path, .line, .body'
-dotnet user-secrets list --id gameover-host | % { ($_ -split ' = ')[0] }
+dotnet user-secrets list --id brushka-host | % { ($_ -split ' = ')[0] }
 ```
 
 `gh pr view --json files` stops at 100 files: do not use it for the file list. Merged PR: test the PR's head all the same, and the verdict says "keep", "fix forward", or "revert".

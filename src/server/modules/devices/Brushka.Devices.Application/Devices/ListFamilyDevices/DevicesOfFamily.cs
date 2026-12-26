@@ -1,7 +1,7 @@
 using Ardalis.Specification;
-using GameOver.Devices.Domain.Devices;
+using Brushka.Devices.Domain.Devices;
 
-namespace GameOver.Devices.Application.Devices.ListFamilyDevices;
+namespace Brushka.Devices.Application.Devices.ListFamilyDevices;
 
 // One family, not every family of the caller.
 internal sealed class DevicesOfFamily : Specification<Device>

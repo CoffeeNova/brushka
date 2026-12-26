@@ -1,11 +1,11 @@
 using System.Globalization;
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Data;
+namespace Brushka.BuildingBlocks.Infrastructure.Data;
 
 // Verifies the stored family of a tracked root whose FamilyId is a key (see KeyFamilyRoot). The query locks the stored row
 // (FOR SHARE) and runs inside the transaction of the save, so a concurrent change or reassignment of the row waits for

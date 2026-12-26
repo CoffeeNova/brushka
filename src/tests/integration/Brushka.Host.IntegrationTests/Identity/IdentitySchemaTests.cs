@@ -1,11 +1,11 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Host.IntegrationTests.Migrations;
-using GameOver.Identity.Application;
-using GameOver.Identity.Domain.Parents;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Host.IntegrationTests.Migrations;
+using Brushka.Identity.Application;
+using Brushka.Identity.Domain.Parents;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace GameOver.Host.IntegrationTests.Identity;
+namespace Brushka.Host.IntegrationTests.Identity;
 
 public sealed class IdentitySchemaTests
 {
@@ -28,7 +28,7 @@ public sealed class IdentitySchemaTests
     {
         // Arrange
         var connectionString = await DatabaseInspector.CreateDatabase(CancellationToken);
-        await using var factory = new GameOverFactory(connectionString);
+        await using var factory = new BrushkaFactory(connectionString);
 
         // Act
         await MigratedDatabase.Migrate(factory);
@@ -45,7 +45,7 @@ public sealed class IdentitySchemaTests
     {
         // Arrange
         var database = await MigratedDatabase.Create();
-        await using var factory = new GameOverFactory(database.ConnectionString);
+        await using var factory = new BrushkaFactory(database.ConnectionString);
         await using var scope = factory.Services.CreateAsyncScope();
         var parent = Parent.Create("https://issuer.test", "subject-1", "parent@example.com", null, _createdAt);
 

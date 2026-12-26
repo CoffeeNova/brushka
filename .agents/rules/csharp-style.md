@@ -12,8 +12,8 @@ The owner's house style. Applies together with `csharp.md` (language features); 
 ## Expected errors are values ([ADR-0013](../../docs/architecture/decisions/0013-expected-errors-as-unions.md))
 
 - Model an expected failure (not found, invalid input, conflict, forbidden, expired) as a return value. Never throw and catch exceptions for it. Do not use `OneOf` or other result libraries: use `union`.
-- Shared error records live in `GameOver.BuildingBlocks.Contracts`, namespace `GameOver.BuildingBlocks.Contracts.Errors` (`src/server/building-blocks`), so module `Contracts` interfaces can return them: `NotFoundError`, `ValidationError(IReadOnlyList<string> Errors)`, `ConflictError`, `ForbiddenError`. Add operation-specific errors as `sealed record` next to the operation. Every error type implements the `IError` marker interface and ends with `Error`, which also avoids clashes with `Microsoft.AspNetCore.Http.HttpResults.NotFound` and `Conflict`.
-- Exception: error records of the panel host (`GameOver.Web.Host`) do not implement `IError`, because the host references no server project (ADR-0013, ADR-0016). They still end with `Error` and are listed in a union.
+- Shared error records live in `Brushka.BuildingBlocks.Contracts`, namespace `Brushka.BuildingBlocks.Contracts.Errors` (`src/server/building-blocks`), so module `Contracts` interfaces can return them: `NotFoundError`, `ValidationError(IReadOnlyList<string> Errors)`, `ConflictError`, `ForbiddenError`. Add operation-specific errors as `sealed record` next to the operation. Every error type implements the `IError` marker interface and ends with `Error`, which also avoids clashes with `Microsoft.AspNetCore.Http.HttpResults.NotFound` and `Conflict`.
+- Exception: error records of the panel host (`Brushka.Web.Host`) do not implement `IError`, because the host references no server project (ADR-0013, ADR-0016). They still end with `Error` and are listed in a union.
 - One `union` per operation, listing exactly the success type and the errors it can return. The union has the same accessibility as the interface that returns it:
   ```csharp
   public union PairDeviceResult(DeviceModel, NotFoundError, CodeExpiredError, FamilyFullError);
@@ -147,7 +147,7 @@ The owner's house style. Applies together with `csharp.md` (language features); 
 
 ## Inspections
 
-- ReSharper inspections run through `src/tests/fitness/GameOver.QualityTests` ([ADR-0015](../../docs/architecture/decisions/0015-code-inspection.md)); warning and above fail it. Write code that does not trigger them instead of suppressing: namespace matches the folder, no `record class` (use `record`), no braces around a single-line body (`csharp_prefer_braces = when_multiline`), no `else if` chain that needs braces on one branch only (split into separate `if` statements), no unused accessors, ordinal comparers for string ordering.
+- ReSharper inspections run through `src/tests/fitness/Brushka.QualityTests` ([ADR-0015](../../docs/architecture/decisions/0015-code-inspection.md)); warning and above fail it. Write code that does not trigger them instead of suppressing: namespace matches the folder, no `record class` (use `record`), no braces around a single-line body (`csharp_prefer_braces = when_multiline`), no `else if` chain that needs braces on one branch only (split into separate `if` statements), no unused accessors, ordinal comparers for string ordering.
 - A justified exception is a single `// ReSharper disable once <Rule> : <reason>` comment. Do not add `resharper_*` or `dotnet_diagnostic` entries to `.editorconfig` to silence a finding without owner approval.
 
 ## Formatting

@@ -1,8 +1,8 @@
 using System.Text.RegularExpressions;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.BuildingBlocks.Domain;
 
-namespace GameOver.Families.Domain.Children;
+namespace Brushka.Families.Domain.Children;
 
 public sealed partial class ChildProfile : AggregateRoot, IFamilyOwned, IAuditable
 {

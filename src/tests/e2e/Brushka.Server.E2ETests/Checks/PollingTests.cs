@@ -1,6 +1,6 @@
-using GameOver.Server.E2ETests.Stack;
+using Brushka.Server.E2ETests.Stack;
 
-namespace GameOver.Server.E2ETests.Checks;
+namespace Brushka.Server.E2ETests.Checks;
 
 public sealed class PollingTests
 {

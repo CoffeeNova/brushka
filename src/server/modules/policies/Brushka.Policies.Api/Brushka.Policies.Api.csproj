@@ -4,12 +4,12 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\GameOver.Policies.Application\GameOver.Policies.Application.csproj" />
-    <ProjectReference Include="..\GameOver.Policies.Infrastructure\GameOver.Policies.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\..\building-blocks\GameOver.BuildingBlocks.Api\GameOver.BuildingBlocks.Api.csproj" />
-    <ProjectReference Include="..\..\..\..\shared\contracts\GameOver.Shared.Contracts\GameOver.Shared.Contracts.csproj" />
+    <ProjectReference Include="..\Brushka.Policies.Application\Brushka.Policies.Application.csproj" />
+    <ProjectReference Include="..\Brushka.Policies.Infrastructure\Brushka.Policies.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\building-blocks\Brushka.BuildingBlocks.Api\Brushka.BuildingBlocks.Api.csproj" />
+    <ProjectReference Include="..\..\..\..\shared\contracts\Brushka.Shared.Contracts\Brushka.Shared.Contracts.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="GameOver.Policies.UnitTests" />
+    <InternalsVisibleTo Include="Brushka.Policies.UnitTests" />
   </ItemGroup>
 </Project>

@@ -1,4 +1,4 @@
-namespace GameOver.Server.E2ETests.Provider;
+namespace Brushka.Server.E2ETests.Provider;
 
 internal static class BootstrapOutput
 {

@@ -1,7 +1,7 @@
 using Ardalis.Specification;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.ArchitectureTests.QueryFilterFixtures.Specs;
+namespace Brushka.ArchitectureTests.QueryFilterFixtures.Specs;
 
 public sealed class IgnoringSpecification : Specification<string>
 {

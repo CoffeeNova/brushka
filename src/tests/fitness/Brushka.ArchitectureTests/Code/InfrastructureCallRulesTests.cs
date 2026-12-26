@@ -1,10 +1,10 @@
-using GameOver.ArchitectureTests.Graph;
+using Brushka.ArchitectureTests.Graph;
 
-namespace GameOver.ArchitectureTests.Code;
+namespace Brushka.ArchitectureTests.Code;
 
 public sealed class InfrastructureCallRulesTests
 {
-    private const string Service = "windows/GameOver.Windows.Service/Any.cs";
+    private const string Service = "windows/Brushka.Windows.Service/Any.cs";
 
     [Test]
     public async Task DirectInfrastructureCallViolations_ReturnsNone_WhenRealCodeIsScanned()
@@ -59,9 +59,9 @@ public sealed class InfrastructureCallRulesTests
     [TestCase(Service, "var name = builder\n    .Environment.EnvironmentName;")]
     [TestCase(Service, "using System.Diagnostics;")]
     [TestCase(Service, "var file = _files.OpenExclusively(path);")]
-    [TestCase("windows/GameOver.Windows.Infrastructure/Storage/Any.cs", "File.Delete(path);")]
+    [TestCase("windows/Brushka.Windows.Infrastructure/Storage/Any.cs", "File.Delete(path);")]
     [TestCase("tests/unit/Any.cs", "File.Delete(path);")]
-    [TestCase("shared/theming/GameOver.Shared.Theming/Cli/ThemeFiles.cs", "File.Delete(path);")]
+    [TestCase("shared/theming/Brushka.Shared.Theming/Cli/ThemeFiles.cs", "File.Delete(path);")]
     public void DirectInfrastructureCallViolations_ReturnsNone_WhenLineIsAllowed(string path, string line)
     {
         // Act

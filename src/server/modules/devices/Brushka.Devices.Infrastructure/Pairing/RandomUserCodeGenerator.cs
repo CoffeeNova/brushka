@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
-using GameOver.Devices.Application.Pairing;
-using GameOver.Devices.Domain.Pairing;
+using Brushka.Devices.Application.Pairing;
+using Brushka.Devices.Domain.Pairing;
 
-namespace GameOver.Devices.Infrastructure.Pairing;
+namespace Brushka.Devices.Infrastructure.Pairing;
 
 internal sealed class RandomUserCodeGenerator : IUserCodeGenerator
 {

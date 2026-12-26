@@ -1,10 +1,10 @@
 using System.Net;
-using GameOver.Server.E2ETests.Api;
-using GameOver.Server.E2ETests.Api.Models;
-using GameOver.Server.E2ETests.Parents;
-using GameOver.Server.E2ETests.Provider;
+using Brushka.Server.E2ETests.Api;
+using Brushka.Server.E2ETests.Api.Models;
+using Brushka.Server.E2ETests.Parents;
+using Brushka.Server.E2ETests.Provider;
 
-namespace GameOver.Server.E2ETests.Scenarios;
+namespace Brushka.Server.E2ETests.Scenarios;
 
 public sealed class FamilyTests : TwoFamiliesApiTest
 {

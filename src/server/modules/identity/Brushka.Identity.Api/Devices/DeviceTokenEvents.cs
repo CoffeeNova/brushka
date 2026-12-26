@@ -1,15 +1,15 @@
 using System.Diagnostics;
 using System.Security.Claims;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Identity.Api.Authentication;
-using GameOver.Identity.Application.Devices.IdentifyDevice;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Contracts.Devices;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Identity.Api.Authentication;
+using Brushka.Identity.Application.Devices.IdentifyDevice;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Contracts.Devices;
 using Mediator;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Identity.Api.Devices;
+namespace Brushka.Identity.Api.Devices;
 
 internal sealed class DeviceTokenEvents : ProviderTokenEvents
 {

@@ -1,8 +1,8 @@
-using GameOver.Windows.Application.Data;
-using GameOver.Windows.Application.Time;
-using GameOver.Windows.Domain.Accounting;
+using Brushka.Windows.Application.Data;
+using Brushka.Windows.Application.Time;
+using Brushka.Windows.Domain.Accounting;
 
-namespace GameOver.Windows.Application.Accounting;
+namespace Brushka.Windows.Application.Accounting;
 
 internal sealed class UsageRecorder : IUsageRecorder
 {

@@ -1,8 +1,8 @@
 using Ardalis.Specification;
-using GameOver.Identity.Contracts.Parents;
-using GameOver.Identity.Domain.Parents;
+using Brushka.Identity.Contracts.Parents;
+using Brushka.Identity.Domain.Parents;
 
-namespace GameOver.Identity.Application.Parents.Specifications;
+namespace Brushka.Identity.Application.Parents.Specifications;
 
 public sealed class ParentProfilesByIds : Specification<Parent, ParentProfileModel>
 {

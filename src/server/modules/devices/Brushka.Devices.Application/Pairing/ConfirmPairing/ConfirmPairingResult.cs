@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Application.Devices.Models;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Application.Devices.Models;
 
-namespace GameOver.Devices.Application.Pairing.ConfirmPairing;
+namespace Brushka.Devices.Application.Pairing.ConfirmPairing;
 
 public union ConfirmPairingResult(
     DeviceModel,

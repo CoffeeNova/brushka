@@ -10,7 +10,7 @@ The owner wants a stateless backend and the freedom to replace the web UI later,
 
 ## Decision
 
-- The web panel is its own application: the Blazor WebAssembly SPA plus a small ASP.NET Core **panel host** (`GameOver.Web.Host`) that serves the SPA files and acts as a backend for frontend (BFF). The panel host is not part of the API process and runs in its own container (`web`).
+- The web panel is its own application: the Blazor WebAssembly SPA plus a small ASP.NET Core **panel host** (`Brushka.Web.Host`) that serves the SPA files and acts as a backend for frontend (BFF). The panel host is not part of the API process and runs in its own container (`web`).
 - The panel host signs parents in as an OAuth client of the identity provider (`web-panel`, confidential client, authorization code with PKCE, [ADR-0024](0024-external-identity-provider.md)) through the ASP.NET Core `OpenIdConnect` and `Cookie` handlers.
 - Tokens never reach the browser's scripts. The panel host keeps the access, refresh, and ID token inside its own authentication cookie, encrypted with ASP.NET Core Data Protection: HttpOnly, Secure, SameSite=Strict, host-only. No server-side session store: the cookie is the only copy of a session; instances share only the Data Protection keys.
 - The SPA calls `/api/*` and `/hubs/*` on its own origin. The panel host forwards them to the API with YARP (MIT) and adds the access token as a bearer header. The API stays a pure resource server: it validates bearer tokens and knows nothing about cookies or the panel.
@@ -48,7 +48,7 @@ Redirect addresses are built from `Panel:Origin`, never from the `Host` header.
 
 ## Session
 
-- Cookie `__Host-Http-gameover` (long ones are split by ASP.NET Core, the parts get a suffix), `Path=/`, no `Domain`, persistent for 14 days. A cookie that ends with the browser would protect little: the provider keeps its own session, so a new sign-in may not ask for a password.
+- Cookie `__Host-Http-brushka` (long ones are split by ASP.NET Core, the parts get a suffix), `Path=/`, no `Domain`, persistent for 14 days. A cookie that ends with the browser would protect little: the provider keeps its own session, so a new sign-in may not ask for a password.
 - It holds the parent's subject, first name, a random session ID created at sign-in, and the three tokens with their expiry. Everything else the provider sends is dropped before the cookie is written.
 - Scopes: `openid profile email offline_access` plus the configured audience scope (`Oidc:AudienceScope`). `offline_access` brings the refresh token; a sign-in without one fails, because the session would end after 15 minutes. `email` is for the API, which reads it from userinfo with the same access token.
 - ASP.NET Core sliding expiration is off: it would rewrite the cookie from a late request and put an old refresh token over the new one. A token renewal restarts the 14 days instead.
@@ -107,7 +107,7 @@ One project with a folder per capability, not the layer projects of [ADR-0014](0
 
 Dependencies go only in the direction of the table, never in a circle. This is checked in review.
 
-What the host and the panel must both know (the answer of `/auth/user`, the CSRF header, the query values after a failed sign-in or sign-out) is in `GameOver.Shared.Contracts.Panel`. It is not part of the API's OpenAPI document: a UI in another language takes these values from the [HTTP contract](#http-contract).
+What the host and the panel must both know (the answer of `/auth/user`, the CSRF header, the query values after a failed sign-in or sign-out) is in `Brushka.Shared.Contracts.Panel`. It is not part of the API's OpenAPI document: a UI in another language takes these values from the [HTTP contract](#http-contract).
 
 ## Panel files
 

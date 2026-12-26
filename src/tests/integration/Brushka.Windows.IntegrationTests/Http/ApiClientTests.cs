@@ -1,14 +1,14 @@
 using System.Net;
-using GameOver.Windows.Application.Bootstrap;
-using GameOver.Windows.Application.Server;
-using GameOver.Windows.Infrastructure.Bootstrap;
-using GameOver.Windows.Infrastructure.Http;
-using GameOver.Windows.Infrastructure.Server;
-using GameOver.Windows.IntegrationTests.Server;
+using Brushka.Windows.Application.Bootstrap;
+using Brushka.Windows.Application.Server;
+using Brushka.Windows.Infrastructure.Bootstrap;
+using Brushka.Windows.Infrastructure.Http;
+using Brushka.Windows.Infrastructure.Server;
+using Brushka.Windows.IntegrationTests.Server;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Windows.IntegrationTests.Http;
+namespace Brushka.Windows.IntegrationTests.Http;
 
 public class ApiClientTests
 {
@@ -178,7 +178,7 @@ public class ApiClientTests
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddWindowsApplication(configuration, ServerAddressPolicy.AllowHttp);
-        services.AddWindowsInfrastructure(Path.Combine(Path.GetTempPath(), "gameover-unused"));
+        services.AddWindowsInfrastructure(Path.Combine(Path.GetTempPath(), "brushka-unused"));
         services.AddApiClient(ExternalClient);
         services.AddHttpClient(ServerHttpClient.Name).ConfigurePrimaryHttpMessageHandler(() => stub);
         services.AddHttpClient(ExternalClient).ConfigurePrimaryHttpMessageHandler(() => stub);

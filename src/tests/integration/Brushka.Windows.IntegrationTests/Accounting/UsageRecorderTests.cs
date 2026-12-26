@@ -1,13 +1,13 @@
-using GameOver.Windows.Application.Accounting;
-using GameOver.Windows.Application.Data;
-using GameOver.Windows.Application.Time;
-using GameOver.Windows.Domain.Accounting;
-using GameOver.Windows.Domain.Time;
-using GameOver.Windows.IntegrationTests.Support;
+using Brushka.Windows.Application.Accounting;
+using Brushka.Windows.Application.Data;
+using Brushka.Windows.Application.Time;
+using Brushka.Windows.Domain.Accounting;
+using Brushka.Windows.Domain.Time;
+using Brushka.Windows.IntegrationTests.Support;
 using Microsoft.Extensions.DependencyInjection;
-using static GameOver.Windows.IntegrationTests.Support.TestSids;
+using static Brushka.Windows.IntegrationTests.Support.TestSids;
 
-namespace GameOver.Windows.IntegrationTests.Accounting;
+namespace Brushka.Windows.IntegrationTests.Accounting;
 
 public class UsageRecorderTests
 {

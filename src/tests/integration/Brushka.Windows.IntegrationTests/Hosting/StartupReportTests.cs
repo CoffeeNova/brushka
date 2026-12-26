@@ -1,10 +1,10 @@
-using GameOver.Windows.Application.Security;
-using GameOver.Windows.Application.Storage;
-using GameOver.Windows.Service.Hosting;
+using Brushka.Windows.Application.Security;
+using Brushka.Windows.Application.Storage;
+using Brushka.Windows.Service.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 
-namespace GameOver.Windows.IntegrationTests.Hosting;
+namespace Brushka.Windows.IntegrationTests.Hosting;
 
 internal sealed class StartupReportTests
 {

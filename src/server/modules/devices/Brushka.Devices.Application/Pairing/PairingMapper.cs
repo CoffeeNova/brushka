@@ -1,8 +1,8 @@
-using GameOver.Devices.Application.Pairing.Models;
-using GameOver.Identity.Contracts.Devices;
+using Brushka.Devices.Application.Pairing.Models;
+using Brushka.Identity.Contracts.Devices;
 using Riok.Mapperly.Abstractions;
 
-namespace GameOver.Devices.Application.Pairing;
+namespace Brushka.Devices.Application.Pairing;
 
 [Mapper]
 internal static partial class PairingMapper

@@ -1,10 +1,10 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Identity.Application.Parents.Specifications;
-using GameOver.Identity.Domain.Parents;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Identity.Application.Parents.Specifications;
+using Brushka.Identity.Domain.Parents;
 using Mediator;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Identity.Application.Parents.CreateParent;
+namespace Brushka.Identity.Application.Parents.CreateParent;
 
 public sealed class CreateParentHandler : ICommandHandler<CreateParentCommand, CreateParentResult>
 {

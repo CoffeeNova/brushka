@@ -1,5 +1,5 @@
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain;
 
-namespace GameOver.Families.Domain.Children;
+namespace Brushka.Families.Domain.Children;
 
 public sealed record ChildProfileRemovedDomainEvent(Guid FamilyId, Guid ChildId) : IDomainEvent;

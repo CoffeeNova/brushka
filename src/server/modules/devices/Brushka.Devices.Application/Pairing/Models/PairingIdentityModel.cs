@@ -1,4 +1,4 @@
-namespace GameOver.Devices.Application.Pairing.Models;
+namespace Brushka.Devices.Application.Pairing.Models;
 
 public sealed record PairingIdentityModel(
     Guid DeviceId,

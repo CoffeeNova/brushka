@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Service.Hosting;
+namespace Brushka.Windows.Service.Hosting;
 
 // Replaces the console lifetime status messages, which log the content root path.
 internal sealed class ServiceLifecycleLogger : IHostedLifecycleService
@@ -18,7 +18,7 @@ internal sealed class ServiceLifecycleLogger : IHostedLifecycleService
 
     public Task StartedAsync(CancellationToken cancellationToken)
     {
-        _logger.LogInformation("GameOver service started in {RunMode} mode.", _runMode);
+        _logger.LogInformation("Brushka service started in {RunMode} mode.", _runMode);
         if (_runMode == ServiceRunMode.Console)
             _logger.LogInformation("Agents are not started in console mode.");
 
@@ -27,7 +27,7 @@ internal sealed class ServiceLifecycleLogger : IHostedLifecycleService
 
     public Task StoppingAsync(CancellationToken cancellationToken)
     {
-        _logger.LogInformation("GameOver service stopping.");
+        _logger.LogInformation("Brushka service stopping.");
         return Task.CompletedTask;
     }
 

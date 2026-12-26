@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Infrastructure.Events;
-using GameOver.BuildingBlocks.Infrastructure.Jobs;
+using Brushka.BuildingBlocks.Infrastructure.Events;
+using Brushka.BuildingBlocks.Infrastructure.Jobs;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Outbox;
+namespace Brushka.BuildingBlocks.Infrastructure.Outbox;
 
 internal sealed class OutboxRetryJob<TContext> : ICleanupJob
     where TContext : DbContext

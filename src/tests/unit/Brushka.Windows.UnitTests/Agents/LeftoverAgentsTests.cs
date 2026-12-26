@@ -1,14 +1,14 @@
-using GameOver.Windows.Application.Agents;
+using Brushka.Windows.Application.Agents;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 
-namespace GameOver.Windows.UnitTests.Agents;
+namespace Brushka.Windows.UnitTests.Agents;
 
 public class LeftoverAgentsTests
 {
-    private const string Configured = @"C:\Link\agent\GameOver.Windows.Agent.exe";
-    private const string Installed = @"C:\Programs\agent\GameOver.Windows.Agent.exe";
-    private const string AgentName = "GameOver.Windows.Agent";
+    private const string Configured = @"C:\Link\agent\Brushka.Windows.Agent.exe";
+    private const string Installed = @"C:\Programs\agent\Brushka.Windows.Agent.exe";
+    private const string AgentName = "Brushka.Windows.Agent";
 
     private static readonly TimeSpan _waitLimit = TimeSpan.FromSeconds(5);
     private RecordingTimeProvider _time = null!;
@@ -29,8 +29,8 @@ public class LeftoverAgentsTests
     }
 
     [TestCase(AgentName, Installed)]
-    [TestCase("GAMEOVER.WINDOWS.AGENT", @"c:\programs\AGENT\gameover.windows.agent.exe")]
-    [TestCase("GAMEOV~1", Installed)]
+    [TestCase("BRUSHKA.WINDOWS.AGENT", @"c:\programs\AGENT\brushka.windows.agent.exe")]
+    [TestCase("BRUSHK~1", Installed)]
     public async Task EndAll_EndsProcess_WhenItRunsInstalledAgent(string name, string path)
     {
         // Arrange
@@ -50,7 +50,7 @@ public class LeftoverAgentsTests
     public async Task EndAll_KeepsProcess_WhenItRunsFromAnotherFolder()
     {
         // Arrange
-        using var copy = Running(AgentName, new ProcessPath(@"C:\Users\Child\GameOver.Windows.Agent.exe"));
+        using var copy = Running(AgentName, new ProcessPath(@"C:\Users\Child\Brushka.Windows.Agent.exe"));
 
         // Act
         await EndAll(copy);

@@ -1,4 +1,4 @@
-namespace GameOver.Notifications.Application.Email;
+namespace Brushka.Notifications.Application.Email;
 
 // The message is fixed on purpose: SMTP replies often repeat the recipient address, so no server text is kept.
 public sealed class EmailTransportException : Exception

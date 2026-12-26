@@ -1,8 +1,8 @@
-using GameOver.Windows.Application.Data;
+using Brushka.Windows.Application.Data;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.Windows.Infrastructure.Data;
+namespace Brushka.Windows.Infrastructure.Data;
 
 internal sealed class LocalDatabaseGuard : ILocalDatabaseGuard
 {

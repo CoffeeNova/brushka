@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.Json;
 
-namespace GameOver.Server.E2ETests.Api;
+namespace Brushka.Server.E2ETests.Api;
 
 internal sealed record ApiReply(HttpStatusCode Status, string? Location, bool HasRetryAfter, string Content)
 {

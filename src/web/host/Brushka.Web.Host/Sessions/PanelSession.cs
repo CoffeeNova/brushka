@@ -1,8 +1,8 @@
 using System.Security.Claims;
-using GameOver.Web.Host.Provider;
+using Brushka.Web.Host.Provider;
 using Microsoft.AspNetCore.Authentication;
 
-namespace GameOver.Web.Host.Sessions;
+namespace Brushka.Web.Host.Sessions;
 
 internal sealed record PanelSession(string Id, string Subject, SessionTokens Tokens)
 {

@@ -1,4 +1,4 @@
-namespace GameOver.Devices.Application.Accounts.Models;
+namespace Brushka.Devices.Application.Accounts.Models;
 
 public sealed record DeviceAccountModel(Guid Id, string? DisplayName, bool IsAdmin, Guid? ChildId)
 {

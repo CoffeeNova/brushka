@@ -13,13 +13,13 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="VerificationSubject" xml:space="preserve">
-    <value>Confirmez votre adresse e-mail pour Game Over</value>
+    <value>Confirmez votre adresse e-mail pour Brushka</value>
   </data>
   <data name="Greeting" xml:space="preserve">
     <value>Bonjour,</value>
   </data>
   <data name="VerificationIntro" xml:space="preserve">
-    <value>Merci pour votre inscription à Game Over. Confirmez votre adresse e-mail pour terminer la création de votre compte.</value>
+    <value>Merci pour votre inscription à Brushka. Confirmez votre adresse e-mail pour terminer la création de votre compte.</value>
   </data>
   <data name="VerificationButton" xml:space="preserve">
     <value>Confirmer mon adresse e-mail</value>
@@ -37,7 +37,7 @@
     <value>Quelqu'un a essayé de s'inscrire avec votre adresse e-mail</value>
   </data>
   <data name="AccountExistsIntro" xml:space="preserve">
-    <value>Quelqu'un vient d'essayer de créer un compte Game Over avec cette adresse e-mail. Vous avez déjà un compte avec cette adresse.</value>
+    <value>Quelqu'un vient d'essayer de créer un compte Brushka avec cette adresse e-mail. Vous avez déjà un compte avec cette adresse.</value>
   </data>
   <data name="AccountExistsAction" xml:space="preserve">
     <value>Si c'était vous, connectez-vous.</value>
@@ -46,6 +46,6 @@
     <value>Si ce n'était pas vous, vous pouvez ignorer cet e-mail. Votre compte n'a pas été modifié.</value>
   </data>
   <data name="SignOff" xml:space="preserve">
-    <value>Game Over</value>
+    <value>Brushka</value>
   </data>
 </root>

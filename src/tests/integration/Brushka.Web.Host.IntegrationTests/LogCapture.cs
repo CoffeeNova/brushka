@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging.Testing;
 
-namespace GameOver.Web.Host.IntegrationTests;
+namespace Brushka.Web.Host.IntegrationTests;
 
 internal static class LogCapture
 {

@@ -1,9 +1,9 @@
-using GameOver.Web.Host.Configuration;
-using GameOver.Web.Host.Provider;
-using GameOver.Web.Host.Sessions;
+using Brushka.Web.Host.Configuration;
+using Brushka.Web.Host.Provider;
+using Brushka.Web.Host.Sessions;
 using Microsoft.AspNetCore.Authentication;
 
-namespace GameOver.Web.Host.SignIn;
+namespace Brushka.Web.Host.SignIn;
 
 internal static class SignOutEndpoint
 {

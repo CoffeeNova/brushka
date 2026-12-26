@@ -1,5 +1,5 @@
 using System.Net;
-using GameOver.Web.Host.Csrf;
+using Brushka.Web.Host.Csrf;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Net.Http.Headers;
 
-namespace GameOver.Web.Host.IntegrationTests;
+namespace Brushka.Web.Host.IntegrationTests;
 
 public sealed class ErrorHandlingTests
 {
@@ -35,7 +35,7 @@ public sealed class ErrorHandlingTests
         body.ShouldContain("\"traceId\"");
         body.ShouldNotContain(nameof(InvalidOperationException));
         var error = factory.Logs().Where(record => record.Level >= LogLevel.Error).ShouldHaveSingleItem();
-        error.Category.ShouldBe("GameOver.Web.Host.ErrorHandling.UnhandledExceptionHandler");
+        error.Category.ShouldBe("Brushka.Web.Host.ErrorHandling.UnhandledExceptionHandler");
         error.Exception.ShouldNotBeNull().Message.ShouldBe(Sentinel);
     }
 

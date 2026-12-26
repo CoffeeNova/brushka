@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
+using Brushka.BuildingBlocks.Contracts.Errors;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 
-namespace GameOver.BuildingBlocks.Api;
+namespace Brushka.BuildingBlocks.Api;
 
 public static class ValidationProblems
 {

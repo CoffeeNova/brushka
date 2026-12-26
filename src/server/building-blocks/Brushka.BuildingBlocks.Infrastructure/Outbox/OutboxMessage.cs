@@ -1,6 +1,6 @@
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Outbox;
+namespace Brushka.BuildingBlocks.Infrastructure.Outbox;
 
 // Not IFamilyOwned: the retry job reads the rows without a caller, and no request reads them (ADR-0031).
 internal sealed class OutboxMessage : Entity

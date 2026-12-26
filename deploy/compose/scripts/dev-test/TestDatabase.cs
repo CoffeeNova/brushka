@@ -2,11 +2,11 @@ using System.Diagnostics;
 
 internal static class TestDatabase
 {
-    public const string Name = "gameover_test";
+    public const string Name = "brushka_test";
     public const string ConnectionString = $"Host=localhost;Port=5432;Username=postgres;Database={Name}";
-    private const string Container = "gameover-dev-postgres-1";
+    private const string Container = "brushka-dev-postgres-1";
     private const string MaintenanceDatabase = "postgres";
-    private const string DevelopmentDatabase = "gameover";
+    private const string DevelopmentDatabase = "brushka";
 
     public static async Task<bool> IsServerRunning(CancellationToken cancellationToken)
     {

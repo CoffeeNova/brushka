@@ -1,6 +1,6 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Application.Pairing.Models;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Application.Pairing.Models;
 
-namespace GameOver.Devices.Application.Pairing.StartPairing;
+namespace Brushka.Devices.Application.Pairing.StartPairing;
 
 public union StartPairingResult(PairingStartedModel, ValidationError, PairingCapacityError);

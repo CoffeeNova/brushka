@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Data;
+namespace Brushka.BuildingBlocks.Infrastructure.Data;
 
 internal sealed class ModuleMigrator<TContext> : IModuleMigrator
     where TContext : DbContext

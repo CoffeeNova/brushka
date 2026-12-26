@@ -47,7 +47,7 @@ jobs:
 
       - name: Build API host
         working-directory: src
-        run: dotnet build server/host/GameOver.Host/GameOver.Host.csproj
+        run: dotnet build server/host/Brushka.Host/Brushka.Host.csproj
 
       - name: Check OpenAPI document is up to date
         run: |

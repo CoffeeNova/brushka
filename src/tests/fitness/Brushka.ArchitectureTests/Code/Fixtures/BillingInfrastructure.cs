@@ -1,3 +1,3 @@
-namespace GameOver.ArchitectureTests.Fixtures.Billing.Infrastructure;
+namespace Brushka.ArchitectureTests.Fixtures.Billing.Infrastructure;
 
 public sealed class BillingStore;

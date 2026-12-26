@@ -1,12 +1,12 @@
-using GameOver.Windows.Application.Storage;
+using Brushka.Windows.Application.Storage;
 
-namespace GameOver.Windows.UnitTests.Storage;
+namespace Brushka.Windows.UnitTests.Storage;
 
 public class DataRootProtectionTests
 {
     private const FileAttributes Junction = FileAttributes.Directory | FileAttributes.ReparsePoint;
 
-    private static readonly string _parent = Path.Combine(Path.GetTempPath(), "GameOver");
+    private static readonly string _parent = Path.Combine(Path.GetTempPath(), "Brushka");
     private static readonly string _root = Path.Combine(_parent, "data");
 
     private IFileSystem _files = null!;

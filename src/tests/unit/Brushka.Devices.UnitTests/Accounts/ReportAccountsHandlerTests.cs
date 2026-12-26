@@ -1,15 +1,15 @@
 using Ardalis.Specification;
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Application.Accounts;
-using GameOver.Devices.Application.Accounts.ReportAccounts;
-using GameOver.Devices.Domain.Accounts;
-using GameOver.Devices.Domain.Devices;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Application.Accounts;
+using Brushka.Devices.Application.Accounts.ReportAccounts;
+using Brushka.Devices.Domain.Accounts;
+using Brushka.Devices.Domain.Devices;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 
-namespace GameOver.Devices.UnitTests.Accounts;
+namespace Brushka.Devices.UnitTests.Accounts;
 
 public sealed class ReportAccountsHandlerTests
 {

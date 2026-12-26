@@ -1,6 +1,6 @@
-using GameOver.Windows.Application.Accounting;
+using Brushka.Windows.Application.Accounting;
 
-namespace GameOver.Windows.IntegrationTests.Accounting;
+namespace Brushka.Windows.IntegrationTests.Accounting;
 
 // NSubstitute cannot proxy the internal interface.
 internal sealed class FakeUsageMeter : IUsageMeter

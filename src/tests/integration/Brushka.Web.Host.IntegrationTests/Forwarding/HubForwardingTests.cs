@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.WebSockets;
 using System.Text;
-using GameOver.Web.Host.IntegrationTests.Sessions;
+using Brushka.Web.Host.IntegrationTests.Sessions;
 
-namespace GameOver.Web.Host.IntegrationTests.Forwarding;
+namespace Brushka.Web.Host.IntegrationTests.Forwarding;
 
 public sealed class HubForwardingTests
 {

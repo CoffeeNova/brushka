@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
 using System.Threading.Channels;
-using GameOver.Windows.Application.Agents;
+using Brushka.Windows.Application.Agents;
 
-namespace GameOver.Windows.UnitTests.Agents;
+namespace Brushka.Windows.UnitTests.Agents;
 
 internal sealed class FakeAgentProcesses : IAgentProcesses, ILeftoverAgents
 {

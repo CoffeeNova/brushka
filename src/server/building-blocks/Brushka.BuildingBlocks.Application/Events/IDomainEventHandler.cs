@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain;
 
-namespace GameOver.BuildingBlocks.Application.Events;
+namespace Brushka.BuildingBlocks.Application.Events;
 
 /// <summary>
 /// Handles a domain event of the same module after the unit of work has committed. Register explicitly in the

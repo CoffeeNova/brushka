@@ -1,6 +1,6 @@
-using GameOver.Shared.Contracts.Panel;
+using Brushka.Shared.Contracts.Panel;
 
-namespace GameOver.Web.Host.SignIn;
+namespace Brushka.Web.Host.SignIn;
 
 internal static class PanelPages
 {

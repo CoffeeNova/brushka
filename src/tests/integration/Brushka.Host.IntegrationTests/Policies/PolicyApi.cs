@@ -1,10 +1,10 @@
 using System.Net;
 using System.Text.Json.Nodes;
-using GameOver.Host.IntegrationTests.Devices;
-using GameOver.Host.IntegrationTests.Families;
-using GameOver.Host.IntegrationTests.Identity;
+using Brushka.Host.IntegrationTests.Devices;
+using Brushka.Host.IntegrationTests.Families;
+using Brushka.Host.IntegrationTests.Identity;
 
-namespace GameOver.Host.IntegrationTests.Policies;
+namespace Brushka.Host.IntegrationTests.Policies;
 
 internal static class PolicyApi
 {

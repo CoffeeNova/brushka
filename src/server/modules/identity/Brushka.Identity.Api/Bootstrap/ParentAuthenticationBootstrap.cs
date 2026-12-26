@@ -1,14 +1,14 @@
-using GameOver.Identity.Api.Authentication;
-using GameOver.Identity.Api.Parents;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Contracts.Parents;
-using GameOver.Identity.Infrastructure.IdentityProvider;
+using Brushka.Identity.Api.Authentication;
+using Brushka.Identity.Api.Parents;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Contracts.Parents;
+using Brushka.Identity.Infrastructure.IdentityProvider;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Identity.Api.Bootstrap;
+namespace Brushka.Identity.Api.Bootstrap;
 
 internal static class ParentAuthenticationBootstrap
 {

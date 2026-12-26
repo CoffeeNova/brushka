@@ -1,7 +1,7 @@
-using GameOver.Identity.Contracts;
+using Brushka.Identity.Contracts;
 using Microsoft.AspNetCore.Authorization;
 
-namespace GameOver.Identity.Api.Authentication;
+namespace Brushka.Identity.Api.Authentication;
 
 internal sealed class CallerIdentityRequirement
     : AuthorizationHandler<CallerIdentityRequirement>,

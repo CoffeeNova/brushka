@@ -5,8 +5,8 @@ How themes are defined and turned into CSS for the web panel and Avalonia resour
 ## Overview
 
 - A theme is a JSON file of design tokens in `src/shared/theming/themes/<id>.json`. The theme ID is the file name: lowercase letters, digits, and hyphens, starting with a letter.
-- The token catalog (`TokenCatalog` in `GameOver.Shared.Theming`) is the single source of truth for token names and types. Every theme defines exactly the catalog tokens, no more and no fewer.
-- `GameOver.Shared.Theming` is a console generator. The panel, the API host, and the agent run it during `dotnet build`. An invalid theme fails the build.
+- The token catalog (`TokenCatalog` in `Brushka.Shared.Theming`) is the single source of truth for token names and types. Every theme defines exactly the catalog tokens, no more and no fewer.
+- `Brushka.Shared.Theming` is a console generator. The panel, the API host, and the agent run it during `dotnet build`. An invalid theme fails the build.
 - UI code uses only tokens, never literal colors or sizes.
 
 ## Naming scheme
@@ -68,8 +68,8 @@ Font names may not contain `"`, `,`, `;`, `{`, `}`, `<`, `>`, `&`, `\`, or contr
 | Consumer | Output | How to use it |
 |---|---|---|
 | Web panel | static web asset `themes/<id>.css`, rules scoped to `[data-theme="<id>"]` | link the file and set `data-theme` on an ancestor element; use `var(--color-surface)` |
-| API host (server-rendered Identity pages) | static web asset `themes/light.css`, served by `GameOver.Host` through `MapStaticAssets()` at `/themes/light.css` | the page links the file and sets `data-theme="light"` on `<html>`; module code never references `GameOver.Shared.Theming` ([ADR-0023](decisions/0023-identity-pages-on-api.md)) |
-| Agent | `avares://GameOver.Windows.Agent/Themes/<id>.axaml`, a `ResourceDictionary` | merge the dictionary; use `{DynamicResource ColorSurfaceBrush}` |
+| API host (server-rendered Identity pages) | static web asset `themes/light.css`, served by `Brushka.Host` through `MapStaticAssets()` at `/themes/light.css` | the page links the file and sets `data-theme="light"` on `<html>`; module code never references `Brushka.Shared.Theming` ([ADR-0023](decisions/0023-identity-pages-on-api.md)) |
+| Agent | `avares://Brushka.Windows.Agent/Themes/<id>.axaml`, a `ResourceDictionary` | merge the dictionary; use `{DynamicResource ColorSurfaceBrush}` |
 
 Output is deterministic: catalog order, invariant culture, LF line endings, UTF-8 without BOM, no timestamps. Wiring a theme into screens and switching at runtime are E10-F02 and E10-F03.
 
@@ -83,16 +83,16 @@ A project opts in by referencing the generator and importing its targets:
 </PropertyGroup>
 <ItemGroup>
   <ProjectReference
-    Include="...\GameOver.Shared.Theming.csproj"
+    Include="...\Brushka.Shared.Theming.csproj"
     ReferenceOutputAssembly="false"
     Private="false"
     GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained"
   />
 </ItemGroup>
-<Import Project="...\GameOver.Shared.Theming\build\GameOver.Shared.Theming.targets" />
+<Import Project="...\Brushka.Shared.Theming\build\Brushka.Shared.Theming.targets" />
 ```
 
-- The targets give the generated file `ContentRoot` and `RelativePath` metadata, so a host that runs from its build output (not only a published one) serves it. `GameOver.Host` uses this setup with `GenerateThemeCss`.
+- The targets give the generated file `ContentRoot` and `RelativePath` metadata, so a host that runs from its build output (not only a published one) serves it. `Brushka.Host` uses this setup with `GenerateThemeCss`.
 - The reference only builds the generator first, as a plain `net11.0` tool even in runtime-specific builds and publishes. `Private="false"` keeps its files out of the consumer's output; it is never shipped.
 - The generator runs again only when a theme or the generator changes. Theme files are also inputs of the IDE up-to-date check and `dotnet watch`.
 - IDE design-time builds skip generation until the generator has been built once.
@@ -118,7 +118,7 @@ Add or change a token:
 
 1. Edit `TokenCatalog.cs`.
 2. Add the token to every file in `src/shared/theming/themes/`.
-3. From `src/`, run `dotnet test --project tests/unit/GameOver.Shared.Theming.UnitTests/GameOver.Shared.Theming.UnitTests.csproj` with `UPDATE_SNAPSHOTS=1`. It rewrites `theme.schema.json` and the snapshots in `Snapshots/`.
+3. From `src/`, run `dotnet test --project tests/unit/Brushka.Shared.Theming.UnitTests/Brushka.Shared.Theming.UnitTests.csproj` with `UPDATE_SNAPSHOTS=1`. It rewrites `theme.schema.json` and the snapshots in `Snapshots/`.
 4. Review the diff of the schema and the snapshots, then run the tests again without the variable.
 
 Add a theme: copy `light.json` to `<id>.json` and change the values. The unit tests validate every theme file in the folder, and the next build generates its output.

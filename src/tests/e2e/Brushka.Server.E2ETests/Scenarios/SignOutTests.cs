@@ -1,7 +1,7 @@
-using GameOver.Server.E2ETests.Login;
-using GameOver.Server.E2ETests.Oidc;
+using Brushka.Server.E2ETests.Login;
+using Brushka.Server.E2ETests.Oidc;
 
-namespace GameOver.Server.E2ETests.Scenarios;
+namespace Brushka.Server.E2ETests.Scenarios;
 
 public sealed class SignOutTests : IdentityProviderTest
 {

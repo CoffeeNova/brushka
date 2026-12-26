@@ -1,3 +1,3 @@
-namespace GameOver.BuildingBlocks.Domain;
+namespace Brushka.BuildingBlocks.Domain;
 
 public interface IFamilyRoot : IFamilyOwned;

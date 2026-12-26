@@ -1,9 +1,9 @@
-using GameOver.Identity.Contracts.Parents;
+using Brushka.Identity.Contracts.Parents;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Host.IntegrationTests.Identity.Parents;
+namespace Brushka.Host.IntegrationTests.Identity.Parents;
 
 internal sealed class ParentTokenTestHost : TokenTestHost
 {

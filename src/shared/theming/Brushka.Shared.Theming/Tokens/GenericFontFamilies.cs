@@ -1,6 +1,6 @@
 using System.Collections.Frozen;
 
-namespace GameOver.Shared.Theming.Tokens;
+namespace Brushka.Shared.Theming.Tokens;
 
 internal static class GenericFontFamilies
 {

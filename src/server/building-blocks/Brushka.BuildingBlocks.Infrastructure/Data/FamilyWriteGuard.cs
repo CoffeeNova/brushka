@@ -1,10 +1,10 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Data;
+namespace Brushka.BuildingBlocks.Infrastructure.Data;
 
 // The write-side counterpart of the family-scope query filter: a save fails closed when it touches a family-owned row
 // of a family outside the caller's families (ADR-0014).

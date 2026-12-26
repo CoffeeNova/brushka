@@ -1,4 +1,4 @@
-namespace GameOver.ArchitectureTests.Graph;
+namespace Brushka.ArchitectureTests.Graph;
 
 /// <summary>What a production project is, derived from its path below the source root and its name.</summary>
 public closed record ProjectKind;

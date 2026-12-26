@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
-using GameOver.Windows.Application.Credentials;
+using Brushka.Windows.Application.Credentials;
 
-namespace GameOver.Windows.Infrastructure.Credentials;
+namespace Brushka.Windows.Infrastructure.Credentials;
 
 internal sealed class DpapiUserDataProtection : IUserDataProtection
 {

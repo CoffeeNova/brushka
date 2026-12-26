@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
+using Brushka.BuildingBlocks.Contracts.Errors;
 using Microsoft.Net.Http.Headers;
 
-namespace GameOver.Policies.Api.Limits;
+namespace Brushka.Policies.Api.Limits;
 
 // Tags holds the strong tags without quotes. A weak tag never matches a strong comparison, so it is left out.
 internal sealed record ExpectedTags(IReadOnlyList<string> Tags);

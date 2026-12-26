@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.ArchitectureTests.OutsideRootFixtures;
+namespace Brushka.ArchitectureTests.OutsideRootFixtures;
 
 public sealed class OutsideRootIgnoringService
 {

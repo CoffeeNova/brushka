@@ -1,12 +1,12 @@
 using System.Net;
 using Ardalis.Specification;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Identity.Application.Devices.Models;
-using GameOver.Identity.Domain.Devices;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Identity.Application.Devices.Models;
+using Brushka.Identity.Domain.Devices;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace GameOver.Host.IntegrationTests.Identity.Devices;
+namespace Brushka.Host.IntegrationTests.Identity.Devices;
 
 // Each case needs its own host: the provider metadata is cached after the first request.
 public sealed class DeviceTokenFailureTests

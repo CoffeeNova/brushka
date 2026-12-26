@@ -1,4 +1,4 @@
-namespace GameOver.Realtime.Application;
+namespace Brushka.Realtime.Application;
 
 /// <summary>
 /// Identifies the Realtime module's Application assembly.

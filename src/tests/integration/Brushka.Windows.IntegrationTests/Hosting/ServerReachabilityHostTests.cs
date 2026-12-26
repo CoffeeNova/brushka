@@ -1,20 +1,20 @@
 using System.Diagnostics;
 using System.Net;
-using GameOver.Windows.Infrastructure.Server;
-using GameOver.Windows.IntegrationTests.Server;
-using GameOver.Windows.Service.Bootstrap;
+using Brushka.Windows.Infrastructure.Server;
+using Brushka.Windows.IntegrationTests.Server;
+using Brushka.Windows.Service.Bootstrap;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Windows.IntegrationTests.Hosting;
+namespace Brushka.Windows.IntegrationTests.Hosting;
 
 [NonParallelizable]
 public class ServerReachabilityHostTests
 {
-    private const string CheckCategory = "GameOver.Windows.Service.Hosting.ServerReachabilityCheck";
+    private const string CheckCategory = "Brushka.Windows.Service.Hosting.ServerReachabilityCheck";
 
     private ServiceHostFolders _folders = null!;
 

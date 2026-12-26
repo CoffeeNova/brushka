@@ -1,9 +1,9 @@
-using GameOver.Families.Api.Bootstrap;
-using GameOver.Host.Bootstrap;
-using GameOver.Host.Jobs;
-using GameOver.Host.Migrations;
-using GameOver.Host.OpenApi;
-using GameOver.Identity.Api.Bootstrap;
+using Brushka.Families.Api.Bootstrap;
+using Brushka.Host.Bootstrap;
+using Brushka.Host.Jobs;
+using Brushka.Host.Migrations;
+using Brushka.Host.OpenApi;
+using Brushka.Identity.Api.Bootstrap;
 
 // Options (--key=value) come from tooling such as WebApplicationFactory and dotnet ef; any other first argument must
 // be a known command, so a mistyped command fails instead of starting the API.
@@ -24,7 +24,7 @@ var builder = WebApplication
     .UseConfigurationSources()
     .UseLoggingFilters()
     .AddOpenApiGenerationPlaceholders();
-builder.Services.AddGameOverHost(builder.Configuration);
+builder.Services.AddBrushkaHost(builder.Configuration);
 
 var app = builder.Build();
 
@@ -45,6 +45,6 @@ app.UseAuthorization();
 app.UseFamilyScope();
 app.UseRateLimiter();
 app.MapStaticAssets();
-app.MapGameOverEndpoints();
+app.MapBrushkaEndpoints();
 await app.RunAsync();
 return 0;

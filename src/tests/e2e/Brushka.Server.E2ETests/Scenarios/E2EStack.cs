@@ -1,16 +1,16 @@
-using GameOver.Server.E2ETests.Api;
-using GameOver.Server.E2ETests.Devices;
-using GameOver.Server.E2ETests.Login;
-using GameOver.Server.E2ETests.Mail;
-using GameOver.Server.E2ETests.Oidc;
-using GameOver.Server.E2ETests.Provider;
-using GameOver.Server.E2ETests.Settings;
-using GameOver.Server.E2ETests.Stack;
+using Brushka.Server.E2ETests.Api;
+using Brushka.Server.E2ETests.Devices;
+using Brushka.Server.E2ETests.Login;
+using Brushka.Server.E2ETests.Mail;
+using Brushka.Server.E2ETests.Oidc;
+using Brushka.Server.E2ETests.Provider;
+using Brushka.Server.E2ETests.Settings;
+using Brushka.Server.E2ETests.Stack;
 using Microsoft.Playwright;
 
 [assembly: NonParallelizable]
 
-namespace GameOver.Server.E2ETests.Scenarios;
+namespace Brushka.Server.E2ETests.Scenarios;
 
 [SetUpFixture]
 internal sealed class E2EStack

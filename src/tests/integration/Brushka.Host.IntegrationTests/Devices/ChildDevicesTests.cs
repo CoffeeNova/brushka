@@ -1,20 +1,20 @@
-using GameOver.Devices.Contracts.Accounts;
-using GameOver.Devices.Domain.Devices;
-using GameOver.Host.IntegrationTests.Families;
-using GameOver.Host.IntegrationTests.Migrations;
+using Brushka.Devices.Contracts.Accounts;
+using Brushka.Devices.Domain.Devices;
+using Brushka.Host.IntegrationTests.Families;
+using Brushka.Host.IntegrationTests.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 public sealed class ChildDevicesTests
 {
-    private GameOverFactory? _factory;
+    private BrushkaFactory? _factory;
 
     [OneTimeSetUp]
     public async Task SetUp()
     {
         var database = await MigratedDatabase.Create();
-        _factory = new GameOverFactory(database.ConnectionString);
+        _factory = new BrushkaFactory(database.ConnectionString);
     }
 
     [OneTimeTearDown]

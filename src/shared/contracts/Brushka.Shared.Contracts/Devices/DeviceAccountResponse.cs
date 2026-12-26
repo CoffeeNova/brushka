@@ -1,4 +1,4 @@
-namespace GameOver.Shared.Contracts.Devices;
+namespace Brushka.Shared.Contracts.Devices;
 
 public sealed record DeviceAccountResponse(Guid Id, string? DisplayName, bool IsAdmin, Guid? ChildId)
 {

@@ -1,9 +1,9 @@
 using System.Security.Claims;
-using GameOver.Web.Host.Provider;
-using GameOver.Web.Host.Sessions;
+using Brushka.Web.Host.Provider;
+using Brushka.Web.Host.Sessions;
 using Microsoft.AspNetCore.Authentication;
 
-namespace GameOver.Web.Host.UnitTests.Sessions;
+namespace Brushka.Web.Host.UnitTests.Sessions;
 
 public sealed class PanelSessionTests
 {

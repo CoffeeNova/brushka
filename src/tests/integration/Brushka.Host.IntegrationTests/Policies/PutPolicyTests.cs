@@ -1,12 +1,12 @@
 using System.Net;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using GameOver.Host.IntegrationTests.Devices;
-using GameOver.Host.IntegrationTests.Families;
-using GameOver.Host.IntegrationTests.Identity.Devices;
-using GameOver.Policies.Domain.Limits;
+using Brushka.Host.IntegrationTests.Devices;
+using Brushka.Host.IntegrationTests.Families;
+using Brushka.Host.IntegrationTests.Identity.Devices;
+using Brushka.Policies.Domain.Limits;
 
-namespace GameOver.Host.IntegrationTests.Policies;
+namespace Brushka.Host.IntegrationTests.Policies;
 
 public sealed class PutPolicyTests
 {

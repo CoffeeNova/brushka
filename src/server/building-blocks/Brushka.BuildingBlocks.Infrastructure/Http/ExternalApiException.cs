@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Http;
+namespace Brushka.BuildingBlocks.Infrastructure.Http;
 
 // The message is built only from the client name, method, operation, status code, and a fixed reason, never from
 // request or response data, so it is safe to log.

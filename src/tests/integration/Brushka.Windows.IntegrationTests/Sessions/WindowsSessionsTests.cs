@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Security.Principal;
-using GameOver.Windows.Application.Sessions;
-using GameOver.Windows.Infrastructure.Sessions;
+using Brushka.Windows.Application.Sessions;
+using Brushka.Windows.Infrastructure.Sessions;
 
-namespace GameOver.Windows.IntegrationTests.Sessions;
+namespace Brushka.Windows.IntegrationTests.Sessions;
 
 // Without LocalSystem there is no session token, so these tests cover the account name path.
 public class WindowsSessionsTests

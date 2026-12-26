@@ -1,13 +1,13 @@
 using Ardalis.Specification;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Application.Parents;
-using GameOver.Identity.Application.Parents.CreateParent;
-using GameOver.Identity.Domain.Parents;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Application.Parents;
+using Brushka.Identity.Application.Parents.CreateParent;
+using Brushka.Identity.Domain.Parents;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Time.Testing;
 
-namespace GameOver.Identity.UnitTests.Parents;
+namespace Brushka.Identity.UnitTests.Parents;
 
 public sealed class CreateParentHandlerTests
 {

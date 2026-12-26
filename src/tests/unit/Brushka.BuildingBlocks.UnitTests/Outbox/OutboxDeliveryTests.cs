@@ -1,9 +1,9 @@
-using GameOver.BuildingBlocks.Infrastructure.Events;
-using GameOver.BuildingBlocks.Infrastructure.Outbox;
+using Brushka.BuildingBlocks.Infrastructure.Events;
+using Brushka.BuildingBlocks.Infrastructure.Outbox;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.BuildingBlocks.UnitTests.Outbox;
+namespace Brushka.BuildingBlocks.UnitTests.Outbox;
 
 public sealed class OutboxDeliveryTests
 {

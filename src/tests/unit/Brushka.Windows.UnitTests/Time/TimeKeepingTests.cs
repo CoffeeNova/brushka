@@ -1,10 +1,10 @@
-using GameOver.Windows.Application.Data;
-using GameOver.Windows.Application.Time;
-using GameOver.Windows.Domain.Time;
+using Brushka.Windows.Application.Data;
+using Brushka.Windows.Application.Time;
+using Brushka.Windows.Domain.Time;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Time.Testing;
 
-namespace GameOver.Windows.UnitTests.Time;
+namespace Brushka.Windows.UnitTests.Time;
 
 public class TimeKeepingTests
 {

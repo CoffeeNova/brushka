@@ -1,6 +1,6 @@
-using GameOver.ArchitectureTests.Graph;
+using Brushka.ArchitectureTests.Graph;
 
-namespace GameOver.ArchitectureTests.Code;
+namespace Brushka.ArchitectureTests.Code;
 
 public sealed class HandlerRulesTests
 {
@@ -30,11 +30,7 @@ public sealed class HandlerRulesTests
     public void HandlerReferenceViolations_ReturnsNone_WhenRealCodeIsScanned()
     {
         // Act
-        var violations = CodeRules.HandlerReferenceViolations(
-            ServerArchitecture.Instance,
-            "GameOver",
-            RealHostAssembly
-        );
+        var violations = CodeRules.HandlerReferenceViolations(ServerArchitecture.Instance, "Brushka", RealHostAssembly);
 
         // Assert
         violations.ShouldBeEmpty();
@@ -44,11 +40,11 @@ public sealed class HandlerRulesTests
     public void HandlerReferences_ExemptsGeneratedRegistration_WhenRealCodeIsScanned()
     {
         // Act
-        var references = CodeRules.HandlerReferences(ServerArchitecture.Instance, "GameOver", RealHostAssembly);
+        var references = CodeRules.HandlerReferences(ServerArchitecture.Instance, "Brushka", RealHostAssembly);
 
         // Assert
         references.ShouldContain(reference =>
-            reference.Exempt && reference.Handler == "GameOver.Devices.Application.Diagnostics.Ping.PingHandler"
+            reference.Exempt && reference.Handler == "Brushka.Devices.Application.Diagnostics.Ping.PingHandler"
         );
     }
 

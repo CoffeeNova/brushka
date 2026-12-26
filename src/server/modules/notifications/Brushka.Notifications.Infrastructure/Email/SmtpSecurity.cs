@@ -1,4 +1,4 @@
-namespace GameOver.Notifications.Infrastructure.Email;
+namespace Brushka.Notifications.Infrastructure.Email;
 
 internal enum SmtpSecurity
 {

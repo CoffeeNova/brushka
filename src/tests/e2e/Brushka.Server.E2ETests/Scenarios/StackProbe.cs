@@ -1,7 +1,7 @@
-using GameOver.Server.E2ETests.Settings;
+using Brushka.Server.E2ETests.Settings;
 using Microsoft.Extensions.Configuration;
 
-namespace GameOver.Server.E2ETests.Scenarios;
+namespace Brushka.Server.E2ETests.Scenarios;
 
 internal static class StackProbe
 {

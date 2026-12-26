@@ -1,7 +1,7 @@
-using GameOver.Windows.Application.Security;
-using GameOver.Windows.Application.Storage;
+using Brushka.Windows.Application.Security;
+using Brushka.Windows.Application.Storage;
 
-namespace GameOver.Windows.Service.Hosting;
+namespace Brushka.Windows.Service.Hosting;
 
 internal sealed record StartupFacts(RedirectionGuardResult RedirectionGuard, EnsureDataRootResult DataRoot);
 

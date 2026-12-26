@@ -1,6 +1,6 @@
-using GameOver.Identity.Contracts.Devices;
+using Brushka.Identity.Contracts.Devices;
 using Mediator;
 
-namespace GameOver.Identity.Application.Devices.DeactivateDeviceIdentity;
+namespace Brushka.Identity.Application.Devices.DeactivateDeviceIdentity;
 
 public sealed record DeactivateDeviceIdentityCommand(Guid DeviceId) : ICommand<DeactivateDeviceIdentityResult>;

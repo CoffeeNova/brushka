@@ -2,12 +2,12 @@
 internal static class DevEnvironment
 {
     public const string ZitadelUrl = "http://localhost:8080";
-    public const string ZitadelContainer = "gameover-dev-zitadel-1";
+    public const string ZitadelContainer = "brushka-dev-zitadel-1";
     public const string AdminTokenPath = "/zitadel/admin/admin.pat";
     public const string PanelHostUrl = "http://localhost:5090";
     public const string PanelRedirectUri = $"{PanelHostUrl}/signin-oidc";
-    public const string ApiSecretsId = "gameover-host";
-    public const string PanelSecretsId = "gameover-web-host";
+    public const string ApiSecretsId = "brushka-host";
+    public const string PanelSecretsId = "brushka-web-host";
 
     // Zitadel puts a project into the audience of an access token only when the client asks for this scope.
     public static string AudienceScope(string projectId) => $"urn:zitadel:iam:org:project:id:{projectId}:aud";

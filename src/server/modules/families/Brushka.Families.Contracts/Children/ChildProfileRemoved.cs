@@ -1,5 +1,5 @@
-using GameOver.BuildingBlocks.Contracts;
+using Brushka.BuildingBlocks.Contracts;
 
-namespace GameOver.Families.Contracts.Children;
+namespace Brushka.Families.Contracts.Children;
 
 public sealed record ChildProfileRemoved(Guid FamilyId, Guid ChildId) : IIntegrationEvent;

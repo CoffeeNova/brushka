@@ -1,8 +1,8 @@
 using System.Net;
-using GameOver.Server.E2ETests.Scenarios;
+using Brushka.Server.E2ETests.Scenarios;
 using Microsoft.Extensions.Configuration;
 
-namespace GameOver.Server.E2ETests.Checks;
+namespace Brushka.Server.E2ETests.Checks;
 
 public sealed class StackProbeTests
 {

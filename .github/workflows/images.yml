@@ -34,7 +34,7 @@ jobs:
           file: deploy/docker/api.Dockerfile
           platforms: linux/amd64
           load: true
-          tags: gameover-api:amd64
+          tags: brushka-api:amd64
           cache-from: type=gha,scope=api-amd64
           cache-to: type=gha,scope=api-amd64,mode=max
 
@@ -46,14 +46,14 @@ jobs:
           file: deploy/docker/api.Dockerfile
           platforms: linux/arm64
           load: true
-          tags: gameover-api:arm64
+          tags: brushka-api:arm64
           cache-from: type=gha,scope=api-arm64
           cache-to: type=gha,scope=api-arm64,mode=max
 
       - name: Scan amd64 image for critical vulnerabilities
         uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
-          image: gameover-api:amd64
+          image: brushka-api:amd64
           fail-build: true
           severity-cutoff: critical
           only-fixed: false
@@ -65,7 +65,7 @@ jobs:
         if: always() && steps.build-arm64.outcome == 'success'
         uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
-          image: gameover-api:arm64
+          image: brushka-api:arm64
           fail-build: true
           severity-cutoff: critical
           only-fixed: false
@@ -92,7 +92,7 @@ jobs:
               echo "## Vulnerabilities ($arch)"
               echo
               echo '```'
-              "$GRYPE" "gameover-api:$arch" --config build/vulnerability-ignores.yaml -o table || true
+              "$GRYPE" "brushka-api:$arch" --config build/vulnerability-ignores.yaml -o table || true
               echo '```'
               echo
             } >> "$GITHUB_STEP_SUMMARY"
@@ -112,7 +112,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set image name
-        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/gameover-api" >> "$GITHUB_ENV"
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/brushka-api" >> "$GITHUB_ENV"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1

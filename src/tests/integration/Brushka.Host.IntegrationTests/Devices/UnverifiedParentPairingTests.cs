@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 public sealed class UnverifiedParentPairingTests
 {

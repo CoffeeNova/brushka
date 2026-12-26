@@ -1,4 +1,4 @@
-namespace GameOver.Notifications.Contracts.Email;
+namespace Brushka.Notifications.Contracts.Email;
 
 public interface IEmailNotifications
 {

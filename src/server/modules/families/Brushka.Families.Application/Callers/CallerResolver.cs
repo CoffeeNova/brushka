@@ -1,11 +1,11 @@
 using System.Security.Claims;
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.Families.Contracts.Callers;
-using GameOver.Identity.Contracts.Devices;
-using GameOver.Identity.Contracts.Parents;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.Families.Contracts.Callers;
+using Brushka.Identity.Contracts.Devices;
+using Brushka.Identity.Contracts.Parents;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Families.Application.Callers;
+namespace Brushka.Families.Application.Callers;
 
 internal sealed class CallerResolver : ICallerResolver
 {

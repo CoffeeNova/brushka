@@ -1,8 +1,8 @@
 using System.Security.Claims;
-using GameOver.Identity.Api.Authentication;
-using GameOver.Identity.Application.IdentityProvider;
+using Brushka.Identity.Api.Authentication;
+using Brushka.Identity.Application.IdentityProvider;
 
-namespace GameOver.Identity.IntegrationTests.Authentication;
+namespace Brushka.Identity.IntegrationTests.Authentication;
 
 public sealed class TokenClaimsTests
 {

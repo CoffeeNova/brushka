@@ -1,6 +1,6 @@
 using Npgsql;
 
-namespace GameOver.Host.IntegrationTests.Migrations;
+namespace Brushka.Host.IntegrationTests.Migrations;
 
 public sealed class DatabaseNamingTests
 {
@@ -27,7 +27,7 @@ public sealed class DatabaseNamingTests
     {
         // Arrange
         var connectionString = await DatabaseInspector.CreateDatabase(CancellationToken);
-        await using var factory = new GameOverFactory(connectionString);
+        await using var factory = new BrushkaFactory(connectionString);
 
         // Act
         await MigratedDatabase.Migrate(factory);

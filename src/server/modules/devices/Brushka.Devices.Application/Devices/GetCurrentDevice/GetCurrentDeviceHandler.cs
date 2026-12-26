@@ -1,10 +1,10 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Domain.Devices;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Domain.Devices;
 using Mediator;
 
-namespace GameOver.Devices.Application.Devices.GetCurrentDevice;
+namespace Brushka.Devices.Application.Devices.GetCurrentDevice;
 
 public sealed class GetCurrentDeviceHandler : IQueryHandler<GetCurrentDeviceQuery, GetCurrentDeviceResult>
 {

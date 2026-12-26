@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Application.Storage;
+namespace Brushka.Windows.Application.Storage;
 
 // Works on paths, not on one open handle: only administrators can change the parent folder (ADR-0030, decision 1).
 internal sealed class DataRootProtection : IDataRootProtection

@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
-using GameOver.Identity.Infrastructure.IdentityProvider.Json;
+using Brushka.Identity.Infrastructure.IdentityProvider.Json;
 
-namespace GameOver.Identity.Infrastructure.IdentityProvider.Models;
+namespace Brushka.Identity.Infrastructure.IdentityProvider.Models;
 
 internal sealed record UserInfoResponse(
     string? Sub,

@@ -1,9 +1,9 @@
 using System.Security.Claims;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Contracts.Devices;
-using GameOver.Identity.Contracts.Parents;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Contracts.Devices;
+using Brushka.Identity.Contracts.Parents;
 
-namespace GameOver.Identity.Api.Authentication;
+namespace Brushka.Identity.Api.Authentication;
 
 internal static class TokenClaims
 {

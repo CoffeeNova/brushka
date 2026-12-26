@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Service.Hosting;
+namespace Brushka.Windows.Service.Hosting;
 
 internal sealed class SingleInstanceHost : IDisposable
 {

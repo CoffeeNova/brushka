@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\..\..\server\modules\devices\GameOver.Devices.Domain\GameOver.Devices.Domain.csproj" />
-    <ProjectReference Include="..\..\..\server\modules\devices\GameOver.Devices.Application\GameOver.Devices.Application.csproj" />
-    <ProjectReference Include="..\..\..\server\modules\devices\GameOver.Devices.Api\GameOver.Devices.Api.csproj" />
+    <ProjectReference Include="..\..\..\server\modules\devices\Brushka.Devices.Domain\Brushka.Devices.Domain.csproj" />
+    <ProjectReference Include="..\..\..\server\modules\devices\Brushka.Devices.Application\Brushka.Devices.Application.csproj" />
+    <ProjectReference Include="..\..\..\server\modules\devices\Brushka.Devices.Api\Brushka.Devices.Api.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Diagnostics.Testing" />

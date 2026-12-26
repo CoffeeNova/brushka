@@ -1,12 +1,12 @@
 using Ardalis.Specification;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Devices.Application.Accounts;
-using GameOver.Devices.Application.Accounts.UnmapRemovedChild;
-using GameOver.Devices.Domain.Accounts;
-using GameOver.Families.Contracts.Children;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Devices.Application.Accounts;
+using Brushka.Devices.Application.Accounts.UnmapRemovedChild;
+using Brushka.Devices.Domain.Accounts;
+using Brushka.Families.Contracts.Children;
 using Microsoft.Extensions.Logging.Abstractions;
 
-namespace GameOver.Devices.UnitTests.Accounts;
+namespace Brushka.Devices.UnitTests.Accounts;
 
 public sealed class UnmapRemovedChildHandlerTests
 {

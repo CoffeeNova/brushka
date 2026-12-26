@@ -1,7 +1,7 @@
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Domain.Devices;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Domain.Devices;
 
-namespace GameOver.Identity.UnitTests.Devices;
+namespace Brushka.Identity.UnitTests.Devices;
 
 // An in-memory identity provider that can fail once before a chosen step, to test retries after partial failures.
 internal sealed class FakeMachineIdentities : IMachineIdentities

@@ -1,6 +1,6 @@
 using Mediator;
 
-namespace GameOver.ArchitectureTests.HandlerFixtures.Orders.Application;
+namespace Brushka.ArchitectureTests.HandlerFixtures.Orders.Application;
 
 // One handler per Mediator handler interface kind besides ICommandHandler (see HandlerFixturesOrders.cs).
 public sealed record GetOrder : IRequest<int>;

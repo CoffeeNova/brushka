@@ -1,4 +1,4 @@
-namespace GameOver.BuildingBlocks.Domain;
+namespace Brushka.BuildingBlocks.Domain;
 
 /// <summary>
 /// Entities with audit timestamps. Values are set by the persistence layer on save, not by domain code.

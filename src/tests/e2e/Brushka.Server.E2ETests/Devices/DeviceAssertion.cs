@@ -2,9 +2,9 @@ using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using GameOver.Server.E2ETests.Api.Models;
+using Brushka.Server.E2ETests.Api.Models;
 
-namespace GameOver.Server.E2ETests.Devices;
+namespace Brushka.Server.E2ETests.Devices;
 
 internal static class DeviceAssertion
 {

@@ -1,10 +1,10 @@
-using GameOver.BuildingBlocks.Infrastructure.Data;
-using GameOver.Families.Application.Callers;
-using GameOver.Families.Domain.Families;
-using GameOver.Families.Infrastructure.Data;
+using Brushka.BuildingBlocks.Infrastructure.Data;
+using Brushka.Families.Application.Callers;
+using Brushka.Families.Domain.Families;
+using Brushka.Families.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.Families.Infrastructure.Members;
+namespace Brushka.Families.Infrastructure.Members;
 
 internal sealed class FamilyMemberships : IFamilyMemberships
 {

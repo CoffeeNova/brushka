@@ -1,11 +1,11 @@
 using System.Diagnostics;
 
-namespace GameOver.Windows.IntegrationTests.Agents;
+namespace Brushka.Windows.IntegrationTests.Agents;
 
 // A copy of cmd.exe that waits for input, so it runs until it is ended.
 internal sealed class TestAgent : IDisposable
 {
-    public const string FileName = "GameOver.TestAgent.exe";
+    public const string FileName = "Brushka.TestAgent.exe";
 
     private static readonly TimeSpan _unlockLimit = TimeSpan.FromSeconds(5);
 

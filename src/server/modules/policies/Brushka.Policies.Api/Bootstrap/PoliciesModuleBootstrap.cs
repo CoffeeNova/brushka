@@ -1,12 +1,12 @@
-using GameOver.BuildingBlocks.Api;
-using GameOver.Policies.Api.Limits;
-using GameOver.Policies.Application.Bootstrap;
-using GameOver.Policies.Infrastructure.Bootstrap;
+using Brushka.BuildingBlocks.Api;
+using Brushka.Policies.Api.Limits;
+using Brushka.Policies.Application.Bootstrap;
+using Brushka.Policies.Infrastructure.Bootstrap;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Policies.Api.Bootstrap;
+namespace Brushka.Policies.Api.Bootstrap;
 
 /// <summary>
 /// Registration entry point of the Policies module, called by the host.

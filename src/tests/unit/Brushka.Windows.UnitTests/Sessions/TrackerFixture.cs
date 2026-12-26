@@ -1,9 +1,9 @@
-using GameOver.Windows.Application.Sessions;
-using GameOver.Windows.UnitTests.Time;
+using Brushka.Windows.Application.Sessions;
+using Brushka.Windows.UnitTests.Time;
 using Microsoft.Extensions.Logging.Testing;
 using NSubstitute.Extensions;
 
-namespace GameOver.Windows.UnitTests.Sessions;
+namespace Brushka.Windows.UnitTests.Sessions;
 
 internal sealed class TrackerFixture
 {

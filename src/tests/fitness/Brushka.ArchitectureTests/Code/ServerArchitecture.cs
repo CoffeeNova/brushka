@@ -1,9 +1,9 @@
 using ArchUnitNET.Domain;
 using ArchUnitNET.Loader;
-using GameOver.ArchitectureTests.Graph;
+using Brushka.ArchitectureTests.Graph;
 using Assembly = System.Reflection.Assembly;
 
-namespace GameOver.ArchitectureTests.Code;
+namespace Brushka.ArchitectureTests.Code;
 
 /// <summary>The real server assemblies, found through the project graph so no list of modules is kept here.</summary>
 public static class ServerArchitecture

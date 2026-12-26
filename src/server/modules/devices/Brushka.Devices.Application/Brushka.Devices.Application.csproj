@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\GameOver.Devices.Domain\GameOver.Devices.Domain.csproj" />
-    <ProjectReference Include="..\GameOver.Devices.Contracts\GameOver.Devices.Contracts.csproj" />
-    <ProjectReference Include="..\..\families\GameOver.Families.Contracts\GameOver.Families.Contracts.csproj" />
-    <ProjectReference Include="..\..\identity\GameOver.Identity.Contracts\GameOver.Identity.Contracts.csproj" />
-    <ProjectReference Include="..\..\..\building-blocks\GameOver.BuildingBlocks.Application\GameOver.BuildingBlocks.Application.csproj" />
-    <ProjectReference Include="..\..\..\..\shared\contracts\GameOver.Shared.Contracts\GameOver.Shared.Contracts.csproj" />
+    <ProjectReference Include="..\Brushka.Devices.Domain\Brushka.Devices.Domain.csproj" />
+    <ProjectReference Include="..\Brushka.Devices.Contracts\Brushka.Devices.Contracts.csproj" />
+    <ProjectReference Include="..\..\families\Brushka.Families.Contracts\Brushka.Families.Contracts.csproj" />
+    <ProjectReference Include="..\..\identity\Brushka.Identity.Contracts\Brushka.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\building-blocks\Brushka.BuildingBlocks.Application\Brushka.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\shared\contracts\Brushka.Shared.Contracts\Brushka.Shared.Contracts.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Riok.Mapperly" ExcludeAssets="runtime" PrivateAssets="all" />
@@ -15,7 +15,7 @@
     />
   </ItemGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="GameOver.Devices.UnitTests" />
-    <InternalsVisibleTo Include="GameOver.Host.IntegrationTests" />
+    <InternalsVisibleTo Include="Brushka.Devices.UnitTests" />
+    <InternalsVisibleTo Include="Brushka.Host.IntegrationTests" />
   </ItemGroup>
 </Project>

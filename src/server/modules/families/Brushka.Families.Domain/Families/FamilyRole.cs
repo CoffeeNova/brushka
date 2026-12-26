@@ -1,4 +1,4 @@
-namespace GameOver.Families.Domain.Families;
+namespace Brushka.Families.Domain.Families;
 
 public enum FamilyRole
 {

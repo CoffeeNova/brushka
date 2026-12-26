@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
-using GameOver.BuildingBlocks.Contracts.Errors;
+using Brushka.BuildingBlocks.Contracts.Errors;
 
-namespace GameOver.Devices.Domain.Devices;
+namespace Brushka.Devices.Domain.Devices;
 
 public static partial class ClientVersions
 {

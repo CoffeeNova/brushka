@@ -29,7 +29,7 @@ Acceptance criteria:
 - Time zone rules from NodaTime's embedded TZDB ([ADR-0028](../../architecture/decisions/0028-nodatime-time-zone-rules.md)); an unknown time zone ID is an expected error.
 - Tests cover midnight rollover, DST start and end in `Europe/Berlin`, a day whose midnight is skipped, unlimited limits, limit 0, device limit versus shared limit, usage on other PCs, grants for all PCs, for this PC, and for another PC, usage over the limit, invalid inputs.
 
-Notes: allowed time windows are M2 (E05-F01-S02). Other PCs' usage totals reach the PC in M2 (E05-F04); until then callers pass only the current PC's usage. Implemented in `GameOver.Shared.Policy` (`FamilyCalendar.Day`, `DailyLimitEngine.Evaluate`).
+Notes: allowed time windows are M2 (E05-F01-S02). Other PCs' usage totals reach the PC in M2 (E05-F04); until then callers pass only the current PC's usage. Implemented in `Brushka.Shared.Policy` (`FamilyCalendar.Day`, `DailyLimitEngine.Evaluate`).
 
 ### E05-F02-S01 Store and edit daily limits
 Milestone: M1 | Status: Done | Depends on: E05-F01-S01, E03-F02-S01, E01-F01-S09

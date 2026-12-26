@@ -1,7 +1,7 @@
 <Project>
   <!--
     Generates theme output from src/shared/theming/themes/*.json at build time (ADR-0009, docs/architecture/theming.md).
-    A consuming project references GameOver.Shared.Theming with ReferenceOutputAssembly="false", Private="false", and
+    A consuming project references Brushka.Shared.Theming with ReferenceOutputAssembly="false", Private="false", and
     GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" (built first as a plain net11.0 tool, never shipped),
     sets one or both opt-in properties, and imports this file:
       GenerateThemeCss=true    CSS per theme, served as the static web asset themes/<id>.css
@@ -9,54 +9,54 @@
     An invalid theme makes the generator print MSBuild-format errors and exit non-zero, which fails the build.
   -->
   <PropertyGroup>
-    <_GameOverThemingProject>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..', 'GameOver.Shared.Theming.csproj'))</_GameOverThemingProject>
-    <_GameOverThemesDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', 'themes'))</_GameOverThemesDirectory>
-    <_GameOverThemeHost Condition="'$(DOTNET_HOST_PATH)' != ''">$(DOTNET_HOST_PATH)</_GameOverThemeHost>
-    <_GameOverThemeHost Condition="'$(DOTNET_HOST_PATH)' == ''">dotnet</_GameOverThemeHost>
+    <_BrushkaThemingProject>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..', 'Brushka.Shared.Theming.csproj'))</_BrushkaThemingProject>
+    <_BrushkaThemesDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', 'themes'))</_BrushkaThemesDirectory>
+    <_BrushkaThemeHost Condition="'$(DOTNET_HOST_PATH)' != ''">$(DOTNET_HOST_PATH)</_BrushkaThemeHost>
+    <_BrushkaThemeHost Condition="'$(DOTNET_HOST_PATH)' == ''">dotnet</_BrushkaThemeHost>
     <!-- Avalonia extension point: runs before its resources are collected and its XAML compiler validates them. -->
     <BuildAvaloniaResourcesDependsOn Condition="'$(GenerateThemeAxaml)' == 'true'"
-      >$(BuildAvaloniaResourcesDependsOn);GameOverAddThemeAxaml</BuildAvaloniaResourcesDependsOn>
+      >$(BuildAvaloniaResourcesDependsOn);BrushkaAddThemeAxaml</BuildAvaloniaResourcesDependsOn>
   </PropertyGroup>
 
   <ItemGroup>
-    <_GameOverThemeFile
-      Include="$(_GameOverThemesDirectory)*.json"
-      Exclude="$(_GameOverThemesDirectory)theme.schema.json"
+    <_BrushkaThemeFile
+      Include="$(_BrushkaThemesDirectory)*.json"
+      Exclude="$(_BrushkaThemesDirectory)theme.schema.json"
     />
   </ItemGroup>
 
   <!-- Theme edits must invalidate the IDE fast up-to-date check and trigger dotnet watch. -->
   <ItemGroup Condition="'$(GenerateThemeCss)' == 'true' or '$(GenerateThemeAxaml)' == 'true'">
-    <UpToDateCheckInput Include="@(_GameOverThemeFile)" />
-    <Watch Include="@(_GameOverThemeFile)" />
+    <UpToDateCheckInput Include="@(_BrushkaThemeFile)" />
+    <Watch Include="@(_BrushkaThemeFile)" />
   </ItemGroup>
 
-  <Target Name="_GameOverResolveThemeGenerator" DependsOnTargets="ResolveProjectReferences">
+  <Target Name="_BrushkaResolveThemeGenerator" DependsOnTargets="ResolveProjectReferences">
     <MSBuild
-      Projects="$(_GameOverThemingProject)"
+      Projects="$(_BrushkaThemingProject)"
       Targets="GetTargetPath"
       RemoveProperties="TargetFramework;RuntimeIdentifier;SelfContained"
     >
-      <Output TaskParameter="TargetOutputs" PropertyName="_GameOverThemeGenerator" />
+      <Output TaskParameter="TargetOutputs" PropertyName="_BrushkaThemeGenerator" />
     </MSBuild>
     <PropertyGroup>
-      <_GameOverThemeContentRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)'))</_GameOverThemeContentRoot>
-      <_GameOverThemeOutputDirectory>$([MSBuild]::NormalizeDirectory('$(_GameOverThemeContentRoot)', 'themes'))</_GameOverThemeOutputDirectory>
-      <_GameOverThemeGeneratorCommand>&quot;$(_GameOverThemeHost)&quot; &quot;$(_GameOverThemeGenerator)&quot; --themes &quot;$(_GameOverThemesDirectory.TrimEnd('\/'))&quot; --out &quot;$(_GameOverThemeOutputDirectory.TrimEnd('\/'))&quot; --format</_GameOverThemeGeneratorCommand>
+      <_BrushkaThemeContentRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)'))</_BrushkaThemeContentRoot>
+      <_BrushkaThemeOutputDirectory>$([MSBuild]::NormalizeDirectory('$(_BrushkaThemeContentRoot)', 'themes'))</_BrushkaThemeOutputDirectory>
+      <_BrushkaThemeGeneratorCommand>&quot;$(_BrushkaThemeHost)&quot; &quot;$(_BrushkaThemeGenerator)&quot; --themes &quot;$(_BrushkaThemesDirectory.TrimEnd('\/'))&quot; --out &quot;$(_BrushkaThemeOutputDirectory.TrimEnd('\/'))&quot; --format</_BrushkaThemeGeneratorCommand>
       <!-- IDE design-time builds do not build references; skip generation until the generator exists. -->
-      <_GameOverRunThemeGenerator>true</_GameOverRunThemeGenerator>
-      <_GameOverRunThemeGenerator Condition="'$(DesignTimeBuild)' == 'true' and !Exists('$(_GameOverThemeGenerator)')"
-        >false</_GameOverRunThemeGenerator>
+      <_BrushkaRunThemeGenerator>true</_BrushkaRunThemeGenerator>
+      <_BrushkaRunThemeGenerator Condition="'$(DesignTimeBuild)' == 'true' and !Exists('$(_BrushkaThemeGenerator)')"
+        >false</_BrushkaRunThemeGenerator>
     </PropertyGroup>
   </Target>
 
   <Target
-    Name="_GameOverGenerateThemeCss"
-    DependsOnTargets="_GameOverResolveThemeGenerator"
-    Inputs="@(_GameOverThemeFile);$(_GameOverThemeGenerator)"
-    Outputs="@(_GameOverThemeFile->'$(_GameOverThemeOutputDirectory)%(Filename).css')"
+    Name="_BrushkaGenerateThemeCss"
+    DependsOnTargets="_BrushkaResolveThemeGenerator"
+    Inputs="@(_BrushkaThemeFile);$(_BrushkaThemeGenerator)"
+    Outputs="@(_BrushkaThemeFile->'$(_BrushkaThemeOutputDirectory)%(Filename).css')"
   >
-    <Exec Condition="'$(_GameOverRunThemeGenerator)' == 'true'" Command="$(_GameOverThemeGeneratorCommand) css" />
+    <Exec Condition="'$(_BrushkaRunThemeGenerator)' == 'true'" Command="$(_BrushkaThemeGeneratorCommand) css" />
   </Target>
 
   <!--
@@ -66,46 +66,46 @@
     an empty file.
   -->
   <Target
-    Name="GameOverAddThemeCss"
+    Name="BrushkaAddThemeCss"
     Condition="'$(GenerateThemeCss)' == 'true'"
     BeforeTargets="ResolveProjectStaticWebAssets"
-    DependsOnTargets="_GameOverGenerateThemeCss"
+    DependsOnTargets="_BrushkaGenerateThemeCss"
   >
     <ItemGroup>
-      <_GameOverThemeCss Include="@(_GameOverThemeFile->'$(_GameOverThemeOutputDirectory)%(Filename).css')" />
+      <_BrushkaThemeCss Include="@(_BrushkaThemeFile->'$(_BrushkaThemeOutputDirectory)%(Filename).css')" />
       <Content
-        Include="@(_GameOverThemeCss)"
+        Include="@(_BrushkaThemeCss)"
         Condition="Exists('%(FullPath)')"
         Link="wwwroot/themes/%(Filename).css"
-        ContentRoot="$(_GameOverThemeContentRoot)"
+        ContentRoot="$(_BrushkaThemeContentRoot)"
         RelativePath="themes/%(Filename).css"
       />
-      <FileWrites Include="@(_GameOverThemeCss)" />
+      <FileWrites Include="@(_BrushkaThemeCss)" />
     </ItemGroup>
   </Target>
 
   <Target
-    Name="_GameOverGenerateThemeAxaml"
-    DependsOnTargets="_GameOverResolveThemeGenerator"
-    Inputs="@(_GameOverThemeFile);$(_GameOverThemeGenerator)"
-    Outputs="@(_GameOverThemeFile->'$(_GameOverThemeOutputDirectory)%(Filename).axaml')"
+    Name="_BrushkaGenerateThemeAxaml"
+    DependsOnTargets="_BrushkaResolveThemeGenerator"
+    Inputs="@(_BrushkaThemeFile);$(_BrushkaThemeGenerator)"
+    Outputs="@(_BrushkaThemeFile->'$(_BrushkaThemeOutputDirectory)%(Filename).axaml')"
   >
-    <Exec Condition="'$(_GameOverRunThemeGenerator)' == 'true'" Command="$(_GameOverThemeGeneratorCommand) axaml" />
+    <Exec Condition="'$(_BrushkaRunThemeGenerator)' == 'true'" Command="$(_BrushkaThemeGeneratorCommand) axaml" />
   </Target>
 
   <Target
-    Name="GameOverAddThemeAxaml"
+    Name="BrushkaAddThemeAxaml"
     Condition="'$(GenerateThemeAxaml)' == 'true'"
-    DependsOnTargets="_GameOverGenerateThemeAxaml"
+    DependsOnTargets="_BrushkaGenerateThemeAxaml"
   >
     <ItemGroup>
-      <_GameOverThemeAxaml Include="@(_GameOverThemeFile->'$(_GameOverThemeOutputDirectory)%(Filename).axaml')" />
+      <_BrushkaThemeAxaml Include="@(_BrushkaThemeFile->'$(_BrushkaThemeOutputDirectory)%(Filename).axaml')" />
       <AvaloniaResource
-        Include="@(_GameOverThemeAxaml)"
+        Include="@(_BrushkaThemeAxaml)"
         Condition="Exists('%(FullPath)')"
         Link="Themes/%(Filename).axaml"
       />
-      <FileWrites Include="@(_GameOverThemeAxaml)" />
+      <FileWrites Include="@(_BrushkaThemeAxaml)" />
     </ItemGroup>
   </Target>
 </Project>

@@ -1,4 +1,4 @@
-namespace GameOver.ArchitectureTests.Fixtures.Shop.Infrastructure.IdentityProvider.Zitadel
+namespace Brushka.ArchitectureTests.Fixtures.Shop.Infrastructure.IdentityProvider.Zitadel
 {
     public sealed class ShopZitadelClient;
 
@@ -8,7 +8,7 @@ namespace GameOver.ArchitectureTests.Fixtures.Shop.Infrastructure.IdentityProvid
     }
 }
 
-namespace GameOver.ArchitectureTests.Fixtures.Shop.Infrastructure.Bootstrap
+namespace Brushka.ArchitectureTests.Fixtures.Shop.Infrastructure.Bootstrap
 {
     public sealed class ShopZitadelBootstrap
     {
@@ -16,7 +16,7 @@ namespace GameOver.ArchitectureTests.Fixtures.Shop.Infrastructure.Bootstrap
     }
 }
 
-namespace GameOver.ArchitectureTests.Fixtures.Shop.Infrastructure.Accounts
+namespace Brushka.ArchitectureTests.Fixtures.Shop.Infrastructure.Accounts
 {
     public sealed class ShopZitadelLeak
     {

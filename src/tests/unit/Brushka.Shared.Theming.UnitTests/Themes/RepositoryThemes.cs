@@ -1,6 +1,6 @@
-using GameOver.Shared.Theming.Themes;
+using Brushka.Shared.Theming.Themes;
 
-namespace GameOver.Shared.Theming.UnitTests.Themes;
+namespace Brushka.Shared.Theming.UnitTests.Themes;
 
 internal static class RepositoryThemes
 {

@@ -1,9 +1,9 @@
-using GameOver.ArchitectureTests.Fixtures.Billing.Contracts;
-using GameOver.ArchitectureTests.Fixtures.Billing.Domain;
-using GameOver.ArchitectureTests.Fixtures.BuildingBlocks.Infrastructure;
-using GameOver.ArchitectureTests.Fixtures.Shop.Application;
+using Brushka.ArchitectureTests.Fixtures.Billing.Contracts;
+using Brushka.ArchitectureTests.Fixtures.Billing.Domain;
+using Brushka.ArchitectureTests.Fixtures.BuildingBlocks.Infrastructure;
+using Brushka.ArchitectureTests.Fixtures.Shop.Application;
 
-namespace GameOver.ArchitectureTests.Fixtures.Shop.Infrastructure;
+namespace Brushka.ArchitectureTests.Fixtures.Shop.Infrastructure;
 
 public sealed class ShopStore;
 

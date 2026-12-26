@@ -1,14 +1,14 @@
 using System.Diagnostics;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Contracts.Devices;
-using GameOver.Identity.Domain.Devices;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Contracts.Devices;
+using Brushka.Identity.Domain.Devices;
 using Mediator;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Identity.Application.Devices.CreateDeviceIdentity;
+namespace Brushka.Identity.Application.Devices.CreateDeviceIdentity;
 
 // The lock serializes retries for one device, so two of them cannot both create a machine user. Provider calls run
 // before the row is stored; a failure leaves no row, and the retry finds the machine user by the device ID. The lock

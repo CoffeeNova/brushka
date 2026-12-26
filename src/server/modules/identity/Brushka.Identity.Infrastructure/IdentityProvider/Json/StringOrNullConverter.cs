@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace GameOver.Identity.Infrastructure.IdentityProvider.Json;
+namespace Brushka.Identity.Infrastructure.IdentityProvider.Json;
 
 // A claim that is not a JSON string counts as missing, so a provider sending another type cannot fail the request.
 internal sealed class StringOrNullConverter : JsonConverter<string?>

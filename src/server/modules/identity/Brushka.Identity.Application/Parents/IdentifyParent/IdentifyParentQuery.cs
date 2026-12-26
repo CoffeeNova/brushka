@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Identity.Application.IdentityProvider;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Identity.Application.IdentityProvider;
 using Mediator;
 
-namespace GameOver.Identity.Application.Parents.IdentifyParent;
+namespace Brushka.Identity.Application.Parents.IdentifyParent;
 
 public sealed record IdentifyParentQuery(
     ProviderAccount Account,

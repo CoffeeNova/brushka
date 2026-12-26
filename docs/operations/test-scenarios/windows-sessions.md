@@ -5,16 +5,16 @@ Manual checks of the installed Windows service on the [Windows test VM](../windo
 ## Preconditions
 
 - The test VM restored to its `clean` checkpoint, enhanced session mode off (basic session) unless a case says otherwise.
-- The service installed in `%ProgramFiles%\GameOver\service\` as the LocalSystem service `GameOver` with automatic start. An unreachable server only logs a warning.
+- The service installed in `%ProgramFiles%\Brushka\service\` as the LocalSystem service `Brushka` with automatic start. An unreachable server only logs a warning.
 - Client Windows allows one active session. For case 8 without a second PC: in the guest, run `tsdiscon` and then connect from the disconnected session with `mstsc /v:127.0.0.2` as the other child.
-- Cases 21 to 29: only accounts in the local table `controlled_accounts` are counted. As administrator, insert the SID of `child-a` (`(Get-LocalUser child-a).SID.Value`) with the SQLite command line tool into `%ProgramFiles%\GameOver\data\gameover.db`. The ID is any new GUID in uppercase: `INSERT INTO controlled_accounts (id, sid) VALUES ('<GUID>', '<SID>');`. Read the result with `SELECT started_at, duration, is_closed FROM usage_intervals ORDER BY started_at;`.
-- Cases 27 and 28 only: turn off the Time Synchronization integration service before the VM starts (`Disable-VMIntegrationService -VMName gameover-win11 -Name 'Time Synchronization'`), so that Hyper-V does not [synchronize the clock with the host](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/integration-services). Restoring `clean` turns it on again.
+- Cases 21 to 29: only accounts in the local table `controlled_accounts` are counted. As administrator, insert the SID of `child-a` (`(Get-LocalUser child-a).SID.Value`) with the SQLite command line tool into `%ProgramFiles%\Brushka\data\brushka.db`. The ID is any new GUID in uppercase: `INSERT INTO controlled_accounts (id, sid) VALUES ('<GUID>', '<SID>');`. Read the result with `SELECT started_at, duration, is_closed FROM usage_intervals ORDER BY started_at;`.
+- Cases 27 and 28 only: turn off the Time Synchronization integration service before the VM starts (`Disable-VMIntegrationService -VMName brushka-win11 -Name 'Time Synchronization'`), so that Hyper-V does not [synchronize the clock with the host](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/integration-services). Restoring `clean` turns it on again.
 - Case 8 only: enable remote desktop in the guest (`Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server' fDenyTSConnections 0`, `Enable-NetFirewallRule -DisplayGroup 'Remote Desktop'`) and add the connecting child to `Remote Desktop Users`.
-- Cases 12 to 20 only: the agent installed in `%ProgramFiles%\GameOver\agent\`. List the agents as the administrator with `Get-Process GameOver.Windows.Agent -IncludeUserName | Format-Table Id, SessionId, UserName, StartTime`; the `Elevated` column of Task Manager (Details) shows whether one is elevated.
+- Cases 12 to 20 only: the agent installed in `%ProgramFiles%\Brushka\agent\`. List the agents as the administrator with `Get-Process Brushka.Windows.Agent -IncludeUserName | Format-Table Id, SessionId, UserName, StartTime`; the `Elevated` column of Task Manager (Details) shows whether one is elevated.
 - Read the log as the administrator. The file holds one JSON object per line, so render the session lines:
 
 ```
-Get-Content "$env:ProgramFiles\GameOver\data\logs\service-*.log" | ConvertFrom-Json | Where-Object '@mt' -match 'ession' | ForEach-Object { "$($_.'@t') $($_.'@mt') $($_.SessionId) $($_.Change) $($_.IsActiveConsole) $($_.IsLocked)" }
+Get-Content "$env:ProgramFiles\Brushka\data\logs\service-*.log" | ConvertFrom-Json | Where-Object '@mt' -match 'ession' | ForEach-Object { "$($_.'@t') $($_.'@mt') $($_.SessionId) $($_.Change) $($_.IsActiveConsole) $($_.IsLocked)" }
 ```
 
 A session line, with its values filled in, says `Session <number> started|changed: active console <True|False>, locked <True|False>.` or `Session <number> ended.`
@@ -33,7 +33,7 @@ A session line, with its values filled in, says `Session <number> started|change
 | 8 | Connect with remote desktop, then disconnect | The remote session has console False, then stays signed in after disconnect |
 | 9 | Restart the PC and sign in | The service starts automatically and logs `started` |
 | 10 | Put the PC to sleep and wake it | The state after wake matches the PC within one refresh interval |
-| 11 | Search all log files and the `GameOver` entries of the Application event log for `S-1-` and for the account names | No match |
+| 11 | Search all log files and the `Brushka` entries of the Application event log for `S-1-` and for the account names | No match |
 | 12 | Sign in `child-a` | One agent in the session, owned by `child-a`, not elevated |
 | 13 | Sign in `parent` (administrator) | One agent in the session, owned by `parent`, not elevated |
 | 14 | With `child-a` signed in, switch user to `child-b`, then switch back | One agent in each session, before and after switching back |

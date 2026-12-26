@@ -1,4 +1,4 @@
-namespace GameOver.Identity.Application.IdentityProvider;
+namespace Brushka.Identity.Application.IdentityProvider;
 
 // Thrown by IMachineIdentities when a provider call fails; the device identity handlers turn it into an expected error.
 public sealed class MachineIdentityProviderException : Exception

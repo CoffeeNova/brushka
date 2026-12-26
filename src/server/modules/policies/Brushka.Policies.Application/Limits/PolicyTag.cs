@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace GameOver.Policies.Application.Limits;
+namespace Brushka.Policies.Application.Limits;
 
 // The linked PCs are part of the representation, so linking or unlinking one changes the tag without a new version.
 internal static class PolicyTag

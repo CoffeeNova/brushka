@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Contracts;
+using Brushka.BuildingBlocks.Contracts;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.BuildingBlocks.Application.Events;
+namespace Brushka.BuildingBlocks.Application.Events;
 
 internal sealed class IntegrationEventSubscription<TEvent, THandler> : IIntegrationEventSubscription
     where TEvent : IIntegrationEvent

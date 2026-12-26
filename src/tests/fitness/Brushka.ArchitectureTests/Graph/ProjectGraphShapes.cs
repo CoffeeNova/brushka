@@ -1,4 +1,4 @@
-namespace GameOver.ArchitectureTests.Graph;
+namespace Brushka.ArchitectureTests.Graph;
 
 /// <summary>
 /// Project kinds of a graph without module names (<c>Host</c>, <c>Module.Domain</c>, <c>Windows.Agent</c>), so a

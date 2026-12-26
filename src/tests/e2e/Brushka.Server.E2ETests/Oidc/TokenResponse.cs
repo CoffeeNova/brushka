@@ -1,4 +1,4 @@
-namespace GameOver.Server.E2ETests.Oidc;
+namespace Brushka.Server.E2ETests.Oidc;
 
 internal sealed record TokenResponse(string AccessToken, string IdToken)
 {

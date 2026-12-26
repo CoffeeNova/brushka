@@ -4,9 +4,9 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Host.IntegrationTests;
+namespace Brushka.Host.IntegrationTests;
 
-public sealed class GameOverFactory : WebApplicationFactory<Program>
+public sealed class BrushkaFactory : WebApplicationFactory<Program>
 {
     // WebApplicationFactory defaults to Development, where the host reads the developer's user secrets (ADR-0019).
     private const string DefaultEnvironment = "Testing";
@@ -15,12 +15,12 @@ public sealed class GameOverFactory : WebApplicationFactory<Program>
     private static readonly Dictionary<string, string?> _defaultSettings = new()
     {
         ["IdentityProvider:Authority"] = "https://issuer.test",
-        ["IdentityProvider:Audience"] = "gameover-api-test",
+        ["IdentityProvider:Audience"] = "brushka-api-test",
         ["IdentityProvider:ParentClientId"] = "web-panel-test",
         ["Notifications:Smtp:Host"] = "localhost",
         ["Notifications:Smtp:Port"] = "1",
         ["Notifications:Smtp:Security"] = "None",
-        ["Notifications:Smtp:SenderAddress"] = "no-reply@gameover.test",
+        ["Notifications:Smtp:SenderAddress"] = "no-reply@brushka.test",
     };
 
     private readonly string? _connectionString;
@@ -28,7 +28,7 @@ public sealed class GameOverFactory : WebApplicationFactory<Program>
     private readonly IReadOnlyDictionary<string, string?>? _settings;
     private readonly string _environmentName;
 
-    public GameOverFactory(
+    public BrushkaFactory(
         string? connectionString,
         Action<IServiceCollection>? configureServices = null,
         IReadOnlyDictionary<string, string?>? settings = null,

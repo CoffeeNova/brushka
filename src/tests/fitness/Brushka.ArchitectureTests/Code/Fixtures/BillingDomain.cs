@@ -1,3 +1,3 @@
-namespace GameOver.ArchitectureTests.Fixtures.Billing.Domain;
+namespace Brushka.ArchitectureTests.Fixtures.Billing.Domain;
 
 public sealed class BillingEntity;
