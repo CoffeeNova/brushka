@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="About" xml:space="preserve">
+    <value>关于</value>
+  </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>关于 Brushka</value>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>版本 {0}</value>
+  </data>
+  <data name="License" xml:space="preserve">
+    <value>许可证：{0}</value>
+  </data>
+  <data name="SourceCode" xml:space="preserve">
+    <value>此版本的源代码</value>
+  </data>
+  <data name="HoursAndMinutesLeft" xml:space="preserve">
+    <value>Brushka：剩余 {0} 小时 {1} 分钟</value>
+  </data>
+  <data name="HoursLeft" xml:space="preserve">
+    <value>Brushka：剩余 {0} 小时</value>
+  </data>
+  <data name="MinutesLeft" xml:space="preserve">
+    <value>Brushka：剩余 {0} 分钟</value>
+  </data>
+</root>

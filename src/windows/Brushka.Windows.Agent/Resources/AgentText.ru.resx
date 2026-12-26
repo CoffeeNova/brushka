@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="About" xml:space="preserve">
+    <value>О программе</value>
+  </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>О программе Brushka</value>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>Версия {0}</value>
+  </data>
+  <data name="License" xml:space="preserve">
+    <value>Лицензия: {0}</value>
+  </data>
+  <data name="SourceCode" xml:space="preserve">
+    <value>Исходный код этой версии</value>
+  </data>
+  <data name="HoursAndMinutesLeft" xml:space="preserve">
+    <value>Brushka: осталось {0} ч {1} мин</value>
+  </data>
+  <data name="HoursLeft" xml:space="preserve">
+    <value>Brushka: осталось {0} ч</value>
+  </data>
+  <data name="MinutesLeft" xml:space="preserve">
+    <value>Brushka: осталось {0} мин</value>
+  </data>
+</root>

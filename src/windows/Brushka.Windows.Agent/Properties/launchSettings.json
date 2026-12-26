@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "Brushka.Windows.Agent": {
+      "commandName": "Project",
+      "commandLineArgs": "--pipe brushka-dev"
+    }
+  }
+}
