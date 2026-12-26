@@ -99,7 +99,7 @@ Owner decisions.
 - Messages are UTF-8 JSON, one per line, at most 16 KB (`Brushka.Windows.Contracts`). Service and agent are installed together, so there is one protocol version and no compatibility between versions: anything unexpected ends the connection. No message of the agent is a command to change anything.
 - The agent reconnects to the same pipe after a lost connection. A restarted service does not take over: it ends leftover agents and starts new ones.
 - The agent sends a heartbeat every 5 seconds, each one only after its UI thread has run an action. After 30 seconds without one, or 60 seconds from the process start without a first contact, the service ends the agent and starts it again. The time is measured without sleep.
-- An agent that Windows asks to end its session exits with code 3. The service then waits 30 seconds: a sign-out ends the sign-in in that time, and after a cancelled sign-out the agent is started again. The restart delays stay as they are.
+- A session that is ending is recognized by the exit status of the agent. The agent exits with code 3 when Windows asks it to end its session and gives it the time. On Windows 11 build 26300.9457, Windows ended the agent before that at every sign-out (Start menu, `logoff`, restart) with status `0x40010004` (DBG_TERMINATE_PROCESS), and a start in the closing session failed with `0xC000026B` (STATUS_DLL_INIT_FAILED_LOGOFF) ([status values](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-erref/596a1078-e883-4972-9bbc-49e60bebca55)). The service treats all three the same: it waits 30 seconds. A sign-out ends the sign-in in that time, and after a cancelled sign-out the agent is started again. The restart delays stay as they are.
 - One agent per sign-in: an agent without `--pipe` exits, and a copy started with the name of the real agent's pipe gets no answer and exits after 10 seconds. The tray icon appears only after the first answer, so a copy shows none.
 - With `--console` the service opens one pipe with the fixed name `brushka-dev` for the current user, without the process check and without ending a silent agent.
 
@@ -111,6 +111,6 @@ Owner decisions.
 
 Limits, accepted:
 
-- When Windows ends the agent before it can exit with code 3, or another application holds the sign-out for more than 30 seconds, the agent is started once more in the session that is closing.
-- A child can end their own agent with code 3 and so delay its return to 30 seconds. The agent has no authority. Enforcement counts a missing agent from its first absence.
+- While another application holds the sign-out for more than 30 seconds, one start every 30 seconds is tried in the session that is closing. It fails at once and shows nothing.
+- A child can end their own agent with code 3 or one of these statuses and so delay its return to 30 seconds. The agent has no authority. Enforcement counts a missing agent from its first absence.
 - The agent does not check who owns the pipe. A child who writes their own pipe server can show themselves a second icon, as with any program of their own.

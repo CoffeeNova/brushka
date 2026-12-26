@@ -38,12 +38,12 @@ Anti-goals: killing healthy agents (slow sign-in, sleep), a restart loop that fi
 
 ### Sign-out
 
-1. Windows tells the agent that the session ends (Avalonia raises `ShutdownRequested` of the desktop lifetime for `WM_QUERYENDSESSION`). The agent then exits with code 3, "session ending".
+1. Windows tells the agent that the session ends (Avalonia raises `ShutdownRequested` of the desktop lifetime for `WM_QUERYENDSESSION`). The agent then exits with code 3, "session ending", when Windows gives it the time. On the VM (build 26300.9457) Windows ended it first at every sign-out, with `0x40010004` (DBG_TERMINATE_PROCESS). A start in a closing session fails with `0xC000026B` (STATUS_DLL_INIT_FAILED_LOGOFF). The process adapter of the service reports both as code 3.
 2. After this exit code the service waits 30 seconds instead of 1. When the sign-in ends in that time, the supervision ends and nothing is started. When it is still there, for example because the user cancelled the sign-out, the agent is started again.
 3. The backoff series does not change through this exit.
 4. Two children signed in at the same time have separate agents, pipes, and supervisions. Signing out one never touches the agent of the other. Switching users without signing out keeps both agents running and sending heartbeats.
-5. Limit: when Windows ends the agent before it can exit with code 3, one start 1 second later is possible, as today. Whether this happens is not verified. The VM check decides, see Manual checks.
-6. Limit: when another application holds the sign-out for more than 30 seconds (unsaved document), the sign-in still exists and the agent is started again. If the user then signs out anyway, that agent ends the same way. Windows does not tell the service that a sign-out is pending, and a fixed end of the wait is needed for a cancelled sign-out.
+5. An agent that Windows ends before it can react is covered by the two statuses in item 1. Another status keeps the normal restart delays.
+6. Limit: while another application holds the sign-out for more than 30 seconds, the sign-in still exists and one start every 30 seconds is tried. It fails at once and shows nothing. Windows does not tell the service that a sign-out is pending, and a fixed end of the wait is needed for a cancelled sign-out.
 7. A child can end their own agent with code 3 and so delay its return to 30 seconds. Accepted: the agent has no authority. E06-F04-S01 must count the missing agent from its first absence, not from the next start.
 
 ### One instance
@@ -102,7 +102,7 @@ The agent writes no log files. The service logs, with the session number only:
 | Foreign process refused, the real agent still connects | Channel test with a fake pipe | Unit |
 | Pipe rights and process ID | Real pipe: the ACL has exactly the three rules; a client of the current user connects and exchanges messages; a pipe for another SID refuses the current user; a second client cannot connect; the process ID is right | Integration |
 | Pipe name reaches the agent | Command line text test; the rest on the VM | Unit, manual |
-| No restart at sign-out, restart when the sign-out was cancelled, other session untouched | Supervisor tests with exit code 3 | Unit |
+| No restart at sign-out, restart when the sign-out was cancelled, other session untouched | Supervisor tests with exit code 3; adapter tests for the two Windows statuses | Unit, integration |
 | Agent reconnects, stops on shutdown, exits without `welcome` | Agent connection tests with a fake connector and clock | Unit |
 | No heartbeat while the UI thread is blocked | Agent test with a held dispatcher | Unit |
 | Tooltip | Every row of the tray behavior in English and Russian; empty after a disconnect | Unit |

@@ -1,3 +1,4 @@
+using Brushka.Windows.Contracts.Channel;
 using Brushka.Windows.Infrastructure.Agents;
 using Brushka.Windows.IntegrationTests.Support;
 using Microsoft.Win32.SafeHandles;
@@ -57,6 +58,34 @@ public class WindowsAgentProcessTests
 
         // Assert
         (await exit.WaitAsync(_limit, Token)).ShouldBe(3);
+    }
+
+    // DBG_TERMINATE_PROCESS and STATUS_DLL_INIT_FAILED_LOGOFF
+    [TestCase(0x40010004u)]
+    [TestCase(0xC000026Bu)]
+    public async Task WaitForExit_ReturnsSessionEnding_WhenWindowsEndsProcessAtSignOut(uint status)
+    {
+        // Arrange
+        var exit = _process.WaitForExit(Token);
+
+        // Act
+        await _agent.Process.StandardInput.WriteLineAsync($"exit {unchecked((int)status)}");
+
+        // Assert
+        (await exit.WaitAsync(_limit, Token)).ShouldBe(AgentExitCodes.SessionEnding);
+    }
+
+    [Test]
+    public async Task WaitForExit_ReturnsExitCode_WhenProcessFails()
+    {
+        // Arrange
+        var exit = _process.WaitForExit(Token);
+
+        // Act
+        await _agent.Process.StandardInput.WriteLineAsync("exit 1");
+
+        // Assert
+        (await exit.WaitAsync(_limit, Token)).ShouldBe(1);
     }
 
     [Test]
