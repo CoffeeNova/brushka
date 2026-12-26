@@ -34,3 +34,12 @@ Decision: neither A nor B. Keep the agent as committed in f6c8804a and let the s
 6. Spec: we share this worktree and you have unpushed commits, so I do not commit here. Please change it with your fix: section "Sign-out", items 1, 5, and 6, and the row "No restart at sign-out" of the test table.
 
 Then repeat on the VM: Start menu sign-out, `logoff`, restart, a held sign-out that is confirmed after more than 30 s, a cancelled sign-out, and two children with one signing out. Blocking question only if a start is logged after a sign-out that nothing holds, or if a cancelled sign-out does not bring the agent back.
+
+## M4 developer questions 2026-12-26T20:17Z
+
+### Q2. How should a sign-out reach the service? (replaces the assumption in Q1)
+Blocking: yes
+Context: Q1; ADR-0005 agent channel; ADR-0014 infrastructure calls; InfrastructureCallRulesTests
+Question: The fix of Q1 needs Environment.Exit in the agent. The architecture rule allows it only in an Infrastructure project, and the agent has none, so it cannot go in without an exemption. On the VM every sign-out with the current code (shutdown /l, twice Win+X) ended the agent with 0x40010004 (DBG_TERMINATE_PROCESS), also while another application was still holding the sign-out. Without a holding application no start was logged, but the session ended only 0.34 s later, inside the 1 s delay. With one, the service started the agent 4 times in the closing session.
+Options: A) Agent exits inside ShutdownRequested (proven: status 3). Needs a named exemption for one adapter file in the architecture test and an ADR-0014 note, like ThemeFiles. B) The service treats 0x40010004 like code 3 (30 s pause). No agent change, no architecture change, also covers a forced sign-out where the agent cannot react; ADR-0005 update. A child who can terminate their agent with that status delays its return to 30 s, which code 3 already allows. C) Keep the behavior and record it as a limit.
+Recommended: B, because it is what Windows actually reports, it is smaller, and it needs no exemption. It depends on Windows using this status, which I am now checking for logoff and a PC restart.
