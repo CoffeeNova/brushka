@@ -22,20 +22,27 @@ public sealed class WindowsAgentPipesTests
     private readonly WindowsAgentPipes _pipes = new();
 
     [Test]
-    public void Create_SetsThreeRules_WhenUserIsGiven()
+    public async Task CreateForCurrentUser_SetsThreeRules_WhenNameIsFree()
     {
+        // Arrange
+        using var identity = WindowsIdentity.GetCurrent();
+        Assume.That(identity.IsSystem, Is.False, "SYSTEM already has a rule of its own.");
+        var name = NewName();
+
         // Act
-        using var pipe = Created(_pipes.Create(NewName(), TestSids.SidA));
+        using var pipe = Created(_pipes.CreateForCurrentUser(name));
 
         // Assert
-        var security = ((WindowsAgentPipe)pipe).Security();
+        using var client = Client(name);
+        await client.ConnectAsync(ConnectMilliseconds, Token);
+        var security = client.GetAccessControl();
         security.AreAccessRulesProtected.ShouldBeTrue();
         Rules(security)
             .ShouldBe(
                 [
                     Rule(WellKnownSidType.NetworkSid, PipeAccessRights.FullControl, AccessControlType.Deny),
                     Rule(WellKnownSidType.LocalSystemSid, PipeAccessRights.FullControl, AccessControlType.Allow),
-                    (TestSids.SidA, ClientRights, AccessControlType.Allow),
+                    (identity.User!.Value, ClientRights, AccessControlType.Allow),
                 ],
                 ignoreOrder: true
             );

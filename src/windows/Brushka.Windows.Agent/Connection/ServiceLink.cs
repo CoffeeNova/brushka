@@ -67,7 +67,7 @@ internal sealed class ServiceLink : IServiceLink
                 .GetAsyncEnumerator(connection.Token);
             if (await Greet(stream, messages, connection.Token))
             {
-                heartbeats = Welcomed(stream, unwelcomed, connection);
+                heartbeats = BeginConnection(stream, unwelcomed, connection);
                 await Follow(messages);
             }
         }
@@ -93,7 +93,7 @@ internal sealed class ServiceLink : IServiceLink
             && received.Message is ServiceWelcome { ProtocolVersion: ChannelProtocol.Version };
     }
 
-    private Task Welcomed(Stream stream, CancellationTokenSource unwelcomed, CancellationTokenSource connection)
+    private Task BeginConnection(Stream stream, CancellationTokenSource unwelcomed, CancellationTokenSource connection)
     {
         unwelcomed.CancelAfter(Timeout.InfiniteTimeSpan);
         Show(new AgentStatus(IsConnected: true, MinutesLeft: null));
@@ -114,10 +114,10 @@ internal sealed class ServiceLink : IServiceLink
     {
         await connection.CancelAsync();
         if (heartbeats is not null)
-            await Disconnected(heartbeats, connection.Token);
+            await FinishConnection(heartbeats, connection.Token);
     }
 
-    private async Task Disconnected(Task heartbeats, CancellationToken cancellationToken)
+    private async Task FinishConnection(Task heartbeats, CancellationToken cancellationToken)
     {
         Show(new AgentStatus(IsConnected: false, MinutesLeft: null));
         try

@@ -9,7 +9,6 @@ namespace Brushka.Windows.Infrastructure.Agents;
 internal sealed class WindowsAgentPipes : IAgentPipes
 {
     private const int BufferSize = 4096;
-    private const int Win32CodeMask = 0xFFFF;
 
     public CreatePipeResult Create(string name, string userSid) => Create(name, new SecurityIdentifier(userSid));
 
@@ -27,7 +26,7 @@ internal sealed class WindowsAgentPipes : IAgentPipes
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            return new PipeCreationFailedError(exception.HResult & Win32CodeMask);
+            return new PipeCreationFailedError(exception.Win32Error);
         }
     }
 

@@ -173,6 +173,26 @@ public class AgentSupervisorLogTests
     }
 
     [Test]
+    public async Task Run_WarnsAgain_WhenPipeWorkedInBetween()
+    {
+        // Arrange
+        _fixture.Channels.Fail(1, 5);
+        _fixture.Sessions.Read(ChildA());
+        _fixture.Start();
+        await PassDelayAfter(() => _fixture.Channels.Recover(1));
+        var agent = await _fixture.WaitForStart(1);
+        _fixture.Channels.Fail(1, 5);
+
+        // Act
+        agent.Exit();
+        await _fixture.PassDelay();
+        await _fixture.Time.WaitForDelay(Token);
+
+        // Assert
+        Warnings.Select(record => record.GetStructuredStateValue("Win32Error")).ShouldBe(["5", "5"]);
+    }
+
+    [Test]
     public async Task Run_LogsSessionEnding_WhenAgentExitsWithCode3()
     {
         // Arrange

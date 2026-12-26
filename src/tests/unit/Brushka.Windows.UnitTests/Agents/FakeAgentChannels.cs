@@ -8,12 +8,9 @@ namespace Brushka.Windows.UnitTests.Agents;
 internal sealed class FakeAgentChannels : IAgentChannelFactory
 {
     private static readonly TimeSpan _waitLimit = TimeSpan.FromSeconds(5);
-    private readonly ConcurrentQueue<FakeAgentChannel> _opened = new();
     private readonly ConcurrentDictionary<int, int> _failures = new();
     private readonly ConcurrentDictionary<int, Channel<FakeAgentChannel>> _waiting = new();
     private int _count;
-
-    public IReadOnlyList<FakeAgentChannel> Opened => [.. _opened];
 
     public void Fail(int sessionId, int win32Error) => _failures[sessionId] = win32Error;
 
@@ -28,7 +25,6 @@ internal sealed class FakeAgentChannels : IAgentChannelFactory
             return new PipeCreationFailedError(error);
 
         var channel = new FakeAgentChannel(userSid, $"pipe-{Interlocked.Increment(ref _count)}");
-        _opened.Enqueue(channel);
         OpenedIn(sessionId).Writer.TryWrite(channel);
         return new AgentChannelOpened(channel);
     }

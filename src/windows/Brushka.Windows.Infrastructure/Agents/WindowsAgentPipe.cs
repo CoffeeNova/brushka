@@ -9,7 +9,6 @@ internal sealed partial class WindowsAgentPipe : IAgentPipe
 {
     // ERROR_NO_DATA: a previous client has closed its handle.
     private const int ClientLeft = 232;
-    private const int Win32CodeMask = 0xFFFF;
 
     private readonly NamedPipeServerStream _server;
 
@@ -36,8 +35,6 @@ internal sealed partial class WindowsAgentPipe : IAgentPipe
 
     public void Dispose() => _server.Dispose();
 
-    internal PipeSecurity Security() => _server.GetAccessControl();
-
     // A client that connected and left before the wait never became a connection of the stream, which therefore
     // refuses to disconnect it. Without the native call every later wait fails the same way.
     // A failure needs no handling: the next wait fails again and this is called again.
@@ -50,7 +47,7 @@ internal sealed partial class WindowsAgentPipe : IAgentPipe
             await _server.WaitForConnectionAsync(cancellationToken);
             return true;
         }
-        catch (IOException exception) when ((exception.HResult & Win32CodeMask) == ClientLeft)
+        catch (IOException exception) when (exception.Win32Error == ClientLeft)
         {
             // Nothing is lost: the client left before it was accepted, and the next one is awaited.
             return false;
