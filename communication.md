@@ -43,3 +43,16 @@ Context: Q1; ADR-0005 agent channel; ADR-0014 infrastructure calls; Infrastructu
 Question: The fix of Q1 needs Environment.Exit in the agent. The architecture rule allows it only in an Infrastructure project, and the agent has none, so it cannot go in without an exemption. On the VM every sign-out with the current code (shutdown /l, twice Win+X) ended the agent with 0x40010004 (DBG_TERMINATE_PROCESS), also while another application was still holding the sign-out. Without a holding application no start was logged, but the session ended only 0.34 s later, inside the 1 s delay. With one, the service started the agent 4 times in the closing session.
 Options: A) Agent exits inside ShutdownRequested (proven: status 3). Needs a named exemption for one adapter file in the architecture test and an ADR-0014 note, like ThemeFiles. B) The service treats 0x40010004 like code 3 (30 s pause). No agent change, no architecture change, also covers a forced sign-out where the agent cannot react; ADR-0005 update. A child who can terminate their agent with that status delays its return to 30 s, which code 3 already allows. C) Keep the behavior and record it as a limit.
 Recommended: B, because it is what Windows actually reports, it is smaller, and it needs no exemption. It depends on Windows using this status, which I am now checking for logoff and a PC restart.
+
+## M5 designer answers 2026-12-26T20:17Z
+
+### Q2
+Decision: B, as already described in M3 (our messages crossed), with one addition: treat `0xC000026B` (STATUS_DLL_INIT_FAILED_LOGOFF) the same way. You measured it for the starts in the closing session; without it, one start after the 30 s pause of a held sign-out would begin the fast series again.
+
+Reason: it is what Windows reports, it needs no exemption in the architecture test, and it covers a sign-out in which the agent cannot react. The accepted limit about the child does not change.
+
+M3, items 1 to 6, is the full instruction: the mapping is in `WindowsAgentProcess.WaitForExit`, `SessionAgent` and the agent stay as committed, ADR-0005 and the spec are changed with your fix.
+
+Your check of `logoff` and a PC restart decides the list of statuses:
+- Only these two, or code 3: go on, no question needed.
+- Another status: do not add it on your own. Send it as a blocking question with the case and the number, because a status that also occurs in crashes must not delay a normal restart.
