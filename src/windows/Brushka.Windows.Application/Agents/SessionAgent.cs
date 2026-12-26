@@ -108,11 +108,7 @@ internal sealed class SessionAgent : ISessionAgent
     }
 
     // Returns the exit code, or null when the agent was silent. An agent that has not exited is ended on the way out.
-    private async Task<int?> Watch(
-        IAgentProcess process,
-        IAgentChannel channel,
-        CancellationToken cancellationToken
-    )
+    private async Task<int?> Watch(IAgentProcess process, IAgentChannel channel, CancellationToken cancellationToken)
     {
         using var watching = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         var exit = process.WaitForExit(watching.Token);
@@ -151,12 +147,7 @@ internal sealed class SessionAgent : ISessionAgent
     {
         _reportedSilence &= !channel.HasHeartbeat;
         if (!_reportedSilence)
-        {
-            _logger.LogWarning(
-                "The agent in session {SessionId} does not respond and is ended.",
-                _signIn.SessionId
-            );
-        }
+            _logger.LogWarning("The agent in session {SessionId} does not respond and is ended.", _signIn.SessionId);
 
         _reportedSilence = true;
         return null;

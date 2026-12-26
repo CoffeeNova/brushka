@@ -27,7 +27,7 @@ internal sealed class FakeAgentChannels : IAgentChannelFactory
         if (_failures.TryGetValue(sessionId, out var error))
             return new PipeCreationFailedError(error);
 
-        var channel = new FakeAgentChannel(sessionId, userSid, $"pipe-{Interlocked.Increment(ref _count)}");
+        var channel = new FakeAgentChannel(userSid, $"pipe-{Interlocked.Increment(ref _count)}");
         _opened.Enqueue(channel);
         OpenedIn(sessionId).Writer.TryWrite(channel);
         return new AgentChannelOpened(channel);
@@ -47,14 +47,11 @@ internal sealed class FakeAgentChannel : IAgentChannel
     private volatile bool _hasHeartbeat;
     private volatile bool _isDisposed;
 
-    public FakeAgentChannel(int sessionId, string userSid, string pipeName)
+    public FakeAgentChannel(string userSid, string pipeName)
     {
-        SessionId = sessionId;
         UserSid = userSid;
         PipeName = pipeName;
     }
-
-    public int SessionId { get; }
 
     public string UserSid { get; }
 

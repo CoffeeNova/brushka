@@ -34,7 +34,9 @@ public sealed partial class App : Application
         desktop.ShutdownRequested += (_, _) => lifetime.SessionEnding();
         desktop.Exit += (_, exit) => exit.ApplicationExitCode = lifetime.ExitCode;
 
-        // An async void callback: a failure of the connection ends the process instead of leaving a dead icon.
-        Dispatcher.UIThread.Post(async () => await lifetime.Run(pipeName));
+        Dispatcher.UIThread.Post(() => Connect(lifetime, pipeName));
     }
+
+    // Async void: a failure of the connection ends the process instead of leaving a dead icon.
+    private static async void Connect(IAgentLifetime lifetime, string pipeName) => await lifetime.Run(pipeName);
 }

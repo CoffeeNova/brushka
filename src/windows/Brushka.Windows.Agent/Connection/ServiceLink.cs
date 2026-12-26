@@ -119,12 +119,14 @@ internal sealed class ServiceLink : IServiceLink
     // Each heartbeat first passes through the UI thread, so a hung window stops them.
     private async Task SendHeartbeats(Stream stream, CancellationToken cancellationToken)
     {
-        while (true)
+        while (!cancellationToken.IsCancellationRequested)
         {
             await _dispatcher.Run(static () => { }, cancellationToken);
             await Send(stream, new AgentHeartbeat(), cancellationToken);
             await Task.Delay(_heartbeatInterval, _time, cancellationToken);
         }
+
+        cancellationToken.ThrowIfCancellationRequested();
     }
 
     private static Task Send(Stream stream, AgentMessage message, CancellationToken cancellationToken) =>

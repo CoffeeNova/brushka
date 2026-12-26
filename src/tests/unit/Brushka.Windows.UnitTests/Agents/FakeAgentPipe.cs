@@ -12,8 +12,6 @@ internal sealed class FakeAgentPipe : IAgentPipe
     private readonly Channel<AgentConnection> _connections = Channel.CreateUnbounded<AgentConnection>();
     private Stream? _current;
 
-    public bool IsDisposed { get; private set; }
-
     public FakeAgent Connect(int processId)
     {
         var toService = new Pipe();
@@ -32,11 +30,7 @@ internal sealed class FakeAgentPipe : IAgentPipe
 
     public void Disconnect() => _current?.Dispose();
 
-    public void Dispose()
-    {
-        IsDisposed = true;
-        Disconnect();
-    }
+    public void Dispose() => Disconnect();
 }
 
 internal sealed class FakeAgent

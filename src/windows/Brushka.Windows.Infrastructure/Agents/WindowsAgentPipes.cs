@@ -57,11 +57,7 @@ internal sealed class WindowsAgentPipes : IAgentPipes
         var security = new PipeSecurity();
         security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
         security.AddAccessRule(
-            new PipeAccessRule(
-                Known(WellKnownSidType.NetworkSid),
-                PipeAccessRights.FullControl,
-                AccessControlType.Deny
-            )
+            new PipeAccessRule(Known(WellKnownSidType.NetworkSid), PipeAccessRights.FullControl, AccessControlType.Deny)
         );
         security.AddAccessRule(
             new PipeAccessRule(

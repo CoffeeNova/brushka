@@ -35,7 +35,7 @@ Principle: the **service** is the authority. Everything the child can touch (the
 | Change the time zone | Family time zone from the server is used, device time zone is ignored | Yes |
 | Edit local state or config | ACL: SYSTEM and Administrators only. HMAC over state. Server is the source of truth for policy and grants | Yes |
 | Pre-create, replace, or edit the service's data folder or `appsettings.machine.json` as a standard user | The data lives in `%ProgramFiles%\Brushka\data\`, where standard users cannot create entries; its ACL allows only SYSTEM and Administrators, and the service does not start on a folder with another owner or other permissions ([ADR-0030](decisions/0030-windows-client-local-storage.md)). The service reads no environment variables and its data root is not configurable | Yes |
-| Impersonate the service over IPC, or send fake commands to it | Named pipe ACL; the service checks the client executable path and signature; commands from the agent are limited to requests (it cannot grant time) | Yes |
+| Impersonate the service over IPC, or send fake commands to it | A pipe per agent start with a random name and an ACL for SYSTEM and the user of the session; the service accepts only the process it started; no message of the agent changes anything. Checking the client executable path and signature is still to come | Yes |
 | Brute force a local parent PIN | Slow hash, exponential backoff shared across all PINs of the family, lockout, tamper event after repeated failures | Yes |
 | Spoof an update | Signed manifest (Ed25519, key never on the server), MSI hash check, signer checked against a trusted signer list shipped in the client, no downgrade | Yes |
 | Disconnect the network | Offline enforcement of last known policy | Yes |

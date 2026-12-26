@@ -54,8 +54,9 @@ internal sealed class LinkFixture : IAsyncDisposable
     public async Task Pass(int seconds)
     {
         var due = TimeSpan.FromSeconds(seconds);
-        while (await Time.WaitForDelay(CancellationToken.None) != due)
-            continue;
+        TimeSpan next;
+        do next = await Time.WaitForDelay(CancellationToken.None);
+        while (next != due);
 
         Time.Advance(due);
     }

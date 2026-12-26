@@ -51,7 +51,7 @@ internal sealed class AgentChannel : IAgentChannel
 
     public async Task Serve(int? processId, CancellationToken cancellationToken)
     {
-        while (true)
+        while (!cancellationToken.IsCancellationRequested)
         {
             var connection = await _pipe.Accept(cancellationToken);
             if (processId is not null && connection.ProcessId != processId)
@@ -63,13 +63,14 @@ internal sealed class AgentChannel : IAgentChannel
             await Talk(connection.Stream, cancellationToken);
             _pipe.Disconnect();
         }
+
+        cancellationToken.ThrowIfCancellationRequested();
     }
 
     public async Task WaitForSilence(CancellationToken cancellationToken)
     {
         var start = _clock.Elapsed;
-        do
-            await Task.Delay(AgentLimits.HeartbeatCheckInterval, _time, cancellationToken);
+        do await Task.Delay(AgentLimits.HeartbeatCheckInterval, _time, cancellationToken);
         while (!IsSilent(start));
     }
 

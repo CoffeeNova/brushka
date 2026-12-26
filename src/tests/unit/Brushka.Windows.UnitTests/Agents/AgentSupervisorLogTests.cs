@@ -205,6 +205,7 @@ public class AgentSupervisorLogTests
         channel.Silence();
         await _fixture.PassDelay();
     }
+
     private IReadOnlyList<FakeLogRecord> Records => _fixture.Logger.Collector.GetSnapshot();
 
     private static AgentStartFailedError Failure(int error) => new(AgentStartStep.CreateProcess, error);

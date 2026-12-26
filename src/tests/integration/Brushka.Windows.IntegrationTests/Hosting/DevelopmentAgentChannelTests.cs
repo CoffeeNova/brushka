@@ -12,8 +12,6 @@ public sealed class DevelopmentAgentChannelTests
     private FakeLogger<DevelopmentAgentChannel> _logger = null!;
     private DevelopmentAgentChannel _service = null!;
 
-    private static CancellationToken Token => TestContext.CurrentContext.CancellationToken;
-
     [SetUp]
     public void SetUp()
     {
@@ -65,4 +63,6 @@ public sealed class DevelopmentAgentChannelTests
         warning.Level.ShouldBe(LogLevel.Warning);
         warning.GetStructuredStateValue("Win32Error").ShouldBe("231");
     }
+
+    private static CancellationToken Token => TestContext.CurrentContext.CancellationToken;
 }

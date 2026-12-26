@@ -10,8 +10,6 @@ public sealed class AgentChannelLogTests
 
     private ChannelFixture _fixture = null!;
 
-    private IReadOnlyList<FakeLogRecord> Records => _fixture.Logger.Collector.GetSnapshot();
-
     [SetUp]
     public void SetUp() => _fixture = new ChannelFixture();
 
@@ -66,6 +64,8 @@ public sealed class AgentChannelLogTests
         warning.GetStructuredStateValue("Problem").ShouldBe("Malformed");
         AssertNothingPrivate();
     }
+
+    private IReadOnlyList<FakeLogRecord> Records => _fixture.Logger.Collector.GetSnapshot();
 
     private async Task SendInvalid()
     {

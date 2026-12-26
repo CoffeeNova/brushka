@@ -21,10 +21,6 @@ public sealed class WindowsAgentPipesTests
 
     private readonly WindowsAgentPipes _pipes = new();
 
-    private static string CurrentSid => WindowsIdentity.GetCurrent().User!.Value;
-
-    private static CancellationToken Token => TestContext.CurrentContext.CancellationToken;
-
     [Test]
     public void Create_SetsThreeRules_WhenUserIsGiven()
     {
@@ -155,10 +151,11 @@ public sealed class WindowsAgentPipesTests
         result.Value.ShouldBeOfType<PipeCreationFailedError>().Win32Error.ShouldBeGreaterThan(0);
     }
 
+    private static CancellationToken Token => TestContext.CurrentContext.CancellationToken;
+
     private static string NewName() => $"Brushka.Tests.{Guid.NewGuid():N}";
 
-    private static IAgentPipe Created(CreatePipeResult result) =>
-        result.Value.ShouldBeOfType<AgentPipeCreated>().Pipe;
+    private static IAgentPipe Created(CreatePipeResult result) => result.Value.ShouldBeOfType<AgentPipeCreated>().Pipe;
 
     private static NamedPipeClientStream Client(string name) =>
         new(

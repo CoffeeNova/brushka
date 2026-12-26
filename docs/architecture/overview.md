@@ -165,9 +165,9 @@ Time accounting ([ADR-0005](decisions/0005-windows-client-service-agent.md)): ev
 
 Time and day ([ADR-0010](decisions/0010-offline-first-sync.md)): the service computes the current time from a UTC anchor plus the uptime of Windows, which counts through sleep, and the family's date from the family time zone. After a start the anchor is the later of the PC's clock and the last known moment in the local database, and the time is unverified until server time arrives; usage recorded until then in this run is moved to the real time.
 
-Agent launch ([ADR-0005](decisions/0005-windows-client-service-agent.md)): the service starts one agent in every session with a signed-in user, as that user, from the `agent\` folder. An agent that exits is started again after 1, 2, 5, and then every 10 seconds; after a run of 60 seconds the delays start from 1 second again. The agent ends with its session and with the service, and agents left by a crashed service are ended before the first start. With `--console` the service starts no agents.
+Agent launch ([ADR-0005](decisions/0005-windows-client-service-agent.md)): the service starts one agent in every session with a signed-in user, as that user, from the `agent\` folder. An agent that exits is started again after 1, 2, 5, and then every 10 seconds; after a run of 60 seconds the delays start from 1 second again. The agent ends with its session and with the service, and agents left by a crashed service are ended before the first start. An agent that stops sending heartbeats is ended and started again; after an agent left because its session is ending, the next start waits 30 seconds. With `--console` the service starts no agents.
 
-IPC: named pipe with an ACL. The service verifies the connecting process (executable path and Authenticode signature, see open question on code signing in [cost-model.md](cost-model.md)).
+IPC ([ADR-0005](decisions/0005-windows-client-service-agent.md), agent channel): one named pipe per agent start, with a random name and an ACL for SYSTEM and the user of the session, carrying versioned JSON lines. The service accepts only the process it started. Verifying the executable path and Authenticode signature of the agent is still to come (see open question on code signing in [cost-model.md](cost-model.md)).
 
 ### 6.6 Theming ([ADR-0009](decisions/0009-design-tokens-theming.md))
 
@@ -330,7 +330,7 @@ Details and naming rules: [ADR-0021](decisions/0021-repository-layout.md).
 - Design tokens as the single theme source.
 - Shared limit usage is the sum of per-device time, with eventual consistency ([ADR-0027](decisions/0027-device-and-shared-daily-limits.md)).
 - Family time zone as day boundary.
-- English and Russian UI from the start (resource files), more languages later.
+- English and Russian UI from the start (resource files), more languages later. The Windows agent has all supported languages (English, Russian, Spanish, French, Italian, Portuguese (Brazil), Simplified Chinese) and follows the Windows display language.
 - PINs are labeled, up to 10 per family; PIN unlocks are audited grants that record the PIN used.
 - Overlay as a topmost window, backed by service logoff.
 - Update security: signed manifest (Ed25519) plus pinned self-signed publisher certificate.

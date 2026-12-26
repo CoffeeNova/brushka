@@ -52,7 +52,9 @@ public sealed class MessageReaderTests
     public async Task ReadAll_ReturnsMalformed_WhenLineIsNoMessage(byte[] line)
     {
         // Arrange
-        using var stream = new ChunkStream([[.. line, (byte)'\n']]);
+        using var stream = new ChunkStream([
+            [.. line, (byte)'\n'],
+        ]);
 
         // Act
         var results = await ReadAll(stream);

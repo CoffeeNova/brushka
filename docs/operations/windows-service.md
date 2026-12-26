@@ -25,7 +25,7 @@ Arguments after `--` replace the `commandLineArgs` of the profile, so `dotnet ru
 
 `Sessions:RefreshInterval` sets how often the service reads the Windows sessions besides reading them on each session notification: 30 seconds as a service, 5 seconds in console mode, which gets no notifications. A configured value wins in both modes; it must be from `00:00:01` to `00:01:00`.
 
-Console mode starts no agent: run `Brushka.Windows.Agent` from the IDE.
+Console mode starts no agent: run `Brushka.Windows.Agent` from the IDE, or with `dotnet run --project windows/Brushka.Windows.Agent/Brushka.Windows.Agent.csproj`. Its launch profile passes `--pipe brushka-dev`, the pipe the console service opens for the current user. The agent exits after 10 seconds when no service answers, and reconnects after a restart of the service.
 
 Logs go to the console and to `%ProgramFiles%\Brushka\data\logs\`. Environment variables are not read.
 

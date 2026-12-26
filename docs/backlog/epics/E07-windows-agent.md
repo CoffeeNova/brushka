@@ -13,7 +13,7 @@ Architecture: [ADR-0006](../../architecture/decisions/0006-avalonia-agent-ui.md)
 | E07-F05 | PIN prompt | Parent PIN entry on the overlay or from the tray, duration choice | MVP | Must | E07-F04, E06-F09 |
 | E07-F06 | Request more time | Button on overlay and tray, status of the request | MVP | Should | E07-F04, E05-F06 |
 | E07-F07 | Pairing UI | Show device code and URL during pairing, success state | MVP | Must | E04-F01 |
-| E07-F08 | Agent theme and language | Child chooses a theme; language follows Windows or parent setting | MVP | Must | E10-F03 |
+| E07-F08 | Agent theme and language | Child chooses a theme; language follows Windows (all supported languages) or a parent setting | MVP | Must | E10-F03 |
 
 ## Stories
 
@@ -22,13 +22,13 @@ Milestone: M1 | Status: Todo | Depends on: E06-F08-S01, E10-F01-S01
 
 Acceptance criteria:
 - Avalonia app without a main window, with a tray icon, using generated theme resources.
-- Connects to the service's named pipe, exchanges versioned JSON messages (contract in `Brushka.Windows.Contracts`, the only client project besides `Shared.Theming` that the agent references), sends a heartbeat every 5 seconds, reconnects after service restart.
+- Connects to the service's named pipe, exchanges versioned JSON messages (contract in `Brushka.Windows.Contracts`, the only client project besides `Shared.Theming` that the agent references), sends a heartbeat every 5 seconds, reconnects after a lost connection; a restarted service starts new agents.
 - The service tracks the agent heartbeat per session.
 - Only one agent instance per session (second start exits).
-- Tray tooltip shows time left for the current user when the account is mapped.
+- Tray tooltip shows the time left when the service sends it, otherwise only the product name.
 - Tray menu has "About" with version, license, and a link to the source at the installed commit.
 
-Notes: pipe ACL and client validation are M2 (E08-F01). The protocol must already treat agent messages as requests only. Define how pipe messages reach the UI thread (Avalonia dispatcher), how pending operations are cancelled on disconnect or shutdown, and the lifetime of view models for windows that open and close repeatedly (tray popup, overlay). The service starts the agent and restarts it on exit (E06-F08-S01): the one-instance rule must not let a copy started by the child replace or block the agent started by the service. The agent can start before the taskbar exists, so the tray icon must cope with that.
+Notes: behavior and rejected approaches are in [ADR-0005](../../architecture/decisions/0005-windows-client-service-agent.md), agent channel. Client path and signature validation are M2 (E08-F01). The service sends no time left yet (E06-F06-S02). The protocol must already treat agent messages as requests only. Define how pipe messages reach the UI thread (Avalonia dispatcher), how pending operations are cancelled on disconnect or shutdown, and the lifetime of view models for windows that open and close repeatedly (tray popup, overlay). The service starts the agent and restarts it on exit (E06-F08-S01): the one-instance rule must not let a copy started by the child replace or block the agent started by the service. The agent can start before the taskbar exists, so the tray icon must cope with that.
 
 ### E07-F07-S01 Pairing UI
 Milestone: M1 | Status: Todo | Depends on: E07-F01-S01
@@ -47,6 +47,6 @@ Milestone: M1 | Status: Todo | Depends on: E07-F01-S01
 Acceptance criteria:
 - On command from the service, a borderless, topmost, full-screen window covers every monitor, re-asserts focus when lost, and cannot be closed with Alt+F4 or Escape.
 - The agent confirms to the service that the overlay is visible, and hides it on command.
-- Text and layout use theme tokens and resource strings (English and Russian).
+- Text and layout use theme tokens and resource strings (all supported languages, following the Windows display language).
 
 Notes: PIN prompt and "request more time" buttons are M2.

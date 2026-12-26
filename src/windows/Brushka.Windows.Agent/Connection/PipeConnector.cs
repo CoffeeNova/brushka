@@ -28,8 +28,7 @@ internal sealed class PipeConnector : IPipeConnector
             client = null;
             return connected;
         }
-        catch (Exception exception)
-            when (exception is IOException or TimeoutException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is IOException or TimeoutException or UnauthorizedAccessException)
         {
             // Nothing is lost: the caller tries again.
             return new ServiceUnavailable();

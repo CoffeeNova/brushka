@@ -491,13 +491,15 @@ public class AgentSupervisorTests
         await _fixture.Time.WaitForDelay(Token);
 
         // Act
-        _fixture.Sessions.Read(ChildB());
+        // The start of session 3 shows that the sign-out of session 1 has been applied.
+        _fixture.Sessions.Read(ChildB(), new SessionReading(3, SidA, IsActiveConsole: false, SessionLockState.Locked));
+        await _fixture.WaitForStart(3);
         _fixture.Time.Advance(TimeSpan.FromSeconds(60));
 
         // Assert
         await Task.Delay(50, Token); // A wrong end or start would run on the thread pool.
         staying.IsTerminated.ShouldBeFalse();
-        _fixture.Processes.Starts.ShouldBe([1, 2], ignoreOrder: true);
+        _fixture.Processes.Starts.ShouldBe([1, 2, 3], ignoreOrder: true);
     }
 
     [Test]

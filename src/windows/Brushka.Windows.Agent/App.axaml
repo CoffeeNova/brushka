@@ -10,6 +10,7 @@
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
+        <!-- ReSharper disable once Xaml.PathError : the theme dictionary is generated at build time -->
         <ResourceInclude Source="avares://Brushka.Windows.Agent/Themes/light.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>

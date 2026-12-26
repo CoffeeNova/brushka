@@ -57,7 +57,7 @@ The flag does not lag, so one read per notification is enough.
 - Before the first start, the service ends every process that runs exactly the installed agent executable, in all sessions. This covers a service that crashed. A leftover that cannot be ended gives a warning and does not stop the service.
 - With `--console` no agent is started or ended.
 - An unexpected exception in the supervision of any session ends the host.
-- Accepted gap: an agent that hangs without exiting counts as running until the agent sends a heartbeat (E07-F01-S01).
+- A hung agent is found by its heartbeat (see the agent channel below).
 - Accepted: the user's environment is passed unfiltered, so a child can influence their own agent, for example with `DOTNET_` variables. The agent has no authority, and a valid path and signature do not prove that it behaves as built (E08-F01).
 
 | Approach | Reason | Outcome |
@@ -90,3 +90,27 @@ Alternatives:
 
 - The start of a new interval is the service's current time ([ADR-0010](0010-offline-first-sync.md)) minus the first counted gap, not the clock of the device. An interval recorded while the time is unverified carries the ID of the run and is moved once, in the save of an accounting step, when server time has arrived.
 - A step is also dropped when more than 30 seconds of uptime passed, which includes sleep, even when the unbiased gap is small. The open interval is then closed, so its start plus its duration stays its real end. The cost is at most one uncounted step, in the child's favour.
+
+## Update 2026-12-26: agent channel
+
+Owner decisions.
+
+- For every agent start the service creates a new named pipe `Brushka.Agent.<32 random hex digits>` before the process and passes the name as `--pipe <name>`. Its rights: SYSTEM full control, the SID of the sign-in only what reading and writing need, network sign-ins denied, one instance. Only the process the service started is accepted.
+- Messages are UTF-8 JSON, one per line, at most 16 KB (`Brushka.Windows.Contracts`). Service and agent are installed together, so there is one protocol version and no compatibility between versions: anything unexpected ends the connection. No message of the agent is a command to change anything.
+- The agent reconnects to the same pipe after a lost connection. A restarted service does not take over: it ends leftover agents and starts new ones.
+- The agent sends a heartbeat every 5 seconds, each one only after its UI thread has run an action. After 30 seconds without one, or 60 seconds from the process start without a first contact, the service ends the agent and starts it again. The time is measured without sleep.
+- An agent that Windows asks to end its session exits with code 3. The service then waits 30 seconds: a sign-out ends the sign-in in that time, and after a cancelled sign-out the agent is started again. The restart delays stay as they are.
+- One agent per sign-in: an agent without `--pipe` exits, and a copy started with the name of the real agent's pipe gets no answer and exits after 10 seconds. The tray icon appears only after the first answer, so a copy shows none.
+- With `--console` the service opens one pipe with the fixed name `brushka-dev` for the current user, without the process check and without ending a silent agent.
+
+| Approach | Trade-off | Outcome |
+|---|---|---|
+| A pipe with a random name for every agent start | Children cannot disturb each other's channel or take the name first, and a copy has no channel. No reconnect across a service restart | Chosen |
+| One pipe with a fixed name for all agents | Simple discovery, but every user of the PC can occupy connections or create the name before the service | Rejected |
+| One instance through a named mutex | A copy started by the child could take it first and block the real agent | Rejected |
+
+Limits, accepted:
+
+- When Windows ends the agent before it can exit with code 3, or another application holds the sign-out for more than 30 seconds, the agent is started once more in the session that is closing.
+- A child can end their own agent with code 3 and so delay its return to 30 seconds. The agent has no authority. Enforcement counts a missing agent from its first absence.
+- The agent does not check who owns the pipe. A child who writes their own pipe server can show themselves a second icon, as with any program of their own.

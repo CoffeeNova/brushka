@@ -175,6 +175,7 @@ Acceptance criteria:
 - The service syncs at startup, every 5 minutes, and after pairing; refreshes the access token when needed.
 - Unsent intervals stay in the local database and are retried with exponential backoff; nothing is lost during a 24-hour offline period (test with a fake server).
 - The last successful sync payload is stored and used for enforcement while offline.
+- The service sends the time left today to the agent of a mapped account, and null when it is unknown.
 
 Notes: choose the retry policy in this story; `Microsoft.Extensions.Http.Resilience` is allowed since E01-F01-S08 ([ADR-0029](../../architecture/decisions/0029-windows-client-server-connection.md)). Design retries inside the HTTP client together with the backoff of the offline queue, so they do not multiply. Sync fills the local table `controlled_accounts` with the SIDs mapped to children (time accounting counts only these) and adjusts it when needed. It hands server time and the family time zone of each sync to `ITimeKeeping.Synchronize` and saves. It uploads closed usage intervals only, and none whose `ProvisionalRun` is the current run: the server recognizes intervals by ID and would treat the moved version as a duplicate. It deletes an uploaded interval only after its family day has ended, because today's usage is summed from the local intervals; nothing deletes them before this story.
 
@@ -189,4 +190,4 @@ Acceptance criteria:
 - A block is never sudden: when time runs out unexpectedly during use (moved records, a sync, a limit changed by a parent), the child is warned first and gets time to leave the game. The design of this story sets the length.
 - Nothing is blocked while the family's day is unknown (test).
 
-Notes: the warnings at 15, 5, and 1 minutes, allowed windows, and grants on the PC are M2.
+Notes: the warnings at 15, 5, and 1 minutes, allowed windows, and grants on the PC are M2. A missing agent counts from its first absence: an agent that exits with code 3 (session ending) delays the next start by 30 seconds, and a child can cause that ([ADR-0005](../../architecture/decisions/0005-windows-client-service-agent.md)).

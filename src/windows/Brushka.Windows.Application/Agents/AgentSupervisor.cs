@@ -88,10 +88,7 @@ internal sealed class AgentSupervisor : IAgentSupervisor
                 .Select(supervision => supervision.Task)
         );
         var cancellation = CancellationTokenSource.CreateLinkedTokenSource(stop.Token);
-        var task = Task.Run(
-            () => Supervise(signIn, earlier, stop, cancellation.Token),
-            CancellationToken.None
-        );
+        var task = Task.Run(() => Supervise(signIn, earlier, stop, cancellation.Token), CancellationToken.None);
         return new Supervision(signIn, cancellation, task);
     }
 

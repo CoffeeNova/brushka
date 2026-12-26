@@ -19,12 +19,7 @@ internal sealed class AgentChannelFactory : IAgentChannelFactory
     private readonly TimeProvider _time;
     private readonly ILogger<AgentChannel> _logger;
 
-    public AgentChannelFactory(
-        IAgentPipes pipes,
-        IUnbiasedClock clock,
-        TimeProvider time,
-        ILogger<AgentChannel> logger
-    )
+    public AgentChannelFactory(IAgentPipes pipes, IUnbiasedClock clock, TimeProvider time, ILogger<AgentChannel> logger)
     {
         _pipes = pipes;
         _clock = clock;
