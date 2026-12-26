@@ -80,6 +80,7 @@ public class AgentSupervisorLogTests
         Records[0].Message.ShouldContain("started");
         Records[1].Message.ShouldContain("exited");
         Records[1].GetStructuredStateValue("DelaySeconds").ShouldBe("1");
+        Records[1].GetStructuredStateValue("ExitCode").ShouldBe("0");
     }
 
     [Test]

@@ -34,8 +34,14 @@ internal sealed class TrayViewModel : ITrayViewModel
 
     private void Refresh()
     {
+        var wasShown = IsShown;
         IsShown |= _state.Current.IsConnected;
         Tooltip = TooltipOf(_state.Current);
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Tooltip)));
+        if (IsShown != wasShown)
+            Announce(nameof(IsShown));
+
+        Announce(nameof(Tooltip));
     }
+
+    private void Announce(string property) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
 }

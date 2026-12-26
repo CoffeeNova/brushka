@@ -33,14 +33,15 @@ public sealed class AgentChannelLogTests
         AssertNothingPrivate();
     }
 
-    // An agent that the child controls could otherwise push older lines out of the log.
     [Test]
     public async Task Serve_LogsConnectionOnce_WhenAgentReconnectsRepeatedly()
     {
         // Arrange
         _fixture.Serve();
-        (await _fixture.Greet()).Leave();
-        (await _fixture.Greet()).Leave();
+        var first = await _fixture.Greet();
+        first.Leave();
+        var second = await _fixture.Greet();
+        second.Leave();
 
         // Act
         var agent = await _fixture.Greet();
@@ -89,13 +90,15 @@ public sealed class AgentChannelLogTests
     {
         var agent = _fixture.Pipe.Connect(ChannelFixture.ProcessId);
         await agent.SendText(Secret + "\n");
-        (await agent.Receive()).ShouldBeNull();
+        var message = await agent.Receive();
+        message.ShouldBeNull();
     }
 
     // The pause after a refusal has to pass before the next connection is accepted.
     private async Task Refused(FakeAgent stranger)
     {
-        (await stranger.Receive()).ShouldBeNull();
+        var message = await stranger.Receive();
+        message.ShouldBeNull();
         _fixture.Time.Advance(await _fixture.Time.WaitForDelay(TestContext.CurrentContext.CancellationToken));
     }
 

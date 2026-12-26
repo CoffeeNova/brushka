@@ -26,7 +26,8 @@ public sealed class AgentChannelTests
         await agent.Send(new AgentHello(1));
 
         // Assert
-        (await agent.Receive()).ShouldBe(new ServiceWelcome(1));
+        var message = await agent.Receive();
+        message.ShouldBe(new ServiceWelcome(1));
     }
 
     [TestCase("""{"type":"hello","protocolVersion":2}""" + "\n")]
@@ -42,7 +43,8 @@ public sealed class AgentChannelTests
         await agent.SendText(text);
 
         // Assert
-        (await agent.Receive()).ShouldBeNull();
+        var message = await agent.Receive();
+        message.ShouldBeNull();
     }
 
     [Test]
@@ -56,7 +58,8 @@ public sealed class AgentChannelTests
         await agent.SendText(Hello);
 
         // Assert
-        (await agent.Receive()).ShouldBeNull();
+        var message = await agent.Receive();
+        message.ShouldBeNull();
     }
 
     [Test]
@@ -89,7 +92,7 @@ public sealed class AgentChannelTests
     }
 
     [Test]
-    public async Task Serve_RefusesProcessAndAcceptsAgentAfterOneSecond_WhenProcessIdDiffers()
+    public async Task Serve_RefusesProcess_WhenProcessIdDiffers()
     {
         // Arrange
         _fixture.Serve();
@@ -98,11 +101,25 @@ public sealed class AgentChannelTests
         var stranger = _fixture.Pipe.Connect(999);
 
         // Assert
-        (await stranger.Receive()).ShouldBeNull();
+        var message = await stranger.Receive();
+        message.ShouldBeNull();
+    }
+
+    [Test]
+    public async Task Serve_AcceptsAgentAfterOneSecond_WhenProcessWasRefused()
+    {
+        // Arrange
+        _fixture.Serve();
+        await _fixture.Pipe.Connect(999).Receive();
         var pause = await _fixture.Time.WaitForDelay(TestContext.CurrentContext.CancellationToken);
-        pause.ShouldBe(TimeSpan.FromSeconds(1));
+
+        // Act
         _fixture.Time.Advance(pause);
-        await _fixture.Greet();
+        var agent = await _fixture.Greet();
+
+        // Assert
+        pause.ShouldBe(TimeSpan.FromSeconds(1));
+        agent.ShouldNotBeNull();
     }
 
     [Test]
@@ -116,7 +133,8 @@ public sealed class AgentChannelTests
         await agent.Send(new AgentHello(1));
 
         // Assert
-        (await agent.Receive()).ShouldBe(new ServiceWelcome(1));
+        var message = await agent.Receive();
+        message.ShouldBe(new ServiceWelcome(1));
     }
 
     [Test]
@@ -185,7 +203,24 @@ public sealed class AgentChannelTests
 
         // Assert
         silence.IsCompleted.ShouldBeFalse();
+    }
+
+    [Test]
+    public async Task WaitForSilence_Ends_WhenThirtySecondsPassAfterHeartbeat()
+    {
+        // Arrange
+        _fixture.Serve();
+        var agent = await _fixture.Greet();
+        var silence = _fixture.WatchSilence();
+        await _fixture.Pass(5);
+        await agent.SendText(Heartbeat);
+        await ChannelFixture.Until(() => _fixture.Channel.HasHeartbeat);
+        await _fixture.Pass(5);
+
+        // Act
         await _fixture.Pass(1);
+
+        // Assert
         await silence.WaitAsync(TimeSpan.FromSeconds(5));
     }
 

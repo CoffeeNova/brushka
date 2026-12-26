@@ -39,7 +39,8 @@ internal sealed class ChannelFixture : IAsyncDisposable
     {
         var agent = Pipe.Connect(ProcessId);
         await agent.Send(new AgentHello(1));
-        (await agent.Receive()).ShouldBe(new ServiceWelcome(1));
+        var welcome = await agent.Receive();
+        welcome.ShouldBe(new ServiceWelcome(1));
         return agent;
     }
 

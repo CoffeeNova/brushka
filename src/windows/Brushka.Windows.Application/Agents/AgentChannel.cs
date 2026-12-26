@@ -109,34 +109,39 @@ internal sealed class AgentChannel : IAgentChannel
             var type = ChannelJsonContext.Default.AgentMessage;
             await foreach (var result in MessageReader.ReadAll(stream, type, cancellationToken))
             {
-                if (Problem(result, connected) is { } problem)
-                {
-                    WarnMessage(problem);
+                if (!Receive(result, connected))
                     break;
-                }
 
-                if (!connected)
-                    connected = await Welcome(stream, cancellationToken);
+                connected = connected || await Welcome(stream, cancellationToken);
             }
         }
         finally
         {
             if (connected)
-                _logger.Log(Once(ref _loggedDisconnected), "Agent disconnected in session {SessionId}.", _sessionId);
+                LogDisconnected();
         }
     }
 
-    // Null for a message that is in order, which is then recorded.
-    private ChannelProblem? Problem(ReadMessageResult<AgentMessage> result, bool connected) =>
-        result switch
+    private void LogDisconnected() =>
+        _logger.Log(LevelOfNext(ref _loggedDisconnected), "Agent disconnected in session {SessionId}.", _sessionId);
+
+    // False for a message that ends the connection.
+    private bool Receive(ReadMessageResult<AgentMessage> result, bool connected)
+    {
+        var problem = result switch
         {
-            MessageReceived<AgentMessage> received => Handle(received.Message, connected),
+            MessageReceived<AgentMessage> received => CheckAndRecord(received.Message, connected),
             InvalidMessageError { Problem: MessageProblem.TooLong } => ChannelProblem.LineTooLong,
             InvalidMessageError => ChannelProblem.Malformed,
             null => throw new UnreachableException(),
         };
+        if (problem is { } found)
+            WarnMessage(found);
 
-    private ChannelProblem? Handle(AgentMessage message, bool connected)
+        return problem is null;
+    }
+
+    private ChannelProblem? CheckAndRecord(AgentMessage message, bool connected)
     {
         var problem = Check(message, connected);
         if (problem is null)
@@ -183,12 +188,12 @@ internal sealed class AgentChannel : IAgentChannel
             return false;
         }
 
-        _logger.Log(Once(ref _loggedConnected), "Agent connected in session {SessionId}.", _sessionId);
+        _logger.Log(LevelOfNext(ref _loggedConnected), "Agent connected in session {SessionId}.", _sessionId);
         return true;
     }
 
     // Repeats are kept out of the normal log: an agent that reconnects in a loop would push older lines out of it.
-    private static LogLevel Once(ref bool logged)
+    private static LogLevel LevelOfNext(ref bool logged)
     {
         var level = logged ? LogLevel.Debug : LogLevel.Information;
         logged = true;

@@ -3,7 +3,6 @@ using System.Resources;
 
 namespace Brushka.Windows.Agent.Resources;
 
-// The texts of the agent, in the display language of Windows.
 internal static class AgentText
 {
     public static readonly ResourceManager Resources = new(typeof(AgentText));

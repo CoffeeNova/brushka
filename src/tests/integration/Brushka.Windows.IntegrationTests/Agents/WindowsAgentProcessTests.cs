@@ -57,7 +57,8 @@ public class WindowsAgentProcessTests
         await _agent.Process.StandardInput.WriteLineAsync("exit 3");
 
         // Assert
-        (await exit.WaitAsync(_limit, Token)).ShouldBe(3);
+        var exitCode = await exit.WaitAsync(_limit, Token);
+        exitCode.ShouldBe(3);
     }
 
     // DBG_TERMINATE_PROCESS and STATUS_DLL_INIT_FAILED_LOGOFF
@@ -72,7 +73,8 @@ public class WindowsAgentProcessTests
         await _agent.Process.StandardInput.WriteLineAsync($"exit {unchecked((int)status)}");
 
         // Assert
-        (await exit.WaitAsync(_limit, Token)).ShouldBe(AgentExitCodes.SessionEnding);
+        var exitCode = await exit.WaitAsync(_limit, Token);
+        exitCode.ShouldBe(AgentExitCodes.SessionEnding);
     }
 
     [Test]
@@ -85,7 +87,8 @@ public class WindowsAgentProcessTests
         await _agent.Process.StandardInput.WriteLineAsync("exit 1");
 
         // Assert
-        (await exit.WaitAsync(_limit, Token)).ShouldBe(1);
+        var exitCode = await exit.WaitAsync(_limit, Token);
+        exitCode.ShouldBe(1);
     }
 
     [Test]

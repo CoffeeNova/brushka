@@ -27,7 +27,8 @@ public sealed class ServiceLinkTests
         await _fixture.Pass(5);
 
         // Assert
-        (await service.Receive()).ShouldBe(new AgentHeartbeat());
+        var message = await service.Receive();
+        message.ShouldBe(new AgentHeartbeat());
         _fixture.Connector.PipeNames.ShouldBe([LinkFixture.PipeName]);
         _fixture.State.Current.ShouldBe(_connected);
     }
@@ -43,9 +44,24 @@ public sealed class ServiceLinkTests
         await _fixture.Pass(5);
 
         // Assert
-        (await service.IsQuiet()).ShouldBeTrue();
+        var quiet = await service.IsQuiet();
+        quiet.ShouldBeTrue();
+    }
+
+    [Test]
+    public async Task Run_SendsHeartbeat_WhenUiThreadIsFreeAgain()
+    {
+        // Arrange
+        var service = await _fixture.Greet();
+        _fixture.Dispatcher.Hold();
+        await _fixture.Pass(5);
+
+        // Act
         _fixture.Dispatcher.Release();
-        (await service.Receive()).ShouldBe(new AgentHeartbeat());
+
+        // Assert
+        var message = await service.Receive();
+        message.ShouldBe(new AgentHeartbeat());
     }
 
     [Test]
@@ -54,12 +70,11 @@ public sealed class ServiceLinkTests
         // Arrange
         await _fixture.Greet();
         _fixture.Dispatcher.Fail(new InvalidOperationException("boom"));
-
-        // Act
         await _fixture.Pass(5);
 
-        // Assert
-        (await Should.ThrowAsync<InvalidOperationException>(_fixture.End)).Message.ShouldBe("boom");
+        // Act and Assert
+        var exception = await Should.ThrowAsync<InvalidOperationException>(_fixture.End);
+        exception.Message.ShouldBe("boom");
     }
 
     [Test]
@@ -151,7 +166,8 @@ public sealed class ServiceLinkTests
         _fixture.Time.Advance(TimeSpan.FromSeconds(1));
 
         // Assert
-        (await _fixture.End()).ShouldBe(LinkEnd.NeverWelcomed);
+        var end = await _fixture.End();
+        end.ShouldBe(LinkEnd.NeverWelcomed);
         endedEarly.ShouldBeFalse();
     }
 
@@ -166,7 +182,8 @@ public sealed class ServiceLinkTests
             await _fixture.Pass(1);
 
         // Assert
-        (await _fixture.End()).ShouldBe(LinkEnd.NeverWelcomed);
+        var end = await _fixture.End();
+        end.ShouldBe(LinkEnd.NeverWelcomed);
         _fixture.Connector.PipeNames.Count.ShouldBeGreaterThan(1);
     }
 
@@ -182,7 +199,8 @@ public sealed class ServiceLinkTests
             await _fixture.Pass(1);
 
         // Assert
-        (await _fixture.End()).ShouldBe(LinkEnd.NeverWelcomed);
+        var end = await _fixture.End();
+        end.ShouldBe(LinkEnd.NeverWelcomed);
     }
 
     [TestCase("""{"type":"welcome","protocolVersion":2}""")]
@@ -199,7 +217,8 @@ public sealed class ServiceLinkTests
         await service.SendText(line + "\n");
 
         // Assert
-        (await service.Receive()).ShouldBeNull();
+        var message = await service.Receive();
+        message.ShouldBeNull();
         _fixture.State.Current.ShouldBe(_disconnected);
     }
 
@@ -214,7 +233,8 @@ public sealed class ServiceLinkTests
         await _fixture.Cancel();
 
         // Assert
-        (await _fixture.End()).ShouldBe(LinkEnd.Stopped);
+        var end = await _fixture.End();
+        end.ShouldBe(LinkEnd.Stopped);
     }
 
     [Test]
@@ -227,8 +247,10 @@ public sealed class ServiceLinkTests
         await _fixture.Cancel();
 
         // Assert
-        (await _fixture.End()).ShouldBe(LinkEnd.Stopped);
-        (await service.Receive()).ShouldBeNull();
+        var end = await _fixture.End();
+        end.ShouldBe(LinkEnd.Stopped);
+        var message = await service.Receive();
+        message.ShouldBeNull();
     }
 
     [Test]
@@ -243,6 +265,7 @@ public sealed class ServiceLinkTests
         await _fixture.Cancel();
 
         // Assert
-        (await _fixture.End()).ShouldBe(LinkEnd.Stopped);
+        var end = await _fixture.End();
+        end.ShouldBe(LinkEnd.Stopped);
     }
 }

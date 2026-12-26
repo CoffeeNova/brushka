@@ -56,8 +56,10 @@ public sealed class WindowsAgentPipesTests
 
         // Assert
         connection.ProcessId.ShouldBe(Environment.ProcessId);
-        (await Transfer(client, connection.Stream, 7)).ShouldBe(7);
-        (await Transfer(connection.Stream, client, 8)).ShouldBe(8);
+        var received = await Transfer(client, connection.Stream, 7);
+        received.ShouldBe(7);
+        var answered = await Transfer(connection.Stream, client, 8);
+        answered.ShouldBe(8);
     }
 
     [Test]
@@ -91,7 +93,8 @@ public sealed class WindowsAgentPipesTests
         await client.ConnectAsync(ConnectMilliseconds, Token);
 
         // Assert
-        (await accepting).ProcessId.ShouldBe(Environment.ProcessId);
+        var connection = await accepting;
+        connection.ProcessId.ShouldBe(Environment.ProcessId);
     }
 
     [Test]
@@ -107,7 +110,8 @@ public sealed class WindowsAgentPipesTests
             connection = await pipe.Accept(Token);
         }
 
-        (await connection.Stream.ReadAsync(new byte[1], Token)).ShouldBe(0);
+        var read = await connection.Stream.ReadAsync(new byte[1], Token);
+        read.ShouldBe(0);
         pipe.Disconnect();
 
         // Act
@@ -116,11 +120,12 @@ public sealed class WindowsAgentPipesTests
         await second.ConnectAsync(ConnectMilliseconds, Token);
 
         // Assert
-        (await accepting).ProcessId.ShouldBe(Environment.ProcessId);
+        var next = await accepting;
+        next.ProcessId.ShouldBe(Environment.ProcessId);
     }
 
     [Test]
-    public async Task Accept_WorksAgain_AfterDisconnect()
+    public async Task Accept_WorksAgain_WhenPipeWasDisconnected()
     {
         // Arrange
         var name = NewName();
@@ -136,7 +141,8 @@ public sealed class WindowsAgentPipesTests
         await second.ConnectAsync(ConnectMilliseconds, Token);
 
         // Assert
-        (await accepting).ProcessId.ShouldBe(Environment.ProcessId);
+        var connection = await accepting;
+        connection.ProcessId.ShouldBe(Environment.ProcessId);
     }
 
     [Test]

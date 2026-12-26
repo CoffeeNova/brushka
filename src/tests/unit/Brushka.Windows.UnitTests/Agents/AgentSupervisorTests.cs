@@ -368,11 +368,9 @@ public class AgentSupervisorTests
         var other = await _fixture.WaitForStart(2);
         _fixture.Processes.Throw(1, new InvalidOperationException("boom"));
 
-        // Act
+        // Act and Assert
         _fixture.Sessions.Read(ChildA(), ChildB());
         var exception = await Should.ThrowAsync<InvalidOperationException>(_fixture.WaitForEnd);
-
-        // Assert
         exception.Message.ShouldBe("boom");
         other.IsTerminated.ShouldBeTrue();
         other.IsDisposed.ShouldBeTrue();
@@ -529,11 +527,9 @@ public class AgentSupervisorTests
         var agent = await _fixture.WaitForStart(1);
         var channel = await _fixture.WaitForChannel(1);
 
-        // Act
+        // Act and Assert
         channel.Break(new InvalidOperationException("boom"));
         var exception = await Should.ThrowAsync<InvalidOperationException>(_fixture.WaitForEnd);
-
-        // Assert
         exception.Message.ShouldBe("boom");
         agent.IsTerminated.ShouldBeTrue();
     }

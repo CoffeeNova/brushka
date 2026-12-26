@@ -27,7 +27,6 @@
     <HyperlinkButton
       Content="{Binding SourceText}"
       Foreground="{DynamicResource ColorAccentBrush}"
-      Padding="0"
       Click="OnSourceClicked"
     />
   </StackPanel>

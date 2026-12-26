@@ -45,9 +45,11 @@ internal sealed class LinkFixture : IAsyncDisposable
 
     public static async Task Welcome(FakeService service)
     {
-        (await service.Receive()).ShouldBe(new AgentHello(1));
+        var hello = await service.Receive();
+        hello.ShouldBe(new AgentHello(1));
         await service.Welcome();
-        (await service.Receive()).ShouldBe(new AgentHeartbeat());
+        var heartbeat = await service.Receive();
+        heartbeat.ShouldBe(new AgentHeartbeat());
     }
 
     // Lets the next timer of this length pass.

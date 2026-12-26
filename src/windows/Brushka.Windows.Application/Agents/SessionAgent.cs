@@ -122,13 +122,23 @@ internal sealed class SessionAgent : ISessionAgent
         }
         finally
         {
-            await watching.CancelAsync();
-            if (!exit.IsCompletedSuccessfully)
-                await End(process);
-
-            await Stopped(Task.WhenAll(silence, serving), watching.Token);
+            await StopWatching(process, exit, Task.WhenAll(silence, serving), watching);
             _reportedSilence &= !channel.HasHeartbeat;
         }
+    }
+
+    private async Task StopWatching(
+        IAgentProcess process,
+        Task exit,
+        Task channelTasks,
+        CancellationTokenSource watching
+    )
+    {
+        await watching.CancelAsync();
+        if (!exit.IsCompletedSuccessfully)
+            await End(process);
+
+        await Stopped(channelTasks, watching.Token);
     }
 
     private static async Task Stopped(Task tasks, CancellationToken cancellationToken)
@@ -164,8 +174,9 @@ internal sealed class SessionAgent : ISessionAgent
         var delay = NextDelay(exited.RunTime);
         var pause = Task.Delay(delay, _time, cancellationToken);
         _logger.LogInformation(
-            "Agent exited in session {SessionId}, next start in {DelaySeconds} seconds.",
+            "Agent exited in session {SessionId} with code {ExitCode}, next start in {DelaySeconds} seconds.",
             _signIn.SessionId,
+            exited.ExitCode,
             delay.TotalSeconds
         );
         await pause;

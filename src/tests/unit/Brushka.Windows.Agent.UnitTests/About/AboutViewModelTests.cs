@@ -8,13 +8,22 @@ public sealed class AboutViewModelTests
     private static readonly BuildInfo _build = new("1.2.3", null, new Uri("https://example.test/source"));
 
     [Test]
-    public void Texts_ShowVersionAndLicense_WhenCreated()
+    public void VersionText_ShowsVersion_WhenBuildHasNoCommit()
     {
         // Act
         var viewModel = new AboutViewModel(_build, new FakeBrowser());
 
         // Assert
         viewModel.VersionText.ShouldBe("Version 1.2.3");
+    }
+
+    [Test]
+    public void LicenseText_ShowsLicense_WhenCreated()
+    {
+        // Act
+        var viewModel = new AboutViewModel(_build, new FakeBrowser());
+
+        // Assert
         viewModel.LicenseText.ShouldBe("License: AGPL-3.0-or-later");
     }
 

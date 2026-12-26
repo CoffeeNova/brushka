@@ -10,7 +10,7 @@ public sealed partial class AgentTextTests
     private static readonly string[] _translations = ["ru", "es", "fr", "it", "pt", "zh-Hans"];
 
     [TestCaseSource(nameof(_translations))]
-    public void Translation_HasSameKeysAndPlaceholders_AsDefault(string language)
+    public void Resources_HaveSameKeysAndPlaceholders_WhenLanguageIsSupported(string language)
     {
         // Act
         var translation = Texts(new CultureInfo(language));

@@ -1,42 +1,43 @@
 using System.IO.Pipes;
 using System.Security.Principal;
+using Brushka.Windows.Contracts.Channel;
 
 namespace Brushka.Windows.Agent.Connection;
 
 internal sealed class PipeConnector : IPipeConnector
 {
-    // The service grants exactly these. A client that asks for more, as PipeDirection.InOut does, is refused.
-    private const PipeAccessRights Rights =
-        PipeAccessRights.ReadData
-        | PipeAccessRights.WriteData
-        | PipeAccessRights.ReadAttributes
-        | PipeAccessRights.WriteAttributes
-        | PipeAccessRights.ReadPermissions
-        | PipeAccessRights.Synchronize;
-
-    // Without a limit the client polls for a missing pipe without a pause.
-    private static readonly TimeSpan _connectLimit = TimeSpan.FromSeconds(1);
-
     public async Task<ConnectResult> Connect(string pipeName, CancellationToken cancellationToken)
     {
-        NamedPipeClientStream? client = null;
+        var client = Client(pipeName);
+        var connected = false;
         try
         {
-            client = Client(pipeName);
-            await client.ConnectAsync(_connectLimit, cancellationToken);
-            var connected = new ServiceConnected(client);
-            client = null;
-            return connected;
-        }
-        catch (Exception exception) when (exception is IOException or TimeoutException or UnauthorizedAccessException)
-        {
-            // Nothing is lost: the caller tries again.
+            connected = await TryConnect(client, cancellationToken);
+            if (connected)
+                return new ServiceConnected(client);
+
             return new ServiceUnavailable();
         }
         finally
         {
-            if (client is not null)
+            if (!connected)
                 await client.DisposeAsync();
+        }
+    }
+
+    // One attempt per call: the client otherwise polls for a missing pipe without a pause until the time is up,
+    // and the caller already repeats.
+    private static async Task<bool> TryConnect(NamedPipeClientStream client, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await client.ConnectAsync(TimeSpan.Zero, cancellationToken);
+            return true;
+        }
+        catch (Exception exception) when (exception is IOException or TimeoutException or UnauthorizedAccessException)
+        {
+            // Nothing is lost: the caller tries again.
+            return false;
         }
     }
 
@@ -45,7 +46,7 @@ internal sealed class PipeConnector : IPipeConnector
         new(
             ".",
             pipeName,
-            Rights,
+            ChannelProtocol.ClientRights,
             PipeOptions.Asynchronous,
             TokenImpersonationLevel.Anonymous,
             HandleInheritability.None

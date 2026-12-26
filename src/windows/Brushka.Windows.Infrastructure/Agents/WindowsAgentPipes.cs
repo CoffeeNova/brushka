@@ -2,20 +2,12 @@ using System.IO.Pipes;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using Brushka.Windows.Application.Agents;
+using Brushka.Windows.Contracts.Channel;
 
 namespace Brushka.Windows.Infrastructure.Agents;
 
 internal sealed class WindowsAgentPipes : IAgentPipes
 {
-    // The agent asks for exactly these. They leave out creating further instances of the pipe.
-    private const PipeAccessRights ClientRights =
-        PipeAccessRights.ReadData
-        | PipeAccessRights.WriteData
-        | PipeAccessRights.ReadAttributes
-        | PipeAccessRights.WriteAttributes
-        | PipeAccessRights.ReadPermissions
-        | PipeAccessRights.Synchronize;
-
     private const int BufferSize = 4096;
     private const int Win32CodeMask = 0xFFFF;
 
@@ -66,7 +58,7 @@ internal sealed class WindowsAgentPipes : IAgentPipes
                 AccessControlType.Allow
             )
         );
-        security.AddAccessRule(new PipeAccessRule(user, ClientRights, AccessControlType.Allow));
+        security.AddAccessRule(new PipeAccessRule(user, ChannelProtocol.ClientRights, AccessControlType.Allow));
         return security;
     }
 

@@ -7,6 +7,10 @@ namespace Brushka.Windows.Infrastructure.Agents;
 
 internal sealed partial class WindowsAgentPipe : IAgentPipe
 {
+    // ERROR_NO_DATA: a previous client has closed its handle.
+    private const int ClientLeft = 232;
+    private const int Win32CodeMask = 0xFFFF;
+
     private readonly NamedPipeServerStream _server;
 
     public WindowsAgentPipe(NamedPipeServerStream server)
@@ -46,7 +50,7 @@ internal sealed partial class WindowsAgentPipe : IAgentPipe
             await _server.WaitForConnectionAsync(cancellationToken);
             return true;
         }
-        catch (IOException)
+        catch (IOException exception) when ((exception.HResult & Win32CodeMask) == ClientLeft)
         {
             // Nothing is lost: the client left before it was accepted, and the next one is awaited.
             return false;

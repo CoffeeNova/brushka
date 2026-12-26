@@ -27,7 +27,6 @@ internal sealed class AboutViewModel : IAboutViewModel
 
     public Task OpenSource() => _browser.Open(_build.SourceUrl);
 
-    // The commit tells the builds between two releases apart.
     private string Version =>
         _build.Commit is { } commit ? $"{_build.Version} ({commit[..ShortCommitLength]})" : _build.Version;
 }

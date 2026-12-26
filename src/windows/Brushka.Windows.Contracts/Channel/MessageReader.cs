@@ -24,25 +24,37 @@ public static class MessageReader
         while (await Read(stream, buffer.AsMemory(filled), cancellationToken) is var read and > 0)
         {
             filled += read;
-            var start = 0;
-            while (Array.IndexOf(buffer, LineEnd, start, filled - start) is var end and >= 0)
+            var consumed = 0;
+            foreach (var (result, next) in ParseLines(buffer, filled, type))
             {
-                var result = Parse(buffer.AsSpan(start..end), type);
                 yield return result;
                 if (result is InvalidMessageError)
                     yield break;
 
-                start = end + 1;
+                consumed = next;
             }
 
-            filled -= start;
-            buffer.AsSpan(start, filled).CopyTo(buffer);
-            if (filled == buffer.Length)
-            {
-                yield return new InvalidMessageError(MessageProblem.TooLong);
-                yield break;
-            }
+            filled -= consumed;
+            buffer.AsSpan(consumed, filled).CopyTo(buffer);
         }
+    }
+
+    // Each complete line with the position after it.
+    private static IEnumerable<(ReadMessageResult<T> Result, int Next)> ParseLines<T>(
+        byte[] buffer,
+        int filled,
+        JsonTypeInfo<T> type
+    )
+    {
+        var start = 0;
+        while (Array.IndexOf(buffer, LineEnd, start, filled - start) is var end and >= 0)
+        {
+            yield return (Parse(buffer.AsSpan(start..end), type), end + 1);
+            start = end + 1;
+        }
+
+        if (start == 0 && filled == buffer.Length)
+            yield return (new InvalidMessageError(MessageProblem.TooLong), filled);
     }
 
     private static async ValueTask<int> Read(Stream stream, Memory<byte> buffer, CancellationToken cancellationToken)

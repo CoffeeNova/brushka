@@ -61,28 +61,14 @@ internal sealed class ServiceLink : IServiceLink
         Task? heartbeats = null;
         try
         {
-            await Send(stream, new AgentHello(ChannelProtocol.Version), connection.Token);
             var type = ChannelJsonContext.Default.ServiceMessage;
-            await foreach (var result in MessageReader.ReadAll(stream, type, connection.Token))
+            await using var messages = MessageReader
+                .ReadAll(stream, type, connection.Token)
+                .GetAsyncEnumerator(connection.Token);
+            if (await Greet(stream, messages, connection.Token))
             {
-                if (result is not MessageReceived<ServiceMessage> received)
-                    break;
-
-                if (heartbeats is null)
-                {
-                    if (!IsWelcome(received.Message))
-                        break;
-
-                    unwelcomed.CancelAfter(Timeout.InfiniteTimeSpan);
-                    Show(new AgentStatus(IsConnected: true, MinutesLeft: null));
-                    heartbeats = SendHeartbeats(stream, connection);
-                    continue;
-                }
-
-                if (received.Message is not ServiceTimeLeft timeLeft)
-                    break;
-
-                Show(new AgentStatus(IsConnected: true, timeLeft.Minutes));
+                heartbeats = Welcomed(stream, unwelcomed, connection);
+                await Follow(messages);
             }
         }
         catch (IOException)
@@ -91,14 +77,45 @@ internal sealed class ServiceLink : IServiceLink
         }
         finally
         {
-            await connection.CancelAsync();
-            if (heartbeats is not null)
-                await Disconnected(heartbeats, connection.Token);
+            await Close(connection, heartbeats);
         }
     }
 
-    private static bool IsWelcome(ServiceMessage message) =>
-        message is ServiceWelcome { ProtocolVersion: ChannelProtocol.Version };
+    private static async Task<bool> Greet(
+        Stream stream,
+        IAsyncEnumerator<ReadMessageResult<ServiceMessage>> messages,
+        CancellationToken cancellationToken
+    )
+    {
+        await Send(stream, new AgentHello(ChannelProtocol.Version), cancellationToken);
+        return await messages.MoveNextAsync()
+            && messages.Current is MessageReceived<ServiceMessage> received
+            && received.Message is ServiceWelcome { ProtocolVersion: ChannelProtocol.Version };
+    }
+
+    private Task Welcomed(Stream stream, CancellationTokenSource unwelcomed, CancellationTokenSource connection)
+    {
+        unwelcomed.CancelAfter(Timeout.InfiniteTimeSpan);
+        Show(new AgentStatus(IsConnected: true, MinutesLeft: null));
+        return SendHeartbeats(stream, connection);
+    }
+
+    private async Task Follow(IAsyncEnumerator<ReadMessageResult<ServiceMessage>> messages)
+    {
+        while (await messages.MoveNextAsync() && TimeLeft(messages.Current) is { } timeLeft)
+            Show(new AgentStatus(IsConnected: true, timeLeft.Minutes));
+    }
+
+    // Null for anything else, which ends the connection.
+    private static ServiceTimeLeft? TimeLeft(ReadMessageResult<ServiceMessage> result) =>
+        result is MessageReceived<ServiceMessage> { Message: ServiceTimeLeft timeLeft } ? timeLeft : null;
+
+    private async Task Close(CancellationTokenSource connection, Task? heartbeats)
+    {
+        await connection.CancelAsync();
+        if (heartbeats is not null)
+            await Disconnected(heartbeats, connection.Token);
+    }
 
     private async Task Disconnected(Task heartbeats, CancellationToken cancellationToken)
     {

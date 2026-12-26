@@ -44,6 +44,16 @@ public sealed class TrayViewModelTests
     }
 
     [Test]
+    public void IsShown_RaisesPropertyChanged_WhenFirstConnected()
+    {
+        // Act
+        _state.Update(new AgentStatus(IsConnected: true, MinutesLeft: null));
+
+        // Assert
+        _changed.ShouldContain(nameof(TrayViewModel.IsShown));
+    }
+
+    [Test]
     public void Tooltip_ShowsOnlyProductName_WhenConnectionIsLost()
     {
         // Arrange
