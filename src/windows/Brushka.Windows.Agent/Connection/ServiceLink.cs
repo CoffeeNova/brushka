@@ -116,7 +116,6 @@ internal sealed class ServiceLink : IServiceLink
         }
     }
 
-    // Each heartbeat first passes through the UI thread, so a hung window stops them.
     private async Task SendHeartbeats(Stream stream, CancellationToken cancellationToken)
     {
         while (!cancellationToken.IsCancellationRequested)

@@ -3,7 +3,6 @@ using Brushka.Windows.Application.Agents;
 
 namespace Brushka.Windows.Service.Hosting;
 
-// Console mode starts no agents. A developer's agent connects to this channel instead.
 internal sealed class DevelopmentAgentChannel : BackgroundService
 {
     private readonly IAgentChannelFactory _channels;

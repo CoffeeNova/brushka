@@ -7,7 +7,6 @@ namespace Brushka.Windows.Agent;
 
 internal static class Program
 {
-    // Only the service knows the pipe name, so an agent without one has nothing to do.
     [STAThread]
     public static int Main(string[] args)
     {

@@ -171,7 +171,6 @@ internal sealed class SessionAgent : ISessionAgent
         await pause;
     }
 
-    // A sign-out ends the supervision during this pause. The restart delays stay as they are.
     private async Task PauseForSessionEnd(CancellationToken cancellationToken)
     {
         var pause = Task.Delay(AgentLimits.SessionEndPause, _time, cancellationToken);
