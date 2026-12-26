@@ -19,6 +19,19 @@ public sealed class AboutViewModelTests
     }
 
     [Test]
+    public void VersionText_ShowsShortCommit_WhenBuildHasOne()
+    {
+        // Arrange
+        var build = _build with { Commit = "0123456789abcdef0123456789abcdef01234567" };
+
+        // Act
+        var viewModel = new AboutViewModel(build, new FakeBrowser());
+
+        // Assert
+        viewModel.VersionText.ShouldBe("Version 1.2.3 (0123456)");
+    }
+
+    [Test]
     public async Task OpenSource_OpensSourceLink_WhenChosen()
     {
         // Arrange

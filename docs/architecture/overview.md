@@ -256,6 +256,7 @@ The service enforces the last known policy indefinitely. Usage intervals and eve
 
 ### 8.6 Client updates
 
+- The client version is `major.minor.patch`, one for service, agent, and installer ([ADR-0034](decisions/0034-windows-client-versioning.md)).
 - The service updates itself and the agent. A separate updater executable, started by the service as SYSTEM, stops the service, runs the MSI silently, and starts the service again.
 - The service polls an update manifest every 6 hours and on nudge. The manifest is a JSON file signed with an Ed25519 release key; the public key is compiled into the service. The manifest lists version, MSI URL, SHA-256 hash, and minimum supported version.
 - Before installing, the updater verifies the manifest signature, the MSI hash, and the MSI Authenticode signature against the pinned publisher certificate. The publisher certificate is self-signed (owner decision: no paid signing). Verification checks the signature cryptographically and compares the signer with a list of trusted signer identities shipped in the client; it does not rely on the Windows trust chain alone. The list changes only through a signed update, which allows a later move to a trusted certificate (for example SignPath Foundation, see [cost-model.md](cost-model.md) section 5) and certificate renewals. Windows SmartScreen shows a warning at first install; the onboarding guide explains it.
