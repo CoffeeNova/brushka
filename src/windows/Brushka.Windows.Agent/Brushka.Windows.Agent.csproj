@@ -17,6 +17,10 @@
   <ItemGroup>
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Brushka.Windows.Agent.UnitTests" />
   </ItemGroup>
   <Import Project="..\..\shared\theming\Brushka.Shared.Theming\build\Brushka.Shared.Theming.targets" />
 </Project>

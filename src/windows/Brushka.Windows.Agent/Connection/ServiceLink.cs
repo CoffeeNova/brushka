@@ -1,0 +1,134 @@
+using Brushka.Windows.Agent.State;
+using Brushka.Windows.Agent.Threading;
+using Brushka.Windows.Contracts.Channel;
+
+namespace Brushka.Windows.Agent.Connection;
+
+internal sealed class ServiceLink : IServiceLink
+{
+    private static readonly TimeSpan _welcomeLimit = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan _reconnectPause = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan _heartbeatInterval = TimeSpan.FromSeconds(5);
+
+    private readonly IPipeConnector _connector;
+    private readonly IAgentState _state;
+    private readonly IUiDispatcher _dispatcher;
+    private readonly TimeProvider _time;
+
+    public ServiceLink(IPipeConnector connector, IAgentState state, IUiDispatcher dispatcher, TimeProvider time)
+    {
+        _connector = connector;
+        _state = state;
+        _dispatcher = dispatcher;
+        _time = time;
+    }
+
+    public async Task<LinkEnd> Run(string pipeName, CancellationToken cancellationToken)
+    {
+        // Switched off by the first welcome.
+        using var unwelcomed = new CancellationTokenSource(_welcomeLimit, _time);
+        using var link = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, unwelcomed.Token);
+        try
+        {
+            while (true)
+            {
+                await Connect(pipeName, unwelcomed, link.Token);
+                await Task.Delay(_reconnectPause, _time, link.Token);
+            }
+        }
+        catch (OperationCanceledException) when (link.IsCancellationRequested)
+        {
+            // Nothing is lost: the reason is in the return value.
+            return cancellationToken.IsCancellationRequested ? LinkEnd.Stopped : LinkEnd.NeverWelcomed;
+        }
+    }
+
+    private async Task Connect(string pipeName, CancellationTokenSource unwelcomed, CancellationToken cancellationToken)
+    {
+        var result = await _connector.Connect(pipeName, cancellationToken);
+        if (result is not ServiceConnected connected)
+            return;
+
+        await using var stream = connected.Stream;
+        await Talk(stream, unwelcomed, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+    }
+
+    private async Task Talk(Stream stream, CancellationTokenSource unwelcomed, CancellationToken cancellationToken)
+    {
+        // Ends everything started on this connection.
+        using var connection = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        Task? heartbeats = null;
+        try
+        {
+            await Send(stream, new AgentHello(ChannelProtocol.Version), connection.Token);
+            var type = ChannelJsonContext.Default.ServiceMessage;
+            await foreach (var result in MessageReader.ReadAll(stream, type, connection.Token))
+            {
+                if (result is not MessageReceived<ServiceMessage> received)
+                    break;
+
+                if (heartbeats is null)
+                {
+                    if (!IsWelcome(received.Message))
+                        break;
+
+                    unwelcomed.CancelAfter(Timeout.InfiniteTimeSpan);
+                    Show(new AgentStatus(IsConnected: true, MinutesLeft: null));
+                    heartbeats = SendHeartbeats(stream, connection.Token);
+                    continue;
+                }
+
+                if (received.Message is not ServiceTimeLeft timeLeft)
+                    break;
+
+                Show(new AgentStatus(IsConnected: true, timeLeft.Minutes));
+            }
+        }
+        catch (IOException)
+        {
+            // Nothing is lost: the service left, and the caller connects again.
+        }
+        finally
+        {
+            await connection.CancelAsync();
+            if (heartbeats is not null)
+                await Disconnected(heartbeats, connection.Token);
+        }
+    }
+
+    private static bool IsWelcome(ServiceMessage message) =>
+        message is ServiceWelcome { ProtocolVersion: ChannelProtocol.Version };
+
+    private async Task Disconnected(Task heartbeats, CancellationToken cancellationToken)
+    {
+        Show(new AgentStatus(IsConnected: false, MinutesLeft: null));
+        try
+        {
+            await heartbeats;
+        }
+        catch (Exception exception)
+            when (exception is IOException
+                || (exception is OperationCanceledException && cancellationToken.IsCancellationRequested)
+            )
+        {
+            // Nothing is lost: the connection is over.
+        }
+    }
+
+    // Each heartbeat first passes through the UI thread, so a hung window stops them.
+    private async Task SendHeartbeats(Stream stream, CancellationToken cancellationToken)
+    {
+        while (true)
+        {
+            await _dispatcher.Run(static () => { }, cancellationToken);
+            await Send(stream, new AgentHeartbeat(), cancellationToken);
+            await Task.Delay(_heartbeatInterval, _time, cancellationToken);
+        }
+    }
+
+    private static Task Send(Stream stream, AgentMessage message, CancellationToken cancellationToken) =>
+        MessageWriter.Write(stream, message, ChannelJsonContext.Default.AgentMessage, cancellationToken);
+
+    private void Show(AgentStatus status) => _dispatcher.Post(() => _state.Update(status));
+}
