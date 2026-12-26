@@ -18,7 +18,7 @@ Architecture: [ADR-0006](../../architecture/decisions/0006-avalonia-agent-ui.md)
 ## Stories
 
 ### E07-F01-S01 Agent shell and IPC
-Milestone: M1 | Status: Todo | Depends on: E06-F08-S01, E10-F01-S01
+Milestone: M1 | Status: Done | Depends on: E06-F08-S01, E10-F01-S01
 
 Acceptance criteria:
 - Avalonia app without a main window, with a tray icon, using generated theme resources.

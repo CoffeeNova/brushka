@@ -146,3 +146,6 @@ The enhanced session mode was not measured: it uses Remote Desktop Services, and
 | 2026-12-26 | 26300.9457 | 6f9a9e1 | 36 | Pass |
 | 2026-12-26 | 26300.9457 | 6f9a9e1 | 37 | Pass: back after 30 seconds when cancelled. When held, one start after 30 seconds failed with `0xC000026B`. Windows gives up on its blocking screen after about 60 seconds and locks the session, which keeps the sign-in |
 | 2026-12-26 | 26300.9457 | 6f9a9e1 | 41 | Not run: the VM has no sleep states |
+| 2026-12-26 | 26300.9457 | 6f9a9e1 | 40 | Pass |
+| 2026-12-26 | 26300.9457 | 1f5a17a | 34 | Pass |
+| 2026-12-26 | 26300.9457 | 1f5a17a | 11 | Pass, log files and Application event log, after all cases above; no pipe name either |
