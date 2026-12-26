@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\..\..\building-blocks\GameOver.BuildingBlocks.Domain\GameOver.BuildingBlocks.Domain.csproj" />
+    <ProjectReference Include="..\..\..\building-blocks\Brushka.BuildingBlocks.Domain\Brushka.BuildingBlocks.Domain.csproj" />
   </ItemGroup>
 </Project>

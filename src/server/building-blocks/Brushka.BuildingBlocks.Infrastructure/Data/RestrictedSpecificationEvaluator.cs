@@ -1,6 +1,6 @@
 using Ardalis.Specification.EntityFrameworkCore;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Data;
+namespace Brushka.BuildingBlocks.Infrastructure.Data;
 
 // Without IgnoreQueryFiltersEvaluator, specifications cannot bypass the family query filter (ADR-0014).
 internal sealed class RestrictedSpecificationEvaluator : SpecificationEvaluator

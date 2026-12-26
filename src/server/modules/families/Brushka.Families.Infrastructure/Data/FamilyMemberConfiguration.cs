@@ -1,8 +1,8 @@
-using GameOver.Families.Domain.Families;
+using Brushka.Families.Domain.Families;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace GameOver.Families.Infrastructure.Data;
+namespace Brushka.Families.Infrastructure.Data;
 
 internal sealed class FamilyMemberConfiguration : IEntityTypeConfiguration<FamilyMember>
 {

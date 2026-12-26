@@ -1,4 +1,4 @@
-namespace GameOver.ArchitectureTests.Graph;
+namespace Brushka.ArchitectureTests.Graph;
 
 // Directory: repository-relative, '/' separators. ProjectReferences: project names, not paths.
 public sealed record ProjectInfo(

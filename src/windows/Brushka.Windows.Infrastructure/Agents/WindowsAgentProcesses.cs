@@ -1,9 +1,9 @@
 using System.Runtime.InteropServices;
-using GameOver.Windows.Application.Agents;
-using GameOver.Windows.Infrastructure.Sessions;
+using Brushka.Windows.Application.Agents;
+using Brushka.Windows.Infrastructure.Sessions;
 using Microsoft.Win32.SafeHandles;
 
-namespace GameOver.Windows.Infrastructure.Agents;
+namespace Brushka.Windows.Infrastructure.Agents;
 
 internal sealed partial class WindowsAgentProcesses : IAgentProcesses
 {

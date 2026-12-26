@@ -1,4 +1,4 @@
-namespace GameOver.QualityTests.Inspection;
+namespace Brushka.QualityTests.Inspection;
 
 [TestFixture]
 public class SdkToolsetTests

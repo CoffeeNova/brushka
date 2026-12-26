@@ -1,10 +1,10 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Policies.Application.Limits.Models;
-using GameOver.Policies.Domain.Limits;
-using GameOver.Shared.Policy.Limits;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Policies.Application.Limits.Models;
+using Brushka.Policies.Domain.Limits;
+using Brushka.Shared.Policy.Limits;
 using Mediator;
 
-namespace GameOver.Policies.Application.Limits.SavePolicy;
+namespace Brushka.Policies.Application.Limits.SavePolicy;
 
 public sealed record SavePolicyCommand(
     Guid ChildId,

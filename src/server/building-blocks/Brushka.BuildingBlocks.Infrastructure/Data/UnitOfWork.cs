@@ -1,9 +1,9 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Domain;
-using GameOver.BuildingBlocks.Infrastructure.Outbox;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Infrastructure.Outbox;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Data;
+namespace Brushka.BuildingBlocks.Infrastructure.Data;
 
 /// <summary>
 /// Commits one module's <see cref="DbContext"/> together with the integration events of the saved aggregates, then

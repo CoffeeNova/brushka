@@ -1,6 +1,6 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
+using Brushka.BuildingBlocks.Contracts.Errors;
 
-namespace GameOver.Devices.Application.Pairing.CompensatePairings;
+namespace Brushka.Devices.Application.Pairing.CompensatePairings;
 
 public sealed record PairingsCompensated;
 

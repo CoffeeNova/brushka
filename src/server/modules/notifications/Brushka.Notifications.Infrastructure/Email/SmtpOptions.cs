@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace GameOver.Notifications.Infrastructure.Email;
+namespace Brushka.Notifications.Infrastructure.Email;
 
 internal sealed class SmtpOptions
 {
@@ -26,7 +26,7 @@ internal sealed class SmtpOptions
     [EmailAddress(ErrorMessage = "Environment variable Notifications__Smtp__SenderAddress must be an email address.")]
     public required string SenderAddress { get; init; }
 
-    public string SenderName { get; init; } = "Game Over";
+    public string SenderName { get; init; } = "Brushka";
 
     [Range(
         typeof(TimeSpan),

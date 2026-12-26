@@ -13,13 +13,13 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="VerificationSubject" xml:space="preserve">
-    <value>请验证您的 Game Over 邮箱</value>
+    <value>请验证您的 Brushka 邮箱</value>
   </data>
   <data name="Greeting" xml:space="preserve">
     <value>您好，</value>
   </data>
   <data name="VerificationIntro" xml:space="preserve">
-    <value>感谢您注册 Game Over。请验证您的电子邮箱地址，以完成账号创建。</value>
+    <value>感谢您注册 Brushka。请验证您的电子邮箱地址，以完成账号创建。</value>
   </data>
   <data name="VerificationButton" xml:space="preserve">
     <value>验证邮箱</value>
@@ -37,7 +37,7 @@
     <value>有人尝试使用您的邮箱注册</value>
   </data>
   <data name="AccountExistsIntro" xml:space="preserve">
-    <value>刚刚有人尝试使用此电子邮箱地址创建 Game Over 账号。该邮箱已注册过账号。</value>
+    <value>刚刚有人尝试使用此电子邮箱地址创建 Brushka 账号。该邮箱已注册过账号。</value>
   </data>
   <data name="AccountExistsAction" xml:space="preserve">
     <value>如果是您本人，请直接登录。</value>
@@ -46,6 +46,6 @@
     <value>如果不是您本人，可以忽略这封邮件。您的账号没有任何变化。</value>
   </data>
   <data name="SignOff" xml:space="preserve">
-    <value>Game Over</value>
+    <value>Brushka</value>
   </data>
 </root>

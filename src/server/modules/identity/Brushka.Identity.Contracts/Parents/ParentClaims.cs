@@ -1,12 +1,12 @@
-namespace GameOver.Identity.Contracts.Parents;
+namespace Brushka.Identity.Contracts.Parents;
 
 public static class ParentClaims
 {
-    public const string IdentityType = "GameOver.Parent";
-    public const string ParentId = "gameover_parent_id";
-    public const string EmailVerified = "gameover_email_verified";
-    public const string VerifiedEmail = "gameover_verified_email";
-    public const string GivenName = "gameover_given_name";
+    public const string IdentityType = "Brushka.Parent";
+    public const string ParentId = "brushka_parent_id";
+    public const string EmailVerified = "brushka_email_verified";
+    public const string VerifiedEmail = "brushka_verified_email";
+    public const string GivenName = "brushka_given_name";
 
     public static IReadOnlySet<string> All { get; } =
         new HashSet<string>([ParentId, EmailVerified, VerifiedEmail, GivenName], StringComparer.OrdinalIgnoreCase);

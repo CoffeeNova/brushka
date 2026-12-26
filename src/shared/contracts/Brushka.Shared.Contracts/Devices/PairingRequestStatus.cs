@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace GameOver.Shared.Contracts.Devices;
+namespace Brushka.Shared.Contracts.Devices;
 
 /// <summary>The status of an existing pairing request on the wire.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<PairingRequestStatus>))]

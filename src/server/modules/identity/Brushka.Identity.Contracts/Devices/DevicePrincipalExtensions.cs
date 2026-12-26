@@ -1,6 +1,6 @@
 using System.Security.Claims;
 
-namespace GameOver.Identity.Contracts.Devices;
+namespace Brushka.Identity.Contracts.Devices;
 
 public static class DevicePrincipalExtensions
 {

@@ -1,6 +1,6 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
+using Brushka.BuildingBlocks.Contracts.Errors;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Jobs;
+namespace Brushka.BuildingBlocks.Infrastructure.Jobs;
 
 public sealed record CleanupCompleted;
 

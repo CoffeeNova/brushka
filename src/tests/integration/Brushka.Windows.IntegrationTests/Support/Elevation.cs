@@ -1,6 +1,6 @@
 using System.Security.Principal;
 
-namespace GameOver.Windows.IntegrationTests.Support;
+namespace Brushka.Windows.IntegrationTests.Support;
 
 // Tests that change owners or apply the protected ACL need an elevated process.
 // Locally they are Inconclusive without it; on CI they fail, so a runner that lost elevation cannot skip them silently.

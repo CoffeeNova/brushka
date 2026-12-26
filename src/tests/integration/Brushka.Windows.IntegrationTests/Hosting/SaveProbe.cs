@@ -1,6 +1,6 @@
-using GameOver.Windows.Application.Data;
+using Brushka.Windows.Application.Data;
 
-namespace GameOver.Windows.IntegrationTests.Hosting;
+namespace Brushka.Windows.IntegrationTests.Hosting;
 
 // Counts finished saves and the units of work that made them, one per scope.
 internal sealed class SaveProbe : IDisposable

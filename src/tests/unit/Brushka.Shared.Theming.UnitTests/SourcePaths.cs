@@ -1,4 +1,4 @@
-namespace GameOver.Shared.Theming.UnitTests;
+namespace Brushka.Shared.Theming.UnitTests;
 
 internal static class SourcePaths
 {
@@ -12,10 +12,10 @@ internal static class SourcePaths
     private static string FindRoot()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "GameOver.slnx")))
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Brushka.slnx")))
             directory = directory.Parent;
 
         return directory?.FullName
-            ?? throw new InvalidOperationException("Source root with GameOver.slnx was not found.");
+            ?? throw new InvalidOperationException("Source root with Brushka.slnx was not found.");
     }
 }

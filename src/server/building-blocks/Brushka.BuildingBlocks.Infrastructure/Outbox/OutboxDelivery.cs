@@ -1,10 +1,10 @@
-using GameOver.BuildingBlocks.Infrastructure.Events;
-using GameOver.BuildingBlocks.Infrastructure.Logging;
+using Brushka.BuildingBlocks.Infrastructure.Events;
+using Brushka.BuildingBlocks.Infrastructure.Logging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Outbox;
+namespace Brushka.BuildingBlocks.Infrastructure.Outbox;
 
 internal sealed class OutboxDelivery<TContext> : IOutboxDelivery<TContext>
     where TContext : DbContext

@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
-namespace GameOver.ArchitectureTests.Graph;
+namespace Brushka.ArchitectureTests.Graph;
 
 // ADR-0025, Package and licenses. The project graph leaves out test projects and shared build files, so the rule reads
 // the files itself.

@@ -1,10 +1,10 @@
-using GameOver.ArchitectureTests.Graph;
+using Brushka.ArchitectureTests.Graph;
 
-namespace GameOver.ArchitectureTests.Code;
+namespace Brushka.ArchitectureTests.Code;
 
 public sealed class NativeCallRulesTests
 {
-    private const string Adapter = "windows/GameOver.Windows.Infrastructure/Security/Any.cs";
+    private const string Adapter = "windows/Brushka.Windows.Infrastructure/Security/Any.cs";
     private const string PrivateImport =
         "[LibraryImport(\"kernel32.dll\", SetLastError = true)]\n"
         + "[return: MarshalAs(UnmanagedType.Bool)]\n"

@@ -1,12 +1,12 @@
 using System.Diagnostics;
-using GameOver.BuildingBlocks.Infrastructure.Jobs;
-using GameOver.Devices.Application.Pairing.CompensatePairings;
-using GameOver.Devices.Domain.Pairing;
-using GameOver.Devices.Infrastructure.Data;
+using Brushka.BuildingBlocks.Infrastructure.Jobs;
+using Brushka.Devices.Application.Pairing.CompensatePairings;
+using Brushka.Devices.Domain.Pairing;
+using Brushka.Devices.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Devices.Infrastructure.Pairing;
+namespace Brushka.Devices.Infrastructure.Pairing;
 
 // Pairings are not family-owned, so no family scope applies. No advisory lock: the pairing row's xmin serializes the
 // job and requests (the loser of a conflict rolls back), and Identity's per-device lock serializes Create and Deactivate.

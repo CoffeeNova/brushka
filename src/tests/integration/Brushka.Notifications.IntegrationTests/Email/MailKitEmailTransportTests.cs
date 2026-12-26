@@ -1,11 +1,11 @@
 using System.Text.Json;
+using Brushka.Notifications.Application.Email;
+using Brushka.Notifications.Infrastructure.Email;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
-using GameOver.Notifications.Application.Email;
-using GameOver.Notifications.Infrastructure.Email;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Notifications.IntegrationTests.Email;
+namespace Brushka.Notifications.IntegrationTests.Email;
 
 public sealed class MailKitEmailTransportTests
 {
@@ -53,6 +53,7 @@ public sealed class MailKitEmailTransportTests
         // Assert
         var message = await GetOnlyMessage();
         message.GetProperty("Subject").GetString().ShouldBe("Verify your email");
+        message.GetProperty("From").GetProperty("Name").GetString().ShouldBe("Brushka");
         message.GetProperty("To")[0].GetProperty("Address").GetString().ShouldBe(AllowedAddress);
         message.GetProperty("Text").GetString().ShouldNotBeNull().ShouldContain("Plain text body");
         message.GetProperty("HTML").GetString().ShouldNotBeNull().ShouldContain("<p>HTML body</p>");

@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Infrastructure.Data;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.Host.IntegrationTests.Families.ScopeTest;
+namespace Brushka.Host.IntegrationTests.Families.ScopeTest;
 
 internal sealed class ScopeTestDbContext : ModuleDbContext
 {

@@ -4,7 +4,7 @@ Entry point for AI agents in this repository. Read this file first, then follow 
 
 ## Project
 
-Game Over (code name `GameOver`): a free parental-control product that joins parents' and children's devices into a family group. MVP: screen time control on Windows 11 per Windows user account, managed by parents through a cloud backend and a web panel.
+Brushka (product name and code name, [ADR-0033](docs/architecture/decisions/0033-product-name.md)): a free parental-control product that joins parents' and children's devices into a family group. MVP: screen time control on Windows 11 per Windows user account, managed by parents through a cloud backend and a web panel.
 
 ## Read before working
 
@@ -20,7 +20,7 @@ Game Over (code name `GameOver`): a free parental-control product that joins par
 - Never use em-dashes. Never hard-wrap Markdown paragraphs.
 - Specs and plans under `docs/superpowers/` are temporary working documents that will be removed or archived. Nothing outside that folder (code comments, ADRs, backlog, architecture docs, rules, skills, Dockerfiles, workflows) may link to or mention them. Put every lasting decision, rationale, and note into an ADR, the architecture docs, or the backlog story itself.
 - Follow `.editorconfig` for formatting. It wins over surrounding code.
-- Hosting budget is $20/month for all Game Over resources (dev and prod together). Never add a paid resource or cloud-proprietary runtime service without owner approval, an ADR, and an update to `docs/architecture/cost-model.md`.
+- Hosting budget is $20/month for all Brushka resources (dev and prod together). Never add a paid resource or cloud-proprietary runtime service without owner approval, an ADR, and an update to `docs/architecture/cost-model.md`.
 - Every server-side component runs in a container and must stay portable between clouds.
 - Domain logic lives in backend code, not in the database.
 - Modules never access another module's tables or internals.
@@ -29,8 +29,8 @@ Game Over (code name `GameOver`): a free parental-control product that joins par
 - Never commit secrets, keys, connection strings, or personal data. Never log personal data. Assume everything in the repository is read by the public, including children looking for bypasses: security must never depend on secrecy of the code.
 - Do not collect new kinds of data about children without updating `docs/architecture/security-and-privacy.md` and getting owner approval.
 - Architecture changes require a new or updated ADR.
-- Do not change or weaken the architecture tests in `src/tests/fitness/GameOver.ArchitectureTests/` without a new or updated ADR. When one fails, fix the code.
-- Before finishing any story that touches code, run the inspection gate `dotnet test --project tests/fitness/GameOver.QualityTests/GameOver.QualityTests.csproj` from `src/` ([ADR-0015](docs/architecture/decisions/0015-code-inspection.md)). It must report no warnings or errors. Do not weaken it or its rule severities without an ADR.
+- Do not change or weaken the architecture tests in `src/tests/fitness/Brushka.ArchitectureTests/` without a new or updated ADR. When one fails, fix the code.
+- Before finishing any story that touches code, run the inspection gate `dotnet test --project tests/fitness/Brushka.QualityTests/Brushka.QualityTests.csproj` from `src/` ([ADR-0015](docs/architecture/decisions/0015-code-inspection.md)). It must report no warnings or errors. Do not weaken it or its rule severities without an ADR.
 - Do not commit unless the owner asks or you work in a dedicated worktree.
 
 ## Repository layout
@@ -40,7 +40,7 @@ AGENTS.md          this file
 opencode.json      OpenCode config: opencode-rules plugin for .agents/rules/*.md
 .agents/           AI agent docs and scoped rules
 docs/              project documentation (architecture, product, backlog, operations)
-src/               .NET workspace: GameOver.slnx, *.slnf, global.json, nuget.config, MSBuild props, .editorconfig
+src/               .NET workspace: Brushka.slnx, *.slnf, global.json, nuget.config, MSBuild props, .editorconfig
 src/server/        API host and modules
 src/web/           Blazor WebAssembly parent panel and its host (BFF)
 src/windows/       Windows service, agent, installer
@@ -67,7 +67,7 @@ Build:
 dotnet build server.slnf      # server and shared: the fast backend loop
 dotnet build web.slnf         # web panel and panel host
 dotnet build linux.slnf       # everything that builds on Linux
-dotnet build GameOver.slnx    # everything, Windows only
+dotnet build Brushka.slnx     # everything, Windows only
 ```
 
 Test (integration tests need Docker):
@@ -77,9 +77,9 @@ dotnet test --solution server.slnf
 dotnet test --solution web.slnf
 dotnet test --solution linux.slnf
 dotnet test --solution windows.slnf    # Windows only
-dotnet test --project tests/e2e/GameOver.Server.E2ETests/GameOver.Server.E2ETests.csproj -e E2E_RUN=true    # needs the dev stack for itself, see local development
-dotnet test --project tests/fitness/GameOver.ArchitectureTests/GameOver.ArchitectureTests.csproj
-dotnet test --project tests/fitness/GameOver.QualityTests/GameOver.QualityTests.csproj    # inspection gate, one to two minutes
+dotnet test --project tests/e2e/Brushka.Server.E2ETests/Brushka.Server.E2ETests.csproj -e E2E_RUN=true    # needs the dev stack for itself, see local development
+dotnet test --project tests/fitness/Brushka.ArchitectureTests/Brushka.ArchitectureTests.csproj
+dotnet test --project tests/fitness/Brushka.QualityTests/Brushka.QualityTests.csproj    # inspection gate, one to two minutes
 ```
 
 Format:

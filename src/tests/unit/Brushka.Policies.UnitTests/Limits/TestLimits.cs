@@ -1,6 +1,6 @@
-using GameOver.Shared.Policy.Limits;
+using Brushka.Shared.Policy.Limits;
 
-namespace GameOver.Policies.UnitTests.Limits;
+namespace Brushka.Policies.UnitTests.Limits;
 
 internal static class TestLimits
 {

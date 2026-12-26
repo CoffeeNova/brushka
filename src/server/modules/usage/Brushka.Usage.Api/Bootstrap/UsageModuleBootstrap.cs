@@ -1,9 +1,9 @@
-using GameOver.Usage.Application.Bootstrap;
-using GameOver.Usage.Infrastructure.Bootstrap;
+using Brushka.Usage.Application.Bootstrap;
+using Brushka.Usage.Infrastructure.Bootstrap;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Usage.Api.Bootstrap;
+namespace Brushka.Usage.Api.Bootstrap;
 
 /// <summary>
 /// Registration entry point of the Usage module, called by the host.

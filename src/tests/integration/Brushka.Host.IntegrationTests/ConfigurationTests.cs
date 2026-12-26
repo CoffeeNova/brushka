@@ -1,7 +1,7 @@
 using System.Net;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Host.IntegrationTests;
+namespace Brushka.Host.IntegrationTests;
 
 [NonParallelizable]
 public sealed class ConfigurationTests
@@ -12,7 +12,7 @@ public sealed class ConfigurationTests
     public async Task Startup_Fails_WhenConnectionStringIsMissing()
     {
         // Arrange
-        await using var factory = new GameOverFactory(connectionString: null);
+        await using var factory = new BrushkaFactory(connectionString: null);
 
         // Act
         var exception = Should.Throw<OptionsValidationException>(() => factory.CreateClient());
@@ -26,7 +26,7 @@ public sealed class ConfigurationTests
     {
         // Arrange
         var settings = new Dictionary<string, string?> { ["Notifications:Smtp:Host"] = string.Empty };
-        await using var factory = new GameOverFactory(PostgresFixture.ConnectionString, settings: settings);
+        await using var factory = new BrushkaFactory(PostgresFixture.ConnectionString, settings: settings);
 
         // Act
         var exception = Should.Throw<OptionsValidationException>(() => factory.CreateClient());
@@ -43,7 +43,7 @@ public sealed class ConfigurationTests
         Environment.SetEnvironmentVariable(ConnectionStringVariable, PostgresFixture.ConnectionString);
         try
         {
-            await using var factory = new GameOverFactory(connectionString: null);
+            await using var factory = new BrushkaFactory(connectionString: null);
             using var client = factory.CreateClient();
 
             // Act

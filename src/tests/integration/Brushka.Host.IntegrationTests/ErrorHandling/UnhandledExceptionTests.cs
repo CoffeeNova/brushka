@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 using NSubstitute.Core;
 
-namespace GameOver.Host.IntegrationTests.ErrorHandling;
+namespace Brushka.Host.IntegrationTests.ErrorHandling;
 
 public sealed class UnhandledExceptionTests
 {
@@ -45,7 +45,7 @@ public sealed class UnhandledExceptionTests
         var traceId = await TraceIdOf(response);
         var errors = host.Logs().Where(record => record.Level >= LogLevel.Error).ToList();
         var error = errors.ShouldHaveSingleItem();
-        error.Category.ShouldBe("GameOver.Host.ErrorHandling.UnhandledExceptionHandler");
+        error.Category.ShouldBe("Brushka.Host.ErrorHandling.UnhandledExceptionHandler");
         error.Level.ShouldBe(LogLevel.Error);
         error.Exception.ShouldNotBeNull().Message.ShouldBe(Sentinel);
         error.GetStructuredStateValue("TraceId").ShouldBe(traceId);

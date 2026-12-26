@@ -1,8 +1,8 @@
-using GameOver.Policies.Domain.Limits;
-using GameOver.Shared.Contracts.Policies;
-using GameOver.Shared.Policy.Limits;
+using Brushka.Policies.Domain.Limits;
+using Brushka.Shared.Contracts.Policies;
+using Brushka.Shared.Policy.Limits;
 
-namespace GameOver.Policies.Api.Limits;
+namespace Brushka.Policies.Api.Limits;
 
 internal static class PolicyRequestMapper
 {

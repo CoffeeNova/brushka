@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Application.Devices.Models;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Application.Devices.Models;
 using Mediator;
 
-namespace GameOver.Devices.Application.Devices.GetCurrentDevice;
+namespace Brushka.Devices.Application.Devices.GetCurrentDevice;
 
 public sealed record GetCurrentDeviceQuery : IQuery<GetCurrentDeviceResult>;
 

@@ -1,4 +1,4 @@
-namespace GameOver.ArchitectureTests.Graph;
+namespace Brushka.ArchitectureTests.Graph;
 
 // For the rules that read files instead of assemblies or the project graph.
 public static class SourceFiles

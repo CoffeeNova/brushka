@@ -10,12 +10,12 @@
     />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\GameOver.Devices.Application\GameOver.Devices.Application.csproj" />
-    <ProjectReference Include="..\GameOver.Devices.Infrastructure\GameOver.Devices.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\..\building-blocks\GameOver.BuildingBlocks.Api\GameOver.BuildingBlocks.Api.csproj" />
-    <ProjectReference Include="..\..\..\..\shared\contracts\GameOver.Shared.Contracts\GameOver.Shared.Contracts.csproj" />
+    <ProjectReference Include="..\Brushka.Devices.Application\Brushka.Devices.Application.csproj" />
+    <ProjectReference Include="..\Brushka.Devices.Infrastructure\Brushka.Devices.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\building-blocks\Brushka.BuildingBlocks.Api\Brushka.BuildingBlocks.Api.csproj" />
+    <ProjectReference Include="..\..\..\..\shared\contracts\Brushka.Shared.Contracts\Brushka.Shared.Contracts.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="GameOver.Devices.UnitTests" />
+    <InternalsVisibleTo Include="Brushka.Devices.UnitTests" />
   </ItemGroup>
 </Project>

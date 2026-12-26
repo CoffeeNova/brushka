@@ -1,8 +1,8 @@
 using System.Text.Json;
-using GameOver.BuildingBlocks.Contracts;
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Contracts;
+using Brushka.BuildingBlocks.Domain;
 
-namespace GameOver.BuildingBlocks.Application.Events;
+namespace Brushka.BuildingBlocks.Application.Events;
 
 internal sealed class IntegrationEventDeclaration<TDomainEvent, TEvent> : IIntegrationEventDeclaration
     where TDomainEvent : IDomainEvent

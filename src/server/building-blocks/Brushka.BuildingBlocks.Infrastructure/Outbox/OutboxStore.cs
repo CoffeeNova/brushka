@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Application.Events;
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Application.Events;
+using Brushka.BuildingBlocks.Domain;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Outbox;
+namespace Brushka.BuildingBlocks.Infrastructure.Outbox;
 
 internal sealed class OutboxStore<TContext> : IOutboxStore<TContext>
     where TContext : DbContext

@@ -1,9 +1,9 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Domain;
-using GameOver.BuildingBlocks.Infrastructure.Data;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.BuildingBlocks.IntegrationTests.TestModel;
+namespace Brushka.BuildingBlocks.IntegrationTests.TestModel;
 
 // A TPH hierarchy whose root is not family-owned but whose only derived type is: the family filter would never apply.
 public sealed class UnscopedHierarchyDbContext : ModuleDbContext

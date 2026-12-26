@@ -1,14 +1,14 @@
-using GameOver.BuildingBlocks.Application.Behaviors;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
+using Brushka.BuildingBlocks.Application.Behaviors;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
 using Mediator;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.BuildingBlocks.UnitTests.Application;
+namespace Brushka.BuildingBlocks.UnitTests.Application;
 
 public sealed class TransactionBehaviorTests
 {
-    private const string ModuleKey = "GameOver.BuildingBlocks.UnitTests";
+    private const string ModuleKey = "Brushka.BuildingBlocks.UnitTests";
 
     [Test]
     public async Task Handle_SavesChanges_WhenResponseIsSuccessCase()

@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Application.Bootstrap;
-using GameOver.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Bootstrap;
+using Brushka.BuildingBlocks.Application.Callers;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.BuildingBlocks.UnitTests.Callers;
+namespace Brushka.BuildingBlocks.UnitTests.Callers;
 
 public sealed class CallerContextTests
 {

@@ -1,5 +1,5 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
+using Brushka.BuildingBlocks.Contracts.Errors;
 
-namespace GameOver.Devices.Application.Pairing.ConfirmPairing;
+namespace Brushka.Devices.Application.Pairing.ConfirmPairing;
 
 public sealed record PairingCompletionFailedError(int RemainingAttempts) : IError;

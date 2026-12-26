@@ -1,13 +1,13 @@
 using System.Diagnostics;
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Domain.Accounts;
-using GameOver.Devices.Domain.Devices;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Domain.Accounts;
+using Brushka.Devices.Domain.Devices;
 using Mediator;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Devices.Application.Accounts.ReportAccounts;
+namespace Brushka.Devices.Application.Accounts.ReportAccounts;
 
 public sealed class ReportAccountsHandler : ICommandHandler<ReportAccountsCommand, ReportAccountsResult>
 {

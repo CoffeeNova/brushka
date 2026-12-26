@@ -1,6 +1,6 @@
 using System.Security.Claims;
 
-namespace GameOver.Families.Contracts.Callers;
+namespace Brushka.Families.Contracts.Callers;
 
 public interface ICallerResolver
 {

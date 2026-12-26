@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Http.Logging;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Http;
+namespace Brushka.BuildingBlocks.Infrastructure.Http;
 
 // Logs method, host, operation, status, and duration only. The URI path and query, headers, and bodies can carry
 // identifiers and tokens, so they are never logged. Without an operation (framework consumers such as OIDC metadata

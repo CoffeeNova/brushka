@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\..\..\shared\theming\GameOver.Shared.Theming\GameOver.Shared.Theming.csproj" />
+    <ProjectReference Include="..\..\..\shared\theming\Brushka.Shared.Theming\Brushka.Shared.Theming.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!--

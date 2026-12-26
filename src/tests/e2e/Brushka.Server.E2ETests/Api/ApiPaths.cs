@@ -1,4 +1,4 @@
-namespace GameOver.Server.E2ETests.Api;
+namespace Brushka.Server.E2ETests.Api;
 
 internal static class ApiPaths
 {

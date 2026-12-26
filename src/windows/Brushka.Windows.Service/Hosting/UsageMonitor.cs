@@ -1,9 +1,9 @@
 using System.Diagnostics;
-using GameOver.Windows.Application.Accounting;
-using GameOver.Windows.Application.Data;
-using GameOver.Windows.Application.Sessions;
+using Brushka.Windows.Application.Accounting;
+using Brushka.Windows.Application.Data;
+using Brushka.Windows.Application.Sessions;
 
-namespace GameOver.Windows.Service.Hosting;
+namespace Brushka.Windows.Service.Hosting;
 
 internal sealed class UsageMonitor : BackgroundService
 {

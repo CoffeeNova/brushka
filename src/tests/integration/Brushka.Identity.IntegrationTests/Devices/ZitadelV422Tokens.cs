@@ -2,7 +2,7 @@ using System.Security.Claims;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
-namespace GameOver.Identity.IntegrationTests.Devices;
+namespace Brushka.Identity.IntegrationTests.Devices;
 
 // Payload shapes taken from tokens observed on 2026-12-13 from Zitadel v4.22.0 in the dev compose (JWT profile grant
 // with the scopes of DeviceIdentityModel). The volatile values (iat, exp, jti, at_hash) are synthetic. When a Zitadel

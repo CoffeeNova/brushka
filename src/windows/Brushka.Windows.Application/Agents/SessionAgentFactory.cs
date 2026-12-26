@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Windows.Application.Agents;
+namespace Brushka.Windows.Application.Agents;
 
 internal sealed class SessionAgentFactory : ISessionAgentFactory
 {

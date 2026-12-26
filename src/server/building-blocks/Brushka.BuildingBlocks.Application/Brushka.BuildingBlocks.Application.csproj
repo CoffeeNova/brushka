@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\GameOver.BuildingBlocks.Domain\GameOver.BuildingBlocks.Domain.csproj" />
-    <ProjectReference Include="..\GameOver.BuildingBlocks.Contracts\GameOver.BuildingBlocks.Contracts.csproj" />
+    <ProjectReference Include="..\Brushka.BuildingBlocks.Domain\Brushka.BuildingBlocks.Domain.csproj" />
+    <ProjectReference Include="..\Brushka.BuildingBlocks.Contracts\Brushka.BuildingBlocks.Contracts.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Mediator.Abstractions" />

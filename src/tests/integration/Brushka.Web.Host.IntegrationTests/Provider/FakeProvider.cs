@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Web.Host.IntegrationTests.Provider;
+namespace Brushka.Web.Host.IntegrationTests.Provider;
 
 internal sealed class FakeProvider : IAsyncDisposable
 {

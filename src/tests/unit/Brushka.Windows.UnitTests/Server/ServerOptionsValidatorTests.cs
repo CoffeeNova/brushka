@@ -1,7 +1,7 @@
-using GameOver.Windows.Application.Server;
+using Brushka.Windows.Application.Server;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Windows.UnitTests.Server;
+namespace Brushka.Windows.UnitTests.Server;
 
 public class ServerOptionsValidatorTests
 {

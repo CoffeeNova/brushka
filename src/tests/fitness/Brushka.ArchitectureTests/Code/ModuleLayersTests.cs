@@ -1,16 +1,16 @@
-namespace GameOver.ArchitectureTests.Code;
+namespace Brushka.ArchitectureTests.Code;
 
 public sealed class ModuleLayersTests
 {
-    [TestCase("GameOver.BuildingBlocks.Domain")]
-    [TestCase("GameOver.Shared.Contracts")]
-    [TestCase("GameOver.Host.Application")]
-    [TestCase("GameOver.Web.Api")]
-    [TestCase("GameOver.Windows.Domain")]
+    [TestCase("Brushka.BuildingBlocks.Domain")]
+    [TestCase("Brushka.Shared.Contracts")]
+    [TestCase("Brushka.Host.Application")]
+    [TestCase("Brushka.Web.Api")]
+    [TestCase("Brushka.Windows.Domain")]
     public void ModuleOf_ReturnsNull_WhenNamespaceIsNotAModule(string namespaceFullName)
     {
         // Act
-        var module = ModuleLayers.ModuleOf(namespaceFullName, "GameOver");
+        var module = ModuleLayers.ModuleOf(namespaceFullName, "Brushka");
 
         // Assert
         module.ShouldBeNull();
@@ -20,20 +20,20 @@ public sealed class ModuleLayersTests
     public void ModuleOf_ReturnsModule_WhenNamespaceIsAModuleLayer()
     {
         // Act
-        var module = ModuleLayers.ModuleOf("GameOver.Devices.Domain.Pairing", "GameOver");
+        var module = ModuleLayers.ModuleOf("Brushka.Devices.Domain.Pairing", "Brushka");
 
         // Assert
         module.ShouldBe("Devices");
     }
 
-    [TestCase("GameOver.Host.Infrastructure")]
-    [TestCase("GameOver.Shared.Domain.Models")]
-    [TestCase("GameOver.BuildingBlocks.Infrastructure.Data")]
-    [TestCase("GameOver.Devices.Bootstrap")]
+    [TestCase("Brushka.Host.Infrastructure")]
+    [TestCase("Brushka.Shared.Domain.Models")]
+    [TestCase("Brushka.BuildingBlocks.Infrastructure.Data")]
+    [TestCase("Brushka.Devices.Bootstrap")]
     public void LayerOf_ReturnsNull_WhenNamespaceIsNotAModuleLayer(string namespaceFullName)
     {
         // Act
-        var layer = ModuleLayers.LayerOf(namespaceFullName, "GameOver");
+        var layer = ModuleLayers.LayerOf(namespaceFullName, "Brushka");
 
         // Assert
         layer.ShouldBeNull();
@@ -43,7 +43,7 @@ public sealed class ModuleLayersTests
     public void LayerOf_ReturnsModuleAndLayer_WhenNamespaceIsAModuleLayer()
     {
         // Act
-        var layer = ModuleLayers.LayerOf("GameOver.Devices.Infrastructure.Data", "GameOver");
+        var layer = ModuleLayers.LayerOf("Brushka.Devices.Infrastructure.Data", "Brushka");
 
         // Assert
         layer.ShouldBe(new ModuleLayer("Devices", "Infrastructure"));

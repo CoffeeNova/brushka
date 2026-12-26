@@ -1,9 +1,9 @@
 using System.Diagnostics;
-using GameOver.Windows.Application.Server;
-using GameOver.Windows.Infrastructure.Http;
+using Brushka.Windows.Application.Server;
+using Brushka.Windows.Infrastructure.Http;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Windows.Infrastructure.Server;
+namespace Brushka.Windows.Infrastructure.Server;
 
 internal sealed class ServerReachability : IServerReachability
 {

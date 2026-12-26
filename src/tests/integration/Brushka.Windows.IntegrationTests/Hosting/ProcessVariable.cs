@@ -1,4 +1,4 @@
-namespace GameOver.Windows.IntegrationTests.Hosting;
+namespace Brushka.Windows.IntegrationTests.Hosting;
 
 internal sealed class ProcessVariable : IDisposable
 {

@@ -1,4 +1,4 @@
-namespace GameOver.Shared.Contracts.Panel;
+namespace Brushka.Shared.Contracts.Panel;
 
 public static class SignOutQuery
 {

@@ -1,8 +1,8 @@
-using GameOver.Windows.Domain.Time;
+using Brushka.Windows.Domain.Time;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace GameOver.Windows.Infrastructure.Time;
+namespace Brushka.Windows.Infrastructure.Time;
 
 internal sealed class ClockStateConfiguration : IEntityTypeConfiguration<ClockState>
 {

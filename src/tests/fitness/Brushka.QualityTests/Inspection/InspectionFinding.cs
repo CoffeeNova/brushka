@@ -1,4 +1,4 @@
-namespace GameOver.QualityTests.Inspection;
+namespace Brushka.QualityTests.Inspection;
 
 public sealed record InspectionFinding(string RuleId, string Level, string Path, int Line, string Message)
 {

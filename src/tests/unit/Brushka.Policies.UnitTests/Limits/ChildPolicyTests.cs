@@ -1,8 +1,8 @@
-using GameOver.Policies.Domain.Limits;
-using GameOver.Shared.Policy.Limits;
-using static GameOver.Policies.UnitTests.Limits.TestLimits;
+using Brushka.Policies.Domain.Limits;
+using Brushka.Shared.Policy.Limits;
+using static Brushka.Policies.UnitTests.Limits.TestLimits;
 
-namespace GameOver.Policies.UnitTests.Limits;
+namespace Brushka.Policies.UnitTests.Limits;
 
 public sealed class ChildPolicyTests
 {

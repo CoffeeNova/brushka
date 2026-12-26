@@ -1,9 +1,9 @@
 using Ardalis.Specification;
-using GameOver.Identity.Application.Devices.Models;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Domain.Devices;
+using Brushka.Identity.Application.Devices.Models;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Domain.Devices;
 
-namespace GameOver.Identity.Application.Devices.Specifications;
+namespace Brushka.Identity.Application.Devices.Specifications;
 
 public sealed class DeviceIdentityByProviderAccount : Specification<DeviceIdentity, RegisteredDevice>
 {

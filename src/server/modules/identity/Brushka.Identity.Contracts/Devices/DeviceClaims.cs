@@ -1,10 +1,10 @@
-namespace GameOver.Identity.Contracts.Devices;
+namespace Brushka.Identity.Contracts.Devices;
 
 public static class DeviceClaims
 {
-    public const string IdentityType = "GameOver.Device";
-    public const string DeviceId = "gameover_device_id";
-    public const string FamilyId = "gameover_device_family_id";
+    public const string IdentityType = "Brushka.Device";
+    public const string DeviceId = "brushka_device_id";
+    public const string FamilyId = "brushka_device_family_id";
 
     public static IReadOnlySet<string> All { get; } =
         new HashSet<string>([DeviceId, FamilyId], StringComparer.OrdinalIgnoreCase);

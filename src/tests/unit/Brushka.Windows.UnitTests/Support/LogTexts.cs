@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging.Testing;
 
-namespace GameOver.Windows.UnitTests.Support;
+namespace Brushka.Windows.UnitTests.Support;
 
 internal static class LogTexts
 {

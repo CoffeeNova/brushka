@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace GameOver.Host.IntegrationTests.Identity.Devices;
+namespace Brushka.Host.IntegrationTests.Identity.Devices;
 
 public sealed class DeviceTokenSeparationTests
 {
@@ -85,9 +85,9 @@ public sealed class DeviceTokenSeparationTests
         await ShouldNotBeParentAccountRequired(response);
     }
 
-    [TestCase("gameover_device_id")]
-    [TestCase("GAMEOVER_DEVICE_ID")]
-    [TestCase("gameover_device_family_id")]
+    [TestCase("brushka_device_id")]
+    [TestCase("BRUSHKA_DEVICE_ID")]
+    [TestCase("brushka_device_family_id")]
     public async Task DeviceOnly_Returns401_WhenParentTokenForgesDeviceClaims(string claimType)
     {
         // Arrange

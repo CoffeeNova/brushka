@@ -1,7 +1,7 @@
 using Ardalis.Specification;
-using GameOver.Policies.Domain.Limits;
+using Brushka.Policies.Domain.Limits;
 
-namespace GameOver.Policies.Application.Limits;
+namespace Brushka.Policies.Application.Limits;
 
 internal sealed class VersionsOfChild : Specification<ChildPolicyVersion>
 {

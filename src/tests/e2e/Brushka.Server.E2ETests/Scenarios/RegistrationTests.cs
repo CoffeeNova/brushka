@@ -1,6 +1,6 @@
-using GameOver.Server.E2ETests.Login;
+using Brushka.Server.E2ETests.Login;
 
-namespace GameOver.Server.E2ETests.Scenarios;
+namespace Brushka.Server.E2ETests.Scenarios;
 
 public sealed class RegistrationTests : IdentityProviderTest
 {

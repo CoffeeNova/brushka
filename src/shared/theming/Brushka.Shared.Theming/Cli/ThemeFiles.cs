@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace GameOver.Shared.Theming.Cli;
+namespace Brushka.Shared.Theming.Cli;
 
 internal sealed class ThemeFiles : IThemeFiles
 {

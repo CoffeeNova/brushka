@@ -1,8 +1,8 @@
 using Ardalis.Specification;
-using GameOver.Families.Application.Children.Models;
-using GameOver.Families.Domain.Children;
+using Brushka.Families.Application.Children.Models;
+using Brushka.Families.Domain.Children;
 
-namespace GameOver.Families.Application.Children;
+namespace Brushka.Families.Application.Children;
 
 internal sealed class ChildProfilesOfFamily : Specification<ChildProfile, ChildProfileModel>
 {

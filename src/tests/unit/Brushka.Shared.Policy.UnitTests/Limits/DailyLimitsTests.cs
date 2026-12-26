@@ -1,6 +1,6 @@
-using GameOver.Shared.Policy.Limits;
+using Brushka.Shared.Policy.Limits;
 
-namespace GameOver.Shared.Policy.UnitTests.Limits;
+namespace Brushka.Shared.Policy.UnitTests.Limits;
 
 internal sealed class DailyLimitsTests
 {

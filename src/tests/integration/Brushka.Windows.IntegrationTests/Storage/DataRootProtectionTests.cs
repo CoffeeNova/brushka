@@ -1,11 +1,11 @@
 using System.Security.AccessControl;
 using System.Security.Principal;
-using GameOver.Windows.Application.Bootstrap;
-using GameOver.Windows.Application.Storage;
-using GameOver.Windows.Infrastructure.Bootstrap;
-using GameOver.Windows.IntegrationTests.Support;
+using Brushka.Windows.Application.Bootstrap;
+using Brushka.Windows.Application.Storage;
+using Brushka.Windows.Infrastructure.Bootstrap;
+using Brushka.Windows.IntegrationTests.Support;
 
-namespace GameOver.Windows.IntegrationTests.Storage;
+namespace Brushka.Windows.IntegrationTests.Storage;
 
 public class DataRootProtectionTests
 {

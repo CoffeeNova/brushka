@@ -1,24 +1,24 @@
-using GameOver.Windows.Application.Agents;
-using GameOver.Windows.Application.Credentials;
-using GameOver.Windows.Application.Data;
-using GameOver.Windows.Application.Server;
-using GameOver.Windows.Application.Sessions;
-using GameOver.Windows.Application.Time;
-using GameOver.Windows.Domain.Accounting;
-using GameOver.Windows.Domain.Credentials;
-using GameOver.Windows.Domain.Time;
-using GameOver.Windows.Infrastructure.Agents;
-using GameOver.Windows.Infrastructure.Credentials;
-using GameOver.Windows.Infrastructure.Data;
-using GameOver.Windows.Infrastructure.Http;
-using GameOver.Windows.Infrastructure.Server;
-using GameOver.Windows.Infrastructure.Sessions;
-using GameOver.Windows.Infrastructure.Time;
+using Brushka.Windows.Application.Agents;
+using Brushka.Windows.Application.Credentials;
+using Brushka.Windows.Application.Data;
+using Brushka.Windows.Application.Server;
+using Brushka.Windows.Application.Sessions;
+using Brushka.Windows.Application.Time;
+using Brushka.Windows.Domain.Accounting;
+using Brushka.Windows.Domain.Credentials;
+using Brushka.Windows.Domain.Time;
+using Brushka.Windows.Infrastructure.Agents;
+using Brushka.Windows.Infrastructure.Credentials;
+using Brushka.Windows.Infrastructure.Data;
+using Brushka.Windows.Infrastructure.Http;
+using Brushka.Windows.Infrastructure.Server;
+using Brushka.Windows.Infrastructure.Sessions;
+using Brushka.Windows.Infrastructure.Time;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Windows.Infrastructure.Bootstrap;
+namespace Brushka.Windows.Infrastructure.Bootstrap;
 
 public static class WindowsInfrastructureBootstrap
 {

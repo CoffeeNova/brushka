@@ -1,7 +1,7 @@
 using System.Diagnostics;
-using GameOver.Windows.Application.Agents;
+using Brushka.Windows.Application.Agents;
 
-namespace GameOver.Windows.Infrastructure.Agents;
+namespace Brushka.Windows.Infrastructure.Agents;
 
 internal sealed class WindowsRunningProcesses : IRunningProcesses
 {

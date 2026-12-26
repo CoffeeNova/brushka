@@ -3,15 +3,15 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\GameOver.Families.Application\GameOver.Families.Application.csproj" />
-    <ProjectReference Include="..\GameOver.Families.Infrastructure\GameOver.Families.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\..\building-blocks\GameOver.BuildingBlocks.Api\GameOver.BuildingBlocks.Api.csproj" />
-    <ProjectReference Include="..\..\..\..\shared\contracts\GameOver.Shared.Contracts\GameOver.Shared.Contracts.csproj" />
+    <ProjectReference Include="..\Brushka.Families.Application\Brushka.Families.Application.csproj" />
+    <ProjectReference Include="..\Brushka.Families.Infrastructure\Brushka.Families.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\building-blocks\Brushka.BuildingBlocks.Api\Brushka.BuildingBlocks.Api.csproj" />
+    <ProjectReference Include="..\..\..\..\shared\contracts\Brushka.Shared.Contracts\Brushka.Shared.Contracts.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Riok.Mapperly" ExcludeAssets="runtime" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="GameOver.Families.UnitTests" />
+    <InternalsVisibleTo Include="Brushka.Families.UnitTests" />
   </ItemGroup>
 </Project>

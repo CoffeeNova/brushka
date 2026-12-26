@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Web.Host.Configuration;
+namespace Brushka.Web.Host.Configuration;
 
 internal sealed class PanelOptionsValidator : IValidateOptions<PanelOptions>
 {

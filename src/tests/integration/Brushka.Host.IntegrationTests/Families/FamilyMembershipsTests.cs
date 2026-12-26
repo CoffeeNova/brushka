@@ -1,24 +1,24 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.Families.Application.Callers;
-using GameOver.Host.IntegrationTests.Migrations;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.Families.Application.Callers;
+using Brushka.Host.IntegrationTests.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace GameOver.Host.IntegrationTests.Families;
+namespace Brushka.Host.IntegrationTests.Families;
 
 [TestFixture]
 public sealed class FamilyMembershipsTests
 {
     private const string UniqueViolation = "23505";
 
-    private GameOverFactory _factory = null!;
+    private BrushkaFactory _factory = null!;
     private string _connectionString = null!;
 
     [OneTimeSetUp]
     public async Task OneTimeSetUp()
     {
         var migrated = await MigratedDatabase.Create();
-        _factory = new GameOverFactory(migrated.ConnectionString);
+        _factory = new BrushkaFactory(migrated.ConnectionString);
         _connectionString = migrated.ConnectionString;
     }
 

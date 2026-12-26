@@ -1,8 +1,8 @@
-using GameOver.Shared.Theming.Cli;
-using GameOver.Shared.Theming.Emitters;
-using GameOver.Shared.Theming.UnitTests.Themes;
+using Brushka.Shared.Theming.Cli;
+using Brushka.Shared.Theming.Emitters;
+using Brushka.Shared.Theming.UnitTests.Themes;
 
-namespace GameOver.Shared.Theming.UnitTests.Cli;
+namespace Brushka.Shared.Theming.UnitTests.Cli;
 
 internal sealed class GeneratorCommandTests
 {
@@ -14,7 +14,7 @@ internal sealed class GeneratorCommandTests
     [SetUp]
     public void SetUp()
     {
-        _root = Path.Combine(Path.GetTempPath(), "gameover-theming-" + Guid.NewGuid().ToString("N"));
+        _root = Path.Combine(Path.GetTempPath(), "brushka-theming-" + Guid.NewGuid().ToString("N"));
         _themes = Path.Combine(_root, "themes");
         _output = Path.Combine(_root, "out");
         Directory.CreateDirectory(_themes);

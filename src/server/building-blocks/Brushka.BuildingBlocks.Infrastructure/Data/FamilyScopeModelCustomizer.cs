@@ -1,11 +1,11 @@
 using System.Linq.Expressions;
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Query;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Data;
+namespace Brushka.BuildingBlocks.Infrastructure.Data;
 
 // An empty family list matches nothing: the scope fails closed (ADR-0014).
 internal sealed class FamilyScopeModelCustomizer : ModelCustomizer

@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Infrastructure.Jobs;
-using GameOver.BuildingBlocks.Infrastructure.Outbox;
+using Brushka.BuildingBlocks.Infrastructure.Jobs;
+using Brushka.BuildingBlocks.Infrastructure.Outbox;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.BuildingBlocks.IntegrationTests.Outbox;
+namespace Brushka.BuildingBlocks.IntegrationTests.Outbox;
 
 public sealed class OutboxRetryJobTests : OutboxTestBase
 {

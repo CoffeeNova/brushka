@@ -1,4 +1,4 @@
-namespace GameOver.ArchitectureTests.Graph;
+namespace Brushka.ArchitectureTests.Graph;
 
 public sealed class ProjectGraphLoaderTests
 {
@@ -7,7 +7,7 @@ public sealed class ProjectGraphLoaderTests
     [SetUp]
     public void SetUp()
     {
-        _tempRoot = Path.Combine(Path.GetTempPath(), "go-arch-" + Guid.NewGuid().ToString("N"));
+        _tempRoot = Path.Combine(Path.GetTempPath(), "brushka-arch-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_tempRoot);
     }
 
@@ -54,8 +54,8 @@ public sealed class ProjectGraphLoaderTests
         var graph = ProjectGraph.Load(ProjectGraph.FindSourceRoot());
 
         // Act
-        var agent = graph["GameOver.Windows.Agent"];
-        var domain = graph["GameOver.Windows.Domain"];
+        var agent = graph["Brushka.Windows.Agent"];
+        var domain = graph["Brushka.Windows.Domain"];
 
         // Assert
         agent.TargetFrameworks.ShouldBe(["net11.0-windows"]);
@@ -69,11 +69,11 @@ public sealed class ProjectGraphLoaderTests
         var graph = ProjectGraph.Load(ProjectGraph.FindSourceRoot());
 
         // Act
-        var api = graph["GameOver.Devices.Api"];
-        var buildingBlock = graph["GameOver.BuildingBlocks.Application"];
+        var api = graph["Brushka.Devices.Api"];
+        var buildingBlock = graph["Brushka.BuildingBlocks.Application"];
 
         // Assert
-        api.ProjectReferences.ShouldContain("GameOver.Devices.Infrastructure");
+        api.ProjectReferences.ShouldContain("Brushka.Devices.Infrastructure");
         api.FrameworkReferences.ShouldContain("Microsoft.AspNetCore.App");
         buildingBlock.PackageReferences.ShouldContain("Ardalis.Specification");
         api.Kind.ShouldBe(new ModuleLayerKind("Devices", "Api"));
@@ -156,14 +156,14 @@ public sealed class ProjectGraphLoaderTests
     public void Load_SkipsProjectsUnderTests_WhenScanning()
     {
         // Arrange
-        WriteProject("server/host/GameOver.Host/GameOver.Host.csproj");
-        WriteProject("tests/unit/GameOver.Host.UnitTests/GameOver.Host.UnitTests.csproj");
+        WriteProject("server/host/Brushka.Host/Brushka.Host.csproj");
+        WriteProject("tests/unit/Brushka.Host.UnitTests/Brushka.Host.UnitTests.csproj");
 
         // Act
         var graph = ProjectGraph.Load(_tempRoot);
 
         // Assert
-        graph.Projects.Keys.ShouldBe(["GameOver.Host"]);
+        graph.Projects.Keys.ShouldBe(["Brushka.Host"]);
     }
 
     [Test]
@@ -173,11 +173,11 @@ public sealed class ProjectGraphLoaderTests
         var graph = ProjectGraph.Load(ProjectGraph.FindSourceRoot());
 
         // Act
-        var closure = graph.ReferenceClosure("GameOver.Devices.Api");
+        var closure = graph.ReferenceClosure("Brushka.Devices.Api");
 
         // Assert
-        closure.ShouldContain("GameOver.BuildingBlocks.Domain");
-        closure.ShouldNotContain("GameOver.Devices.Api");
+        closure.ShouldContain("Brushka.BuildingBlocks.Domain");
+        closure.ShouldNotContain("Brushka.Devices.Api");
     }
 
     [Test]
@@ -186,15 +186,15 @@ public sealed class ProjectGraphLoaderTests
         // Arrange
         var graph = ProjectGraph
             .Load(ProjectGraph.FindSourceRoot())
-            .WithReference("GameOver.Shared.Policy", "GameOver.Shared.Theming")
-            .WithReference("GameOver.Shared.Theming", "GameOver.Shared.Policy");
+            .WithReference("Brushka.Shared.Policy", "Brushka.Shared.Theming")
+            .WithReference("Brushka.Shared.Theming", "Brushka.Shared.Policy");
 
         // Act
-        var closure = graph.ReferenceClosure("GameOver.Shared.Policy");
+        var closure = graph.ReferenceClosure("Brushka.Shared.Policy");
 
         // Assert
-        closure.ShouldContain("GameOver.Shared.Theming");
-        closure.ShouldNotContain("GameOver.Shared.Policy");
+        closure.ShouldContain("Brushka.Shared.Theming");
+        closure.ShouldNotContain("Brushka.Shared.Policy");
     }
 
     [Test]
@@ -204,11 +204,11 @@ public sealed class ProjectGraphLoaderTests
         var graph = ProjectGraph.Load(ProjectGraph.FindSourceRoot());
 
         // Act
-        var changed = graph.WithReference("GameOver.Devices.Domain", "GameOver.Devices.Infrastructure");
+        var changed = graph.WithReference("Brushka.Devices.Domain", "Brushka.Devices.Infrastructure");
 
         // Assert
-        changed["GameOver.Devices.Domain"].ProjectReferences.ShouldContain("GameOver.Devices.Infrastructure");
-        graph["GameOver.Devices.Domain"].ProjectReferences.ShouldNotContain("GameOver.Devices.Infrastructure");
+        changed["Brushka.Devices.Domain"].ProjectReferences.ShouldContain("Brushka.Devices.Infrastructure");
+        graph["Brushka.Devices.Domain"].ProjectReferences.ShouldNotContain("Brushka.Devices.Infrastructure");
     }
 
     [Test]
@@ -217,8 +217,8 @@ public sealed class ProjectGraphLoaderTests
         // Arrange
         var graph = ProjectGraph.Load(ProjectGraph.FindSourceRoot());
         var stray = new ProjectInfo(
-            "GameOver.Stray",
-            "tools/GameOver.Stray",
+            "Brushka.Stray",
+            "tools/Brushka.Stray",
             new UnknownKind("planted"),
             new HashSet<string>(),
             [],
@@ -230,7 +230,7 @@ public sealed class ProjectGraphLoaderTests
         var unclassified = graph.WithProject(stray).Unclassified();
 
         // Assert
-        unclassified.ShouldHaveSingleItem().Project.ShouldBe("GameOver.Stray");
+        unclassified.ShouldHaveSingleItem().Project.ShouldBe("Brushka.Stray");
     }
 
     private void WriteProject(string relativePath, string properties = "", string items = "")

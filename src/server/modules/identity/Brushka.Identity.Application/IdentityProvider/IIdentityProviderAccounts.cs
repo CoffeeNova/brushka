@@ -1,4 +1,4 @@
-namespace GameOver.Identity.Application.IdentityProvider;
+namespace Brushka.Identity.Application.IdentityProvider;
 
 public interface IIdentityProviderAccounts
 {

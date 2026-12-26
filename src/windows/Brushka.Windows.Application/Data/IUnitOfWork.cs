@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Application.Data;
+namespace Brushka.Windows.Application.Data;
 
 /// <summary>
 /// Commits all changes of one operation (one service scope) together. Discard the scope when it fails.

@@ -1,7 +1,7 @@
 using System.Threading.RateLimiting;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Devices.Api.RateLimiting;
+namespace Brushka.Devices.Api.RateLimiting;
 
 // Limits count failed attempts only, per instance and in memory. There is no per-network limit: the panel host forwards
 // every parent call, so the API sees one address and a network partition would be shared by all parents.

@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Infrastructure.Sessions;
+namespace Brushka.Windows.Infrastructure.Sessions;
 
 // Errors of WTSQueryUserToken that mean there is no user to act for.
 internal static class SessionTokenErrors

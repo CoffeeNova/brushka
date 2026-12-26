@@ -1,11 +1,11 @@
 using System.Net;
-using GameOver.BuildingBlocks.Infrastructure.Http;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Infrastructure.IdentityProvider.Zitadel.Models;
+using Brushka.BuildingBlocks.Infrastructure.Http;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Infrastructure.IdentityProvider.Zitadel.Models;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Identity.Infrastructure.IdentityProvider.Zitadel;
+namespace Brushka.Identity.Infrastructure.IdentityProvider.Zitadel;
 
 // Endpoints of Zitadel v4.22: user service v2, session service v2, and management v1 for the caller's organization.
 internal sealed class ZitadelClient : IZitadelClient

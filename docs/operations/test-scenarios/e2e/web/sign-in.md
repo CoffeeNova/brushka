@@ -23,7 +23,7 @@ Steps:
 - And `POST /api/v1/parents` with the header answers with a success status
 - And `document.cookie`, the local storage, and the session storage hold no token
 
-Observation: the browser's address, the answers, and the browser's cookie list: every cookie whose name starts with `__Host-Http-gameover` is HttpOnly, Secure, and SameSite=Strict, and expires in 14 days.
+Observation: the browser's address, the answers, and the browser's cookie list: every cookie whose name starts with `__Host-Http-brushka` is HttpOnly, Secure, and SameSite=Strict, and expires in 14 days.
 
 ### WEB-SIG-02 The session survives a browser restart
 
@@ -69,7 +69,7 @@ Preconditions:
 Steps:
 - When a page of the panel submits an empty form with the method `post` to `/auth/logout`
 - Then the browser ends at `/` of the panel
-- And it has no cookie whose name starts with `__Host-Http-gameover`
+- And it has no cookie whose name starts with `__Host-Http-brushka`
 - And `GET /auth/user` with the header answers `401`
 - When the browser opens `/auth/login`
 - Then the provider shows its account list instead of returning to the panel

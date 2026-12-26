@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Application.Agents;
+namespace Brushka.Windows.Application.Agents;
 
 public interface IAgentSupervisor
 {

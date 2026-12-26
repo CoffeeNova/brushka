@@ -1,8 +1,8 @@
-using GameOver.Windows.Application.Sessions;
-using GameOver.Windows.Application.Time;
+using Brushka.Windows.Application.Sessions;
+using Brushka.Windows.Application.Time;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Windows.Application.Accounting;
+namespace Brushka.Windows.Application.Accounting;
 
 internal sealed class UsageMeter : IUsageMeter
 {

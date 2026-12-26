@@ -1,4 +1,4 @@
-namespace GameOver.Devices.Domain.Devices;
+namespace Brushka.Devices.Domain.Devices;
 
 public enum DevicePlatform
 {

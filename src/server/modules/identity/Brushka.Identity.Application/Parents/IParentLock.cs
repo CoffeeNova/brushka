@@ -1,6 +1,6 @@
-using GameOver.Identity.Application.IdentityProvider;
+using Brushka.Identity.Application.IdentityProvider;
 
-namespace GameOver.Identity.Application.Parents;
+namespace Brushka.Identity.Application.Parents;
 
 public interface IParentLock
 {

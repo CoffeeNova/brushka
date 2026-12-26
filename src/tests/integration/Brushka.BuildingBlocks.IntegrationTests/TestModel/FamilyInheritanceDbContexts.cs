@@ -1,10 +1,10 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Domain;
-using GameOver.BuildingBlocks.Infrastructure.Data;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace GameOver.BuildingBlocks.IntegrationTests.TestModel;
+namespace Brushka.BuildingBlocks.IntegrationTests.TestModel;
 
 // One context per inheritance mapping of the same family-owned hierarchy: model creation decides which mappings are
 // allowed, so each mapping needs its own model.

@@ -1,8 +1,8 @@
-using GameOver.Windows.Domain.Credentials;
+using Brushka.Windows.Domain.Credentials;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace GameOver.Windows.Infrastructure.Data;
+namespace Brushka.Windows.Infrastructure.Data;
 
 internal sealed class StoredDeviceCredentialConfiguration : IEntityTypeConfiguration<StoredDeviceCredential>
 {

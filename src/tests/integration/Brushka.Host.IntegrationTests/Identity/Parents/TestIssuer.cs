@@ -5,12 +5,12 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 
-namespace GameOver.Host.IntegrationTests.Identity.Parents;
+namespace Brushka.Host.IntegrationTests.Identity.Parents;
 
 internal sealed class TestIssuer : IDisposable
 {
     public const string Authority = "https://issuer.test";
-    public const string Audience = "gameover-api-test";
+    public const string Audience = "brushka-api-test";
     public const string ParentClientId = "web-panel-test";
     public const string MetadataClaim = "urn:zitadel:iam:user:metadata";
 

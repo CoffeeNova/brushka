@@ -25,7 +25,7 @@ From `src/`, with Docker running (`$t` only shortens the examples):
 
 ```powershell
 $t = '../deploy/compose/scripts/dev-test.cs'
-dotnet run $t -- up                       # stack, empty database gameover_test, API on http://localhost:5080
+dotnet run $t -- up                       # stack, empty database brushka_test, API on http://localhost:5080
 dotnet run $t -- parent                   # verified parent with a family; run it twice for a foreign family
 dotnet run $t -- fake-device              # paired PC in the family of the last parent, or --parent <n>
 dotnet run $t -- bru Families/get-family.yml --parent 1
@@ -38,7 +38,7 @@ dotnet run $t -- down                     # always at the end
 - Pairing step by step: `fake-device --start-only` (no `--parent`: the confirming parent decides the family) prints the pairing ID and the code a PC would show. `bru Devices/preview-pairing.yml` and `bru Devices/confirm-pairing.yml` take `--var pairingUserCode=<code>`, `bru Devices/get-pairing-status.yml` takes `--var pairingId=<ID>`, and `fake-device --finish <n>` fetches the token of the PC afterwards.
 - `up` again rebuilds and restarts the API and keeps the data: use it after a code change or a killed API.
 - `cleanup` runs the cleanup jobs, for example delivery of stored events.
-- Database: `docker exec gameover-dev-postgres-1 psql -U postgres -d gameover_test -c "<SQL>"`. The schemas are the module names, such as `identity`, `families`, `devices`; `\dt families.*` lists tables and `\d <table>` columns: look names up, do not guess them.
+- Database: `docker exec brushka-dev-postgres-1 psql -U postgres -d brushka_test -c "<SQL>"`. The schemas are the module names, such as `identity`, `families`, `devices`; `\dt families.*` lists tables and `\d <table>` columns: look names up, do not guess them.
 - API log: the path from `status`. The level starts the line: `warn:` and `fail:` mark what to read. `up` starts a new log.
 - To make something fail or wait (refused write, lock, killed API, timeout, old rows, parallel jobs, migrations), use [failure recipes](references/failure-recipes.md).
 
@@ -59,7 +59,7 @@ dotnet run $t -- down                     # always at the end
 
 ## 5. Rules
 
-- Write only to the database `gameover_test`. `gameover` holds the owner's data.
+- Write only to the database `brushka_test`. `brushka` holds the owner's data.
 - Do not change product code, except a throwaway migration that a recipe asks for.
 - Never print or copy tokens, User Secrets, `.env`, or the file `state.json` in `.scratch/dev-test/` of the main checkout.
 - Next to every refusal, run a valid request that differs only in the tested property. Without it a refusal proves nothing.

@@ -1,8 +1,8 @@
 using System.Net;
-using GameOver.Server.E2ETests.Api.Models;
-using GameOver.Server.E2ETests.Devices;
+using Brushka.Server.E2ETests.Api.Models;
+using Brushka.Server.E2ETests.Devices;
 
-namespace GameOver.Server.E2ETests.Scenarios;
+namespace Brushka.Server.E2ETests.Scenarios;
 
 public sealed class PairingLimitTests : TwoFamiliesApiTest
 {

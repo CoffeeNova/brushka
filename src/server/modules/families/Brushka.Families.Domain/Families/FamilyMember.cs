@@ -1,6 +1,6 @@
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain;
 
-namespace GameOver.Families.Domain.Families;
+namespace Brushka.Families.Domain.Families;
 
 public sealed class FamilyMember : Entity, IFamilyOwned, IAuditable
 {

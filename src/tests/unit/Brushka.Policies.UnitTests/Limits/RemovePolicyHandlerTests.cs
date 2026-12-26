@@ -1,13 +1,13 @@
 using Ardalis.Specification;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Families.Contracts.Children;
-using GameOver.Policies.Application.Limits.RemovePolicy;
-using GameOver.Policies.Domain.Limits;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Families.Contracts.Children;
+using Brushka.Policies.Application.Limits.RemovePolicy;
+using Brushka.Policies.Domain.Limits;
 using Microsoft.Extensions.Logging.Testing;
-using static GameOver.Policies.UnitTests.Limits.TestLimits;
+using static Brushka.Policies.UnitTests.Limits.TestLimits;
 
-namespace GameOver.Policies.UnitTests.Limits;
+namespace Brushka.Policies.UnitTests.Limits;
 
 public sealed class RemovePolicyHandlerTests
 {

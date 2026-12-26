@@ -1,4 +1,4 @@
-namespace GameOver.Shared.Contracts.Families;
+namespace Brushka.Shared.Contracts.Families;
 
 public sealed record FamilyResponse(
     Guid Id,

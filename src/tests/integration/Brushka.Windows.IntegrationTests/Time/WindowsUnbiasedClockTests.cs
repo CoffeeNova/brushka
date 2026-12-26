@@ -1,6 +1,6 @@
-using GameOver.Windows.Infrastructure.Time;
+using Brushka.Windows.Infrastructure.Time;
 
-namespace GameOver.Windows.IntegrationTests.Time;
+namespace Brushka.Windows.IntegrationTests.Time;
 
 public class WindowsUnbiasedClockTests
 {

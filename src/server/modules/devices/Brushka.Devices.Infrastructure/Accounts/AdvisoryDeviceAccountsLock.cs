@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Infrastructure.Data;
-using GameOver.Devices.Application.Accounts;
-using GameOver.Devices.Infrastructure.Data;
+using Brushka.BuildingBlocks.Infrastructure.Data;
+using Brushka.Devices.Application.Accounts;
+using Brushka.Devices.Infrastructure.Data;
 
-namespace GameOver.Devices.Infrastructure.Accounts;
+namespace Brushka.Devices.Infrastructure.Accounts;
 
 internal sealed class AdvisoryDeviceAccountsLock : IDeviceAccountsLock
 {

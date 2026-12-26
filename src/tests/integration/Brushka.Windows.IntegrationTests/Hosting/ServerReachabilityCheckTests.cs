@@ -1,9 +1,9 @@
-using GameOver.Windows.Application.Server;
-using GameOver.Windows.Service.Hosting;
+using Brushka.Windows.Application.Server;
+using Brushka.Windows.Service.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 
-namespace GameOver.Windows.IntegrationTests.Hosting;
+namespace Brushka.Windows.IntegrationTests.Hosting;
 
 public class ServerReachabilityCheckTests
 {

@@ -25,7 +25,7 @@ PCs lose connectivity; the server is a single VM without high availability. Enfo
 
 ## Update 2026-12-25: time on the PC
 
-Owner decisions. Principle: a child loses time only through the parents' rules, never through a fault of the clock or of Game Over.
+Owner decisions. Principle: a child loses time only through the parents' rules, never through a fault of the clock or of Brushka.
 
 - Current time: the service keeps an anchor in memory, a UTC time and the uptime of Windows at that moment. Now is the anchor plus the uptime passed since. The uptime includes sleep and hibernation ([interrupt time](https://learn.microsoft.com/en-us/windows/win32/sysinfo/interrupt-time), read with `GetTickCount64`), unlike the clock that measures usage ([ADR-0005](0005-windows-client-service-agent.md)). `Environment.TickCount64` is not used: its behavior during sleep was not checked.
 - Start: the anchor is the later of the PC's clock and the stored last known moment, so a clock that fell back gives no new daily limit. The PC's clock is read only here, so the error of a run is one constant.

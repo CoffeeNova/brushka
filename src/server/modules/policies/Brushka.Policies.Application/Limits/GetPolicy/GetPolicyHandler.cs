@@ -1,12 +1,12 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Contracts.Accounts;
-using GameOver.Families.Contracts.Children;
-using GameOver.Policies.Application.Limits.Models;
-using GameOver.Policies.Domain.Limits;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Contracts.Accounts;
+using Brushka.Families.Contracts.Children;
+using Brushka.Policies.Application.Limits.Models;
+using Brushka.Policies.Domain.Limits;
 using Mediator;
 
-namespace GameOver.Policies.Application.Limits.GetPolicy;
+namespace Brushka.Policies.Application.Limits.GetPolicy;
 
 public sealed class GetPolicyHandler : IQueryHandler<GetPolicyQuery, GetPolicyResult>
 {

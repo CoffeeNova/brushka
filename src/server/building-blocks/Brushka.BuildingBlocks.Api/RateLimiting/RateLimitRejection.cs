@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.BuildingBlocks.Api.RateLimiting;
+namespace Brushka.BuildingBlocks.Api.RateLimiting;
 
 public static class RateLimitRejection
 {

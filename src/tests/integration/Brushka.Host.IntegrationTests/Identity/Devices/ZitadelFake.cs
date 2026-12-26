@@ -1,8 +1,8 @@
 using System.Net;
 using System.Text.Json.Nodes;
-using GameOver.Host.IntegrationTests.Identity.Parents;
+using Brushka.Host.IntegrationTests.Identity.Parents;
 
-namespace GameOver.Host.IntegrationTests.Identity.Devices;
+namespace Brushka.Host.IntegrationTests.Identity.Devices;
 
 // The Zitadel v4.22 endpoints the device adapter calls, with user state in memory.
 internal sealed class ZitadelFake : HttpMessageHandler

@@ -1,23 +1,23 @@
-using GameOver.BuildingBlocks.Infrastructure.Jobs;
-using GameOver.Devices.Domain.Accounts;
-using GameOver.Devices.Domain.Devices;
-using GameOver.Host.IntegrationTests.Migrations;
+using Brushka.BuildingBlocks.Infrastructure.Jobs;
+using Brushka.Devices.Domain.Accounts;
+using Brushka.Devices.Domain.Devices;
+using Brushka.Host.IntegrationTests.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 public sealed class RemovedAccountsCleanupJobTests
 {
     private static readonly DateTimeOffset _now = new(2026, 12, 22, 10, 0, 0, TimeSpan.Zero);
-    private GameOverFactory? _factory;
+    private BrushkaFactory? _factory;
     private int _nextSid;
 
     [OneTimeSetUp]
     public async Task SetUp()
     {
         var database = await MigratedDatabase.Create();
-        _factory = new GameOverFactory(database.ConnectionString, services =>
+        _factory = new BrushkaFactory(database.ConnectionString, services =>
             services.AddSingleton<TimeProvider>(new FakeTimeProvider(_now))
         );
     }

@@ -1,8 +1,8 @@
 using System.Diagnostics;
-using GameOver.Shared.Policy.Days;
+using Brushka.Shared.Policy.Days;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Windows.Application.Time;
+namespace Brushka.Windows.Application.Time;
 
 // ADR-0010, update of 2026-12-25.
 internal sealed class ServiceClock : IServiceClock

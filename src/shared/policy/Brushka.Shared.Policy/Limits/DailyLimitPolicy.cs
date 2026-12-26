@@ -1,4 +1,4 @@
-namespace GameOver.Shared.Policy.Limits;
+namespace Brushka.Shared.Policy.Limits;
 
 /// <param name="Device">Limits of the evaluated PC.</param>
 /// <param name="Shared">Limits on the child's time across all PCs.</param>

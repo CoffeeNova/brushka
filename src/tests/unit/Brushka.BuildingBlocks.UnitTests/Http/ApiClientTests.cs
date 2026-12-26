@@ -1,11 +1,11 @@
 using System.Net;
 using System.Text.Json;
-using GameOver.BuildingBlocks.Infrastructure.Bootstrap;
-using GameOver.BuildingBlocks.Infrastructure.Http;
+using Brushka.BuildingBlocks.Infrastructure.Bootstrap;
+using Brushka.BuildingBlocks.Infrastructure.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http.Resilience;
 
-namespace GameOver.BuildingBlocks.UnitTests.Http;
+namespace Brushka.BuildingBlocks.UnitTests.Http;
 
 public sealed class ApiClientTests
 {

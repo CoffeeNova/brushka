@@ -1,6 +1,6 @@
-using GameOver.Devices.Domain.Pairing;
+using Brushka.Devices.Domain.Pairing;
 
-namespace GameOver.Devices.UnitTests.Pairing;
+namespace Brushka.Devices.UnitTests.Pairing;
 
 public sealed class PairingAccessTests
 {

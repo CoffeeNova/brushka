@@ -1,8 +1,8 @@
 using Ardalis.Specification;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Domain.Parents;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Domain.Parents;
 
-namespace GameOver.Identity.Application.Parents.Specifications;
+namespace Brushka.Identity.Application.Parents.Specifications;
 
 public sealed class ParentIdByProviderAccount : Specification<Parent, Guid?>
 {

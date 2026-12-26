@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Application.Sessions;
+namespace Brushka.Windows.Application.Sessions;
 
 // UserSid is null when no user is signed in to the session.
 internal sealed record SessionReading(int SessionId, string? UserSid, bool IsActiveConsole, SessionLockState LockState);

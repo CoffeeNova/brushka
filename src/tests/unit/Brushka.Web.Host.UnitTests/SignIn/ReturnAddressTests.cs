@@ -1,6 +1,6 @@
-using GameOver.Web.Host.SignIn;
+using Brushka.Web.Host.SignIn;
 
-namespace GameOver.Web.Host.UnitTests.SignIn;
+namespace Brushka.Web.Host.UnitTests.SignIn;
 
 public sealed class ReturnAddressTests
 {

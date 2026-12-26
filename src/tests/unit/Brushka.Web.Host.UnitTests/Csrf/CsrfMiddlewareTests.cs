@@ -1,10 +1,10 @@
-using GameOver.Web.Host.Configuration;
-using GameOver.Web.Host.Csrf;
+using Brushka.Web.Host.Configuration;
+using Brushka.Web.Host.Csrf;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Web.Host.UnitTests.Csrf;
+namespace Brushka.Web.Host.UnitTests.Csrf;
 
 public sealed class CsrfMiddlewareTests
 {

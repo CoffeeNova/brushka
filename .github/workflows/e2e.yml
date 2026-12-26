@@ -52,11 +52,11 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('src/Directory.Packages.props') }}
 
       - name: Build e2e tests
-        run: dotnet build tests/e2e/GameOver.Server.E2ETests/GameOver.Server.E2ETests.csproj
+        run: dotnet build tests/e2e/Brushka.Server.E2ETests/Brushka.Server.E2ETests.csproj
 
       - name: Install Chromium
         timeout-minutes: 10
-        run: pwsh tests/e2e/GameOver.Server.E2ETests/bin/Debug/net11.0/playwright.ps1 install --with-deps chromium
+        run: pwsh tests/e2e/Brushka.Server.E2ETests/bin/Debug/net11.0/playwright.ps1 install --with-deps chromium
 
       - name: Create identity provider settings
         run: dotnet run ../deploy/compose/scripts/zitadel-bootstrap.cs -- init
@@ -81,7 +81,7 @@ jobs:
         timeout-minutes: 45
         env:
           E2E_RUN: "true"
-        run: dotnet test --project tests/e2e/GameOver.Server.E2ETests/GameOver.Server.E2ETests.csproj --no-build --minimum-expected-tests 1
+        run: dotnet test --project tests/e2e/Brushka.Server.E2ETests/Brushka.Server.E2ETests.csproj --no-build --minimum-expected-tests 1
 
       # Service logs only: the resolved compose configuration, .env, and User Secrets hold credentials.
       - name: Collect service logs

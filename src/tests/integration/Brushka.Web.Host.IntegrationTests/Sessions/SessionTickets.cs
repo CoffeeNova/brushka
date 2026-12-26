@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Web.Host.IntegrationTests.Sessions;
+namespace Brushka.Web.Host.IntegrationTests.Sessions;
 
 internal static class SessionTickets
 {

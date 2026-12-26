@@ -1,4 +1,4 @@
-namespace GameOver.Notifications.Application.Email;
+namespace Brushka.Notifications.Application.Email;
 
 internal enum EmailKind
 {

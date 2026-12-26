@@ -1,4 +1,4 @@
-namespace GameOver.Server.E2ETests.Parents;
+namespace Brushka.Server.E2ETests.Parents;
 
 internal sealed class RenewedToken
 {

@@ -1,10 +1,10 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Host.IntegrationTests.Families;
-using GameOver.Policies.Application.Limits;
-using GameOver.Policies.Domain.Limits;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Host.IntegrationTests.Families;
+using Brushka.Policies.Application.Limits;
+using Brushka.Policies.Domain.Limits;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Host.IntegrationTests.Policies;
+namespace Brushka.Host.IntegrationTests.Policies;
 
 internal static class StoredPolicies
 {

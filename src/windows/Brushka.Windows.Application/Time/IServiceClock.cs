@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Application.Time;
+namespace Brushka.Windows.Application.Time;
 
 internal interface IServiceClock
 {

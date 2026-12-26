@@ -1,8 +1,8 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using GameOver.Shared.Theming.Tokens;
+using Brushka.Shared.Theming.Tokens;
 
-namespace GameOver.Shared.Theming.Themes;
+namespace Brushka.Shared.Theming.Themes;
 
 internal static partial class FontFamilyReader
 {

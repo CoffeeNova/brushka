@@ -1,12 +1,12 @@
 using System.Net;
 using System.Text;
 using System.Text.Json.Nodes;
-using GameOver.Devices.Domain.Accounts;
-using GameOver.Host.IntegrationTests.Families;
-using GameOver.Host.IntegrationTests.Identity;
-using GameOver.Host.IntegrationTests.Identity.Devices;
+using Brushka.Devices.Domain.Accounts;
+using Brushka.Host.IntegrationTests.Families;
+using Brushka.Host.IntegrationTests.Identity;
+using Brushka.Host.IntegrationTests.Identity.Devices;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 public sealed class MapAccountTests
 {

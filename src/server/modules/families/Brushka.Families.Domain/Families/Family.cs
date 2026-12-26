@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.BuildingBlocks.Domain;
 
-namespace GameOver.Families.Domain.Families;
+namespace Brushka.Families.Domain.Families;
 
 public sealed class Family : AggregateRoot, IFamilyRoot, IAuditable
 {

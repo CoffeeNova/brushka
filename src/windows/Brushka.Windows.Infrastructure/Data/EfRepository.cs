@@ -1,10 +1,10 @@
 using Ardalis.Specification;
 using Ardalis.Specification.EntityFrameworkCore;
-using GameOver.Windows.Application.Data;
-using GameOver.Windows.Domain;
+using Brushka.Windows.Application.Data;
+using Brushka.Windows.Domain;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.Windows.Infrastructure.Data;
+namespace Brushka.Windows.Infrastructure.Data;
 
 internal sealed class EfRepository<T, TContext> : IRepository<T>
     where T : AggregateRoot

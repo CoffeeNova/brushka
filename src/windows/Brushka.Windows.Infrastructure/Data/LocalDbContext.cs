@@ -1,16 +1,16 @@
-using GameOver.Windows.Infrastructure.Accounting;
-using GameOver.Windows.Infrastructure.Time;
+using Brushka.Windows.Infrastructure.Accounting;
+using Brushka.Windows.Infrastructure.Time;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Windows.Infrastructure.Data;
+namespace Brushka.Windows.Infrastructure.Data;
 
 // ADR-0030, decision 4.
 internal sealed class LocalDbContext : DbContext
 {
-    public const string FileName = "gameover.db";
+    public const string FileName = "brushka.db";
 
     // EF Core logs these with the exception, whose message can contain a SID, and at every retry. The caller gets the
     // same exception and reports it.

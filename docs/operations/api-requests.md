@@ -1,6 +1,6 @@
 # API requests
 
-The [Bruno](https://www.usebruno.com/) collection in [`bruno/`](../../bruno) holds ready-made requests for calling the API by hand or once, from the Bruno app or from the terminal (people and AI agents). It has no tests or assertions. The API contract itself is [src/server/host/openapi/gameover-api-v1.json](../../src/server/host/openapi/gameover-api-v1.json).
+The [Bruno](https://www.usebruno.com/) collection in [`bruno/`](../../bruno) holds ready-made requests for calling the API by hand or once, from the Bruno app or from the terminal (people and AI agents). It has no tests or assertions. The API contract itself is [src/server/host/openapi/brushka-api-v1.json](../../src/server/host/openapi/brushka-api-v1.json).
 
 The collection uses the OpenCollection YAML format: `opencollection.yml` at the root, one `.yml` file per request, one folder per OpenAPI tag ([format reference](https://docs.usebruno.com/opencollection-yaml/structure-reference)).
 
@@ -8,7 +8,7 @@ The collection uses the OpenCollection YAML format: `opencollection.yml` at the 
 
 | Environment | `baseUrl` | Notes |
 |---|---|---|
-| `local` | `http://localhost:5080` | The `GameOver.Host` launch profile ([local development](server-development.md#run-the-api)) |
+| `local` | `http://localhost:5080` | The `Brushka.Host` launch profile ([local development](server-development.md#run-the-api)) |
 | `docker` | `http://localhost:5081` | The API container of the compose `api` profile ([local development](server-development.md)) |
 | `dev` | `https://dev-api.invalid` | Placeholder until E01-F05 provisions dev; requests fail with a DNS error |
 | `prod` | `https://prod-api.invalid` | Placeholder until E01-F05 provisions prod; requests fail with a DNS error |
@@ -41,7 +41,7 @@ Requests can read secrets from `bruno/.env`, which is gitignored. Copy `bruno/.e
 
 In the Bruno app, run `Identity provider/Sign in parent` before the `Parents` requests. Bruno opens the Zitadel login page in its own window (the inbuilt browser, the request's Auth tab with "Use System Browser for OAuth" off; the callback is Bruno's `https://oauth.usebruno.com/callback`, which Bruno intercepts), exchanges the code for a token (authorization code with PKCE, [Bruno OAuth2](https://docs.usebruno.com/auth/oauth2-2.0/authorization-code)), and sets the runtime variable `parentAccessToken`; runtime variables are never saved to files. The access token lasts 15 minutes. The request asks for the `offline_access` scope, so Zitadel also issues a refresh token, and running the request again after the access token expired refreshes it without a browser login while the refresh token is valid; a refresh token that Zitadel refuses leads to the browser login again. The `Parents` requests do not refresh on their own: they send the runtime variable, so run `Sign in parent` again to update it after the token expires. To sign in as another parent, clear the stored token in the request's Auth tab.
 
-Setup, once per Zitadel instance: copy `IDENTITY_PROVIDER_PROJECT_ID`, `WEB_PANEL_CLIENT_ID`, and `WEB_PANEL_CLIENT_SECRET` from `bruno/.env.example` into `bruno/.env` and fill them from `dotnet user-secrets list --id gameover-web-host` (run from `src/`; keys `Oidc:Audience`, `Oidc:ClientId`, `Oidc:ClientSecret`, [generated values](server-development.md#generated-values-in-user-secrets)). Reopen the collection after editing `.env`.
+Setup, once per Zitadel instance: copy `IDENTITY_PROVIDER_PROJECT_ID`, `WEB_PANEL_CLIENT_ID`, and `WEB_PANEL_CLIENT_SECRET` from `bruno/.env.example` into `bruno/.env` and fill them from `dotnet user-secrets list --id brushka-web-host` (run from `src/`; keys `Oidc:Audience`, `Oidc:ClientId`, `Oidc:ClientSecret`, [generated values](server-development.md#generated-values-in-user-secrets)). Reopen the collection after editing `.env`.
 
 The Bruno CLI cannot run this flow: pass a token with `--env-var parentAccessToken=<token>` instead, or let `dev-test.cs -- bru` create the parent and the token ([test environment](server-development.md#test-environment)).
 

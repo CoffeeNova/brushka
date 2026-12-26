@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
-namespace GameOver.Web.Host.IntegrationTests.Provider;
+namespace Brushka.Web.Host.IntegrationTests.Provider;
 
 internal sealed class ProviderKeys : IDisposable
 {

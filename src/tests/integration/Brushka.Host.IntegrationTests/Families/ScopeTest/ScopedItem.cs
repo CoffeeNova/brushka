@@ -1,6 +1,6 @@
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain;
 
-namespace GameOver.Host.IntegrationTests.Families.ScopeTest;
+namespace Brushka.Host.IntegrationTests.Families.ScopeTest;
 
 internal sealed class ScopedItem : AggregateRoot, IAuditable, IFamilyOwned
 {

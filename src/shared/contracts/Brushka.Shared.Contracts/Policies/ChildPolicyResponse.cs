@@ -1,4 +1,4 @@
-namespace GameOver.Shared.Contracts.Policies;
+namespace Brushka.Shared.Contracts.Policies;
 
 public sealed record ChildPolicyResponse(WeekdayLimits Shared, IReadOnlyList<DeviceLimitsResponse> Devices);
 

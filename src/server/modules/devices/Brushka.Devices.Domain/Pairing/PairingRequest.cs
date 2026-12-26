@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.BuildingBlocks.Domain;
-using GameOver.Devices.Domain.Devices;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.BuildingBlocks.Domain;
+using Brushka.Devices.Domain.Devices;
 
-namespace GameOver.Devices.Domain.Pairing;
+namespace Brushka.Devices.Domain.Pairing;
 
 public sealed class PairingRequest : AggregateRoot
 {

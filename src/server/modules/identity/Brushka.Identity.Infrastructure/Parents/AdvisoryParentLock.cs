@@ -1,9 +1,9 @@
-using GameOver.BuildingBlocks.Infrastructure.Data;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Application.Parents;
-using GameOver.Identity.Infrastructure.Data;
+using Brushka.BuildingBlocks.Infrastructure.Data;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Application.Parents;
+using Brushka.Identity.Infrastructure.Data;
 
-namespace GameOver.Identity.Infrastructure.Parents;
+namespace Brushka.Identity.Infrastructure.Parents;
 
 // Keyed by the provider account, so it works before the parent row exists.
 internal sealed class AdvisoryParentLock : IParentLock

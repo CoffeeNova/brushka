@@ -1,15 +1,15 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.BuildingBlocks.Infrastructure.Http;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Infrastructure.IdentityProvider.Zitadel.Models;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.BuildingBlocks.Infrastructure.Http;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Infrastructure.IdentityProvider.Zitadel.Models;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
-namespace GameOver.Identity.Infrastructure.IdentityProvider.Zitadel;
+namespace Brushka.Identity.Infrastructure.IdentityProvider.Zitadel;
 
 internal sealed class ZitadelManagementTokens : IZitadelManagementTokens, IDisposable
 {

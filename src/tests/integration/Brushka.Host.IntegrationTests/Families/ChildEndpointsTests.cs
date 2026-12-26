@@ -1,14 +1,14 @@
 using System.Collections.Concurrent;
 using System.Net;
-using GameOver.BuildingBlocks.Application.Bootstrap;
-using GameOver.Families.Contracts.Children;
-using GameOver.Host.IntegrationTests.Identity;
-using GameOver.Host.IntegrationTests.Identity.Parents;
-using GameOver.Shared.Contracts.Families;
+using Brushka.BuildingBlocks.Application.Bootstrap;
+using Brushka.Families.Contracts.Children;
+using Brushka.Host.IntegrationTests.Identity;
+using Brushka.Host.IntegrationTests.Identity.Parents;
+using Brushka.Shared.Contracts.Families;
 using Microsoft.Extensions.DependencyInjection;
-using static GameOver.Host.IntegrationTests.Families.FamilyApi;
+using static Brushka.Host.IntegrationTests.Families.FamilyApi;
 
-namespace GameOver.Host.IntegrationTests.Families;
+namespace Brushka.Host.IntegrationTests.Families;
 
 [TestFixture]
 public sealed class ChildEndpointsTests

@@ -1,5 +1,5 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <!-- Generated from themes/light.json by GameOver.Shared.Theming. Do not edit. -->
+  <!-- Generated from themes/light.json by Brushka.Shared.Theming. Do not edit. -->
   <Color x:Key="ColorBackground">#FFF7F8FA</Color>
   <SolidColorBrush x:Key="ColorBackgroundBrush" Color="#FFF7F8FA" />
   <Color x:Key="ColorOnBackground">#FF1B1D22</Color>

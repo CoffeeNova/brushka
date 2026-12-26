@@ -1,7 +1,7 @@
 using System.Threading.Channels;
 using Microsoft.Extensions.Time.Testing;
 
-namespace GameOver.Windows.UnitTests.Agents;
+namespace Brushka.Windows.UnitTests.Agents;
 
 // A due time is recorded after its timer exists, so a test that has read it can advance the clock without a race.
 internal sealed class RecordingTimeProvider : FakeTimeProvider

@@ -1,7 +1,7 @@
 using Ardalis.Specification;
-using GameOver.Devices.Domain.Pairing;
+using Brushka.Devices.Domain.Pairing;
 
-namespace GameOver.Devices.Application.Pairing.StartPairing;
+namespace Brushka.Devices.Application.Pairing.StartPairing;
 
 internal sealed class PairingsWithUserCode : Specification<PairingRequest>
 {

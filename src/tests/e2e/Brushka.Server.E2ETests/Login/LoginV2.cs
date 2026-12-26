@@ -1,7 +1,7 @@
-using GameOver.Server.E2ETests.Oidc;
+using Brushka.Server.E2ETests.Oidc;
 using Microsoft.Playwright;
 
-namespace GameOver.Server.E2ETests.Login;
+namespace Brushka.Server.E2ETests.Login;
 
 internal sealed class LoginV2
 {

@@ -1,8 +1,8 @@
-using GameOver.Windows.Application.Time;
+using Brushka.Windows.Application.Time;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Time.Testing;
 
-namespace GameOver.Windows.IntegrationTests.Support;
+namespace Brushka.Windows.IntegrationTests.Support;
 
 // The uptime moves only through Advance, so the time of the clock stands still otherwise.
 internal sealed class ServiceClockFixture

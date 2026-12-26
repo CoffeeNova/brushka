@@ -1,4 +1,4 @@
-namespace GameOver.QualityTests.Inspection;
+namespace Brushka.QualityTests.Inspection;
 
 /// <summary>
 /// Runs the pinned JetBrains <c>inspectcode</c> tool on the whole solution and fails on any warning or error
@@ -8,7 +8,7 @@ namespace GameOver.QualityTests.Inspection;
 [TestFixture]
 public class CodeInspectionTests
 {
-    private const string SolutionFile = "GameOver.slnx";
+    private const string SolutionFile = "Brushka.slnx";
     private const int TimeoutMilliseconds = 20 * 60 * 1000;
 
     [Test]
@@ -17,7 +17,7 @@ public class CodeInspectionTests
     {
         // Arrange
         var root = FindRepositoryRoot();
-        var report = Path.Combine(Path.GetTempPath(), $"gameover-inspection-{Guid.NewGuid():N}.sarif");
+        var report = Path.Combine(Path.GetTempPath(), $"brushka-inspection-{Guid.NewGuid():N}.sarif");
 
         try
         {

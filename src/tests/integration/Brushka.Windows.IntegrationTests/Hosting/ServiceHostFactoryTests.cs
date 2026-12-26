@@ -1,13 +1,13 @@
-using GameOver.Windows.Application.Credentials;
-using GameOver.Windows.Application.Sessions;
-using GameOver.Windows.Service.Bootstrap;
-using GameOver.Windows.Service.Hosting;
+using Brushka.Windows.Application.Credentials;
+using Brushka.Windows.Application.Sessions;
+using Brushka.Windows.Service.Bootstrap;
+using Brushka.Windows.Service.Hosting;
 using Mediator;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Windows.IntegrationTests.Hosting;
+namespace Brushka.Windows.IntegrationTests.Hosting;
 
 [NonParallelizable]
 public class ServiceHostFactoryTests

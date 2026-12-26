@@ -1,12 +1,12 @@
-using GameOver.BuildingBlocks.Application.Bootstrap;
-using GameOver.Devices.Contracts.Accounts;
-using GameOver.Families.Contracts.Children;
-using GameOver.Policies.Application.Limits.RemovePolicy;
-using GameOver.Policies.Application.Limits.ResetUnlinkedDevice;
-using GameOver.Policies.Application.Limits.SavePolicy;
+using Brushka.BuildingBlocks.Application.Bootstrap;
+using Brushka.Devices.Contracts.Accounts;
+using Brushka.Families.Contracts.Children;
+using Brushka.Policies.Application.Limits.RemovePolicy;
+using Brushka.Policies.Application.Limits.ResetUnlinkedDevice;
+using Brushka.Policies.Application.Limits.SavePolicy;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Policies.Application.Bootstrap;
+namespace Brushka.Policies.Application.Bootstrap;
 
 public static class PoliciesApplicationBootstrap
 {

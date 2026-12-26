@@ -1,3 +1,3 @@
-namespace GameOver.Shared.Policy.Limits;
+namespace Brushka.Shared.Policy.Limits;
 
 public sealed record DeviceUsage(Guid DeviceId, long Seconds);

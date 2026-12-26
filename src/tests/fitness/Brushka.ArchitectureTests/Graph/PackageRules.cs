@@ -1,10 +1,10 @@
-namespace GameOver.ArchitectureTests.Graph;
+namespace Brushka.ArchitectureTests.Graph;
 
 public static class PackageRules
 {
     internal const string ResiliencePackage = "Microsoft.Extensions.Http.Resilience";
     private const string AspNetCoreFramework = "Microsoft.AspNetCore.App";
-    private const string PolicyLibraryReason = "GameOver.Shared.Policy holds pure rules without external dependencies";
+    private const string PolicyLibraryReason = "Brushka.Shared.Policy holds pure rules without external dependencies";
 
     private static readonly string[] _aspNetCorePackages = ["Microsoft.AspNetCore"];
     private static readonly string[] _dataAccessPackages = ["Microsoft.EntityFrameworkCore", "Npgsql"];
@@ -25,7 +25,7 @@ public static class PackageRules
                     violations.AddRange(
                         AnyDependency(
                             project,
-                            "a module Contracts project references only GameOver.BuildingBlocks.Contracts and GameOver.Shared.Contracts"
+                            "a module Contracts project references only Brushka.BuildingBlocks.Contracts and Brushka.Shared.Contracts"
                         )
                     );
                     break;

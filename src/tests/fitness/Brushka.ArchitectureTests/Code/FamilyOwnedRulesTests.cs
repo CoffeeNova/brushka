@@ -1,16 +1,16 @@
 using ArchUnitNET.Loader;
 
-namespace GameOver.ArchitectureTests.Code;
+namespace Brushka.ArchitectureTests.Code;
 
 public sealed class FamilyOwnedRulesTests
 {
-    private const string Root = "GameOver.FamilyOwnedFixtures.Domain";
+    private const string Root = "Brushka.FamilyOwnedFixtures.Domain";
 
     [Test]
     public void FamilyOwnedMarkerViolations_ReturnsNone_WhenRealCodeIsScanned()
     {
         // Act
-        var violations = CodeRules.FamilyOwnedMarkerViolations(ServerArchitecture.Instance, "GameOver");
+        var violations = CodeRules.FamilyOwnedMarkerViolations(ServerArchitecture.Instance, "Brushka");
 
         // Assert
         violations.ShouldBeEmpty();
@@ -20,7 +20,7 @@ public sealed class FamilyOwnedRulesTests
     public void FamilyOwnedMarkerViolations_ReportsOnlyUnmarkedDomainTypes_WhenFixturesAreScanned()
     {
         // Act
-        var violations = CodeRules.FamilyOwnedMarkerViolations(FixtureArchitecture.Instance, "GameOver");
+        var violations = CodeRules.FamilyOwnedMarkerViolations(FixtureArchitecture.Instance, "Brushka");
 
         // Assert
         violations
@@ -36,7 +36,7 @@ public sealed class FamilyOwnedRulesTests
         var empty = new ArchLoader().Build();
 
         // Act
-        var act = () => CodeRules.FamilyOwnedMarkerViolations(empty, "GameOver");
+        var act = () => CodeRules.FamilyOwnedMarkerViolations(empty, "Brushka");
 
         // Assert
         act.ShouldThrow<InvalidOperationException>();
@@ -46,7 +46,7 @@ public sealed class FamilyOwnedRulesTests
     public void FamilyRootViolations_ReturnsNone_WhenRealCodeIsScanned()
     {
         // Act
-        var violations = CodeRules.FamilyRootViolations(ServerArchitecture.Instance, "GameOver");
+        var violations = CodeRules.FamilyRootViolations(ServerArchitecture.Instance, "Brushka");
 
         // Assert
         violations.ShouldBeEmpty();
@@ -56,7 +56,7 @@ public sealed class FamilyOwnedRulesTests
     public void FamilyRootViolations_ReportsOnlyRootsOutsideFamiliesDomain_WhenFixturesAreScanned()
     {
         // Act
-        var violations = CodeRules.FamilyRootViolations(FixtureArchitecture.Instance, "GameOver.FamilyOwnedFixtures");
+        var violations = CodeRules.FamilyRootViolations(FixtureArchitecture.Instance, "Brushka.FamilyOwnedFixtures");
 
         // Assert
         violations.Select(violation => violation.Project).ShouldBe([$"{Root}.MisplacedFamilyRoot"]);
@@ -69,16 +69,16 @@ public sealed class FamilyOwnedRulesTests
         var empty = new ArchLoader().Build();
 
         // Act
-        var act = () => CodeRules.FamilyRootViolations(empty, "GameOver");
+        var act = () => CodeRules.FamilyRootViolations(empty, "Brushka");
 
         // Assert
         act.ShouldThrow<InvalidOperationException>();
     }
 
-    [TestCase("GameOver.Identity.Domain.Devices.DeviceIdentity", true)]
-    [TestCase("GameOver.Identity.Domain.Devices.OtherIdentity", false)]
-    [TestCase("GameOver.Families.Domain.Members.FamilyMember", false)]
-    [TestCase("GameOver.Identity.Domain.Devices.DeviceIdentity+Nested", false)]
+    [TestCase("Brushka.Identity.Domain.Devices.DeviceIdentity", true)]
+    [TestCase("Brushka.Identity.Domain.Devices.OtherIdentity", false)]
+    [TestCase("Brushka.Families.Domain.Members.FamilyMember", false)]
+    [TestCase("Brushka.Identity.Domain.Devices.DeviceIdentity+Nested", false)]
     public void IsFamilyOwnedExemption_MatchesOnlyDeviceIdentity_WhenTypeNameIsGiven(string typeFullName, bool expected)
     {
         // Act

@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Domain.Accounts;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Domain.Accounts;
 using Mediator;
 
-namespace GameOver.Devices.Application.Accounts.ReportAccounts;
+namespace Brushka.Devices.Application.Accounts.ReportAccounts;
 
 public sealed record ReportAccountsCommand(IReadOnlyList<AccountReport> Accounts) : ICommand<ReportAccountsResult>
 {

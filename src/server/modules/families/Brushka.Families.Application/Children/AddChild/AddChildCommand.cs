@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Families.Application.Children.Models;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Families.Application.Children.Models;
 using Mediator;
 
-namespace GameOver.Families.Application.Children.AddChild;
+namespace Brushka.Families.Application.Children.AddChild;
 
 public sealed record AddChildCommand(Guid FamilyId, string DisplayName, string? Avatar) : ICommand<AddChildResult>;
 

@@ -2,9 +2,9 @@ using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using GameOver.Server.E2ETests.Settings;
+using Brushka.Server.E2ETests.Settings;
 
-namespace GameOver.Server.E2ETests.Oidc;
+namespace Brushka.Server.E2ETests.Oidc;
 
 internal sealed class OidcClient
 {

@@ -1,11 +1,11 @@
 using System.Threading.RateLimiting;
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.Devices.Api.RateLimiting;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.Devices.Api.RateLimiting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Testing;
 
-namespace GameOver.Devices.UnitTests.RateLimiting;
+namespace Brushka.Devices.UnitTests.RateLimiting;
 
 public sealed class PairingAttemptLimitsTests
 {

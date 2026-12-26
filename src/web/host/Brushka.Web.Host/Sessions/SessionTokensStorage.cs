@@ -1,9 +1,9 @@
 using System.Globalization;
-using GameOver.Web.Host.Provider;
+using Brushka.Web.Host.Provider;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
-namespace GameOver.Web.Host.Sessions;
+namespace Brushka.Web.Host.Sessions;
 
 internal static class SessionTokensStorage
 {

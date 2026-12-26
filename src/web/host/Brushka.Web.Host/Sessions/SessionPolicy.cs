@@ -1,4 +1,4 @@
-namespace GameOver.Web.Host.Sessions;
+namespace Brushka.Web.Host.Sessions;
 
 internal static class SessionPolicy
 {

@@ -1,9 +1,9 @@
-using GameOver.BuildingBlocks.Infrastructure.Bootstrap;
-using GameOver.Security.Application;
-using GameOver.Security.Infrastructure.Data;
+using Brushka.BuildingBlocks.Infrastructure.Bootstrap;
+using Brushka.Security.Application;
+using Brushka.Security.Infrastructure.Data;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Security.Infrastructure.Bootstrap;
+namespace Brushka.Security.Infrastructure.Bootstrap;
 
 public static class SecurityInfrastructureBootstrap
 {

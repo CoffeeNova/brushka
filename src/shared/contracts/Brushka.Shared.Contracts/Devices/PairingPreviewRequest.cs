@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace GameOver.Shared.Contracts.Devices;
+namespace Brushka.Shared.Contracts.Devices;
 
 public sealed record PairingPreviewRequest(
     [property: Required] Guid FamilyId,

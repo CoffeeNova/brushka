@@ -2,16 +2,16 @@ using System.Text.RegularExpressions;
 using ArchUnitNET.Domain;
 using ArchUnitNET.Domain.Dependencies;
 using ArchUnitNET.Domain.Extensions;
-using GameOver.ArchitectureTests.Graph;
+using Brushka.ArchitectureTests.Graph;
 
-namespace GameOver.ArchitectureTests.Code;
+namespace Brushka.ArchitectureTests.Code;
 
 public static partial class CodeRules
 {
     private const string IgnoreQueryFiltersMethod = "IgnoreQueryFilters(";
-    private const string FamilyScopeFullName = "GameOver.BuildingBlocks.Infrastructure.Data.FamilyScope";
+    private const string FamilyScopeFullName = "Brushka.BuildingBlocks.Infrastructure.Data.FamilyScope";
     private const string DbContextFullName = "Microsoft.EntityFrameworkCore.DbContext";
-    private const string ModuleDbContextFullName = "GameOver.BuildingBlocks.Infrastructure.Data.ModuleDbContext";
+    private const string ModuleDbContextFullName = "Brushka.BuildingBlocks.Infrastructure.Data.ModuleDbContext";
 
     private static readonly Regex _optOutMemberName = new(
         @"^(AcrossFamilies(<[^>]*>)?|<AcrossFamilies>b__[0-9_]+)\(",

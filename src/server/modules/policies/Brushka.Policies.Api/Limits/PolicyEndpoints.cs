@@ -1,11 +1,11 @@
 using System.Diagnostics;
-using GameOver.BuildingBlocks.Api;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Policies.Application;
-using GameOver.Policies.Application.Limits.GetPolicy;
-using GameOver.Policies.Application.Limits.Models;
-using GameOver.Policies.Application.Limits.SavePolicy;
-using GameOver.Shared.Contracts.Policies;
+using Brushka.BuildingBlocks.Api;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Policies.Application;
+using Brushka.Policies.Application.Limits.GetPolicy;
+using Brushka.Policies.Application.Limits.Models;
+using Brushka.Policies.Application.Limits.SavePolicy;
+using Brushka.Shared.Contracts.Policies;
 using Mediator;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 
-namespace GameOver.Policies.Api.Limits;
+namespace Brushka.Policies.Api.Limits;
 
 internal static class PolicyEndpoints
 {

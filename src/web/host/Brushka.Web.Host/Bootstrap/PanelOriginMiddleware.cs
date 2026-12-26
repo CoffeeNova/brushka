@@ -1,7 +1,7 @@
-using GameOver.Web.Host.Configuration;
+using Brushka.Web.Host.Configuration;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Web.Host.Bootstrap;
+namespace Brushka.Web.Host.Bootstrap;
 
 internal sealed class PanelOriginMiddleware
 {

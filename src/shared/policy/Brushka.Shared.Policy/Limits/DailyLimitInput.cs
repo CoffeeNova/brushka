@@ -1,4 +1,4 @@
-namespace GameOver.Shared.Policy.Limits;
+namespace Brushka.Shared.Policy.Limits;
 
 // Usage and Grants hold only the family day that FamilyCalendar.Day returns for Now; the engine does not filter by date.
 public sealed record DailyLimitInput

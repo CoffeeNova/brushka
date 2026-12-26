@@ -1,9 +1,9 @@
 using System.Net;
-using GameOver.Host.IntegrationTests.Identity.Parents;
+using Brushka.Host.IntegrationTests.Identity.Parents;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 
-namespace GameOver.Host.IntegrationTests.Identity.Devices;
+namespace Brushka.Host.IntegrationTests.Identity.Devices;
 
 public sealed class DeviceTokenTests
 {
@@ -114,10 +114,10 @@ public sealed class DeviceTokenTests
         ShouldMatch(mismatch, unknown);
     }
 
-    [TestCase("gameover_device_id")]
-    [TestCase("GAMEOVER_DEVICE_ID")]
-    [TestCase("gameover_device_family_id")]
-    [TestCase("GAMEOVER_DEVICE_FAMILY_ID")]
+    [TestCase("brushka_device_id")]
+    [TestCase("BRUSHKA_DEVICE_ID")]
+    [TestCase("brushka_device_family_id")]
+    [TestCase("BRUSHKA_DEVICE_FAMILY_ID")]
     public async Task DeviceOnly_ReturnsRegistryIds_WhenTokenForgesInternalClaims(string claimType)
     {
         // Arrange
@@ -227,7 +227,7 @@ public sealed class DeviceTokenTests
         Enum.GetValues<DeviceTokenProblem>()
             .Select(problem => new TestCaseData(problem).SetArgDisplayNames(problem.ToString()));
 
-    private static bool IsFramework(FakeLogRecord record) => !LogCapture.IsFrom(record, "GameOver.");
+    private static bool IsFramework(FakeLogRecord record) => !LogCapture.IsFrom(record, "Brushka.");
 
     private static string[] TokenValues(string token, string subject) =>
         [token, subject, .. token.Split('.').Where(part => part.Length > 8)];

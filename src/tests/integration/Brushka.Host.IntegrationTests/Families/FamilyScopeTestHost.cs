@@ -1,9 +1,9 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Infrastructure.Bootstrap;
-using GameOver.Host.IntegrationTests.Families.ScopeTest;
-using GameOver.Host.IntegrationTests.Identity;
-using GameOver.Identity.Contracts.Devices;
-using GameOver.Identity.Contracts.Parents;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Infrastructure.Bootstrap;
+using Brushka.Host.IntegrationTests.Families.ScopeTest;
+using Brushka.Host.IntegrationTests.Identity;
+using Brushka.Identity.Contracts.Devices;
+using Brushka.Identity.Contracts.Parents;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -13,7 +13,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Host.IntegrationTests.Families;
+namespace Brushka.Host.IntegrationTests.Families;
 
 // A host with a test module whose entity is family-owned, so the family scope can be proven through real requests.
 internal sealed class FamilyScopeTestHost : TokenTestHost
@@ -21,7 +21,7 @@ internal sealed class FamilyScopeTestHost : TokenTestHost
     public const string ScopedItems = "/test/scoped-items";
     public const string DeviceScopedItems = "/test/device/scoped-items";
 
-    private const string ModuleKey = "GameOver.Host.IntegrationTests.ScopeTest";
+    private const string ModuleKey = "Brushka.Host.IntegrationTests.ScopeTest";
 
     private FamilyScopeTestHost(HostParts parts)
         : base(parts) { }

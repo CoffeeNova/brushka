@@ -1,4 +1,4 @@
-namespace GameOver.Server.E2ETests.Scenarios;
+namespace Brushka.Server.E2ETests.Scenarios;
 
 public abstract class FamilyApiTest : ApiTest
 {

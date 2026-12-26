@@ -1,6 +1,6 @@
-using GameOver.Identity.Contracts.Parents;
+using Brushka.Identity.Contracts.Parents;
 
-namespace GameOver.Policies.Application;
+namespace Brushka.Policies.Application;
 
 public static class PolicyAccessPolicies
 {

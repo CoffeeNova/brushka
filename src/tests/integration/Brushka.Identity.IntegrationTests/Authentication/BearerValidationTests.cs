@@ -1,9 +1,9 @@
 using System.Security.Cryptography;
-using GameOver.Identity.Api.Authentication;
+using Brushka.Identity.Api.Authentication;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
-namespace GameOver.Identity.IntegrationTests.Authentication;
+namespace Brushka.Identity.IntegrationTests.Authentication;
 
 public sealed class BearerValidationTests
 {
@@ -29,8 +29,8 @@ public sealed class BearerValidationTests
         var type = result.ClaimsIdentity.AuthenticationType;
         // The JWT handler's default is the literal text below; the constant is not public on this target.
         type.ShouldBe("AuthenticationTypes.Federation");
-        type.ShouldNotBe("GameOver.Parent", $"AuthenticationType is '{type}'");
-        type.ShouldNotBe("GameOver.Device", $"AuthenticationType is '{type}'");
+        type.ShouldNotBe("Brushka.Parent", $"AuthenticationType is '{type}'");
+        type.ShouldNotBe("Brushka.Device", $"AuthenticationType is '{type}'");
     }
 
     private static string CreateToken(RsaSecurityKey key) =>

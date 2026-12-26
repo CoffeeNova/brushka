@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Callers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Data;
+namespace Brushka.BuildingBlocks.Infrastructure.Data;
 
 // The family-scope query filter reads FamilyScopeIds. EF Core caches one model per context type and parameterizes only
 // members of the context instance, so the filter must go through this member to see the caller of each request.

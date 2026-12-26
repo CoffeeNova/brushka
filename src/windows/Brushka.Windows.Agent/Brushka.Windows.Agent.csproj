@@ -5,10 +5,10 @@
     <GenerateThemeAxaml>true</GenerateThemeAxaml>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\GameOver.Windows.Contracts\GameOver.Windows.Contracts.csproj" />
+    <ProjectReference Include="..\Brushka.Windows.Contracts\Brushka.Windows.Contracts.csproj" />
     <!-- Theme generator: built before this project, run by the imported targets, not referenced as an assembly. -->
     <ProjectReference
-      Include="..\..\shared\theming\GameOver.Shared.Theming\GameOver.Shared.Theming.csproj"
+      Include="..\..\shared\theming\Brushka.Shared.Theming\Brushka.Shared.Theming.csproj"
       ReferenceOutputAssembly="false"
       Private="false"
       GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained"
@@ -18,5 +18,5 @@
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Desktop" />
   </ItemGroup>
-  <Import Project="..\..\shared\theming\GameOver.Shared.Theming\build\GameOver.Shared.Theming.targets" />
+  <Import Project="..\..\shared\theming\Brushka.Shared.Theming\build\Brushka.Shared.Theming.targets" />
 </Project>

@@ -1,6 +1,6 @@
 using Npgsql;
 
-namespace GameOver.Host.IntegrationTests.Families;
+namespace Brushka.Host.IntegrationTests.Families;
 
 internal static class StoredOutbox
 {

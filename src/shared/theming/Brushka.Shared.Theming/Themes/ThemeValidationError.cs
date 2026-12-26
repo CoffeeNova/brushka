@@ -1,4 +1,4 @@
-namespace GameOver.Shared.Theming.Themes;
+namespace Brushka.Shared.Theming.Themes;
 
 internal sealed record ThemeIssue(string Code, string? Token, string Message);
 

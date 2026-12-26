@@ -11,7 +11,7 @@ Source: E02-F05-S06
 
 Preconditions:
 - The dev compose is running, the bootstrap is applied, and the API is running on the host or as the compose `api` container.
-- A verified provider user with no Game Over parent account has a `web-panel` access token.
+- A verified provider user with no Brushka parent account has a `web-panel` access token.
 
 Steps:
 - When the client sends `GET /api/v1/parents/me` with the access token
@@ -60,7 +60,7 @@ Source: E02-F01-S06
 
 Preconditions:
 - The dev compose is running and the bootstrap is applied.
-- A provider user whose email is verified has a `web-panel` access token and no Game Over parent account.
+- A provider user whose email is verified has a `web-panel` access token and no Brushka parent account.
 
 Steps:
 - When the client sends `POST /api/v1/parents` with the access token
@@ -80,7 +80,7 @@ Source: E02-F01-S08
 
 Preconditions:
 - The dev compose is running and the bootstrap is applied.
-- A provider user with first name `Pat` and no Game Over parent account has a `web-panel` access token obtained with the `profile` scope.
+- A provider user with first name `Pat` and no Brushka parent account has a `web-panel` access token obtained with the `profile` scope.
 
 Steps:
 - When the client sends `POST /api/v1/parents` with the access token

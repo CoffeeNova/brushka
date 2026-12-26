@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Infrastructure.Server;
+namespace Brushka.Windows.Infrastructure.Server;
 
 internal static class ServerHttpClient
 {

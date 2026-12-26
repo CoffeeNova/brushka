@@ -1,9 +1,9 @@
-using GameOver.Windows.Application.Accounting;
-using GameOver.Windows.Application.Sessions;
-using static GameOver.Windows.UnitTests.Accounting.MeterFixture;
-using static GameOver.Windows.UnitTests.Sessions.TestSessions;
+using Brushka.Windows.Application.Accounting;
+using Brushka.Windows.Application.Sessions;
+using static Brushka.Windows.UnitTests.Accounting.MeterFixture;
+using static Brushka.Windows.UnitTests.Sessions.TestSessions;
 
-namespace GameOver.Windows.UnitTests.Accounting;
+namespace Brushka.Windows.UnitTests.Accounting;
 
 public class UsageMeterTests
 {

@@ -1,7 +1,7 @@
-using GameOver.Shared.Policy.Days;
-using GameOver.Windows.Application.Time;
+using Brushka.Shared.Policy.Days;
+using Brushka.Windows.Application.Time;
 
-namespace GameOver.Windows.Application.Accounting;
+namespace Brushka.Windows.Application.Accounting;
 
 internal sealed record DayUsage(FamilyDay Day, TimeSpan Counted, bool IsVerified);
 

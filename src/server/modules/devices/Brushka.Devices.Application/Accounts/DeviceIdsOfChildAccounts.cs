@@ -1,7 +1,7 @@
 using Ardalis.Specification;
-using GameOver.Devices.Domain.Accounts;
+using Brushka.Devices.Domain.Accounts;
 
-namespace GameOver.Devices.Application.Accounts;
+namespace Brushka.Devices.Application.Accounts;
 
 internal sealed class DeviceIdsOfChildAccounts : Specification<DeviceAccount, Guid>
 {

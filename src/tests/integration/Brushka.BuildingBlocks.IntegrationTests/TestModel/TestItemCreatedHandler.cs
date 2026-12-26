@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Application.Events;
+using Brushka.BuildingBlocks.Application.Events;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.BuildingBlocks.IntegrationTests.TestModel;
+namespace Brushka.BuildingBlocks.IntegrationTests.TestModel;
 
 public sealed class EventProbe
 {

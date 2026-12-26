@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Web.Host.IntegrationTests;
+namespace Brushka.Web.Host.IntegrationTests;
 
 public sealed class ConfigurationTests
 {
@@ -24,7 +24,7 @@ public sealed class ConfigurationTests
     public async Task Start_IgnoresFiles_WhenSettingsFileExists()
     {
         // Arrange
-        var folder = Directory.CreateTempSubdirectory("gameover-web-host-");
+        var folder = Directory.CreateTempSubdirectory("brushka-web-host-");
         try
         {
             const string Settings = """{ "Oidc": { "ClientSecret": "from-file" } }""";

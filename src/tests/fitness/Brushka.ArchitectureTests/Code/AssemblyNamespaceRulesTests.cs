@@ -1,13 +1,13 @@
-using GameOver.ArchitectureTests.Graph;
+using Brushka.ArchitectureTests.Graph;
 
-namespace GameOver.ArchitectureTests.Code;
+namespace Brushka.ArchitectureTests.Code;
 
 public sealed class AssemblyNamespaceRulesTests
 {
     private static readonly string[] _outsideFixtures =
     [
-        "GameOver.ArchitectureFixtures.SiblingNamespace",
-        "GameOver.ArchitectureTestsExtras.SharedPrefixNamespace",
+        "Brushka.ArchitectureFixtures.SiblingNamespace",
+        "Brushka.ArchitectureTestsExtras.SharedPrefixNamespace",
         "Contoso.Fixtures.ForeignRootNamespace",
         "GlobalNamespaceIgnoringService",
         "Microsoft.Extensions.Logging.AutoLoggerMessage.HandWrittenInGeneratedNamespace",
@@ -32,7 +32,7 @@ public sealed class AssemblyNamespaceRulesTests
         // Assert
         violations
             .Select(violation => violation.Project)
-            .ShouldNotContain("GameOver.ArchitectureTests.AssemblyNamespaceFixtures.InsideAssemblyNamespace");
+            .ShouldNotContain("Brushka.ArchitectureTests.AssemblyNamespaceFixtures.InsideAssemblyNamespace");
     }
 
     [TestCase("Microsoft.Extensions.Logging.AutoLoggerMessage.AutoLoggerMessage", true)]
@@ -64,7 +64,7 @@ public sealed class AssemblyNamespaceRulesTests
     public void AssemblyNamespaceViolations_ReturnsNone_WhenRealCodeIsScanned()
     {
         // Act
-        var violations = CodeRules.AssemblyNamespaceViolations(ServerArchitecture.Instance, "GameOver");
+        var violations = CodeRules.AssemblyNamespaceViolations(ServerArchitecture.Instance, "Brushka");
 
         // Assert
         violations.ShouldBeEmpty();
@@ -80,12 +80,12 @@ public sealed class AssemblyNamespaceRulesTests
         act.ShouldThrow<InvalidOperationException>();
     }
 
-    [TestCase("GameOver.Devices.Domain", "GameOver.Devices.Domain", true)]
-    [TestCase("GameOver.Devices.Domain", "GameOver.Devices.Domain.Pairing", true)]
-    [TestCase("GameOver.Devices.Domain", "GameOver.Devices.Entities", false)]
-    [TestCase("GameOver.Devices.Domain", "GameOver.Devices.DomainExtras", false)]
-    [TestCase("GameOver.Devices.Domain", "Microsoft.Extensions.DependencyInjection", false)]
-    [TestCase("GameOver.Devices.Domain", "", false)]
+    [TestCase("Brushka.Devices.Domain", "Brushka.Devices.Domain", true)]
+    [TestCase("Brushka.Devices.Domain", "Brushka.Devices.Domain.Pairing", true)]
+    [TestCase("Brushka.Devices.Domain", "Brushka.Devices.Entities", false)]
+    [TestCase("Brushka.Devices.Domain", "Brushka.Devices.DomainExtras", false)]
+    [TestCase("Brushka.Devices.Domain", "Microsoft.Extensions.DependencyInjection", false)]
+    [TestCase("Brushka.Devices.Domain", "", false)]
     public void IsInsideAssemblyNamespace_ReturnsExpected_WhenNamespaceIsCompared(
         string assemblyName,
         string namespaceFullName,

@@ -1,7 +1,7 @@
-using GameOver.Windows.Application.Data;
+using Brushka.Windows.Application.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.Windows.Infrastructure.Data;
+namespace Brushka.Windows.Infrastructure.Data;
 
 internal sealed class UnitOfWork<TContext> : IUnitOfWork
     where TContext : DbContext

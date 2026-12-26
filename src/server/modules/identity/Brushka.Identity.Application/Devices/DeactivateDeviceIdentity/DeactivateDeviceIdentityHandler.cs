@@ -1,12 +1,12 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Contracts.Devices;
-using GameOver.Identity.Domain.Devices;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Contracts.Devices;
+using Brushka.Identity.Domain.Devices;
 using Mediator;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Identity.Application.Devices.DeactivateDeviceIdentity;
+namespace Brushka.Identity.Application.Devices.DeactivateDeviceIdentity;
 
 // The provider is deactivated before the row, so a failure in between leaves an active row and the retry repeats both.
 public sealed class DeactivateDeviceIdentityHandler

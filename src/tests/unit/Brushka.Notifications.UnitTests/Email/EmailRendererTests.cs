@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Net;
-using GameOver.BuildingBlocks.Contracts.Localization;
-using GameOver.Notifications.Application.Email;
+using Brushka.BuildingBlocks.Contracts.Localization;
+using Brushka.Notifications.Application.Email;
 
-namespace GameOver.Notifications.UnitTests.Email;
+namespace Brushka.Notifications.UnitTests.Email;
 
 internal sealed class EmailRendererTests
 {
@@ -192,7 +192,37 @@ internal sealed class EmailRendererTests
         }
 
         // Assert
-        email.Subject.ShouldBe("Confirm your email for Game Over");
+        email.Subject.ShouldBe("Confirm your email for Brushka");
+    }
+
+    [TestCase("ru-RU", "Подтвердите адрес электронной почты для Brushka")]
+    [TestCase("es-ES", "Confirma tu correo electrónico para Brushka")]
+    [TestCase("pt-BR", "Confirme seu e-mail para o Brushka")]
+    [TestCase("zh-Hans", "请验证您的 Brushka 邮箱")]
+    [TestCase("it-IT", "Conferma la tua email per Brushka")]
+    [TestCase("fr-FR", "Confirmez votre adresse e-mail pour Brushka")]
+    public void Render_NamesProductInSubject_WhenVerification(string tag, string expected)
+    {
+        // Arrange
+        var locale = Locale.Match(tag).ShouldNotBeNull();
+
+        // Act
+        var email = EmailRenderer.Render(EmailKind.Verification, locale, _link);
+
+        // Assert
+        email.Subject.ShouldBe(expected);
+    }
+
+    [TestCaseSource(nameof(KindsAndLocales))]
+    public void Render_NamesProductInBothBodies_WhenKindAndLocaleAreSupported(EmailKind kind, Locale locale)
+    {
+        // Act
+        var email = EmailRenderer.Render(kind, locale, _link);
+
+        // Assert
+        // Intro and sign-off. The sign-off alone would satisfy ShouldContain.
+        email.TextBody.Split("Brushka").Length.ShouldBe(3);
+        email.HtmlBody.ShouldContain("Brushka");
     }
 
     [Test]

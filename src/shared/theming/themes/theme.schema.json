@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Game Over theme",
-  "description": "Generated from the token catalog in GameOver.Shared.Theming. Do not edit. See docs/architecture/theming.md.",
+  "title": "Brushka theme",
+  "description": "Generated from the token catalog in Brushka.Shared.Theming. Do not edit. See docs/architecture/theming.md.",
   "type": "object",
   "additionalProperties": false,
   "required": [

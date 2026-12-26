@@ -1,7 +1,7 @@
 using Ardalis.Specification;
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain;
 
-namespace GameOver.BuildingBlocks.Application.Data;
+namespace Brushka.BuildingBlocks.Application.Data;
 
 /// <summary>
 /// Read-only access to aggregates without change tracking. New queries are new specifications, never new methods.

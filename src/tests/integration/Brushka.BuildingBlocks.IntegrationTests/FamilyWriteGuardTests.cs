@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Infrastructure.Data;
-using GameOver.BuildingBlocks.IntegrationTests.TestModel;
+using Brushka.BuildingBlocks.Infrastructure.Data;
+using Brushka.BuildingBlocks.IntegrationTests.TestModel;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.BuildingBlocks.IntegrationTests;
+namespace Brushka.BuildingBlocks.IntegrationTests;
 
 public sealed class FamilyWriteGuardTests : DataTestBase
 {

@@ -1,11 +1,11 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Application.Events;
-using GameOver.BuildingBlocks.Contracts;
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Events;
+using Brushka.BuildingBlocks.Contracts;
+using Brushka.BuildingBlocks.Domain;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace GameOver.BuildingBlocks.Application.Bootstrap;
+namespace Brushka.BuildingBlocks.Application.Bootstrap;
 
 public static class BuildingBlocksApplicationBootstrap
 {

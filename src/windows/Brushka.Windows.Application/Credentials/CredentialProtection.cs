@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Application.Credentials;
+namespace Brushka.Windows.Application.Credentials;
 
 // ADR-0030, decision 5.
 internal sealed class CredentialProtection : ICredentialProtection

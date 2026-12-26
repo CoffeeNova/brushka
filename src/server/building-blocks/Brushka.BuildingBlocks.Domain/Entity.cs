@@ -1,4 +1,4 @@
-namespace GameOver.BuildingBlocks.Domain;
+namespace Brushka.BuildingBlocks.Domain;
 
 public abstract class Entity
 {

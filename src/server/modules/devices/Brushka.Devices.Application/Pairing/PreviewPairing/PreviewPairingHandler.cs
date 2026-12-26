@@ -1,13 +1,13 @@
 using System.Diagnostics;
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Application.Pairing.Models;
-using GameOver.Devices.Application.Pairing.StartPairing;
-using GameOver.Devices.Domain.Pairing;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Application.Pairing.Models;
+using Brushka.Devices.Application.Pairing.StartPairing;
+using Brushka.Devices.Domain.Pairing;
 using Mediator;
 
-namespace GameOver.Devices.Application.Pairing.PreviewPairing;
+namespace Brushka.Devices.Application.Pairing.PreviewPairing;
 
 public sealed class PreviewPairingHandler : IQueryHandler<PreviewPairingQuery, PreviewPairingResult>
 {

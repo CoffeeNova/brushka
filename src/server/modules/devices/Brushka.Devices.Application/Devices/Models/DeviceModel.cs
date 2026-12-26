@@ -1,4 +1,4 @@
-namespace GameOver.Devices.Application.Devices.Models;
+namespace Brushka.Devices.Application.Devices.Models;
 
 public sealed record DeviceModel(
     Guid Id,

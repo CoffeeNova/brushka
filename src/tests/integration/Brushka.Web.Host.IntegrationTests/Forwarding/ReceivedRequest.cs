@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Primitives;
 
-namespace GameOver.Web.Host.IntegrationTests.Forwarding;
+namespace Brushka.Web.Host.IntegrationTests.Forwarding;
 
 internal sealed record ReceivedRequest(
     string Method,

@@ -1,4 +1,4 @@
-namespace GameOver.Shared.Theming;
+namespace Brushka.Shared.Theming;
 
 // Public contract: the codes appear in build output and in docs/architecture/theming.md. Never renumber or reuse one.
 internal static class ThemeErrorCodes

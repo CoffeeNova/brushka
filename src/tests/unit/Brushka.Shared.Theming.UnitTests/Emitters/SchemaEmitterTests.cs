@@ -1,9 +1,9 @@
 using System.Text.Json;
-using GameOver.Shared.Theming.Emitters;
-using GameOver.Shared.Theming.Tokens;
-using GameOver.Shared.Theming.UnitTests.Snapshots;
+using Brushka.Shared.Theming.Emitters;
+using Brushka.Shared.Theming.Tokens;
+using Brushka.Shared.Theming.UnitTests.Snapshots;
 
-namespace GameOver.Shared.Theming.UnitTests.Emitters;
+namespace Brushka.Shared.Theming.UnitTests.Emitters;
 
 internal sealed class SchemaEmitterTests
 {

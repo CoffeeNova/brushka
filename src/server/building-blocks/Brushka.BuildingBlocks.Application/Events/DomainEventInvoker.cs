@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.BuildingBlocks.Application.Events;
+namespace Brushka.BuildingBlocks.Application.Events;
 
 /// <summary>
 /// Runs every handler of <typeparamref name="TEvent"/>. Events are dispatched after commit, so a handler that cannot be

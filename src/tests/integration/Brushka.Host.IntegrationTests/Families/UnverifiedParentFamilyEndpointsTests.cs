@@ -1,10 +1,10 @@
 using System.Net;
 using System.Text.Json;
-using GameOver.Host.IntegrationTests.Identity;
-using GameOver.Host.IntegrationTests.Identity.Parents;
-using GameOver.Shared.Contracts.Families;
+using Brushka.Host.IntegrationTests.Identity;
+using Brushka.Host.IntegrationTests.Identity.Parents;
+using Brushka.Shared.Contracts.Families;
 
-namespace GameOver.Host.IntegrationTests.Families;
+namespace Brushka.Host.IntegrationTests.Families;
 
 [TestFixture]
 public sealed class UnverifiedParentFamilyEndpointsTests

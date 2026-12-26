@@ -1,10 +1,10 @@
-using GameOver.Identity.Application.Devices.CreateDeviceIdentity;
-using GameOver.Identity.Application.Devices.DeactivateDeviceIdentity;
-using GameOver.Identity.Application.Devices.FindDeviceIdentity;
-using GameOver.Identity.Contracts.Devices;
+using Brushka.Identity.Application.Devices.CreateDeviceIdentity;
+using Brushka.Identity.Application.Devices.DeactivateDeviceIdentity;
+using Brushka.Identity.Application.Devices.FindDeviceIdentity;
+using Brushka.Identity.Contracts.Devices;
 using Mediator;
 
-namespace GameOver.Identity.Application.Devices;
+namespace Brushka.Identity.Application.Devices;
 
 internal sealed class DeviceIdentities : IDeviceIdentities
 {

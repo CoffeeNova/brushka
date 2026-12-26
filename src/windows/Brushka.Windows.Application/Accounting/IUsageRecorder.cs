@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Application.Accounting;
+namespace Brushka.Windows.Application.Accounting;
 
 public interface IUsageRecorder
 {

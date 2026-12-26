@@ -1,8 +1,8 @@
-using GameOver.Server.E2ETests.Login;
-using GameOver.Server.E2ETests.Oidc;
+using Brushka.Server.E2ETests.Login;
+using Brushka.Server.E2ETests.Oidc;
 using Microsoft.Playwright;
 
-namespace GameOver.Server.E2ETests.Scenarios;
+namespace Brushka.Server.E2ETests.Scenarios;
 
 internal sealed class BrowserSession : IAsyncDisposable
 {

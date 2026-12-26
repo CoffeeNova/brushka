@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Domain.Devices;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Domain.Devices;
 
-namespace GameOver.Host.IntegrationTests.Identity.Devices;
+namespace Brushka.Host.IntegrationTests.Identity.Devices;
 
 // Thread-safe in-memory provider. Creating waits a little, so two unserialized creates would both see no user.
 internal sealed class FakeMachineIdentityProvider : IMachineIdentities

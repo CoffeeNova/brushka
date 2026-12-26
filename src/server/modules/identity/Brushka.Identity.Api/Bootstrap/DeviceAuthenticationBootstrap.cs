@@ -1,13 +1,13 @@
-using GameOver.Identity.Api.Authentication;
-using GameOver.Identity.Api.Devices;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Contracts.Devices;
-using GameOver.Identity.Infrastructure.IdentityProvider;
+using Brushka.Identity.Api.Authentication;
+using Brushka.Identity.Api.Devices;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Contracts.Devices;
+using Brushka.Identity.Infrastructure.IdentityProvider;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Identity.Api.Bootstrap;
+namespace Brushka.Identity.Api.Bootstrap;
 
 internal static class DeviceAuthenticationBootstrap
 {

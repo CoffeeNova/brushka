@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\GameOver.Notifications.Application\GameOver.Notifications.Application.csproj" />
-    <ProjectReference Include="..\GameOver.Notifications.Domain\GameOver.Notifications.Domain.csproj" />
-    <ProjectReference Include="..\..\..\building-blocks\GameOver.BuildingBlocks.Infrastructure\GameOver.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\Brushka.Notifications.Application\Brushka.Notifications.Application.csproj" />
+    <ProjectReference Include="..\Brushka.Notifications.Domain\Brushka.Notifications.Domain.csproj" />
+    <ProjectReference Include="..\..\..\building-blocks\Brushka.BuildingBlocks.Infrastructure\Brushka.BuildingBlocks.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="MailKit" />
@@ -10,6 +10,6 @@
     <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" />
   </ItemGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="GameOver.Notifications.IntegrationTests" />
+    <InternalsVisibleTo Include="Brushka.Notifications.IntegrationTests" />
   </ItemGroup>
 </Project>

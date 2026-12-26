@@ -1,9 +1,9 @@
 using System.Net;
 using System.Text.Json.Nodes;
-using GameOver.Host.IntegrationTests.Families;
-using GameOver.Host.IntegrationTests.Identity.Devices;
+using Brushka.Host.IntegrationTests.Families;
+using Brushka.Host.IntegrationTests.Identity.Devices;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 public sealed class ListFamilyDevicesTests
 {

@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
-namespace GameOver.Web.Host.Provider;
+namespace Brushka.Web.Host.Provider;
 
 internal sealed record TokenAnswer(
     [property: JsonPropertyName(OpenIdConnectParameterNames.AccessToken)] string? AccessToken,

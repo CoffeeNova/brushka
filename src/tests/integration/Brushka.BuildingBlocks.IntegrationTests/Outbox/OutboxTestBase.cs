@@ -1,11 +1,11 @@
-using GameOver.BuildingBlocks.Application.Bootstrap;
-using GameOver.BuildingBlocks.Infrastructure.Events;
-using GameOver.BuildingBlocks.Infrastructure.Outbox;
-using GameOver.BuildingBlocks.IntegrationTests.TestModel;
+using Brushka.BuildingBlocks.Application.Bootstrap;
+using Brushka.BuildingBlocks.Infrastructure.Events;
+using Brushka.BuildingBlocks.Infrastructure.Outbox;
+using Brushka.BuildingBlocks.IntegrationTests.TestModel;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.BuildingBlocks.IntegrationTests.Outbox;
+namespace Brushka.BuildingBlocks.IntegrationTests.Outbox;
 
 public abstract class OutboxTestBase : DataTestBase
 {

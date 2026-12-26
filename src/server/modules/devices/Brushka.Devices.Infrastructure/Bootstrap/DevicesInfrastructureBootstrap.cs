@@ -1,19 +1,19 @@
-using GameOver.BuildingBlocks.Infrastructure.Bootstrap;
-using GameOver.BuildingBlocks.Infrastructure.Jobs;
-using GameOver.Devices.Application;
-using GameOver.Devices.Application.Accounts;
-using GameOver.Devices.Application.Devices.ReportClient;
-using GameOver.Devices.Application.Pairing;
-using GameOver.Devices.Domain.Accounts;
-using GameOver.Devices.Domain.Devices;
-using GameOver.Devices.Domain.Pairing;
-using GameOver.Devices.Infrastructure.Accounts;
-using GameOver.Devices.Infrastructure.Data;
-using GameOver.Devices.Infrastructure.Devices.ReportClient;
-using GameOver.Devices.Infrastructure.Pairing;
+using Brushka.BuildingBlocks.Infrastructure.Bootstrap;
+using Brushka.BuildingBlocks.Infrastructure.Jobs;
+using Brushka.Devices.Application;
+using Brushka.Devices.Application.Accounts;
+using Brushka.Devices.Application.Devices.ReportClient;
+using Brushka.Devices.Application.Pairing;
+using Brushka.Devices.Domain.Accounts;
+using Brushka.Devices.Domain.Devices;
+using Brushka.Devices.Domain.Pairing;
+using Brushka.Devices.Infrastructure.Accounts;
+using Brushka.Devices.Infrastructure.Data;
+using Brushka.Devices.Infrastructure.Devices.ReportClient;
+using Brushka.Devices.Infrastructure.Pairing;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Devices.Infrastructure.Bootstrap;
+namespace Brushka.Devices.Infrastructure.Bootstrap;
 
 public static class DevicesInfrastructureBootstrap
 {

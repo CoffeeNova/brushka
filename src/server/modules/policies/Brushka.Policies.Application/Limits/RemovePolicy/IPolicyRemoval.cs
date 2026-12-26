@@ -1,4 +1,4 @@
-namespace GameOver.Policies.Application.Limits.RemovePolicy;
+namespace Brushka.Policies.Application.Limits.RemovePolicy;
 
 internal interface IPolicyRemoval
 {

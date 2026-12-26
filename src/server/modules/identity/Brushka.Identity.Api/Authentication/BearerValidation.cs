@@ -3,7 +3,7 @@ using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
 
-namespace GameOver.Identity.Api.Authentication;
+namespace Brushka.Identity.Api.Authentication;
 
 internal static class BearerValidation
 {

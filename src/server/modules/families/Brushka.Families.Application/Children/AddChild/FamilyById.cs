@@ -1,7 +1,7 @@
 using Ardalis.Specification;
-using GameOver.Families.Domain.Families;
+using Brushka.Families.Domain.Families;
 
-namespace GameOver.Families.Application.Children.AddChild;
+namespace Brushka.Families.Application.Children.AddChild;
 
 internal sealed class FamilyById : Specification<Family>
 {

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\..\..\server\modules\usage\GameOver.Usage.Domain\GameOver.Usage.Domain.csproj" />
-    <ProjectReference Include="..\..\..\server\modules\usage\GameOver.Usage.Application\GameOver.Usage.Application.csproj" />
+    <ProjectReference Include="..\..\..\server\modules\usage\Brushka.Usage.Domain\Brushka.Usage.Domain.csproj" />
+    <ProjectReference Include="..\..\..\server\modules\usage\Brushka.Usage.Application\Brushka.Usage.Application.csproj" />
   </ItemGroup>
 </Project>

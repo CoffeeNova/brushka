@@ -1,10 +1,10 @@
 using System.Net.Http.Headers;
 using System.Text.Json;
-using GameOver.Server.E2ETests.Oidc;
-using GameOver.Server.E2ETests.Settings;
-using GameOver.Server.E2ETests.Stack;
+using Brushka.Server.E2ETests.Oidc;
+using Brushka.Server.E2ETests.Settings;
+using Brushka.Server.E2ETests.Stack;
 
-namespace GameOver.Server.E2ETests.Provider;
+namespace Brushka.Server.E2ETests.Provider;
 
 internal sealed class ZitadelAdmin
 {
@@ -70,10 +70,10 @@ internal sealed class ZitadelAdmin
     // The same searches as in zitadel-bootstrap.cs.
     public async Task<ProviderObjects> CountBootstrapObjects(CancellationToken cancellationToken)
     {
-        var projects = await Search("/management/v1/projects", NameQuery("GameOver"), cancellationToken);
+        var projects = await Search("/management/v1/projects", NameQuery("Brushka"), cancellationToken);
         var appsPath = $"/management/v1/projects/{Id(projects[0])}/apps";
         var panels = await Search(appsPath, NameQuery("web-panel"), cancellationToken);
-        var users = await Search("/management/v1/users", UserNameQuery("gameover-api"), cancellationToken);
+        var users = await Search("/management/v1/users", UserNameQuery("brushka-api"), cancellationToken);
         var keys = await Search($"/management/v1/users/{Id(users[0])}/keys", new { }, cancellationToken);
         var mailProviders = await Search("/admin/v1/email", new { }, cancellationToken);
         return new ProviderObjects(

@@ -1,9 +1,9 @@
 using System.Diagnostics;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Identity.Contracts.Devices;
-using GameOver.Identity.Domain.Devices;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Identity.Contracts.Devices;
+using Brushka.Identity.Domain.Devices;
 
-namespace GameOver.Identity.Application.Devices;
+namespace Brushka.Identity.Application.Devices;
 
 internal sealed class DevicePublicKeys : IDevicePublicKeys
 {

@@ -1,8 +1,8 @@
-using GameOver.Devices.Application.Accounts.Models;
-using GameOver.Shared.Contracts.Devices;
+using Brushka.Devices.Application.Accounts.Models;
+using Brushka.Shared.Contracts.Devices;
 using Riok.Mapperly.Abstractions;
 
-namespace GameOver.Devices.Api.Accounts;
+namespace Brushka.Devices.Api.Accounts;
 
 [Mapper]
 internal static partial class AccountResponseMapper

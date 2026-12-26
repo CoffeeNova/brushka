@@ -1,10 +1,10 @@
-using GameOver.Windows.Application.Data;
-using GameOver.Windows.Application.Time;
-using GameOver.Windows.Domain.Time;
-using GameOver.Windows.IntegrationTests.Support;
+using Brushka.Windows.Application.Data;
+using Brushka.Windows.Application.Time;
+using Brushka.Windows.Domain.Time;
+using Brushka.Windows.IntegrationTests.Support;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Windows.IntegrationTests.Time;
+namespace Brushka.Windows.IntegrationTests.Time;
 
 public class ClockStateStorageTests
 {

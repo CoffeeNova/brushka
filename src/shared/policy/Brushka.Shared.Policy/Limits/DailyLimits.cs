@@ -1,4 +1,4 @@
-namespace GameOver.Shared.Policy.Limits;
+namespace Brushka.Shared.Policy.Limits;
 
 // Seven fields instead of a collection, so record equality compares the values.
 public sealed record DailyLimits

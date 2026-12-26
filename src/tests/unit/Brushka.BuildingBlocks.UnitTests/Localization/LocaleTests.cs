@@ -1,6 +1,6 @@
-using GameOver.BuildingBlocks.Contracts.Localization;
+using Brushka.BuildingBlocks.Contracts.Localization;
 
-namespace GameOver.BuildingBlocks.UnitTests.Localization;
+namespace Brushka.BuildingBlocks.UnitTests.Localization;
 
 public sealed class LocaleTests
 {

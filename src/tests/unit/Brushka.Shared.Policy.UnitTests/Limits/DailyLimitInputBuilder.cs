@@ -1,6 +1,6 @@
-using GameOver.Shared.Policy.Limits;
+using Brushka.Shared.Policy.Limits;
 
-namespace GameOver.Shared.Policy.UnitTests.Limits;
+namespace Brushka.Shared.Policy.UnitTests.Limits;
 
 // Defaults: zone Europe/Berlin, Monday 2027-01-04 12:00 local, evaluated PC Laptop, both limits unlimited.
 internal sealed class DailyLimitInputBuilder

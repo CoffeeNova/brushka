@@ -1,10 +1,10 @@
-using GameOver.BuildingBlocks.Application.Events;
-using GameOver.Devices.Application.Bootstrap;
-using GameOver.Devices.Contracts.Accounts;
-using GameOver.Devices.Domain.Accounts;
+using Brushka.BuildingBlocks.Application.Events;
+using Brushka.Devices.Application.Bootstrap;
+using Brushka.Devices.Contracts.Accounts;
+using Brushka.Devices.Domain.Accounts;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Devices.UnitTests.Accounts;
+namespace Brushka.Devices.UnitTests.Accounts;
 
 public sealed class DeviceAccountTests
 {

@@ -1,7 +1,7 @@
 using Ardalis.Specification;
-using GameOver.Devices.Domain.Pairing;
+using Brushka.Devices.Domain.Pairing;
 
-namespace GameOver.Devices.Application.Pairing.CompensatePairings;
+namespace Brushka.Devices.Application.Pairing.CompensatePairings;
 
 internal sealed class AbandonedPairingsToRelease : Specification<PairingRequest, Guid>
 {

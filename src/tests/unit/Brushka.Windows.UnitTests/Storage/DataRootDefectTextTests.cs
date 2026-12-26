@@ -1,6 +1,6 @@
-using GameOver.Windows.Application.Storage;
+using Brushka.Windows.Application.Storage;
 
-namespace GameOver.Windows.UnitTests.Storage;
+namespace Brushka.Windows.UnitTests.Storage;
 
 public class DataRootDefectTextTests
 {

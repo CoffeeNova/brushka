@@ -1,14 +1,14 @@
 using Ardalis.Specification;
-using GameOver.Windows.Application.Accounting;
-using GameOver.Windows.Application.Data;
-using GameOver.Windows.Application.Time;
-using GameOver.Windows.Domain.Accounting;
-using GameOver.Windows.UnitTests.Time;
+using Brushka.Windows.Application.Accounting;
+using Brushka.Windows.Application.Data;
+using Brushka.Windows.Application.Time;
+using Brushka.Windows.Domain.Accounting;
+using Brushka.Windows.UnitTests.Time;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Time.Testing;
-using static GameOver.Windows.UnitTests.Sessions.TestSessions;
+using static Brushka.Windows.UnitTests.Sessions.TestSessions;
 
-namespace GameOver.Windows.UnitTests.Accounting;
+namespace Brushka.Windows.UnitTests.Accounting;
 
 public class UsageTodayTests
 {

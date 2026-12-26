@@ -1,13 +1,13 @@
 using System.Diagnostics;
-using GameOver.BuildingBlocks.Api;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Api.RateLimiting;
-using GameOver.Devices.Application;
-using GameOver.Devices.Application.Accounts.GetDeviceAccounts;
-using GameOver.Devices.Application.Accounts.MapAccount;
-using GameOver.Devices.Application.Accounts.ReportAccounts;
-using GameOver.Devices.Domain.Accounts;
-using GameOver.Shared.Contracts.Devices;
+using Brushka.BuildingBlocks.Api;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Api.RateLimiting;
+using Brushka.Devices.Application;
+using Brushka.Devices.Application.Accounts.GetDeviceAccounts;
+using Brushka.Devices.Application.Accounts.MapAccount;
+using Brushka.Devices.Application.Accounts.ReportAccounts;
+using Brushka.Devices.Domain.Accounts;
+using Brushka.Shared.Contracts.Devices;
 using Mediator;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -15,7 +15,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 
-namespace GameOver.Devices.Api.Accounts;
+namespace Brushka.Devices.Api.Accounts;
 
 internal static class AccountEndpoints
 {

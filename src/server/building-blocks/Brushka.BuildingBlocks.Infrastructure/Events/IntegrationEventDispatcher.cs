@@ -1,11 +1,11 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Application.Events;
-using GameOver.BuildingBlocks.Contracts;
-using GameOver.BuildingBlocks.Infrastructure.Logging;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Events;
+using Brushka.BuildingBlocks.Contracts;
+using Brushka.BuildingBlocks.Infrastructure.Logging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Events;
+namespace Brushka.BuildingBlocks.Infrastructure.Events;
 
 internal sealed class IntegrationEventDispatcher : IIntegrationEventDispatcher
 {

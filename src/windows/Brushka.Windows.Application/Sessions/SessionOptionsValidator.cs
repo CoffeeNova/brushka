@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Windows.Application.Sessions;
+namespace Brushka.Windows.Application.Sessions;
 
 internal sealed class SessionOptionsValidator : IValidateOptions<SessionOptions>
 {

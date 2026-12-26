@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Windows.Application.Server;
+namespace Brushka.Windows.Application.Server;
 
 // Rules: ADR-0029, decision 3.
 internal sealed class ServerOptionsValidator : IValidateOptions<ServerOptions>

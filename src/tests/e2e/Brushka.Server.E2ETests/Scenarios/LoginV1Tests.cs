@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace GameOver.Server.E2ETests.Scenarios;
+namespace Brushka.Server.E2ETests.Scenarios;
 
 public sealed class LoginV1Tests : IdentityProviderTest
 {

@@ -1,6 +1,6 @@
-using GameOver.Policies.Application.Limits;
+using Brushka.Policies.Application.Limits;
 
-namespace GameOver.Policies.UnitTests.Limits;
+namespace Brushka.Policies.UnitTests.Limits;
 
 public sealed class PolicyTagTests
 {

@@ -1,9 +1,9 @@
-using GameOver.Identity.Application.IdentityProvider;
+using Brushka.Identity.Application.IdentityProvider;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
-namespace GameOver.Identity.Infrastructure.IdentityProvider;
+namespace Brushka.Identity.Infrastructure.IdentityProvider;
 
 internal sealed class ProviderMetadata : IProviderMetadata
 {

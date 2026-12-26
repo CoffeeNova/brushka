@@ -1,16 +1,16 @@
 using Ardalis.Specification;
-using GameOver.ArchitectureTests.Fixtures.Billing.Api.Endpoints;
-using GameOver.ArchitectureTests.Fixtures.Billing.Application;
-using GameOver.ArchitectureTests.Fixtures.Billing.Contracts;
-using GameOver.ArchitectureTests.Fixtures.Billing.Domain;
-using GameOver.ArchitectureTests.Fixtures.Billing.Infrastructure;
-using GameOver.ArchitectureTests.Fixtures.BuildingBlocks.Domain;
-using GameOver.ArchitectureTests.Fixtures.Shared.Contracts;
+using Brushka.ArchitectureTests.Fixtures.Billing.Api.Endpoints;
+using Brushka.ArchitectureTests.Fixtures.Billing.Application;
+using Brushka.ArchitectureTests.Fixtures.Billing.Contracts;
+using Brushka.ArchitectureTests.Fixtures.Billing.Domain;
+using Brushka.ArchitectureTests.Fixtures.Billing.Infrastructure;
+using Brushka.ArchitectureTests.Fixtures.BuildingBlocks.Domain;
+using Brushka.ArchitectureTests.Fixtures.Shared.Contracts;
 using Mediator;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.ArchitectureTests.Fixtures.Shop.Domain;
+namespace Brushka.ArchitectureTests.Fixtures.Shop.Domain;
 
 public sealed class CleanDomain;
 

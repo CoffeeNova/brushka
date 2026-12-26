@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\GameOver.Windows.Domain\GameOver.Windows.Domain.csproj" />
-    <ProjectReference Include="..\GameOver.Windows.Contracts\GameOver.Windows.Contracts.csproj" />
-    <ProjectReference Include="..\..\shared\policy\GameOver.Shared.Policy\GameOver.Shared.Policy.csproj" />
-    <ProjectReference Include="..\..\shared\contracts\GameOver.Shared.Contracts\GameOver.Shared.Contracts.csproj" />
+    <ProjectReference Include="..\Brushka.Windows.Domain\Brushka.Windows.Domain.csproj" />
+    <ProjectReference Include="..\Brushka.Windows.Contracts\Brushka.Windows.Contracts.csproj" />
+    <ProjectReference Include="..\..\shared\policy\Brushka.Shared.Policy\Brushka.Shared.Policy.csproj" />
+    <ProjectReference Include="..\..\shared\contracts\Brushka.Shared.Contracts\Brushka.Shared.Contracts.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Ardalis.Specification" />
@@ -15,8 +15,8 @@
     />
   </ItemGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="GameOver.Windows.IntegrationTests" />
-    <InternalsVisibleTo Include="GameOver.Windows.UnitTests" />
-    <InternalsVisibleTo Include="GameOver.Windows.IntegrationTests" />
+    <InternalsVisibleTo Include="Brushka.Windows.IntegrationTests" />
+    <InternalsVisibleTo Include="Brushka.Windows.UnitTests" />
+    <InternalsVisibleTo Include="Brushka.Windows.IntegrationTests" />
   </ItemGroup>
 </Project>

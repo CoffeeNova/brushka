@@ -1,9 +1,9 @@
 using System.Net;
-using GameOver.Web.Host.IntegrationTests.Provider;
+using Brushka.Web.Host.IntegrationTests.Provider;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Time.Testing;
 
-namespace GameOver.Web.Host.IntegrationTests.Sessions;
+namespace Brushka.Web.Host.IntegrationTests.Sessions;
 
 public sealed class RenewalTests
 {

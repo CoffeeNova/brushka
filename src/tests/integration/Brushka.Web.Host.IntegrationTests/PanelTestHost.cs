@@ -1,15 +1,15 @@
-using GameOver.Web.Host.IntegrationTests.Forwarding;
-using GameOver.Web.Host.IntegrationTests.Provider;
+using Brushka.Web.Host.IntegrationTests.Forwarding;
+using Brushka.Web.Host.IntegrationTests.Provider;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Testing;
 
-namespace GameOver.Web.Host.IntegrationTests;
+namespace Brushka.Web.Host.IntegrationTests;
 
 internal sealed class PanelTestHost : IAsyncDisposable
 {
     public const string AudienceScope = "urn:test:audience";
-    public const string SessionCookie = "__Host-Http-gameover";
+    public const string SessionCookie = "__Host-Http-brushka";
 
     private readonly List<PanelBrowser> _browsers = [];
 

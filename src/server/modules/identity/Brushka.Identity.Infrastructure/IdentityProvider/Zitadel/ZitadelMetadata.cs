@@ -1,4 +1,4 @@
-namespace GameOver.Identity.Infrastructure.IdentityProvider.Zitadel;
+namespace Brushka.Identity.Infrastructure.IdentityProvider.Zitadel;
 
 internal static class ZitadelMetadata
 {

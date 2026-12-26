@@ -1,5 +1,5 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
+using Brushka.BuildingBlocks.Contracts.Errors;
 
-namespace GameOver.Identity.Contracts.Devices;
+namespace Brushka.Identity.Contracts.Devices;
 
 public sealed record IdentityProviderUnavailableError : IError;

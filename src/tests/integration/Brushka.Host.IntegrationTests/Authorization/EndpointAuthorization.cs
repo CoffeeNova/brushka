@@ -1,11 +1,11 @@
-using GameOver.Identity.Contracts.Devices;
-using GameOver.Identity.Contracts.Parents;
+using Brushka.Identity.Contracts.Devices;
+using Brushka.Identity.Contracts.Parents;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.StaticAssets;
 
-namespace GameOver.Host.IntegrationTests.Authorization;
+namespace Brushka.Host.IntegrationTests.Authorization;
 
 internal static class EndpointAuthorization
 {

@@ -1,15 +1,15 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Application;
-using GameOver.Devices.Domain.Devices;
-using GameOver.Devices.Domain.Pairing;
-using GameOver.Host.IntegrationTests.Migrations;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Application;
+using Brushka.Devices.Domain.Devices;
+using Brushka.Devices.Domain.Pairing;
+using Brushka.Host.IntegrationTests.Migrations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 public sealed class PairingPersistenceTests
 {
@@ -21,7 +21,7 @@ public sealed class PairingPersistenceTests
     {
         var database = await MigratedDatabase.Create();
         ConnectionString = database.ConnectionString;
-        Factory = new GameOverFactory(database.ConnectionString);
+        Factory = new BrushkaFactory(database.ConnectionString);
     }
 
     [OneTimeTearDown]
@@ -178,7 +178,7 @@ public sealed class PairingPersistenceTests
         stored.DeviceRows.ShouldBe(0);
     }
 
-    private GameOverFactory? Factory { get; set; }
+    private BrushkaFactory? Factory { get; set; }
 
     private string ConnectionString { get; set; } = string.Empty;
 

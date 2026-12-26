@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.BuildingBlocks.Domain;
 
-namespace GameOver.Devices.Domain.Devices;
+namespace Brushka.Devices.Domain.Devices;
 
 public sealed class Device : AggregateRoot, IFamilyOwned, IAuditable
 {

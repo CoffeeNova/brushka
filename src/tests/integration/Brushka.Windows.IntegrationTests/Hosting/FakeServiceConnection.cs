@@ -1,6 +1,6 @@
-using GameOver.Windows.Service.Hosting;
+using Brushka.Windows.Service.Hosting;
 
-namespace GameOver.Windows.IntegrationTests.Hosting;
+namespace Brushka.Windows.IntegrationTests.Hosting;
 
 internal sealed class FakeServiceConnection : IServiceConnection, IDisposable
 {

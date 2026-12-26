@@ -1,6 +1,6 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
+using Brushka.BuildingBlocks.Contracts.Errors;
 
-namespace GameOver.BuildingBlocks.Application.Data;
+namespace Brushka.BuildingBlocks.Application.Data;
 
 /// <summary>
 /// Commits the changes of one module like <see cref="IUnitOfWork"/>, for code that handles a lost race itself.

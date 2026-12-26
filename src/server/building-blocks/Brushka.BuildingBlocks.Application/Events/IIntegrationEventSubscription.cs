@@ -1,6 +1,6 @@
-using GameOver.BuildingBlocks.Contracts;
+using Brushka.BuildingBlocks.Contracts;
 
-namespace GameOver.BuildingBlocks.Application.Events;
+namespace Brushka.BuildingBlocks.Application.Events;
 
 // Registered per handler by AddIntegrationEventHandler, keyed by the event type.
 public interface IIntegrationEventSubscription

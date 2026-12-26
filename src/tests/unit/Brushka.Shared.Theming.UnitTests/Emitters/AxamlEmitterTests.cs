@@ -1,11 +1,11 @@
 using System.Xml.Linq;
-using GameOver.Shared.Theming.Emitters;
-using GameOver.Shared.Theming.Themes;
-using GameOver.Shared.Theming.Tokens;
-using GameOver.Shared.Theming.UnitTests.Snapshots;
-using GameOver.Shared.Theming.UnitTests.Themes;
+using Brushka.Shared.Theming.Emitters;
+using Brushka.Shared.Theming.Themes;
+using Brushka.Shared.Theming.Tokens;
+using Brushka.Shared.Theming.UnitTests.Snapshots;
+using Brushka.Shared.Theming.UnitTests.Themes;
 
-namespace GameOver.Shared.Theming.UnitTests.Emitters;
+namespace Brushka.Shared.Theming.UnitTests.Emitters;
 
 internal sealed class AxamlEmitterTests
 {
@@ -19,7 +19,7 @@ internal sealed class AxamlEmitterTests
         var axaml = AxamlEmitter.Emit(theme);
 
         // Assert
-        Snapshot.Match(axaml, "tests/unit/GameOver.Shared.Theming.UnitTests/Snapshots/light.axaml");
+        Snapshot.Match(axaml, "tests/unit/Brushka.Shared.Theming.UnitTests/Snapshots/light.axaml");
     }
 
     [Test]

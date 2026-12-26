@@ -1,4 +1,4 @@
-namespace GameOver.ArchitectureTests.Code;
+namespace Brushka.ArchitectureTests.Code;
 
 public sealed class OutboundHttpRulesTests
 {
@@ -9,7 +9,7 @@ public sealed class OutboundHttpRulesTests
         var architecture = ServerArchitecture.Instance;
 
         // Act
-        var violations = CodeRules.OutboundHttpViolations(architecture, "GameOver");
+        var violations = CodeRules.OutboundHttpViolations(architecture, "Brushka");
 
         // Assert
         violations.ShouldBeEmpty();

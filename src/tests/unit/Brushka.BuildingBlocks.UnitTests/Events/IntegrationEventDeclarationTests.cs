@@ -1,11 +1,11 @@
 using System.Text.Json;
-using GameOver.BuildingBlocks.Application.Bootstrap;
-using GameOver.BuildingBlocks.Application.Events;
-using GameOver.BuildingBlocks.Contracts;
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Application.Bootstrap;
+using Brushka.BuildingBlocks.Application.Events;
+using Brushka.BuildingBlocks.Contracts;
+using Brushka.BuildingBlocks.Domain;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.BuildingBlocks.UnitTests.Events;
+namespace Brushka.BuildingBlocks.UnitTests.Events;
 
 public sealed class IntegrationEventDeclarationTests
 {

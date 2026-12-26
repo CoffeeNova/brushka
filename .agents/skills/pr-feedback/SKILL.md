@@ -56,7 +56,7 @@ Never weaken architecture tests, the inspection gate, or rule severities to make
 
 ## 4. Fix
 
-Apply the fixes. Add or update tests for security-sensitive changes, including negative and cross-family cases. Format changed C# files with CSharpier. Before finishing, run the checks that match the touched code from `AGENTS.md` (the affected test solution, the architecture tests, and the inspection gate `dotnet test --project tests/fitness/GameOver.QualityTests/GameOver.QualityTests.csproj` from `src/`) and read their output. Commit the fixes yourself: invoking this skill is the owner's request to commit. Use the commit message format from the user-level instructions (subject `<type>: <headline>`, past-tense bullets), one commit per logical fix or one for the whole round if the fixes are small. Do not push.
+Apply the fixes. Add or update tests for security-sensitive changes, including negative and cross-family cases. Format changed C# files with CSharpier. Before finishing, run the checks that match the touched code from `AGENTS.md` (the affected test solution, the architecture tests, and the inspection gate `dotnet test --project tests/fitness/Brushka.QualityTests/Brushka.QualityTests.csproj` from `src/`) and read their output. Commit the fixes yourself: invoking this skill is the owner's request to commit. Use the commit message format from the user-level instructions (subject `<type>: <headline>`, past-tense bullets), one commit per logical fix or one for the whole round if the fixes are small. Do not push.
 
 ## 5. Reply and resolve
 

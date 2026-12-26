@@ -1,9 +1,9 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Infrastructure.Data;
-using GameOver.BuildingBlocks.Infrastructure.Outbox;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Infrastructure.Data;
+using Brushka.BuildingBlocks.Infrastructure.Outbox;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.Devices.Infrastructure.Data;
+namespace Brushka.Devices.Infrastructure.Data;
 
 internal sealed class DevicesDbContext : ModuleDbContext
 {

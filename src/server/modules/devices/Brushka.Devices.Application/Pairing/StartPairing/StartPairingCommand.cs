@@ -1,6 +1,6 @@
 using Mediator;
 
-namespace GameOver.Devices.Application.Pairing.StartPairing;
+namespace Brushka.Devices.Application.Pairing.StartPairing;
 
 public sealed record StartPairingCommand(string PublicKey, string OsVersion, string ClientVersion)
     : ICommand<StartPairingResult>

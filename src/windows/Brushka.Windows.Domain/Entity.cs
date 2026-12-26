@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Domain;
+namespace Brushka.Windows.Domain;
 
 public abstract class Entity
 {

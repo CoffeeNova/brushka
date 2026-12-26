@@ -1,9 +1,9 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Families.Domain.Children;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Families.Domain.Children;
 using Mediator;
 
-namespace GameOver.Families.Application.Children.GetChild;
+namespace Brushka.Families.Application.Children.GetChild;
 
 public sealed class GetChildHandler : IQueryHandler<GetChildQuery, GetChildResult>
 {

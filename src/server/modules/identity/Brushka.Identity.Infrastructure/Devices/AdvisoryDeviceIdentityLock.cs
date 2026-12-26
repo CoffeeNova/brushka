@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Infrastructure.Data;
-using GameOver.Identity.Application.Devices;
-using GameOver.Identity.Infrastructure.Data;
+using Brushka.BuildingBlocks.Infrastructure.Data;
+using Brushka.Identity.Application.Devices;
+using Brushka.Identity.Infrastructure.Data;
 
-namespace GameOver.Identity.Infrastructure.Devices;
+namespace Brushka.Identity.Infrastructure.Devices;
 
 internal sealed class AdvisoryDeviceIdentityLock : IDeviceIdentityLock
 {

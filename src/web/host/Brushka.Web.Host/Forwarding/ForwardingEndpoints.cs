@@ -1,7 +1,7 @@
-using GameOver.Web.Host.Csrf;
-using GameOver.Web.Host.Sessions;
+using Brushka.Web.Host.Csrf;
+using Brushka.Web.Host.Sessions;
 
-namespace GameOver.Web.Host.Forwarding;
+namespace Brushka.Web.Host.Forwarding;
 
 internal static class ForwardingEndpoints
 {

@@ -1,8 +1,8 @@
 using Ardalis.Specification;
-using GameOver.Devices.Application.Accounts.Models;
-using GameOver.Devices.Domain.Accounts;
+using Brushka.Devices.Application.Accounts.Models;
+using Brushka.Devices.Domain.Accounts;
 
-namespace GameOver.Devices.Application.Accounts.GetDeviceAccounts;
+namespace Brushka.Devices.Application.Accounts.GetDeviceAccounts;
 
 // PostgreSQL sorts null names last.
 internal sealed class PresentAccountsOfDevice : Specification<DeviceAccount, DeviceAccountModel>

@@ -1,10 +1,10 @@
-using GameOver.Identity.Application.Devices;
-using GameOver.Identity.Application.Parents;
-using GameOver.Identity.Contracts.Devices;
-using GameOver.Identity.Contracts.Parents;
+using Brushka.Identity.Application.Devices;
+using Brushka.Identity.Application.Parents;
+using Brushka.Identity.Contracts.Devices;
+using Brushka.Identity.Contracts.Parents;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Identity.Application.Bootstrap;
+namespace Brushka.Identity.Application.Bootstrap;
 
 public static class IdentityApplicationBootstrap
 {

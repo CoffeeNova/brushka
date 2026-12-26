@@ -1,9 +1,9 @@
-using GameOver.Windows.Application.Sessions;
-using GameOver.Windows.Service.Bootstrap;
+using Brushka.Windows.Application.Sessions;
+using Brushka.Windows.Service.Bootstrap;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Windows.IntegrationTests.Hosting;
+namespace Brushka.Windows.IntegrationTests.Hosting;
 
 [NonParallelizable]
 public class SessionOptionsHostTests

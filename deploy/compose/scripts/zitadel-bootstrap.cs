@@ -31,9 +31,9 @@ internal static class Target
 {
     // Bruno's default System Browser callback: its hosted page forwards the code to the Bruno app (PKCE protects the code).
     public const string BrunoCallbackUrl = "https://oauth.usebruno.com/callback";
-    public const string ProjectName = "GameOver";
+    public const string ProjectName = "Brushka";
     public const string WebPanelName = "web-panel";
-    public const string ApiServiceAccount = "gameover-api";
+    public const string ApiServiceAccount = "brushka-api";
     public const string ApiServiceAccountRole = "ORG_USER_MANAGER";
     public const string SmtpDescription = "Mailpit";
     public const string DefaultLanguage = "en";
@@ -51,7 +51,7 @@ internal static class EnvFile
 {
     private const string Alphanumeric = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
-    private const string ZitadelTokenVolume = "gameover-dev_zitadel-bootstrap";
+    private const string ZitadelTokenVolume = "brushka-dev_zitadel-bootstrap";
 
     // Zitadel encrypts its data with the masterkey and reads the admin password only on its first start,
     // so a new value for either does not fit data that already exists (BoundToData).
@@ -353,8 +353,8 @@ internal static class Smtp
     private static JsonObject Desired =>
         new()
         {
-            ["senderAddress"] = "no-reply@gameover.local",
-            ["senderName"] = "Game Over",
+            ["senderAddress"] = "no-reply@brushka.local",
+            ["senderName"] = "Brushka",
             ["tls"] = false,
             ["host"] = "mailpit:1025",
         };
@@ -566,8 +566,8 @@ internal static class ApiServiceAccount
         new()
         {
             ["userName"] = Target.ApiServiceAccount,
-            ["name"] = "Game Over API",
-            ["description"] = "Management API calls of the Game Over API (E02-F05-S03, E02-F05-S06)",
+            ["name"] = "Brushka API",
+            ["description"] = "Management API calls of the Brushka API (E02-F05-S03, E02-F05-S06)",
             ["accessTokenType"] = "ACCESS_TOKEN_TYPE_JWT",
         };
 

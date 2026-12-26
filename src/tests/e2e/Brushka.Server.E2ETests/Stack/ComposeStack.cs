@@ -1,4 +1,4 @@
-namespace GameOver.Server.E2ETests.Stack;
+namespace Brushka.Server.E2ETests.Stack;
 
 internal static class ComposeStack
 {

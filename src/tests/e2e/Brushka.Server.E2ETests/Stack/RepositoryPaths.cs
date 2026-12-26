@@ -1,4 +1,4 @@
-namespace GameOver.Server.E2ETests.Stack;
+namespace Brushka.Server.E2ETests.Stack;
 
 internal static class RepositoryPaths
 {
@@ -8,7 +8,7 @@ internal static class RepositoryPaths
     private static string FindRoot()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "src", "GameOver.slnx")))
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "src", "Brushka.slnx")))
             directory = directory.Parent;
         return directory?.FullName
             ?? throw new InvalidOperationException("The tests do not run from a build output of the repository.");

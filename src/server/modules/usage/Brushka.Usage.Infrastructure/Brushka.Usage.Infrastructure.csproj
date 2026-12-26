@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\GameOver.Usage.Application\GameOver.Usage.Application.csproj" />
-    <ProjectReference Include="..\GameOver.Usage.Domain\GameOver.Usage.Domain.csproj" />
-    <ProjectReference Include="..\..\..\building-blocks\GameOver.BuildingBlocks.Infrastructure\GameOver.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\Brushka.Usage.Application\Brushka.Usage.Application.csproj" />
+    <ProjectReference Include="..\Brushka.Usage.Domain\Brushka.Usage.Domain.csproj" />
+    <ProjectReference Include="..\..\..\building-blocks\Brushka.BuildingBlocks.Infrastructure\Brushka.BuildingBlocks.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

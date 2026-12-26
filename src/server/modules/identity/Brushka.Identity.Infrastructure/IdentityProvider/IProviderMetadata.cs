@@ -1,7 +1,7 @@
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
-namespace GameOver.Identity.Infrastructure.IdentityProvider;
+namespace Brushka.Identity.Infrastructure.IdentityProvider;
 
 public interface IProviderMetadata
 {

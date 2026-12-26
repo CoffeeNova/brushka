@@ -1,4 +1,4 @@
-namespace GameOver.Shared.Theming.Tokens;
+namespace Brushka.Shared.Theming.Tokens;
 
 internal sealed record TokenDefinition(string Name, TokenType Type)
 {

@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace GameOver.BuildingBlocks.UnitTests.Http;
+namespace Brushka.BuildingBlocks.UnitTests.Http;
 
 internal sealed record TestPayload(string Name);
 

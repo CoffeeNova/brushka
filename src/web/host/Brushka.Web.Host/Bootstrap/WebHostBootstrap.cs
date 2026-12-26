@@ -1,13 +1,13 @@
-using GameOver.Web.Host.Configuration;
-using GameOver.Web.Host.Csrf;
-using GameOver.Web.Host.ErrorHandling;
-using GameOver.Web.Host.Forwarding;
-using GameOver.Web.Host.PanelFiles;
-using GameOver.Web.Host.SignIn;
+using Brushka.Web.Host.Configuration;
+using Brushka.Web.Host.Csrf;
+using Brushka.Web.Host.ErrorHandling;
+using Brushka.Web.Host.Forwarding;
+using Brushka.Web.Host.PanelFiles;
+using Brushka.Web.Host.SignIn;
 using Microsoft.Extensions.Options;
 using Yarp.ReverseProxy.Forwarder;
 
-namespace GameOver.Web.Host.Bootstrap;
+namespace Brushka.Web.Host.Bootstrap;
 
 internal static class WebHostBootstrap
 {

@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace GameOver.EntityKeyFixtures.Domain
+namespace Brushka.EntityKeyFixtures.Domain
 {
     public sealed class IdWithoutEntity
     {
@@ -24,7 +24,7 @@ namespace GameOver.EntityKeyFixtures.Domain
     }
 }
 
-namespace GameOver.EntityKeyFixtures.Application
+namespace Brushka.EntityKeyFixtures.Application
 {
     public sealed class IdOutsideDomain
     {
@@ -32,7 +32,7 @@ namespace GameOver.EntityKeyFixtures.Application
     }
 }
 
-namespace GameOver.EntityKeyFixtures.Mapping
+namespace Brushka.EntityKeyFixtures.Mapping
 {
     // Lookalikes of the relational and Npgsql extensions: the rule matches by method name, and the test project does not reference those packages.
     public static class ProviderLookalikes

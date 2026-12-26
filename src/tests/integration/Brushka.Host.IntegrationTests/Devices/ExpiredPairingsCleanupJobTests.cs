@@ -1,10 +1,10 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Infrastructure.Jobs;
-using GameOver.Devices.Domain.Pairing;
-using GameOver.Devices.Infrastructure.Data;
-using GameOver.Host.IntegrationTests.Identity.Devices;
-using GameOver.Host.IntegrationTests.Migrations;
-using GameOver.Identity.Application.IdentityProvider;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Infrastructure.Jobs;
+using Brushka.Devices.Domain.Pairing;
+using Brushka.Devices.Infrastructure.Data;
+using Brushka.Host.IntegrationTests.Identity.Devices;
+using Brushka.Host.IntegrationTests.Migrations;
+using Brushka.Identity.Application.IdentityProvider;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Time.Testing;
 using Npgsql;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 public sealed class ExpiredPairingsCleanupJobTests
 {
@@ -29,7 +29,7 @@ public sealed class ExpiredPairingsCleanupJobTests
 
     private static readonly DateTimeOffset _now = new(2026, 12, 17, 10, 0, 0, TimeSpan.Zero);
     private readonly FakeMachineIdentityProvider _provider = new();
-    private GameOverFactory? _factory;
+    private BrushkaFactory? _factory;
     private string _connectionString = string.Empty;
     private int _nextCode;
 
@@ -38,7 +38,7 @@ public sealed class ExpiredPairingsCleanupJobTests
     {
         var database = await MigratedDatabase.Create();
         _connectionString = database.ConnectionString;
-        _factory = new GameOverFactory(_connectionString, ConfigureServices);
+        _factory = new BrushkaFactory(_connectionString, ConfigureServices);
     }
 
     [OneTimeTearDown]

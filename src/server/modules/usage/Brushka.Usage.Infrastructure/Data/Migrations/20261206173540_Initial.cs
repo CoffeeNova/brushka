@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace GameOver.Usage.Infrastructure.Data.Migrations;
+namespace Brushka.Usage.Infrastructure.Data.Migrations;
 
 /// <inheritdoc />
 public partial class _20261206173540_Initial : Migration

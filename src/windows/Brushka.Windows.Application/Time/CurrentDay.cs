@@ -1,6 +1,6 @@
-using GameOver.Shared.Policy.Days;
+using Brushka.Shared.Policy.Days;
 
-namespace GameOver.Windows.Application.Time;
+namespace Brushka.Windows.Application.Time;
 
 internal sealed record DayUnknown;
 

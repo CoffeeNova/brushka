@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\GameOver.BuildingBlocks.Application\GameOver.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\Brushka.BuildingBlocks.Application\Brushka.BuildingBlocks.Application.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
@@ -14,7 +14,7 @@
     />
   </ItemGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="GameOver.BuildingBlocks.IntegrationTests" />
-    <InternalsVisibleTo Include="GameOver.BuildingBlocks.UnitTests" />
+    <InternalsVisibleTo Include="Brushka.BuildingBlocks.IntegrationTests" />
+    <InternalsVisibleTo Include="Brushka.BuildingBlocks.UnitTests" />
   </ItemGroup>
 </Project>

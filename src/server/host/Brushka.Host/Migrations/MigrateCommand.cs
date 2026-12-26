@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Infrastructure.Data;
-using GameOver.Host.Bootstrap;
+using Brushka.BuildingBlocks.Infrastructure.Data;
+using Brushka.Host.Bootstrap;
 
-namespace GameOver.Host.Migrations;
+namespace Brushka.Host.Migrations;
 
 internal static class MigrateCommand
 {
@@ -12,7 +12,7 @@ internal static class MigrateCommand
         public async Task MigrateModules(CancellationToken cancellationToken)
         {
             await services.ValidateStartupOptions(cancellationToken);
-            var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger("GameOver.Host.Migrations");
+            var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger("Brushka.Host.Migrations");
             await using var scope = services.CreateAsyncScope();
             foreach (var migrator in scope.ServiceProvider.GetServices<IModuleMigrator>())
             {

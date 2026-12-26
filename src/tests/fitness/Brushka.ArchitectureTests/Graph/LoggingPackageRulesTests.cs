@@ -1,6 +1,6 @@
 using System.Xml.Linq;
 
-namespace GameOver.ArchitectureTests.Graph;
+namespace Brushka.ArchitectureTests.Graph;
 
 // The package contains a run-time DLL, and dotnet publish leaves out packages with PrivateAssets="all"
 // (csharp-style.md, Logging). Tests run from the build output, which has the DLL, so they do not notice.

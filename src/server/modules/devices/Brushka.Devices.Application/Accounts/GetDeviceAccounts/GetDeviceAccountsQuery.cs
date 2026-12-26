@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Application.Accounts.Models;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Application.Accounts.Models;
 using Mediator;
 
-namespace GameOver.Devices.Application.Accounts.GetDeviceAccounts;
+namespace Brushka.Devices.Application.Accounts.GetDeviceAccounts;
 
 public sealed record GetDeviceAccountsQuery(Guid DeviceId) : IQuery<GetDeviceAccountsResult>;
 

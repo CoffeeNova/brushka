@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Families.Application.Children;
-using GameOver.Families.Domain.Children;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Families.Application.Children;
+using Brushka.Families.Domain.Children;
 
-namespace GameOver.Families.UnitTests.Children;
+namespace Brushka.Families.UnitTests.Children;
 
 public sealed class ChildProfilesTests
 {

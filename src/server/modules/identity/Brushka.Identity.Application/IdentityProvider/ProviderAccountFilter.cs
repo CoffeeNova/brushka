@@ -1,8 +1,8 @@
 using Ardalis.Specification;
-using GameOver.Identity.Domain.Devices;
-using GameOver.Identity.Domain.Parents;
+using Brushka.Identity.Domain.Devices;
+using Brushka.Identity.Domain.Parents;
 
-namespace GameOver.Identity.Application.IdentityProvider;
+namespace Brushka.Identity.Application.IdentityProvider;
 
 // Same columns as the unique index on issuer and subject.
 internal static class ProviderAccountFilter

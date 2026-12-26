@@ -1,8 +1,8 @@
 using System.Security.AccessControl;
 using System.Security.Principal;
-using GameOver.Windows.Infrastructure.Storage;
+using Brushka.Windows.Infrastructure.Storage;
 
-namespace GameOver.Windows.IntegrationTests.Storage;
+namespace Brushka.Windows.IntegrationTests.Storage;
 
 public class ProtectedAclTests
 {

@@ -1,10 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
     <!-- Local secrets in Development only (ADR-0019). -->
-    <UserSecretsId>gameover-host</UserSecretsId>
-    <!-- Every build writes the committed API contract (ADR-0017): src/server/host/openapi/gameover-api-v1.json. -->
+    <UserSecretsId>brushka-host</UserSecretsId>
+    <!-- Every build writes the committed API contract (ADR-0017): src/server/host/openapi/brushka-api-v1.json. -->
     <OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)/../openapi</OpenApiDocumentsDirectory>
-    <OpenApiGenerateDocumentsOptions>--file-name gameover-api-v1</OpenApiGenerateDocumentsOptions>
+    <OpenApiGenerateDocumentsOptions>--file-name brushka-api-v1</OpenApiGenerateDocumentsOptions>
     <GenerateThemeCss>true</GenerateThemeCss>
   </PropertyGroup>
   <!--
@@ -15,28 +15,28 @@
     <Delete Files="$(_OpenApiDocumentsCache)" />
   </Target>
   <ItemGroup>
-    <ProjectReference Include="..\..\building-blocks\GameOver.BuildingBlocks.Domain\GameOver.BuildingBlocks.Domain.csproj" />
-    <ProjectReference Include="..\..\building-blocks\GameOver.BuildingBlocks.Contracts\GameOver.BuildingBlocks.Contracts.csproj" />
-    <ProjectReference Include="..\..\building-blocks\GameOver.BuildingBlocks.Application\GameOver.BuildingBlocks.Application.csproj" />
-    <ProjectReference Include="..\..\building-blocks\GameOver.BuildingBlocks.Infrastructure\GameOver.BuildingBlocks.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\building-blocks\GameOver.BuildingBlocks.Api\GameOver.BuildingBlocks.Api.csproj" />
-    <ProjectReference Include="..\..\modules\identity\GameOver.Identity.Api\GameOver.Identity.Api.csproj" />
-    <ProjectReference Include="..\..\modules\families\GameOver.Families.Api\GameOver.Families.Api.csproj" />
-    <ProjectReference Include="..\..\modules\devices\GameOver.Devices.Api\GameOver.Devices.Api.csproj" />
-    <ProjectReference Include="..\..\modules\policies\GameOver.Policies.Api\GameOver.Policies.Api.csproj" />
-    <ProjectReference Include="..\..\modules\usage\GameOver.Usage.Api\GameOver.Usage.Api.csproj" />
-    <ProjectReference Include="..\..\modules\security\GameOver.Security.Api\GameOver.Security.Api.csproj" />
-    <ProjectReference Include="..\..\modules\notifications\GameOver.Notifications.Api\GameOver.Notifications.Api.csproj" />
-    <ProjectReference Include="..\..\modules\identity\GameOver.Identity.Infrastructure\GameOver.Identity.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\modules\families\GameOver.Families.Infrastructure\GameOver.Families.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\modules\devices\GameOver.Devices.Infrastructure\GameOver.Devices.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\modules\policies\GameOver.Policies.Infrastructure\GameOver.Policies.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\modules\usage\GameOver.Usage.Infrastructure\GameOver.Usage.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\modules\security\GameOver.Security.Infrastructure\GameOver.Security.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\modules\notifications\GameOver.Notifications.Infrastructure\GameOver.Notifications.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\modules\realtime\GameOver.Realtime.Api\GameOver.Realtime.Api.csproj" />
+    <ProjectReference Include="..\..\building-blocks\Brushka.BuildingBlocks.Domain\Brushka.BuildingBlocks.Domain.csproj" />
+    <ProjectReference Include="..\..\building-blocks\Brushka.BuildingBlocks.Contracts\Brushka.BuildingBlocks.Contracts.csproj" />
+    <ProjectReference Include="..\..\building-blocks\Brushka.BuildingBlocks.Application\Brushka.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\..\building-blocks\Brushka.BuildingBlocks.Infrastructure\Brushka.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\building-blocks\Brushka.BuildingBlocks.Api\Brushka.BuildingBlocks.Api.csproj" />
+    <ProjectReference Include="..\..\modules\identity\Brushka.Identity.Api\Brushka.Identity.Api.csproj" />
+    <ProjectReference Include="..\..\modules\families\Brushka.Families.Api\Brushka.Families.Api.csproj" />
+    <ProjectReference Include="..\..\modules\devices\Brushka.Devices.Api\Brushka.Devices.Api.csproj" />
+    <ProjectReference Include="..\..\modules\policies\Brushka.Policies.Api\Brushka.Policies.Api.csproj" />
+    <ProjectReference Include="..\..\modules\usage\Brushka.Usage.Api\Brushka.Usage.Api.csproj" />
+    <ProjectReference Include="..\..\modules\security\Brushka.Security.Api\Brushka.Security.Api.csproj" />
+    <ProjectReference Include="..\..\modules\notifications\Brushka.Notifications.Api\Brushka.Notifications.Api.csproj" />
+    <ProjectReference Include="..\..\modules\identity\Brushka.Identity.Infrastructure\Brushka.Identity.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\modules\families\Brushka.Families.Infrastructure\Brushka.Families.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\modules\devices\Brushka.Devices.Infrastructure\Brushka.Devices.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\modules\policies\Brushka.Policies.Infrastructure\Brushka.Policies.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\modules\usage\Brushka.Usage.Infrastructure\Brushka.Usage.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\modules\security\Brushka.Security.Infrastructure\Brushka.Security.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\modules\notifications\Brushka.Notifications.Infrastructure\Brushka.Notifications.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\modules\realtime\Brushka.Realtime.Api\Brushka.Realtime.Api.csproj" />
     <ProjectReference
-      Include="..\..\..\shared\theming\GameOver.Shared.Theming\GameOver.Shared.Theming.csproj"
+      Include="..\..\..\shared\theming\Brushka.Shared.Theming\Brushka.Shared.Theming.csproj"
       ReferenceOutputAssembly="false"
       Private="false"
       GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained"
@@ -61,8 +61,8 @@
       IncludeAssets="runtime; build; native; contentfiles; analyzers"
     />
   </ItemGroup>
-  <Import Project="..\..\..\shared\theming\GameOver.Shared.Theming\build\GameOver.Shared.Theming.targets" />
+  <Import Project="..\..\..\shared\theming\Brushka.Shared.Theming\build\Brushka.Shared.Theming.targets" />
   <ItemGroup>
-    <InternalsVisibleTo Include="GameOver.Host.IntegrationTests" />
+    <InternalsVisibleTo Include="Brushka.Host.IntegrationTests" />
   </ItemGroup>
 </Project>

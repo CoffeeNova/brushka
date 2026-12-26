@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace GameOver.BuildingBlocks.Infrastructure.Http;
+namespace Brushka.BuildingBlocks.Infrastructure.Http;
 
 public sealed record ApiRequest
 {

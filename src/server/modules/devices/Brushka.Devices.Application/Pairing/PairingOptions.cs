@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace GameOver.Devices.Application.Pairing;
+namespace Brushka.Devices.Application.Pairing;
 
 public sealed class PairingOptions
 {

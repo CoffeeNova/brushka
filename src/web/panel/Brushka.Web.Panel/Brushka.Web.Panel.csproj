@@ -3,10 +3,10 @@
     <GenerateThemeCss>true</GenerateThemeCss>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\shared\contracts\GameOver.Shared.Contracts\GameOver.Shared.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\shared\contracts\Brushka.Shared.Contracts\Brushka.Shared.Contracts.csproj" />
     <!-- Theme generator: built before this project, run by the imported targets, not referenced as an assembly. -->
     <ProjectReference
-      Include="..\..\..\shared\theming\GameOver.Shared.Theming\GameOver.Shared.Theming.csproj"
+      Include="..\..\..\shared\theming\Brushka.Shared.Theming\Brushka.Shared.Theming.csproj"
       ReferenceOutputAssembly="false"
       Private="false"
       GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained"
@@ -15,5 +15,5 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
   </ItemGroup>
-  <Import Project="..\..\..\shared\theming\GameOver.Shared.Theming\build\GameOver.Shared.Theming.targets" />
+  <Import Project="..\..\..\shared\theming\Brushka.Shared.Theming\build\Brushka.Shared.Theming.targets" />
 </Project>

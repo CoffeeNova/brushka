@@ -1,4 +1,4 @@
-namespace GameOver.Devices.Domain.Accounts;
+namespace Brushka.Devices.Domain.Accounts;
 
 public sealed record AccountReport(string Sid, string? DisplayName, bool IsAdmin)
 {

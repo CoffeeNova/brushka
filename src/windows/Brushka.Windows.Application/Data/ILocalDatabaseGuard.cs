@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Application.Data;
+namespace Brushka.Windows.Application.Data;
 
 public sealed record ChangesSaved(int Rows);
 

@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Domain.Accounting;
+namespace Brushka.Windows.Domain.Accounting;
 
 // A Windows account whose screen time is counted: one that is mapped to a child.
 public sealed class ControlledAccount : AggregateRoot

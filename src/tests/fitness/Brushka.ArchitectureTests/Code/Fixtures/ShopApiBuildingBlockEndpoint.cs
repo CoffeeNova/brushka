@@ -1,6 +1,6 @@
-using GameOver.ArchitectureTests.Fixtures.BuildingBlocks.Infrastructure;
+using Brushka.ArchitectureTests.Fixtures.BuildingBlocks.Infrastructure;
 
-namespace GameOver.ArchitectureTests.Fixtures.Shop.Api.Endpoints;
+namespace Brushka.ArchitectureTests.Fixtures.Shop.Api.Endpoints;
 
 public sealed class BuildingBlockEndpoint
 {

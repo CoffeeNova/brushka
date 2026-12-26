@@ -3,13 +3,13 @@ using System.Resources;
 using System.Text.Encodings.Web;
 using System.Text.RegularExpressions;
 using System.Text.Unicode;
-using GameOver.BuildingBlocks.Contracts.Localization;
+using Brushka.BuildingBlocks.Contracts.Localization;
 
-namespace GameOver.Notifications.Application.Email;
+namespace Brushka.Notifications.Application.Email;
 
 internal static partial class EmailRenderer
 {
-    private const string TemplateNamespace = "GameOver.Notifications.Application.Email.Templates";
+    private const string TemplateNamespace = "Brushka.Notifications.Application.Email.Templates";
     private const string AccentColor = "#2563eb";
     private const string LayoutTableAttributes =
         "role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"";

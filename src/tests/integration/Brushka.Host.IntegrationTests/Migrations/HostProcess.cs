@@ -1,11 +1,11 @@
 using System.Diagnostics;
 
-namespace GameOver.Host.IntegrationTests.Migrations;
+namespace Brushka.Host.IntegrationTests.Migrations;
 
 internal sealed record HostProcessResult(int ExitCode, string Output);
 
 /// <summary>
-/// Runs the built API host (<c>GameOver.Host.dll</c> in the test output) as a separate process, the way a deploy job
+/// Runs the built API host (<c>Brushka.Host.dll</c> in the test output) as a separate process, the way a deploy job
 /// runs the image.
 /// </summary>
 internal static class HostProcess
@@ -31,11 +31,11 @@ internal static class HostProcess
             UseShellExecute = false,
         };
         startInfo.ArgumentList.Add("exec");
-        startInfo.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "GameOver.Host.dll"));
+        startInfo.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "Brushka.Host.dll"));
         foreach (var arg in args)
             startInfo.ArgumentList.Add(arg);
         startInfo.Environment[EnvironmentVariable] = HostEnvironment;
-        foreach (var setting in GameOverFactory.DefaultSettings)
+        foreach (var setting in BrushkaFactory.DefaultSettings)
             startInfo.Environment[setting.Key.Replace(":", "__", StringComparison.Ordinal)] = setting.Value;
 
         startInfo.Environment.Remove(ConnectionStringVariable);

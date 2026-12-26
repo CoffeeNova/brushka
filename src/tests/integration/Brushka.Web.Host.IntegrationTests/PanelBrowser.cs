@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.WebSockets;
 using Microsoft.Net.Http.Headers;
 
-namespace GameOver.Web.Host.IntegrationTests;
+namespace Brushka.Web.Host.IntegrationTests;
 
 // A browser at the panel's origin. It keeps the panel's cookies itself, because .NET's cookie container does not send
 // Secure cookies over http, and it never follows a redirect on its own.

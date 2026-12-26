@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace GameOver.BuildingBlocks.UnitTests.Http;
+namespace Brushka.BuildingBlocks.UnitTests.Http;
 
 internal sealed class StubHandler : HttpMessageHandler
 {

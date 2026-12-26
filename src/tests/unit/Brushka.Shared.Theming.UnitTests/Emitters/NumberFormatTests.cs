@@ -1,6 +1,6 @@
-using GameOver.Shared.Theming.Emitters;
+using Brushka.Shared.Theming.Emitters;
 
-namespace GameOver.Shared.Theming.UnitTests.Emitters;
+namespace Brushka.Shared.Theming.UnitTests.Emitters;
 
 internal sealed class NumberFormatTests
 {

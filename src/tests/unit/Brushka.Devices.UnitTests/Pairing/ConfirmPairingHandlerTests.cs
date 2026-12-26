@@ -1,17 +1,17 @@
 using Ardalis.Specification;
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Application.Devices.Models;
-using GameOver.Devices.Application.Pairing;
-using GameOver.Devices.Application.Pairing.ConfirmPairing;
-using GameOver.Devices.Domain.Devices;
-using GameOver.Devices.Domain.Pairing;
-using GameOver.Identity.Contracts.Devices;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Application.Devices.Models;
+using Brushka.Devices.Application.Pairing;
+using Brushka.Devices.Application.Pairing.ConfirmPairing;
+using Brushka.Devices.Domain.Devices;
+using Brushka.Devices.Domain.Pairing;
+using Brushka.Identity.Contracts.Devices;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Time.Testing;
 
-namespace GameOver.Devices.UnitTests.Pairing;
+namespace Brushka.Devices.UnitTests.Pairing;
 
 public sealed class ConfirmPairingHandlerTests
 {

@@ -1,7 +1,7 @@
-using GameOver.ArchitectureTests.HandlerFixtures.BuildingBlocks.Application;
-using GameOver.ArchitectureTests.HandlerFixtures.Orders.Application;
+using Brushka.ArchitectureTests.HandlerFixtures.BuildingBlocks.Application;
+using Brushka.ArchitectureTests.HandlerFixtures.Orders.Application;
 
-namespace GameOver.ArchitectureTests.HandlerFixtures.Invoices.Application;
+namespace Brushka.ArchitectureTests.HandlerFixtures.Invoices.Application;
 
 public sealed class RequestCaller
 {

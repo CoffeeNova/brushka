@@ -1,4 +1,4 @@
-namespace GameOver.BuildingBlocks.Infrastructure.Data;
+namespace Brushka.BuildingBlocks.Infrastructure.Data;
 
 /// <summary>
 /// Applies the pending migrations of one module's database schema. Run only by the host's <c>migrate</c> command,

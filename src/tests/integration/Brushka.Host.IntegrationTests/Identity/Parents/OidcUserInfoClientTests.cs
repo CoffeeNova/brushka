@@ -1,10 +1,10 @@
 using System.Diagnostics;
 using System.Net;
-using GameOver.BuildingBlocks.Infrastructure.Http;
-using GameOver.Identity.Application.Parents.IdentifyParent;
+using Brushka.BuildingBlocks.Infrastructure.Http;
+using Brushka.Identity.Application.Parents.IdentifyParent;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Host.IntegrationTests.Identity.Parents;
+namespace Brushka.Host.IntegrationTests.Identity.Parents;
 
 public sealed class OidcUserInfoClientTests
 {
@@ -12,14 +12,14 @@ public sealed class OidcUserInfoClientTests
     private readonly string _subject = Guid.NewGuid().ToString();
     private readonly string _token = Guid.NewGuid().ToString();
     private UserInfoHandler _handler = null!;
-    private GameOverFactory _factory = null!;
+    private BrushkaFactory _factory = null!;
     private IUserInfoClient _client = null!;
 
     [SetUp]
     public void SetUp()
     {
         _handler = new UserInfoHandler(_subject);
-        _factory = new GameOverFactory(PostgresFixture.ConnectionString, services =>
+        _factory = new BrushkaFactory(PostgresFixture.ConnectionString, services =>
             services.UseIdentityProviderHandler(() => _handler)
         );
         _client = _factory.Services.GetRequiredService<IUserInfoClient>();
@@ -170,7 +170,7 @@ public sealed class OidcUserInfoClientTests
     {
         // Arrange
         _handler.UserInfoEndpoint = "http://issuer.test/userinfo";
-        await using var factory = new GameOverFactory(PostgresFixture.ConnectionString, services =>
+        await using var factory = new BrushkaFactory(PostgresFixture.ConnectionString, services =>
             services.UseIdentityProviderHandler(() => _handler)
         );
         var client = factory.Services.GetRequiredService<IUserInfoClient>();
@@ -190,7 +190,7 @@ public sealed class OidcUserInfoClientTests
         // Arrange
         _handler.UserInfoEndpoint = "http://issuer.test/userinfo";
         Dictionary<string, string?> settings = new() { ["IdentityProvider:AllowInsecureHttp"] = "true" };
-        await using var factory = new GameOverFactory(
+        await using var factory = new BrushkaFactory(
             PostgresFixture.ConnectionString,
             services => services.UseIdentityProviderHandler(() => _handler),
             settings

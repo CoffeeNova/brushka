@@ -1,6 +1,6 @@
 using Mediator;
 
-namespace GameOver.ArchitectureTests.HandlerFixtures.BuildingBlocks.Application;
+namespace Brushka.ArchitectureTests.HandlerFixtures.BuildingBlocks.Application;
 
 // A handler outside any module: ADR-0014 does not check references to it.
 public sealed record SharedCommand : ICommand<int>;

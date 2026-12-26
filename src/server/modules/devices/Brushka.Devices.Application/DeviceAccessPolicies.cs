@@ -1,7 +1,7 @@
-using GameOver.Identity.Contracts.Devices;
-using GameOver.Identity.Contracts.Parents;
+using Brushka.Identity.Contracts.Devices;
+using Brushka.Identity.Contracts.Parents;
 
-namespace GameOver.Devices.Application;
+namespace Brushka.Devices.Application;
 
 public static class DeviceAccessPolicies
 {

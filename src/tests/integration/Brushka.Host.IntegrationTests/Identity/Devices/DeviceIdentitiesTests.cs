@@ -1,14 +1,14 @@
 using System.Security.Cryptography;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Host.IntegrationTests.Identity.Parents;
-using GameOver.Host.IntegrationTests.Migrations;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Contracts.Devices;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Host.IntegrationTests.Identity.Parents;
+using Brushka.Host.IntegrationTests.Migrations;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Contracts.Devices;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
 
-namespace GameOver.Host.IntegrationTests.Identity.Devices;
+namespace Brushka.Host.IntegrationTests.Identity.Devices;
 
 // IDeviceIdentities through the host's container, the module's unit of work, and PostgreSQL; the provider is a fake.
 public sealed class DeviceIdentitiesTests
@@ -28,7 +28,7 @@ public sealed class DeviceIdentitiesTests
     private string _publicKey = null!;
     private MigratedDatabase _database = null!;
     private FakeMachineIdentityProvider _provider = null!;
-    private GameOverFactory _factory = null!;
+    private BrushkaFactory _factory = null!;
 
     [SetUp]
     public async Task SetUp()
@@ -37,7 +37,7 @@ public sealed class DeviceIdentitiesTests
         _publicKey = rsa.ExportSubjectPublicKeyInfoPem();
         _database = await MigratedDatabase.Create();
         _provider = new FakeMachineIdentityProvider();
-        _factory = new GameOverFactory(_database.ConnectionString, services =>
+        _factory = new BrushkaFactory(_database.ConnectionString, services =>
             services.Replace(ServiceDescriptor.Singleton<IMachineIdentities>(_provider))
         );
     }

@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Policies.Domain.Limits;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Policies.Domain.Limits;
 
-namespace GameOver.Policies.Application.Limits.SavePolicy;
+namespace Brushka.Policies.Application.Limits.SavePolicy;
 
 public interface ISavedPolicyCheck
 {

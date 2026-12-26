@@ -1,9 +1,9 @@
-using GameOver.Windows.Domain.Accounting;
-using GameOver.Windows.IntegrationTests.Support;
+using Brushka.Windows.Domain.Accounting;
+using Brushka.Windows.IntegrationTests.Support;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 
-namespace GameOver.Windows.IntegrationTests.Hosting;
+namespace Brushka.Windows.IntegrationTests.Hosting;
 
 [NonParallelizable]
 public class UsageMonitorTests

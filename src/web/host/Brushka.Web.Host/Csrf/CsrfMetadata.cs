@@ -1,3 +1,3 @@
-namespace GameOver.Web.Host.Csrf;
+namespace Brushka.Web.Host.Csrf;
 
 internal sealed record CsrfMetadata(CsrfCheck Check);

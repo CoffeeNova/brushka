@@ -1,7 +1,7 @@
 using System.Security.Principal;
-using GameOver.Windows.Application.Credentials;
+using Brushka.Windows.Application.Credentials;
 
-namespace GameOver.Windows.Infrastructure.Credentials;
+namespace Brushka.Windows.Infrastructure.Credentials;
 
 internal sealed class WindowsThreadIdentity : IThreadIdentity
 {

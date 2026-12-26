@@ -1,6 +1,6 @@
-using GameOver.Shared.Theming.Tokens;
+using Brushka.Shared.Theming.Tokens;
 
-namespace GameOver.Shared.Theming.Themes;
+namespace Brushka.Shared.Theming.Themes;
 
 internal sealed record Theme(string Id, IReadOnlyList<ThemeToken> Tokens);
 

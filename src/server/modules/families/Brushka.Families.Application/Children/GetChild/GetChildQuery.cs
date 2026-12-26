@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Families.Application.Children.Models;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Families.Application.Children.Models;
 using Mediator;
 
-namespace GameOver.Families.Application.Children.GetChild;
+namespace Brushka.Families.Application.Children.GetChild;
 
 public sealed record GetChildQuery(Guid FamilyId, Guid ChildId) : IQuery<GetChildResult>;
 

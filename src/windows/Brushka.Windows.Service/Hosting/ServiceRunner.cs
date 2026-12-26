@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Service.Hosting;
+namespace Brushka.Windows.Service.Hosting;
 
 // ADR-0030, decision 3.
 internal static class ServiceRunner
@@ -55,7 +55,7 @@ internal static class ServiceRunner
         try
         {
             if (failure is not null)
-                logger.LogError(failure, "GameOver service failed while stopping.");
+                logger.LogError(failure, "Brushka service failed while stopping.");
         }
         finally
         {
@@ -68,7 +68,7 @@ internal static class ServiceRunner
     // STOPPED is never reported here: Windows then restarts the service whatever its failure flag says.
     private static int EndUnexpectedly(Exception? failure, ILogger logger)
     {
-        logger.LogCritical(failure, "GameOver service ended unexpectedly.");
+        logger.LogCritical(failure, "Brushka service ended unexpectedly.");
         return Failed;
     }
 }

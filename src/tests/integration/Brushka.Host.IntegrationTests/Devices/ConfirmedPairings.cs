@@ -1,9 +1,9 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Devices.Domain.Pairing;
-using GameOver.Identity.Contracts.Devices;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Devices.Domain.Pairing;
+using Brushka.Identity.Contracts.Devices;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 internal static class ConfirmedPairings
 {

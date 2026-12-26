@@ -1,6 +1,6 @@
 using Mediator;
 
-namespace GameOver.ArchitectureTests.HandlerFixtures.Orders.Application;
+namespace Brushka.ArchitectureTests.HandlerFixtures.Orders.Application;
 
 public sealed record PlaceOrder : ICommand<int>;
 

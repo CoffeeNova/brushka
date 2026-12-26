@@ -1,4 +1,4 @@
-namespace GameOver.Devices.Domain.Pairing;
+namespace Brushka.Devices.Domain.Pairing;
 
 public enum PairingState
 {

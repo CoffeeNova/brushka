@@ -1,10 +1,10 @@
 using System.Diagnostics;
-using GameOver.Web.Host.Configuration;
-using GameOver.Web.Host.ErrorHandling;
+using Brushka.Web.Host.Configuration;
+using Brushka.Web.Host.ErrorHandling;
 using Microsoft.Extensions.Options;
 using Yarp.ReverseProxy.Forwarder;
 
-namespace GameOver.Web.Host.Forwarding;
+namespace Brushka.Web.Host.Forwarding;
 
 internal sealed class ApiForwarder : IApiForwarder, IDisposable
 {

@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Configuration;
 
-namespace GameOver.Server.E2ETests.Settings;
+namespace Brushka.Server.E2ETests.Settings;
 
 internal sealed record E2ESettings(
     Uri Authority,
@@ -20,7 +20,7 @@ internal sealed record E2ESettings(
     public static bool IsClientUrl(string url) => url.StartsWith($"{ClientOrigin}/", StringComparison.Ordinal);
 
     public static IConfiguration LoadConfiguration() =>
-        new ConfigurationBuilder().AddUserSecrets("gameover-web-host").AddEnvironmentVariables().Build();
+        new ConfigurationBuilder().AddUserSecrets("brushka-web-host").AddEnvironmentVariables().Build();
 
     public static IReadOnlyList<string> FindMissingKeys(IConfiguration configuration) =>
         [.. _requiredKeys.Where(key => string.IsNullOrWhiteSpace(configuration[key]))];

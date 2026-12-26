@@ -1,6 +1,6 @@
 using Testcontainers.PostgreSql;
 
-namespace GameOver.BuildingBlocks.IntegrationTests;
+namespace Brushka.BuildingBlocks.IntegrationTests;
 
 [SetUpFixture]
 public sealed class PostgresFixture

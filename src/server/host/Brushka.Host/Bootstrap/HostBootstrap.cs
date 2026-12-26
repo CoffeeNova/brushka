@@ -1,23 +1,23 @@
-using GameOver.BuildingBlocks.Api.RateLimiting;
-using GameOver.BuildingBlocks.Application.Behaviors;
-using GameOver.BuildingBlocks.Infrastructure.Bootstrap;
-using GameOver.Devices.Api.Bootstrap;
-using GameOver.Families.Api.Bootstrap;
-using GameOver.Host.Configuration;
-using GameOver.Host.ErrorHandling;
-using GameOver.Host.Health;
-using GameOver.Host.OpenApi;
-using GameOver.Identity.Api.Bootstrap;
-using GameOver.Notifications.Api.Bootstrap;
-using GameOver.Policies.Api.Bootstrap;
-using GameOver.Realtime.Api.Bootstrap;
-using GameOver.Security.Api.Bootstrap;
-using GameOver.Usage.Api.Bootstrap;
+using Brushka.BuildingBlocks.Api.RateLimiting;
+using Brushka.BuildingBlocks.Application.Behaviors;
+using Brushka.BuildingBlocks.Infrastructure.Bootstrap;
+using Brushka.Devices.Api.Bootstrap;
+using Brushka.Families.Api.Bootstrap;
+using Brushka.Host.Configuration;
+using Brushka.Host.ErrorHandling;
+using Brushka.Host.Health;
+using Brushka.Host.OpenApi;
+using Brushka.Identity.Api.Bootstrap;
+using Brushka.Notifications.Api.Bootstrap;
+using Brushka.Policies.Api.Bootstrap;
+using Brushka.Realtime.Api.Bootstrap;
+using Brushka.Security.Api.Bootstrap;
+using Brushka.Usage.Api.Bootstrap;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Options;
 using Npgsql;
 
-namespace GameOver.Host.Bootstrap;
+namespace Brushka.Host.Bootstrap;
 
 internal static class HostBootstrap
 {
@@ -67,7 +67,7 @@ internal static class HostBootstrap
 
     extension(IServiceCollection services)
     {
-        public IServiceCollection AddGameOverHost(IConfiguration configuration)
+        public IServiceCollection AddBrushkaHost(IConfiguration configuration)
         {
             services.AddSingleton<IValidateOptions<ProxyOptions>, ProxyOptionsValidator>();
             services
@@ -107,7 +107,7 @@ internal static class HostBootstrap
             services.AddLocalization();
             services.AddProblemDetails();
             services.AddExceptionHandler<UnhandledExceptionHandler>();
-            services.AddGameOverOpenApi();
+            services.AddBrushkaOpenApi();
             services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", tags: [ReadyTag]);
             return services;
         }
@@ -139,7 +139,7 @@ internal static class HostBootstrap
             return app;
         }
 
-        public WebApplication MapGameOverEndpoints()
+        public WebApplication MapBrushkaEndpoints()
         {
             app.MapHealthChecks("/health/live", new() { Predicate = _ => false });
             app.MapHealthChecks("/health/ready", new() { Predicate = check => check.Tags.Contains(ReadyTag) });

@@ -1,7 +1,7 @@
-using GameOver.Windows.Application.Data;
-using GameOver.Windows.Domain.Time;
+using Brushka.Windows.Application.Data;
+using Brushka.Windows.Domain.Time;
 
-namespace GameOver.Windows.Application.Time;
+namespace Brushka.Windows.Application.Time;
 
 internal sealed class TimeKeeping : ITimeKeeping
 {

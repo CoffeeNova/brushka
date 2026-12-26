@@ -1,6 +1,6 @@
-using GameOver.Devices.Domain.Devices;
+using Brushka.Devices.Domain.Devices;
 
-namespace GameOver.Devices.Application.Devices.ReportClient;
+namespace Brushka.Devices.Application.Devices.ReportClient;
 
 public interface IClientVersionWrites
 {

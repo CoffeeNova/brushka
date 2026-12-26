@@ -1,12 +1,12 @@
 using System.Security.Claims;
-using GameOver.Web.Host.Configuration;
-using GameOver.Web.Host.Provider;
-using GameOver.Web.Host.Sessions;
+using Brushka.Web.Host.Configuration;
+using Brushka.Web.Host.Provider;
+using Brushka.Web.Host.Sessions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
-namespace GameOver.Web.Host.SignIn;
+namespace Brushka.Web.Host.SignIn;
 
 internal sealed class SignInEvents : OpenIdConnectEvents
 {

@@ -1,7 +1,7 @@
 using System.Net;
-using GameOver.Host.IntegrationTests.Identity;
+using Brushka.Host.IntegrationTests.Identity;
 
-namespace GameOver.Host.IntegrationTests.Families;
+namespace Brushka.Host.IntegrationTests.Families;
 
 // Proves a request of another family gets 404. Each call sends its own request with its own Authorization header and
 // never changes the default headers of host.Client.

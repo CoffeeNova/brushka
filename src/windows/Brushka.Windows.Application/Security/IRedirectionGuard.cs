@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Application.Security;
+namespace Brushka.Windows.Application.Security;
 
 public sealed record RedirectionGuardEnabled;
 

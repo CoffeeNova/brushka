@@ -1,6 +1,6 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
+using Brushka.BuildingBlocks.Contracts.Errors;
 
-namespace GameOver.Devices.Application.Diagnostics.Ping;
+namespace Brushka.Devices.Application.Diagnostics.Ping;
 
 public union PingResult(Pong, PingRejectedError);
 

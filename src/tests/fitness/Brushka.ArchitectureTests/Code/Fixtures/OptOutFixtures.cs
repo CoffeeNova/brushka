@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Domain;
-using GameOver.BuildingBlocks.Infrastructure.Data;
+using Brushka.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.ArchitectureTests.OptOutFixtures
+namespace Brushka.ArchitectureTests.OptOutFixtures
 {
     public sealed class OptOutEntity : IFamilyOwned
     {
@@ -10,7 +10,7 @@ namespace GameOver.ArchitectureTests.OptOutFixtures
     }
 }
 
-namespace GameOver.ArchitectureTests.OptOutFixtures.Families.Application
+namespace Brushka.ArchitectureTests.OptOutFixtures.Families.Application
 {
     public sealed class ApplicationOptOutCaller
     {
@@ -18,7 +18,7 @@ namespace GameOver.ArchitectureTests.OptOutFixtures.Families.Application
     }
 }
 
-namespace GameOver.ArchitectureTests.OptOutFixtures.Families.Api
+namespace Brushka.ArchitectureTests.OptOutFixtures.Families.Api
 {
     public sealed class ApiOptOutCaller
     {
@@ -26,7 +26,7 @@ namespace GameOver.ArchitectureTests.OptOutFixtures.Families.Api
     }
 }
 
-namespace GameOver.ArchitectureTests.OptOutFixtures.Host
+namespace Brushka.ArchitectureTests.OptOutFixtures.Host
 {
     public sealed class HostOptOutCaller
     {
@@ -35,7 +35,7 @@ namespace GameOver.ArchitectureTests.OptOutFixtures.Host
 }
 
 // Host is not a module, so its Infrastructure namespace is not allowed to opt out.
-namespace GameOver.ArchitectureTests.OptOutFixtures.Host.Infrastructure
+namespace Brushka.ArchitectureTests.OptOutFixtures.Host.Infrastructure
 {
     public sealed class HostInfrastructureOptOutCaller
     {
@@ -43,7 +43,7 @@ namespace GameOver.ArchitectureTests.OptOutFixtures.Host.Infrastructure
     }
 }
 
-namespace GameOver.ArchitectureTests.OptOutFixtures.Families.Infrastructure
+namespace Brushka.ArchitectureTests.OptOutFixtures.Families.Infrastructure
 {
     public sealed class InfrastructureOptOutCaller
     {

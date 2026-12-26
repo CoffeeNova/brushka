@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Infrastructure.Data;
+using Brushka.BuildingBlocks.Infrastructure.Data;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Host.IntegrationTests.Migrations;
+namespace Brushka.Host.IntegrationTests.Migrations;
 
 // A new database of its own with the migrations of every module applied.
 internal sealed class MigratedDatabase
@@ -16,12 +16,12 @@ internal sealed class MigratedDatabase
     public static async Task<MigratedDatabase> Create()
     {
         var connectionString = await DatabaseInspector.CreateDatabase(CancellationToken);
-        await using var factory = new GameOverFactory(connectionString);
+        await using var factory = new BrushkaFactory(connectionString);
         await Migrate(factory);
         return new MigratedDatabase(connectionString);
     }
 
-    public static async Task Migrate(GameOverFactory factory)
+    public static async Task Migrate(BrushkaFactory factory)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         foreach (var migrator in scope.ServiceProvider.GetServices<IModuleMigrator>())

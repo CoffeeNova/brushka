@@ -1,12 +1,12 @@
 using System.Runtime.CompilerServices;
 using Ardalis.Specification;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Devices.Domain.Pairing;
-using GameOver.Identity.Contracts.Devices;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Devices.Domain.Pairing;
+using Brushka.Identity.Contracts.Devices;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Devices.Application.Pairing.CompensatePairings;
+namespace Brushka.Devices.Application.Pairing.CompensatePairings;
 
 // Every row runs in a scope of its own, so a failed commit or an Identity transaction left open by an error result is
 // disposed with that row and cannot affect the next one.

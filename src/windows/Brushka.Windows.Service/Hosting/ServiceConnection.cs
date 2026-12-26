@@ -1,6 +1,6 @@
 using System.ServiceProcess;
 
-namespace GameOver.Windows.Service.Hosting;
+namespace Brushka.Windows.Service.Hosting;
 
 internal sealed class ServiceConnection : ServiceBase, IServiceConnection
 {

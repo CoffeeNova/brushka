@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Usage.Application.Bootstrap;
+namespace Brushka.Usage.Application.Bootstrap;
 
 public static class UsageApplicationBootstrap
 {

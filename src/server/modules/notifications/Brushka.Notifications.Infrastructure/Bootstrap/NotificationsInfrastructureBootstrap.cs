@@ -1,11 +1,11 @@
-using GameOver.BuildingBlocks.Infrastructure.Bootstrap;
-using GameOver.Notifications.Application;
-using GameOver.Notifications.Application.Email;
-using GameOver.Notifications.Infrastructure.Data;
-using GameOver.Notifications.Infrastructure.Email;
+using Brushka.BuildingBlocks.Infrastructure.Bootstrap;
+using Brushka.Notifications.Application;
+using Brushka.Notifications.Application.Email;
+using Brushka.Notifications.Infrastructure.Data;
+using Brushka.Notifications.Infrastructure.Email;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Notifications.Infrastructure.Bootstrap;
+namespace Brushka.Notifications.Infrastructure.Bootstrap;
 
 public static class NotificationsInfrastructureBootstrap
 {

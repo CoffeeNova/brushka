@@ -1,9 +1,9 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Infrastructure.Data;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.ArchitectureTests.DbContextFixtures.Contexts
+namespace Brushka.ArchitectureTests.DbContextFixtures.Contexts
 {
     public sealed class PlainDbContext : DbContext;
 
@@ -18,7 +18,7 @@ namespace GameOver.ArchitectureTests.DbContextFixtures.Contexts
     }
 }
 
-namespace GameOver.ArchitectureTests.DbContextFixtures.Registrations
+namespace Brushka.ArchitectureTests.DbContextFixtures.Registrations
 {
     public sealed class AddDbContextCaller
     {
@@ -43,7 +43,7 @@ namespace GameOver.ArchitectureTests.DbContextFixtures.Registrations
     }
 }
 
-namespace GameOver.ArchitectureTests.DbContextFixtures.BuildingBlocks.Infrastructure
+namespace Brushka.ArchitectureTests.DbContextFixtures.BuildingBlocks.Infrastructure
 {
     public sealed class AllowedRegistrationCaller
     {

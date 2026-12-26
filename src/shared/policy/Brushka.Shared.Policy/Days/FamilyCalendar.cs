@@ -1,6 +1,6 @@
 using NodaTime;
 
-namespace GameOver.Shared.Policy.Days;
+namespace Brushka.Shared.Policy.Days;
 
 public static class FamilyCalendar
 {

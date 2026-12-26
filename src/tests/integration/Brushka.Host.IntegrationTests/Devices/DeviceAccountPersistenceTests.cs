@@ -1,23 +1,23 @@
-using GameOver.Host.IntegrationTests.Migrations;
+using Brushka.Host.IntegrationTests.Migrations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 public sealed class DeviceAccountPersistenceTests
 {
     private const string Sid = "S-1-5-21-1-2-3-1001";
     private const string Name = "PrivateName 815";
 
-    private GameOverFactory? _factory;
+    private BrushkaFactory? _factory;
 
     [OneTimeSetUp]
     public async Task SetUp()
     {
         var database = await MigratedDatabase.Create();
-        _factory = new GameOverFactory(database.ConnectionString, services =>
+        _factory = new BrushkaFactory(database.ConnectionString, services =>
             services.AddLogging(logging => logging.SetMinimumLevel(LogLevel.Trace).AddFakeLogging())
         );
     }

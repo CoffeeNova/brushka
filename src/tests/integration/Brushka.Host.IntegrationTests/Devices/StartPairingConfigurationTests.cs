@@ -1,9 +1,9 @@
-using GameOver.Devices.Application.Pairing;
-using GameOver.Devices.Infrastructure.Pairing;
+using Brushka.Devices.Application.Pairing;
+using Brushka.Devices.Infrastructure.Pairing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 public sealed class StartPairingConfigurationTests
 {
@@ -16,7 +16,7 @@ public sealed class StartPairingConfigurationTests
         // Act
         var start = () =>
         {
-            using var factory = new GameOverFactory(PostgresFixture.ConnectionString, settings: settings);
+            using var factory = new BrushkaFactory(PostgresFixture.ConnectionString, settings: settings);
             using var client = factory.CreateClient();
         };
 
@@ -30,7 +30,7 @@ public sealed class StartPairingConfigurationTests
     public void GetRequiredService_ReturnsRandomUserCodeGenerator_WhenProductionServicesAreRegistered()
     {
         // Arrange
-        using var factory = new GameOverFactory(PostgresFixture.ConnectionString);
+        using var factory = new BrushkaFactory(PostgresFixture.ConnectionString);
         using var scope = factory.Services.CreateScope();
 
         // Act

@@ -1,15 +1,15 @@
-using GameOver.Windows.Application.Security;
-using GameOver.Windows.Application.Sessions;
-using GameOver.Windows.Application.Storage;
-using GameOver.Windows.Service.Bootstrap;
-using GameOver.Windows.Service.Hosting;
+using Brushka.Windows.Application.Security;
+using Brushka.Windows.Application.Sessions;
+using Brushka.Windows.Application.Storage;
+using Brushka.Windows.Service.Bootstrap;
+using Brushka.Windows.Service.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Windows.IntegrationTests.Hosting;
+namespace Brushka.Windows.IntegrationTests.Hosting;
 
 [NonParallelizable]
 public class ServiceRunnerTests
@@ -102,7 +102,7 @@ public class ServiceRunnerTests
         // Assert
         AssertFailure(exitCode)
             .ShouldBeOfType<InvalidOperationException>()
-            .Message.ShouldBe("Another GameOver service instance is running.");
+            .Message.ShouldBe("Another Brushka service instance is running.");
     }
 
     [Test]

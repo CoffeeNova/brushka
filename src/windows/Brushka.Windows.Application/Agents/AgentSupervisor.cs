@@ -1,6 +1,6 @@
-using GameOver.Windows.Application.Sessions;
+using Brushka.Windows.Application.Sessions;
 
-namespace GameOver.Windows.Application.Agents;
+namespace Brushka.Windows.Application.Agents;
 
 internal sealed class AgentSupervisor : IAgentSupervisor
 {

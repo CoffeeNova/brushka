@@ -1,4 +1,4 @@
-namespace GameOver.Host.Configuration;
+namespace Brushka.Host.Configuration;
 
 internal sealed class ProxyOptions
 {

@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Families.Domain.Families;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Families.Domain.Families;
 
-namespace GameOver.Families.UnitTests.Families;
+namespace Brushka.Families.UnitTests.Families;
 
 [TestFixture]
 public sealed class FamilyTests

@@ -2,10 +2,10 @@ using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Security;
 using System.Security.Principal;
-using GameOver.Windows.Application.Sessions;
+using Brushka.Windows.Application.Sessions;
 using Microsoft.Win32.SafeHandles;
 
-namespace GameOver.Windows.Infrastructure.Sessions;
+namespace Brushka.Windows.Infrastructure.Sessions;
 
 internal sealed partial class WindowsSessions : IWindowsSessions
 {

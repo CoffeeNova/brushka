@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
-namespace GameOver.Shared.Contracts.Policies;
+namespace Brushka.Shared.Contracts.Policies;
 
 public sealed record ChildPolicyRequest(
     [property: JsonRequired, Required] WeekdayLimits Shared,

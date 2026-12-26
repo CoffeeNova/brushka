@@ -1,4 +1,4 @@
-namespace GameOver.BuildingBlocks.Infrastructure.Jobs;
+namespace Brushka.BuildingBlocks.Infrastructure.Jobs;
 
 /// <summary>
 /// Scheduled work of one module: deletes data that has outlived its retention period, or repeats failed deliveries of

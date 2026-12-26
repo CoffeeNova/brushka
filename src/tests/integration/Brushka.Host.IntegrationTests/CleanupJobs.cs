@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Infrastructure.Jobs;
+using Brushka.BuildingBlocks.Infrastructure.Jobs;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Host.IntegrationTests;
+namespace Brushka.Host.IntegrationTests;
 
 internal static class CleanupJobs
 {

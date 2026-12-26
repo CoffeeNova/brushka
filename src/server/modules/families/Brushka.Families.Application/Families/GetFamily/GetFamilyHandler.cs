@@ -1,12 +1,12 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Families.Application.Children;
-using GameOver.Families.Domain.Children;
-using GameOver.Families.Domain.Families;
-using GameOver.Identity.Contracts.Parents;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Families.Application.Children;
+using Brushka.Families.Domain.Children;
+using Brushka.Families.Domain.Families;
+using Brushka.Identity.Contracts.Parents;
 using Mediator;
 
-namespace GameOver.Families.Application.Families.GetFamily;
+namespace Brushka.Families.Application.Families.GetFamily;
 
 public sealed class GetFamilyHandler : IQueryHandler<GetFamilyQuery, GetFamilyResult>
 {

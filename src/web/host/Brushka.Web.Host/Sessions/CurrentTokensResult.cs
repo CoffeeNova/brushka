@@ -1,5 +1,5 @@
-using GameOver.Web.Host.Provider;
+using Brushka.Web.Host.Provider;
 
-namespace GameOver.Web.Host.Sessions;
+namespace Brushka.Web.Host.Sessions;
 
 internal union CurrentTokensResult(SessionTokens, SessionRefusedError, ProviderUnavailableError);

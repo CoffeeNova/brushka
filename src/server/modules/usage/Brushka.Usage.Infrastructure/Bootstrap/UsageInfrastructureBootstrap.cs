@@ -1,9 +1,9 @@
-using GameOver.BuildingBlocks.Infrastructure.Bootstrap;
-using GameOver.Usage.Application;
-using GameOver.Usage.Infrastructure.Data;
+using Brushka.BuildingBlocks.Infrastructure.Bootstrap;
+using Brushka.Usage.Application;
+using Brushka.Usage.Infrastructure.Data;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Usage.Infrastructure.Bootstrap;
+namespace Brushka.Usage.Infrastructure.Bootstrap;
 
 public static class UsageInfrastructureBootstrap
 {

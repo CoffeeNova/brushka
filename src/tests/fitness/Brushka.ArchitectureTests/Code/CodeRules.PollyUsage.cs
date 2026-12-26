@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
-using GameOver.ArchitectureTests.Graph;
+using Brushka.ArchitectureTests.Graph;
 
-namespace GameOver.ArchitectureTests.Code;
+namespace Brushka.ArchitectureTests.Code;
 
 // ADR-0025, Package and licenses. The rule covers Windows and test projects, whose assemblies this project cannot load,
 // so it reads the source files.
@@ -9,12 +9,12 @@ public static partial class CodeRules
 {
     private static readonly string[] _pollyFolders =
     [
-        "server/building-blocks/GameOver.BuildingBlocks.Infrastructure/Http/",
-        "windows/GameOver.Windows.Infrastructure/Http/",
-        "tests/unit/GameOver.BuildingBlocks.UnitTests/Http/",
-        "tests/integration/GameOver.Windows.IntegrationTests/Http/",
+        "server/building-blocks/Brushka.BuildingBlocks.Infrastructure/Http/",
+        "windows/Brushka.Windows.Infrastructure/Http/",
+        "tests/unit/Brushka.BuildingBlocks.UnitTests/Http/",
+        "tests/integration/Brushka.Windows.IntegrationTests/Http/",
         // Planted violations of this rule.
-        "tests/fitness/GameOver.ArchitectureTests/",
+        "tests/fitness/Brushka.ArchitectureTests/",
     ];
 
     public static async Task<IReadOnlyList<Violation>> PollyUsageViolations(

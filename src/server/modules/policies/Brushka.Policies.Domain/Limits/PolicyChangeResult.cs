@@ -1,4 +1,4 @@
-namespace GameOver.Policies.Domain.Limits;
+namespace Brushka.Policies.Domain.Limits;
 
 public sealed record PolicyUnchanged;
 

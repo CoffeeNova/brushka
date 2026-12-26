@@ -1,4 +1,4 @@
-namespace GameOver.Web.Host.Forwarding;
+namespace Brushka.Web.Host.Forwarding;
 
 internal interface IApiForwarder
 {

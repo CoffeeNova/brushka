@@ -1,5 +1,5 @@
 using System.Text.Json;
-using GameOver.Windows.Service.Bootstrap;
+using Brushka.Windows.Service.Bootstrap;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -7,12 +7,12 @@ using Microsoft.Extensions.Logging.Console;
 using Microsoft.Extensions.Logging.EventLog;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Windows.IntegrationTests.Hosting;
+namespace Brushka.Windows.IntegrationTests.Hosting;
 
 [NonParallelizable]
 public class ServiceLoggingTests
 {
-    private const string StartedTemplate = "GameOver service started in {RunMode} mode.";
+    private const string StartedTemplate = "Brushka service started in {RunMode} mode.";
 
     private ServiceHostFolders _folders = null!;
 
@@ -117,7 +117,7 @@ public class ServiceLoggingTests
         await RunHost([], Token);
 
         // Assert
-        string.Join(Environment.NewLine, await ReadLogLines(Token)).ShouldContain("GameOver service started");
+        string.Join(Environment.NewLine, await ReadLogLines(Token)).ShouldContain("Brushka service started");
     }
 
     [Test]

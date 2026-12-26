@@ -1,12 +1,12 @@
-using GameOver.Windows.Application.Agents;
-using GameOver.Windows.UnitTests.Sessions;
+using Brushka.Windows.Application.Agents;
+using Brushka.Windows.UnitTests.Sessions;
 using Microsoft.Extensions.Logging.Testing;
 
-namespace GameOver.Windows.UnitTests.Agents;
+namespace Brushka.Windows.UnitTests.Agents;
 
 internal sealed class SupervisorFixture : IAsyncDisposable
 {
-    public const string Executable = @"C:\Test\agent\GameOver.Windows.Agent.exe";
+    public const string Executable = @"C:\Test\agent\Brushka.Windows.Agent.exe";
 
     private static readonly TimeSpan _waitLimit = TimeSpan.FromSeconds(5);
     private readonly CancellationTokenSource _cancellation = new();

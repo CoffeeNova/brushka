@@ -1,8 +1,8 @@
-using GameOver.BuildingBlocks.Infrastructure.Data;
-using GameOver.Families.Application.Families;
-using GameOver.Families.Infrastructure.Data;
+using Brushka.BuildingBlocks.Infrastructure.Data;
+using Brushka.Families.Application.Families;
+using Brushka.Families.Infrastructure.Data;
 
-namespace GameOver.Families.Infrastructure.Families;
+namespace Brushka.Families.Infrastructure.Families;
 
 internal sealed class AdvisoryFamilyCreationLock : IFamilyCreationLock
 {

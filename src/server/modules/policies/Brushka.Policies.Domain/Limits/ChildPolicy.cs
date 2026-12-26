@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Domain;
-using GameOver.Shared.Policy.Limits;
+using Brushka.BuildingBlocks.Domain;
+using Brushka.Shared.Policy.Limits;
 
-namespace GameOver.Policies.Domain.Limits;
+namespace Brushka.Policies.Domain.Limits;
 
 // Devices holds only PCs with a limited day, sorted by ID, so that equal policies compare as equal.
 public sealed class ChildPolicy : AggregateRoot, IFamilyOwned

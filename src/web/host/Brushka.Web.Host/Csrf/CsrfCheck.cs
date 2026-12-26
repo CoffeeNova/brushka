@@ -1,4 +1,4 @@
-namespace GameOver.Web.Host.Csrf;
+namespace Brushka.Web.Host.Csrf;
 
 internal enum CsrfCheck
 {

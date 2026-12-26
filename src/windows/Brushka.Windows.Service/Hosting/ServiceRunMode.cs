@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Service.Hosting;
+namespace Brushka.Windows.Service.Hosting;
 
 internal enum ServiceRunMode
 {

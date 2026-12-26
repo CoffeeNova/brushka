@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace GameOver.Families.Infrastructure.Data.Migrations;
+namespace Brushka.Families.Infrastructure.Data.Migrations;
 
 /// <inheritdoc />
 public partial class _20261222234227_AddOutbox : Migration

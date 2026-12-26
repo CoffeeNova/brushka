@@ -15,7 +15,7 @@ deploy/compose/scripts/*.cs text eol=lf
 
 # Themes, the theme schema, and snapshot files are compared byte for byte by tests (docs/architecture/theming.md).
 src/shared/theming/themes/*.json text eol=lf
-src/tests/unit/GameOver.Shared.Theming.UnitTests/Snapshots/* text eol=lf
+src/tests/unit/Brushka.Shared.Theming.UnitTests/Snapshots/* text eol=lf
 
 # The OpenAPI generator writes LF on every OS during each host build; another checkout ending would dirty the file.
 src/server/host/openapi/*.json text eol=lf

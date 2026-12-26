@@ -1,6 +1,6 @@
-using GameOver.Families.Domain.Families;
+using Brushka.Families.Domain.Families;
 
-namespace GameOver.Families.UnitTests.Families;
+namespace Brushka.Families.UnitTests.Families;
 
 [TestFixture]
 public sealed class FamilyTimeZoneTests

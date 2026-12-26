@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Application.Server;
+namespace Brushka.Windows.Application.Server;
 
 public interface IServerReachability
 {

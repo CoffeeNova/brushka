@@ -1,6 +1,6 @@
-using GameOver.Shared.Policy.Days;
+using Brushka.Shared.Policy.Days;
 
-namespace GameOver.Shared.Policy.UnitTests.Days;
+namespace Brushka.Shared.Policy.UnitTests.Days;
 
 internal sealed class FamilyDayTests
 {

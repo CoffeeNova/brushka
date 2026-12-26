@@ -1,9 +1,9 @@
-using GameOver.Notifications.Application.Bootstrap;
-using GameOver.Notifications.Infrastructure.Bootstrap;
+using Brushka.Notifications.Application.Bootstrap;
+using Brushka.Notifications.Infrastructure.Bootstrap;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Notifications.Api.Bootstrap;
+namespace Brushka.Notifications.Api.Bootstrap;
 
 /// <summary>
 /// Registration entry point of the Notifications module, called by the host.

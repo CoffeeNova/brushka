@@ -1,12 +1,12 @@
 using System.Net;
 using System.Threading.RateLimiting;
-using GameOver.BuildingBlocks.Api.RateLimiting;
+using Brushka.BuildingBlocks.Api.RateLimiting;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Host.IntegrationTests.RateLimiting;
+namespace Brushka.Host.IntegrationTests.RateLimiting;
 
 internal sealed class RateLimitTestHost : IAsyncDisposable
 {
@@ -17,11 +17,11 @@ internal sealed class RateLimitTestHost : IAsyncDisposable
 
     public RateLimitTestHost(IReadOnlyDictionary<string, string?>? settings = null)
     {
-        Factory = new GameOverFactory(PostgresFixture.ConnectionString, Configure, settings);
+        Factory = new BrushkaFactory(PostgresFixture.ConnectionString, Configure, settings);
         Client = Factory.CreateClient();
     }
 
-    public GameOverFactory Factory { get; }
+    public BrushkaFactory Factory { get; }
 
     public HttpClient Client { get; }
 

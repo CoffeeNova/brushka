@@ -1,4 +1,4 @@
-namespace GameOver.Server.E2ETests.Api.Models;
+namespace Brushka.Server.E2ETests.Api.Models;
 
 // The API leaves out the optional fields when they have no value.
 internal sealed record PairingStatusResponse(

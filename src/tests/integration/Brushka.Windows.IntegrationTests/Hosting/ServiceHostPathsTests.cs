@@ -1,8 +1,8 @@
-using GameOver.Windows.Application.Storage;
-using GameOver.Windows.Infrastructure.Bootstrap;
-using GameOver.Windows.Service.Hosting;
+using Brushka.Windows.Application.Storage;
+using Brushka.Windows.Infrastructure.Bootstrap;
+using Brushka.Windows.Service.Hosting;
 
-namespace GameOver.Windows.IntegrationTests.Hosting;
+namespace Brushka.Windows.IntegrationTests.Hosting;
 
 public class ServiceHostPathsTests
 {
@@ -16,7 +16,7 @@ public class ServiceHostPathsTests
         var paths = ServiceHostPaths.ForMachine(StartupAdapters.CreateKnownFolders());
 
         // Assert
-        paths.DataRoot.ShouldBe(Path.Combine(programFiles, "GameOver", "data"));
+        paths.DataRoot.ShouldBe(Path.Combine(programFiles, "Brushka", "data"));
     }
 
     [Test]
@@ -30,6 +30,6 @@ public class ServiceHostPathsTests
         var paths = ServiceHostPaths.ForMachine(folders);
 
         // Assert
-        paths.AgentExecutable.ShouldBe(@"X:\Programs\GameOver\agent\GameOver.Windows.Agent.exe");
+        paths.AgentExecutable.ShouldBe(@"X:\Programs\Brushka\agent\Brushka.Windows.Agent.exe");
     }
 }

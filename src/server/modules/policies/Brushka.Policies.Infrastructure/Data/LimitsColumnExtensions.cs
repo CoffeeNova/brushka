@@ -1,9 +1,9 @@
-using GameOver.Policies.Domain.Limits;
-using GameOver.Shared.Policy.Limits;
+using Brushka.Policies.Domain.Limits;
+using Brushka.Shared.Policy.Limits;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace GameOver.Policies.Infrastructure.Data;
+namespace Brushka.Policies.Infrastructure.Data;
 
 internal static class LimitsColumnExtensions
 {

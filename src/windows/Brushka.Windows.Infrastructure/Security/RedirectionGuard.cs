@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
-using GameOver.Windows.Application.Security;
+using Brushka.Windows.Application.Security;
 
-namespace GameOver.Windows.Infrastructure.Security;
+namespace Brushka.Windows.Infrastructure.Security;
 
 // Enforce mode of the RedirectionGuard policy: the process does not follow junctions made by non-administrators.
 // The setting cannot be turned off for the life of the process.

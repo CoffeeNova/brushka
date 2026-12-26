@@ -1,13 +1,13 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Infrastructure.Events;
-using GameOver.BuildingBlocks.Infrastructure.Outbox;
-using GameOver.BuildingBlocks.IntegrationTests.TestModel;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Infrastructure.Events;
+using Brushka.BuildingBlocks.Infrastructure.Outbox;
+using Brushka.BuildingBlocks.IntegrationTests.TestModel;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 
-namespace GameOver.BuildingBlocks.IntegrationTests.Outbox;
+namespace Brushka.BuildingBlocks.IntegrationTests.Outbox;
 
 public sealed class OutboxDeliveryTests : OutboxTestBase
 {

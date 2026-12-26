@@ -1,4 +1,4 @@
-namespace GameOver.Families.Api;
+namespace Brushka.Families.Api;
 
 internal static class FamilyRoutes
 {

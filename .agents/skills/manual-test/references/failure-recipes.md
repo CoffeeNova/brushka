@@ -2,10 +2,10 @@
 
 Ways to make a server feature fail, wait, or show what it does. The examples use the outbox of the module Families; replace tables and jobs with those of the tested feature.
 
-Run SQL from a file or a here-string, always against `gameover_test`:
+Run SQL from a file or a here-string, always against `brushka_test`:
 
 ```powershell
-$sql | docker exec -i gameover-dev-postgres-1 psql -U postgres -d gameover_test -v ON_ERROR_STOP=1
+$sql | docker exec -i brushka-dev-postgres-1 psql -U postgres -d brushka_test -v ON_ERROR_STOP=1
 ```
 
 Every helper lives in the schema `manual_test`. This removes the helpers and all triggers that use them:
@@ -71,7 +71,7 @@ drop trigger manual_test_refuse on families.outbox_messages;
 Hold the advisory lock that the handler takes. The key must equal the one the code builds: look it up in the module (`DeviceAccountsLockKey` for this example, with the device ID in lowercase). Run it in a background shell:
 
 ```
-docker exec gameover-dev-postgres-1 psql -U postgres -d gameover_test -c "select pg_advisory_lock(hashtextextended('device-accounts:<device ID>', 0))" -c "select pg_sleep(20)"
+docker exec brushka-dev-postgres-1 psql -U postgres -d brushka_test -c "select pg_advisory_lock(hashtextextended('device-accounts:<device ID>', 0))" -c "select pg_sleep(20)"
 ```
 
 The lock ends with the session. To release it earlier, end the session in the database; stopping the `docker exec` client is not enough:

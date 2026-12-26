@@ -1,7 +1,7 @@
 using Ardalis.Specification;
-using GameOver.Windows.Domain.Accounting;
+using Brushka.Windows.Domain.Accounting;
 
-namespace GameOver.Windows.Application.Accounting;
+namespace Brushka.Windows.Application.Accounting;
 
 internal sealed class OpenUsageIntervals : Specification<UsageInterval>
 {

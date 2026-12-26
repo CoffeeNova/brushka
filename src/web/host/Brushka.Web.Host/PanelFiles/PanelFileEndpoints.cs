@@ -1,7 +1,7 @@
-using GameOver.Web.Host.Csrf;
+using Brushka.Web.Host.Csrf;
 using Microsoft.Net.Http.Headers;
 
-namespace GameOver.Web.Host.PanelFiles;
+namespace Brushka.Web.Host.PanelFiles;
 
 internal static class PanelFileEndpoints
 {

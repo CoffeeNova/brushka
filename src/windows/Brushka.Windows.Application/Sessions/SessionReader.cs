@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace GameOver.Windows.Application.Sessions;
+namespace Brushka.Windows.Application.Sessions;
 
 internal sealed class SessionReader : ISessionReader
 {

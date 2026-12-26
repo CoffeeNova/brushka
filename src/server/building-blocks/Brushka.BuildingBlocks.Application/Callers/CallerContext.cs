@@ -1,4 +1,4 @@
-namespace GameOver.BuildingBlocks.Application.Callers;
+namespace Brushka.BuildingBlocks.Application.Callers;
 
 // Fails closed: until Initialize runs, the caller is anonymous and has no families.
 internal sealed class CallerContext : ICallerContext, ICallerContextWriter

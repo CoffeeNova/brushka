@@ -1,8 +1,8 @@
 using System.Net;
-using GameOver.Host.IntegrationTests.Families.ScopeTest;
-using GameOver.Host.IntegrationTests.Identity;
+using Brushka.Host.IntegrationTests.Families.ScopeTest;
+using Brushka.Host.IntegrationTests.Identity;
 
-namespace GameOver.Host.IntegrationTests.Families;
+namespace Brushka.Host.IntegrationTests.Families;
 
 [TestFixture]
 public sealed class FamilyScopeTests

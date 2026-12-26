@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 
-namespace GameOver.BuildingBlocks.Api.RateLimiting;
+namespace Brushka.BuildingBlocks.Api.RateLimiting;
 
 public static class ClientNetwork
 {

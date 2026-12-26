@@ -1,6 +1,6 @@
-using GameOver.Windows.Service.Hosting;
+using Brushka.Windows.Service.Hosting;
 
-namespace GameOver.Windows.IntegrationTests.Hosting;
+namespace Brushka.Windows.IntegrationTests.Hosting;
 
 // OnSessionChange and OnShutdown run only under the service control manager: the manual checklists cover them.
 public class ServiceConnectionTests
@@ -63,7 +63,7 @@ public class ServiceConnectionTests
 
     // AutoLog off: an elevated run would otherwise create an Event Log source for each random name.
     private static ServiceConnection Create(TimeSpan stopTimeout) =>
-        new($"GameOverTest-{Guid.NewGuid():N}", stopTimeout) { AutoLog = false };
+        new($"BrushkaTest-{Guid.NewGuid():N}", stopTimeout) { AutoLog = false };
 
     private static async Task WaitForStopRequest(ServiceConnection connection, CancellationToken cancellationToken)
     {

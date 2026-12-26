@@ -1,6 +1,6 @@
-using GameOver.Families.Application.Families.Models;
+using Brushka.Families.Application.Families.Models;
 using Mediator;
 
-namespace GameOver.Families.Application.Families.ListFamilies;
+namespace Brushka.Families.Application.Families.ListFamilies;
 
 public sealed record ListFamiliesQuery : IQuery<IReadOnlyList<FamilySummaryModel>>;

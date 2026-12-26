@@ -1,6 +1,6 @@
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain;
 
-namespace GameOver.FamilyOwnedFixtures.Domain
+namespace Brushka.FamilyOwnedFixtures.Domain
 {
     public sealed class UnmarkedEntity
     {
@@ -46,7 +46,7 @@ namespace GameOver.FamilyOwnedFixtures.Domain
     }
 }
 
-namespace GameOver.FamilyOwnedFixtures.Families.Domain
+namespace Brushka.FamilyOwnedFixtures.Families.Domain
 {
     public sealed class AllowedFamilyRoot : IFamilyRoot
     {
@@ -55,7 +55,7 @@ namespace GameOver.FamilyOwnedFixtures.Families.Domain
 }
 
 // Host is not a module, so its Domain namespace is not checked.
-namespace GameOver.Host.Domain
+namespace Brushka.Host.Domain
 {
     public sealed class HostEntityWithoutMarker
     {
@@ -63,7 +63,7 @@ namespace GameOver.Host.Domain
     }
 }
 
-namespace GameOver.FamilyOwnedFixtures.Application
+namespace Brushka.FamilyOwnedFixtures.Application
 {
     public sealed class UnmarkedOutsideDomain
     {

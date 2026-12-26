@@ -1,14 +1,14 @@
 using System.Net;
-using GameOver.Web.Host.IntegrationTests.Provider;
-using GameOver.Web.Host.IntegrationTests.Sessions;
-using GameOver.Web.Host.Provider;
-using GameOver.Web.Host.Sessions;
+using Brushka.Web.Host.IntegrationTests.Provider;
+using Brushka.Web.Host.IntegrationTests.Sessions;
+using Brushka.Web.Host.Provider;
+using Brushka.Web.Host.Sessions;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Web.Host.IntegrationTests.SignIn;
+namespace Brushka.Web.Host.IntegrationTests.SignIn;
 
 public sealed class SignOutTests
 {
@@ -170,7 +170,7 @@ public sealed class SignOutTests
         browser.Cookies.ShouldBeEmpty();
         _host
             .Logs()
-            .Where(record => record.Level == LogLevel.Warning && LogCapture.IsFrom(record, "GameOver."))
+            .Where(record => record.Level == LogLevel.Warning && LogCapture.IsFrom(record, "Brushka."))
             .ShouldHaveSingleItem();
     }
 

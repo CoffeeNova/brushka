@@ -1,6 +1,6 @@
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain;
 
-namespace GameOver.Identity.Domain.Parents;
+namespace Brushka.Identity.Domain.Parents;
 
 // A parent account bound to one identity provider account (issuer and subject). See ADR-0024 for the email and
 // login copies.

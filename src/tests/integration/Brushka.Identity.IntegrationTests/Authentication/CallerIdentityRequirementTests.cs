@@ -1,9 +1,9 @@
 using System.Security.Claims;
-using GameOver.Identity.Api.Authentication;
+using Brushka.Identity.Api.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Identity.IntegrationTests.Authentication;
+namespace Brushka.Identity.IntegrationTests.Authentication;
 
 public sealed class CallerIdentityRequirementTests
 {
@@ -13,10 +13,10 @@ public sealed class CallerIdentityRequirementTests
     public async Task Handle_Succeeds_WhenPrincipalHasIdentityOfType()
     {
         // Arrange
-        var principal = Principal("GameOver.Parent");
+        var principal = Principal("Brushka.Parent");
 
         // Act
-        var result = await Authorize(principal, "GameOver.Parent");
+        var result = await Authorize(principal, "Brushka.Parent");
 
         // Assert
         result.Succeeded.ShouldBeTrue();
@@ -26,10 +26,10 @@ public sealed class CallerIdentityRequirementTests
     public async Task Handle_Fails_WhenOnlyOtherCallerIdentityExists()
     {
         // Arrange
-        var principal = Principal("GameOver.Device");
+        var principal = Principal("Brushka.Device");
 
         // Act
-        var result = await Authorize(principal, "GameOver.Parent");
+        var result = await Authorize(principal, "Brushka.Parent");
 
         // Assert
         result.Succeeded.ShouldBeFalse();
@@ -39,10 +39,10 @@ public sealed class CallerIdentityRequirementTests
     public async Task Handle_Fails_WhenTypeDiffersInCase()
     {
         // Arrange
-        var principal = Principal("gameover.parent");
+        var principal = Principal("brushka.parent");
 
         // Act
-        var result = await Authorize(principal, "GameOver.Parent");
+        var result = await Authorize(principal, "Brushka.Parent");
 
         // Assert
         result.Succeeded.ShouldBeFalse();
@@ -55,7 +55,7 @@ public sealed class CallerIdentityRequirementTests
         var principal = Principal("Federation");
 
         // Act
-        var result = await Authorize(principal, "GameOver.Parent");
+        var result = await Authorize(principal, "Brushka.Parent");
 
         // Assert
         result.Succeeded.ShouldBeFalse();
@@ -65,13 +65,13 @@ public sealed class CallerIdentityRequirementTests
     public async Task Handle_Fails_WhenOnlyOneOfTwoCombinedCallerIdentitiesExists()
     {
         // Arrange
-        var principal = Principal("GameOver.Parent");
+        var principal = Principal("Brushka.Parent");
         var services = new ServiceCollection().AddLogging();
         services.AddAuthorization(options =>
             options.AddPolicy(PolicyName, policy =>
                 policy.AddRequirements(
-                    new CallerIdentityRequirement("GameOver.Parent"),
-                    new CallerIdentityRequirement("GameOver.Device")
+                    new CallerIdentityRequirement("Brushka.Parent"),
+                    new CallerIdentityRequirement("Brushka.Device")
                 )
             )
         );

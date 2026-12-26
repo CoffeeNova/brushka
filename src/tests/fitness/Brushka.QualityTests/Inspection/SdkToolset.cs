@@ -1,4 +1,4 @@
-namespace GameOver.QualityTests.Inspection;
+namespace Brushka.QualityTests.Inspection;
 
 /// <summary>
 /// Finds the MSBuild of the .NET SDK that <c>global.json</c> selects. Without it, <c>inspectcode</c> picks the newest

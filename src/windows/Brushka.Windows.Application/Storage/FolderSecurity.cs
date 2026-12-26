@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Application.Storage;
+namespace Brushka.Windows.Application.Storage;
 
 /// <param name="OwnerIsTrusted">The owner is SYSTEM or Administrators.</param>
 /// <param name="IsProtected">

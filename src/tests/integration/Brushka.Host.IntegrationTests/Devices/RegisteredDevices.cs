@@ -1,11 +1,11 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Devices.Application;
-using GameOver.Devices.Domain.Devices;
-using GameOver.Host.IntegrationTests.Identity;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Devices.Application;
+using Brushka.Devices.Domain.Devices;
+using Brushka.Host.IntegrationTests.Identity;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 internal static class RegisteredDevices
 {

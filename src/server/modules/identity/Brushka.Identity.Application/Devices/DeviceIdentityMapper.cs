@@ -1,9 +1,9 @@
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Contracts.Devices;
-using GameOver.Identity.Domain.Devices;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Contracts.Devices;
+using Brushka.Identity.Domain.Devices;
 using Riok.Mapperly.Abstractions;
 
-namespace GameOver.Identity.Application.Devices;
+namespace Brushka.Identity.Application.Devices;
 
 // Only the members of the model are read from the identity; the additional parameters are matched by name.
 [Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target)]

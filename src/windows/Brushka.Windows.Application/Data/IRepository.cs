@@ -1,7 +1,7 @@
 using Ardalis.Specification;
-using GameOver.Windows.Domain;
+using Brushka.Windows.Domain;
 
-namespace GameOver.Windows.Application.Data;
+namespace Brushka.Windows.Application.Data;
 
 /// <summary>
 /// Access to aggregates, tracked for changes unless the specification uses <c>AsNoTracking</c>.

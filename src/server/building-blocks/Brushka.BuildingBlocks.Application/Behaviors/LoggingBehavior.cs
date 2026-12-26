@@ -1,7 +1,7 @@
 using Mediator;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.BuildingBlocks.Application.Behaviors;
+namespace Brushka.BuildingBlocks.Application.Behaviors;
 
 public sealed class LoggingBehavior<TMessage, TResponse> : IPipelineBehavior<TMessage, TResponse>
     where TMessage : IMessage

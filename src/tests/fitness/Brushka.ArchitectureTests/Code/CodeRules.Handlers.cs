@@ -1,8 +1,8 @@
 using System.Text.RegularExpressions;
 using ArchUnitNET.Domain;
-using GameOver.ArchitectureTests.Graph;
+using Brushka.ArchitectureTests.Graph;
 
-namespace GameOver.ArchitectureTests.Code;
+namespace Brushka.ArchitectureTests.Code;
 
 public sealed record HandlerReference(string Origin, string Handler, bool Exempt);
 

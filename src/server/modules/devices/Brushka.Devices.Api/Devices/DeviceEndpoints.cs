@@ -1,20 +1,20 @@
 using System.Diagnostics;
-using GameOver.BuildingBlocks.Api;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Api.RateLimiting;
-using GameOver.Devices.Application;
-using GameOver.Devices.Application.Devices.GetCurrentDevice;
-using GameOver.Devices.Application.Devices.ListFamilyDevices;
-using GameOver.Devices.Application.Devices.Models;
-using GameOver.Devices.Application.Devices.ReportClient;
-using GameOver.Shared.Contracts.Devices;
+using Brushka.BuildingBlocks.Api;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Api.RateLimiting;
+using Brushka.Devices.Application;
+using Brushka.Devices.Application.Devices.GetCurrentDevice;
+using Brushka.Devices.Application.Devices.ListFamilyDevices;
+using Brushka.Devices.Application.Devices.Models;
+using Brushka.Devices.Application.Devices.ReportClient;
+using Brushka.Shared.Contracts.Devices;
 using Mediator;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 
-namespace GameOver.Devices.Api.Devices;
+namespace Brushka.Devices.Api.Devices;
 
 internal static class DeviceEndpoints
 {

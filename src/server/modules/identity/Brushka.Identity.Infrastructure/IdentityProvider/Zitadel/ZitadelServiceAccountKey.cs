@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using System.Text.Json;
-using GameOver.BuildingBlocks.Contracts.Errors;
+using Brushka.BuildingBlocks.Contracts.Errors;
 
-namespace GameOver.Identity.Infrastructure.IdentityProvider.Zitadel;
+namespace Brushka.Identity.Infrastructure.IdentityProvider.Zitadel;
 
 internal sealed record ZitadelServiceAccountKey(string KeyId, string UserId, string PrivateKeyPem)
 {

@@ -1,9 +1,9 @@
-using GameOver.Web.Host.Provider;
-using GameOver.Web.Host.Sessions;
+using Brushka.Web.Host.Provider;
+using Brushka.Web.Host.Sessions;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Time.Testing;
 
-namespace GameOver.Web.Host.UnitTests.Sessions;
+namespace Brushka.Web.Host.UnitTests.Sessions;
 
 internal sealed class TokenStoreFixture : IDisposable
 {

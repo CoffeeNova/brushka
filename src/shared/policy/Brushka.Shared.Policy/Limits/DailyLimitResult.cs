@@ -1,5 +1,5 @@
-using GameOver.Shared.Policy.Days;
+using Brushka.Shared.Policy.Days;
 
-namespace GameOver.Shared.Policy.Limits;
+namespace Brushka.Shared.Policy.Limits;
 
 public union DailyLimitResult(DailyLimitEvaluation, UnknownTimeZoneError);

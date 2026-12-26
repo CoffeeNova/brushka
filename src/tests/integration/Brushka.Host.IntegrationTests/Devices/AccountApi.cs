@@ -1,8 +1,8 @@
 using System.Text.Json.Nodes;
-using GameOver.Devices.Domain.Accounts;
-using GameOver.Host.IntegrationTests.Identity;
+using Brushka.Devices.Domain.Accounts;
+using Brushka.Host.IntegrationTests.Identity;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 internal static class AccountApi
 {

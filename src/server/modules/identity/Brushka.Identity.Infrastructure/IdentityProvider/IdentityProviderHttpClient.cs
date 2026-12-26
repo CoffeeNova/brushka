@@ -1,4 +1,4 @@
-namespace GameOver.Identity.Infrastructure.IdentityProvider;
+namespace Brushka.Identity.Infrastructure.IdentityProvider;
 
 public static class IdentityProviderHttpClient
 {

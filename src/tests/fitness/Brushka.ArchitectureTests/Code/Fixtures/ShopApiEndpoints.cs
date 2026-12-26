@@ -1,6 +1,6 @@
-using GameOver.ArchitectureTests.Fixtures.Shop.Infrastructure;
+using Brushka.ArchitectureTests.Fixtures.Shop.Infrastructure;
 
-namespace GameOver.ArchitectureTests.Fixtures.Shop.Api.Endpoints;
+namespace Brushka.ArchitectureTests.Fixtures.Shop.Api.Endpoints;
 
 public sealed class BadEndpoint
 {

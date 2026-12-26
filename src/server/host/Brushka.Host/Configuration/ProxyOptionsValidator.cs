@@ -1,7 +1,7 @@
 using System.Net;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Host.Configuration;
+namespace Brushka.Host.Configuration;
 
 internal sealed class ProxyOptionsValidator : IValidateOptions<ProxyOptions>
 {

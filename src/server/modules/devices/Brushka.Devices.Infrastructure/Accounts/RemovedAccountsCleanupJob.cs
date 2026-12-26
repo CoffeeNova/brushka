@@ -1,10 +1,10 @@
-using GameOver.BuildingBlocks.Infrastructure.Data;
-using GameOver.BuildingBlocks.Infrastructure.Jobs;
-using GameOver.Devices.Domain.Accounts;
-using GameOver.Devices.Infrastructure.Data;
+using Brushka.BuildingBlocks.Infrastructure.Data;
+using Brushka.BuildingBlocks.Infrastructure.Jobs;
+using Brushka.Devices.Domain.Accounts;
+using Brushka.Devices.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.Devices.Infrastructure.Accounts;
+namespace Brushka.Devices.Infrastructure.Accounts;
 
 // Deletes across families by the age of the row (ADR-0014). One transaction per device under the lock of its reports
 // (ADR-0022): a report may be bringing an account back, so a locked device waits for the next run.

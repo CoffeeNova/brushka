@@ -7,7 +7,7 @@ internal sealed class ApiHost
 {
     public const int Port = 5080;
     public const string ApiUrl = "http://localhost:5080";
-    private const string ApiProfile = "GameOver.Host";
+    private const string ApiProfile = "Brushka.Host";
     private const string MigrateCommand = "migrate";
     private const string CleanupCommand = "cleanup";
     private const int ReportedLogLines = 30;
@@ -53,7 +53,7 @@ internal sealed class ApiHost
         if (Directory.Exists(HostFolder))
             Directory.Delete(HostFolder, recursive: true);
 
-        string[] arguments = ["publish", Path.Combine(ProjectFolder(_checkout), "GameOver.Host.csproj"), "-c", "Debug"];
+        string[] arguments = ["publish", Path.Combine(ProjectFolder(_checkout), "Brushka.Host.csproj"), "-c", "Debug"];
         // Without the first property the build rewrites the committed API contract. Without node reuse and the shared
         // compiler server, Ctrl+C ends no process that builds in other checkouts use.
         string[] options =
@@ -143,7 +143,7 @@ internal sealed class ApiHost
     }
 
     private static string ProjectFolder(Checkout checkout) =>
-        Path.Combine(checkout.Workspace, "server", "host", "GameOver.Host");
+        Path.Combine(checkout.Workspace, "server", "host", "Brushka.Host");
 
     // The system can give the ID of a finished process to another program, so the start time has to match too.
     private static Process? Find(ApiProcess? recorded)
@@ -175,7 +175,7 @@ internal sealed class ApiHost
     )
     {
         var profile = await LaunchProfile(checkout, profileName, cancellationToken);
-        var startInfo = new ProcessStartInfo("dotnet", [Path.Combine(HostFolder, "GameOver.Host.dll"), .. arguments])
+        var startInfo = new ProcessStartInfo("dotnet", [Path.Combine(HostFolder, "Brushka.Host.dll"), .. arguments])
         {
             WorkingDirectory = HostFolder,
         };

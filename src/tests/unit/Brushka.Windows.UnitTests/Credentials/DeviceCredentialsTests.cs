@@ -1,10 +1,10 @@
-using GameOver.Windows.Application.Credentials;
-using GameOver.Windows.Application.Data;
-using GameOver.Windows.Domain.Credentials;
+using Brushka.Windows.Application.Credentials;
+using Brushka.Windows.Application.Data;
+using Brushka.Windows.Domain.Credentials;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 
-namespace GameOver.Windows.UnitTests.Credentials;
+namespace Brushka.Windows.UnitTests.Credentials;
 
 public class DeviceCredentialsTests
 {

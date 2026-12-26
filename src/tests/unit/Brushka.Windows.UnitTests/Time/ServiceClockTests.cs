@@ -1,9 +1,9 @@
-using GameOver.Shared.Policy.Days;
-using GameOver.Windows.Application.Time;
+using Brushka.Shared.Policy.Days;
+using Brushka.Windows.Application.Time;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Time.Testing;
 
-namespace GameOver.Windows.UnitTests.Time;
+namespace Brushka.Windows.UnitTests.Time;
 
 public class ServiceClockTests
 {

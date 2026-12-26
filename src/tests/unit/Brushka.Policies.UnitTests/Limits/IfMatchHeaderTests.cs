@@ -1,6 +1,6 @@
-using GameOver.Policies.Api.Limits;
+using Brushka.Policies.Api.Limits;
 
-namespace GameOver.Policies.UnitTests.Limits;
+namespace Brushka.Policies.UnitTests.Limits;
 
 public sealed class IfMatchHeaderTests
 {

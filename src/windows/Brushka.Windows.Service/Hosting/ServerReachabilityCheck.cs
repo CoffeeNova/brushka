@@ -1,7 +1,7 @@
 using System.Diagnostics;
-using GameOver.Windows.Application.Server;
+using Brushka.Windows.Application.Server;
 
-namespace GameOver.Windows.Service.Hosting;
+namespace Brushka.Windows.Service.Hosting;
 
 internal sealed class ServerReachabilityCheck : BackgroundService
 {
@@ -40,14 +40,14 @@ internal sealed class ServerReachabilityCheck : BackgroundService
 
     private void LogReachable(ServerReachable reachable) =>
         _logger.LogInformation(
-            "GameOver server reachable: status {StatusCode} in {ElapsedMilliseconds} ms.",
+            "Brushka server reachable: status {StatusCode} in {ElapsedMilliseconds} ms.",
             reachable.StatusCode,
             reachable.Elapsed.TotalMilliseconds
         );
 
     private void LogUnreachable(ServerUnreachable unreachable) =>
         _logger.LogWarning(
-            "GameOver server unreachable: {Reason}, status {StatusCode}.",
+            "Brushka server unreachable: {Reason}, status {StatusCode}.",
             unreachable.Reason,
             unreachable.StatusCode
         );

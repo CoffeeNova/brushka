@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\GameOver.Identity.Application\GameOver.Identity.Application.csproj" />
-    <ProjectReference Include="..\GameOver.Identity.Domain\GameOver.Identity.Domain.csproj" />
-    <ProjectReference Include="..\..\..\building-blocks\GameOver.BuildingBlocks.Infrastructure\GameOver.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\Brushka.Identity.Application\Brushka.Identity.Application.csproj" />
+    <ProjectReference Include="..\Brushka.Identity.Domain\Brushka.Identity.Domain.csproj" />
+    <ProjectReference Include="..\..\..\building-blocks\Brushka.BuildingBlocks.Infrastructure\Brushka.BuildingBlocks.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" />
@@ -14,7 +14,7 @@
     />
   </ItemGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="GameOver.Identity.IntegrationTests" />
-    <InternalsVisibleTo Include="GameOver.Host.IntegrationTests" />
+    <InternalsVisibleTo Include="Brushka.Identity.IntegrationTests" />
+    <InternalsVisibleTo Include="Brushka.Host.IntegrationTests" />
   </ItemGroup>
 </Project>

@@ -1,13 +1,13 @@
 using Ardalis.Specification;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Devices.Application;
-using GameOver.Devices.Application.Accounts;
-using GameOver.Devices.Domain.Accounts;
-using GameOver.Devices.Domain.Devices;
-using GameOver.Host.IntegrationTests.Families;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Devices.Application;
+using Brushka.Devices.Application.Accounts;
+using Brushka.Devices.Domain.Accounts;
+using Brushka.Devices.Domain.Devices;
+using Brushka.Host.IntegrationTests.Families;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 internal static class StoredAccounts
 {

@@ -1,7 +1,7 @@
 using System.CodeDom.Compiler;
-using GameOver.ArchitectureTests.HandlerFixtures.Orders.Application;
+using Brushka.ArchitectureTests.HandlerFixtures.Orders.Application;
 
-namespace GameOver.ArchitectureTests.HandlerFixtures.Host;
+namespace Brushka.ArchitectureTests.HandlerFixtures.Host;
 
 public sealed class HandWrittenRegistration
 {

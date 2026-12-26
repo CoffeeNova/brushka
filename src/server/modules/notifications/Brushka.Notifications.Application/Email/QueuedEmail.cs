@@ -1,4 +1,4 @@
-namespace GameOver.Notifications.Application.Email;
+namespace Brushka.Notifications.Application.Email;
 
 internal sealed record QueuedEmail(Guid MessageId, EmailKind Kind, string To, RenderedEmail Content)
 {

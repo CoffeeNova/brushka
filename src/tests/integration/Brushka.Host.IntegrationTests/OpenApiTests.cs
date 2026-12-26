@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.OpenApi;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.OpenApi;
 
-namespace GameOver.Host.IntegrationTests;
+namespace Brushka.Host.IntegrationTests;
 
 public sealed class OpenApiTests
 {
@@ -16,7 +16,7 @@ public sealed class OpenApiTests
     public async Task OpenApiDocument_IsNotServed_AtRuntime()
     {
         // Arrange
-        await using var factory = new GameOverFactory(PostgresFixture.ConnectionString);
+        await using var factory = new BrushkaFactory(PostgresFixture.ConnectionString);
         using var client = factory.CreateClient();
 
         // Act
@@ -30,7 +30,7 @@ public sealed class OpenApiTests
     public async Task OpenApiDocument_ContainsOnlyApiV1Routes()
     {
         // Arrange
-        await using var factory = new GameOverFactory(PostgresFixture.ConnectionString, services =>
+        await using var factory = new BrushkaFactory(PostgresFixture.ConnectionString, services =>
             services.AddTransient<IStartupFilter, ProbeEndpointsStartupFilter>()
         );
 
@@ -46,17 +46,17 @@ public sealed class OpenApiTests
     public async Task OpenApiDocument_HasTitleAndVersion()
     {
         // Arrange
-        await using var factory = new GameOverFactory(PostgresFixture.ConnectionString);
+        await using var factory = new BrushkaFactory(PostgresFixture.ConnectionString);
 
         // Act
         var document = await GetDocument(factory);
 
         // Assert
-        document.Info.Title.ShouldBe("Game Over API");
+        document.Info.Title.ShouldBe("Brushka API");
         document.Info.Version.ShouldBe("v1");
     }
 
-    private static Task<OpenApiDocument> GetDocument(GameOverFactory factory)
+    private static Task<OpenApiDocument> GetDocument(BrushkaFactory factory)
     {
         var provider = factory.Services.GetRequiredKeyedService<IOpenApiDocumentProvider>(DocumentName);
         return provider.GetOpenApiDocumentAsync(CancellationToken.None);

@@ -1,15 +1,15 @@
 using System.Collections.Concurrent;
 using System.Net;
-using GameOver.BuildingBlocks.Application.Bootstrap;
-using GameOver.BuildingBlocks.Application.Events;
-using GameOver.BuildingBlocks.Infrastructure.Jobs;
-using GameOver.Devices.Domain.Accounts;
-using GameOver.Families.Contracts.Children;
-using GameOver.Host.IntegrationTests.Devices;
-using GameOver.Host.IntegrationTests.Identity.Parents;
+using Brushka.BuildingBlocks.Application.Bootstrap;
+using Brushka.BuildingBlocks.Application.Events;
+using Brushka.BuildingBlocks.Infrastructure.Jobs;
+using Brushka.Devices.Domain.Accounts;
+using Brushka.Families.Contracts.Children;
+using Brushka.Host.IntegrationTests.Devices;
+using Brushka.Host.IntegrationTests.Identity.Parents;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Host.IntegrationTests.Families;
+namespace Brushka.Host.IntegrationTests.Families;
 
 public sealed class OutboxRetryTests
 {

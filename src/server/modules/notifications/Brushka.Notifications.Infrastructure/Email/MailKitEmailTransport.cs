@@ -1,11 +1,11 @@
-using GameOver.Notifications.Application.Email;
+using Brushka.Notifications.Application.Email;
 using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Options;
 using MimeKit;
 
-namespace GameOver.Notifications.Infrastructure.Email;
+namespace Brushka.Notifications.Infrastructure.Email;
 
 internal sealed class MailKitEmailTransport : IEmailTransport
 {

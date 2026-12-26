@@ -1,10 +1,10 @@
 using System.Net;
-using GameOver.Identity.Contracts.Parents;
+using Brushka.Identity.Contracts.Parents;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Host.IntegrationTests.Identity.Parents;
+namespace Brushka.Host.IntegrationTests.Identity.Parents;
 
 public sealed class ParentTokenRejectionTests
 {

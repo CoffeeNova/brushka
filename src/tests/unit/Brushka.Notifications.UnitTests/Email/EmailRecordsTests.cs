@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Contracts.Localization;
-using GameOver.Notifications.Contracts.Email;
+using Brushka.BuildingBlocks.Contracts.Localization;
+using Brushka.Notifications.Contracts.Email;
 
-namespace GameOver.Notifications.UnitTests.Email;
+namespace Brushka.Notifications.UnitTests.Email;
 
 public sealed class EmailRecordsTests
 {

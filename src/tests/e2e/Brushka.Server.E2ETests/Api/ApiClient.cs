@@ -1,6 +1,6 @@
 using System.Net.Http.Headers;
 
-namespace GameOver.Server.E2ETests.Api;
+namespace Brushka.Server.E2ETests.Api;
 
 internal sealed class ApiClient
 {

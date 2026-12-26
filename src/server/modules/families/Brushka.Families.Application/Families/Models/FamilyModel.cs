@@ -1,6 +1,6 @@
-using GameOver.Families.Application.Children.Models;
+using Brushka.Families.Application.Children.Models;
 
-namespace GameOver.Families.Application.Families.Models;
+namespace Brushka.Families.Application.Families.Models;
 
 public sealed record FamilyModel(
     Guid Id,

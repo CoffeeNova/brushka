@@ -68,15 +68,15 @@ v
 
 | Step | File |
 |---|---|
-| Endpoint | [DeviceEndpoints.cs](../../src/server/modules/devices/GameOver.Devices.Api/Devices/DeviceEndpoints.cs) |
-| Pipeline registration | [HostBootstrap.cs](../../src/server/host/GameOver.Host/Bootstrap/HostBootstrap.cs) |
-| Where `SaveChanges` is called | [TransactionBehavior.cs](../../src/server/building-blocks/GameOver.BuildingBlocks.Application/Behaviors/TransactionBehavior.cs) |
-| Handler | [ReportClientHandler.cs](../../src/server/modules/devices/GameOver.Devices.Application/Devices/ReportClient/ReportClientHandler.cs) |
-| Repository | [EfRepository.cs](../../src/server/building-blocks/GameOver.BuildingBlocks.Infrastructure/Data/EfRepository.cs) |
-| Forced column writes | [ClientVersionWrites.cs](../../src/server/modules/devices/GameOver.Devices.Infrastructure/Devices/ReportClient/ClientVersionWrites.cs) |
-| Unit of work | [UnitOfWork.cs](../../src/server/building-blocks/GameOver.BuildingBlocks.Infrastructure/Data/UnitOfWork.cs) |
-| Family checks around the save | [ModuleDbContext.cs](../../src/server/building-blocks/GameOver.BuildingBlocks.Infrastructure/Data/ModuleDbContext.cs), [FamilyWriteGuard.cs](../../src/server/building-blocks/GameOver.BuildingBlocks.Infrastructure/Data/FamilyWriteGuard.cs) |
-| Timestamps | [AuditInterceptor.cs](../../src/server/building-blocks/GameOver.BuildingBlocks.Infrastructure/Data/AuditInterceptor.cs) |
+| Endpoint | [DeviceEndpoints.cs](../../src/server/modules/devices/Brushka.Devices.Api/Devices/DeviceEndpoints.cs) |
+| Pipeline registration | [HostBootstrap.cs](../../src/server/host/Brushka.Host/Bootstrap/HostBootstrap.cs) |
+| Where `SaveChanges` is called | [TransactionBehavior.cs](../../src/server/building-blocks/Brushka.BuildingBlocks.Application/Behaviors/TransactionBehavior.cs) |
+| Handler | [ReportClientHandler.cs](../../src/server/modules/devices/Brushka.Devices.Application/Devices/ReportClient/ReportClientHandler.cs) |
+| Repository | [EfRepository.cs](../../src/server/building-blocks/Brushka.BuildingBlocks.Infrastructure/Data/EfRepository.cs) |
+| Forced column writes | [ClientVersionWrites.cs](../../src/server/modules/devices/Brushka.Devices.Infrastructure/Devices/ReportClient/ClientVersionWrites.cs) |
+| Unit of work | [UnitOfWork.cs](../../src/server/building-blocks/Brushka.BuildingBlocks.Infrastructure/Data/UnitOfWork.cs) |
+| Family checks around the save | [ModuleDbContext.cs](../../src/server/building-blocks/Brushka.BuildingBlocks.Infrastructure/Data/ModuleDbContext.cs), [FamilyWriteGuard.cs](../../src/server/building-blocks/Brushka.BuildingBlocks.Infrastructure/Data/FamilyWriteGuard.cs) |
+| Timestamps | [AuditInterceptor.cs](../../src/server/building-blocks/Brushka.BuildingBlocks.Infrastructure/Data/AuditInterceptor.cs) |
 
 ## Things that are easy to miss
 
@@ -91,6 +91,6 @@ v
 Not used by this endpoint:
 
 - `IUnitOfWork.SaveChanges` called directly, for example by an integration event handler.
-- [`IModuleCommits.Commit`](../../src/server/building-blocks/GameOver.BuildingBlocks.Infrastructure/Data/ModuleCommits.cs) for code that handles a lost race itself. It calls the same unit of work, returns `ConflictError` for a concurrency conflict or a listed unique index, and clears the change tracker after any failure.
+- [`IModuleCommits.Commit`](../../src/server/building-blocks/Brushka.BuildingBlocks.Infrastructure/Data/ModuleCommits.cs) for code that handles a lost race itself. It calls the same unit of work, returns `ConflictError` for a concurrency conflict or a listed unique index, and clears the change tracker after any failure.
 
 The rules behind this design are in [ADR-0014](decisions/0014-clean-architecture-modules.md) (layers and family isolation) and [ADR-0031](decisions/0031-transactional-outbox.md) (outbox and domain events).

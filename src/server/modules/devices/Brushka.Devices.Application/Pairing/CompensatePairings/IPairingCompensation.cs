@@ -1,4 +1,4 @@
-namespace GameOver.Devices.Application.Pairing.CompensatePairings;
+namespace Brushka.Devices.Application.Pairing.CompensatePairings;
 
 public interface IPairingCompensation
 {

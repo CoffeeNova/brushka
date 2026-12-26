@@ -1,6 +1,6 @@
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain;
 
-namespace GameOver.BuildingBlocks.UnitTests.Domain;
+namespace Brushka.BuildingBlocks.UnitTests.Domain;
 
 public sealed class AggregateRootTests
 {

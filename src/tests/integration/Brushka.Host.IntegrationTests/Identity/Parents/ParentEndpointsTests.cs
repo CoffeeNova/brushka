@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text;
 
-namespace GameOver.Host.IntegrationTests.Identity.Parents;
+namespace Brushka.Host.IntegrationTests.Identity.Parents;
 
 public sealed class ParentEndpointsTests
 {
@@ -168,7 +168,7 @@ public sealed class ParentEndpointsTests
         _host.Issuer.Email = "real@example.com";
         _host.Issuer.EmailVerified = true;
         _host.UseToken(
-            _host.Issuer.Issue(_subject, shape => shape.Claims["gameover_verified_email"] = "forged@example.com")
+            _host.Issuer.Issue(_subject, shape => shape.Claims["brushka_verified_email"] = "forged@example.com")
         );
 
         // Act

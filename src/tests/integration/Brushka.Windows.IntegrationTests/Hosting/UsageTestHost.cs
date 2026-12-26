@@ -1,18 +1,18 @@
-using GameOver.Windows.Application.Data;
-using GameOver.Windows.Application.Sessions;
-using GameOver.Windows.Application.Time;
-using GameOver.Windows.Domain.Accounting;
-using GameOver.Windows.Infrastructure.Data;
-using GameOver.Windows.IntegrationTests.Support;
-using GameOver.Windows.Service.Bootstrap;
+using Brushka.Windows.Application.Data;
+using Brushka.Windows.Application.Sessions;
+using Brushka.Windows.Application.Time;
+using Brushka.Windows.Domain.Accounting;
+using Brushka.Windows.Infrastructure.Data;
+using Brushka.Windows.IntegrationTests.Support;
+using Brushka.Windows.Service.Bootstrap;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Time.Testing;
-using static GameOver.Windows.IntegrationTests.Support.TestSids;
+using static Brushka.Windows.IntegrationTests.Support.TestSids;
 
-namespace GameOver.Windows.IntegrationTests.Hosting;
+namespace Brushka.Windows.IntegrationTests.Hosting;
 
 // The service host over a real local database, with fake Windows sessions and clocks. The child is signed in at the
 // console, unlocked, and controlled.

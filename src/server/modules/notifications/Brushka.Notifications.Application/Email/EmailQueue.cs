@@ -1,8 +1,8 @@
 using System.Threading.Channels;
-using GameOver.Notifications.Contracts.Email;
+using Brushka.Notifications.Contracts.Email;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Notifications.Application.Email;
+namespace Brushka.Notifications.Application.Email;
 
 internal sealed class EmailQueue : IEmailNotifications
 {

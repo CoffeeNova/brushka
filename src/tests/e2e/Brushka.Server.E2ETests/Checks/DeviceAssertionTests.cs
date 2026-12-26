@@ -2,10 +2,10 @@ using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using GameOver.Server.E2ETests.Api.Models;
-using GameOver.Server.E2ETests.Devices;
+using Brushka.Server.E2ETests.Api.Models;
+using Brushka.Server.E2ETests.Devices;
 
-namespace GameOver.Server.E2ETests.Checks;
+namespace Brushka.Server.E2ETests.Checks;
 
 public sealed class DeviceAssertionTests
 {

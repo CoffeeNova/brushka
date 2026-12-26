@@ -1,7 +1,7 @@
-using GameOver.Windows.Application.Storage;
-using GameOver.Windows.Service.Hosting;
+using Brushka.Windows.Application.Storage;
+using Brushka.Windows.Service.Hosting;
 
-namespace GameOver.Windows.IntegrationTests.Hosting;
+namespace Brushka.Windows.IntegrationTests.Hosting;
 
 // A substituted file system whose data root is a verified directory, so host tests run without elevation.
 internal sealed class StartupFiles

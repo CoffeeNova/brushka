@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\..\..\shared\policy\GameOver.Shared.Policy\GameOver.Shared.Policy.csproj" />
+    <ProjectReference Include="..\..\..\shared\policy\Brushka.Shared.Policy\Brushka.Shared.Policy.csproj" />
   </ItemGroup>
 </Project>

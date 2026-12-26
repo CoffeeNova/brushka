@@ -1,10 +1,10 @@
-using GameOver.Windows.Domain;
-using GameOver.Windows.Infrastructure.Data;
-using GameOver.Windows.IntegrationTests.Support;
+using Brushka.Windows.Domain;
+using Brushka.Windows.Infrastructure.Data;
+using Brushka.Windows.IntegrationTests.Support;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.Windows.IntegrationTests.Data;
+namespace Brushka.Windows.IntegrationTests.Data;
 
 public class UnitOfWorkTests
 {

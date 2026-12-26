@@ -1,4 +1,4 @@
-using GameOver.Web.Host.Bootstrap;
+using Brushka.Web.Host.Bootstrap;
 
 var builder = WebApplication.CreateBuilder(args).UseConfigurationSources().UseLoggingFilters();
 builder.Services.AddPanelHost(builder.Configuration);

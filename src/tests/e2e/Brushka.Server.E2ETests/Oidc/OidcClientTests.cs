@@ -1,9 +1,9 @@
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
-using GameOver.Server.E2ETests.Settings;
+using Brushka.Server.E2ETests.Settings;
 
-namespace GameOver.Server.E2ETests.Oidc;
+namespace Brushka.Server.E2ETests.Oidc;
 
 public sealed class OidcClientTests
 {

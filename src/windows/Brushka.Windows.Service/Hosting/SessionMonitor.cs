@@ -1,7 +1,7 @@
-using GameOver.Windows.Application.Sessions;
+using Brushka.Windows.Application.Sessions;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Windows.Service.Hosting;
+namespace Brushka.Windows.Service.Hosting;
 
 internal sealed class SessionMonitor : BackgroundService
 {

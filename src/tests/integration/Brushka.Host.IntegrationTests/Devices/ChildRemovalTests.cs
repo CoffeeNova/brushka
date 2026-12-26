@@ -1,12 +1,12 @@
 using System.Net;
-using GameOver.Devices.Domain.Accounts;
-using GameOver.Devices.Domain.Devices;
-using GameOver.Host.IntegrationTests.Families;
-using GameOver.Host.IntegrationTests.Identity;
-using GameOver.Host.IntegrationTests.Identity.Devices;
-using GameOver.Host.IntegrationTests.Migrations;
+using Brushka.Devices.Domain.Accounts;
+using Brushka.Devices.Domain.Devices;
+using Brushka.Host.IntegrationTests.Families;
+using Brushka.Host.IntegrationTests.Identity;
+using Brushka.Host.IntegrationTests.Identity.Devices;
+using Brushka.Host.IntegrationTests.Migrations;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 public sealed class ChildRemovalTests
 {

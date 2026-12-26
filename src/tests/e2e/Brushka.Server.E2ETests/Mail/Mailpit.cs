@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace GameOver.Server.E2ETests.Mail;
+namespace Brushka.Server.E2ETests.Mail;
 
 internal sealed class Mailpit
 {

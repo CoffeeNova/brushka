@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
+using Brushka.BuildingBlocks.Contracts.Errors;
 using Mediator;
 
-namespace GameOver.Devices.Application.Accounts.MapAccount;
+namespace Brushka.Devices.Application.Accounts.MapAccount;
 
 public sealed record MapAccountCommand(Guid DeviceId, Guid AccountId, Guid? ChildId) : ICommand<MapAccountResult>;
 

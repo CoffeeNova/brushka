@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace GameOver.BuildingBlocks.Application.Events;
+namespace Brushka.BuildingBlocks.Application.Events;
 
 internal static class IntegrationEventJson
 {

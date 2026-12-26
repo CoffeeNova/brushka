@@ -32,14 +32,14 @@ Notes:
 - The client uses Mediator, same as the server; the decision is in [ADR-0014](../../architecture/decisions/0014-clean-architecture-modules.md) (Windows client).
 - Path layout and configuration sources are in [overview](../../architecture/overview.md) section 6.5. `--environment <name>` selects `appsettings.<name>.json`; environment variables, including the `DOTNET_` host variables, are not read. `--console` was delivered here instead of E01-F03-S04.
 - Logs use Serilog as an `ILogger` sink (`service-.log`, daily and 10 MB roll, 14 files, compact JSON lines, no enrichers).
-- E06-F05-S01 moved the data folder from `%ProgramData%\GameOver\` to `%ProgramFiles%\GameOver\data\` ([ADR-0030](../../architecture/decisions/0030-windows-client-local-storage.md)).
+- E06-F05-S01 moved the data folder from `%ProgramData%\Brushka\` to `%ProgramFiles%\Brushka\data\` ([ADR-0030](../../architecture/decisions/0030-windows-client-local-storage.md)).
 - The service-mode checks (LocalSystem under the SCM, stop time) are a manual checklist; automated tests cannot run under the SCM.
 
 ### E06-F01-S02 Developer install scripts
 Milestone: M1 | Status: Done | Depends on: E06-F01-S01
 
 Acceptance criteria:
-- `deploy/windows/dev-install.cs` (C# file-based app) with `install`, which publishes service and agent to `%ProgramFiles%\GameOver\service\` and `agent\` and registers the service with automatic start and restart-on-failure recovery, and `uninstall`, which removes service, binaries, and Event Log source, keeping `%ProgramFiles%\GameOver\data\` unless `--purge` is given. Both require elevation and say so.
+- `deploy/windows/dev-install.cs` (C# file-based app) with `install`, which publishes service and agent to `%ProgramFiles%\Brushka\service\` and `agent\` and registers the service with automatic start and restart-on-failure recovery, and `uninstall`, which removes service, binaries, and Event Log source, keeping `%ProgramFiles%\Brushka\data\` unless `--purge` is given. Both require elevation and say so.
 
 Notes:
 - Replaced by the MSI in E12; kept for development.
@@ -50,7 +50,7 @@ Notes:
 Milestone: M1 | Status: Done | Depends on: E06-F01-S01
 
 Acceptance criteria:
-- SQLite database in `%ProgramFiles%\GameOver\data\` whose folder ACL grants full control only to SYSTEM and Administrators, inheritance disabled; created when missing; a folder with another owner, other permissions, or that is a link is rejected with the reason (test on a temp folder).
+- SQLite database in `%ProgramFiles%\Brushka\data\` whose folder ACL grants full control only to SYSTEM and Administrators, inheritance disabled; created when missing; a folder with another owner, other permissions, or that is a link is rejected with the reason (test on a temp folder).
 - Device credential stored encrypted with DPAPI user scope under the LocalSystem account, no additional entropy (machine scope lets any user of the PC decrypt, [CryptProtectData](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata)).
 - Schema migrations for the local database run at service start.
 
@@ -70,7 +70,7 @@ Notes: the start order, the failure rule, and the rejected alternatives are in [
 Milestone: M2 | Status: Todo | Depends on: E06-F05-S01
 
 Acceptance criteria:
-- After an installation, `%ProgramFiles%\GameOver\service\` is accessible only to SYSTEM and Administrators; `agent\` stays readable and executable for standard users, because the agent runs in their session.
+- After an installation, `%ProgramFiles%\Brushka\service\` is accessible only to SYSTEM and Administrators; `agent\` stays readable and executable for standard users, because the agent runs in their session.
 - `dev-install.cs` applies this, and the MSI (E12-F01) does the same.
 - Manual check with a standard account: the service folder cannot be listed or read, and the agent starts.
 

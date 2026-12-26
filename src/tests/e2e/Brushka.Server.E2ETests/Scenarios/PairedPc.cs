@@ -1,6 +1,6 @@
-using GameOver.Server.E2ETests.Api.Models;
-using GameOver.Server.E2ETests.Devices;
+using Brushka.Server.E2ETests.Api.Models;
+using Brushka.Server.E2ETests.Devices;
 
-namespace GameOver.Server.E2ETests.Scenarios;
+namespace Brushka.Server.E2ETests.Scenarios;
 
 internal sealed record PairedPc(Guid DeviceId, PairingIdentityResponse Identity, SimulatedPc Pc);

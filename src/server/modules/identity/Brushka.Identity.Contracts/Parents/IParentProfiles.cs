@@ -1,4 +1,4 @@
-namespace GameOver.Identity.Contracts.Parents;
+namespace Brushka.Identity.Contracts.Parents;
 
 public interface IParentProfiles
 {

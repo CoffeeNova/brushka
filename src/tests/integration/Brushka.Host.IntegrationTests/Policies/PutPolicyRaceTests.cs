@@ -1,12 +1,12 @@
 using System.Net;
-using GameOver.Devices.Contracts.Accounts;
-using GameOver.Host.IntegrationTests.Families;
-using GameOver.Host.IntegrationTests.Identity;
-using GameOver.Host.IntegrationTests.Identity.Parents;
+using Brushka.Devices.Contracts.Accounts;
+using Brushka.Host.IntegrationTests.Families;
+using Brushka.Host.IntegrationTests.Identity;
+using Brushka.Host.IntegrationTests.Identity.Parents;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace GameOver.Host.IntegrationTests.Policies;
+namespace Brushka.Host.IntegrationTests.Policies;
 
 public sealed class PutPolicyRaceTests
 {

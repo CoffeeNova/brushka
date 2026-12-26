@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Callers;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Host.IntegrationTests.Families;
+namespace Brushka.Host.IntegrationTests.Families;
 
 internal static class FamilyScopes
 {

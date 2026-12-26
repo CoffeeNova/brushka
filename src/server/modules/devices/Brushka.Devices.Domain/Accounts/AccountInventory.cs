@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Domain.Devices;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Domain.Devices;
 
-namespace GameOver.Devices.Domain.Accounts;
+namespace Brushka.Devices.Domain.Accounts;
 
 public static class AccountInventory
 {

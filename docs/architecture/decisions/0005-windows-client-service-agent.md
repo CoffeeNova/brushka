@@ -68,7 +68,7 @@ The flag does not lag, so one read per notification is enough.
 
 ## Update 2026-12-24: time accounting
 
-Owner decisions. Principle: the child must not lose time because of a fault of Game Over, and a fault stays visible in the logs.
+Owner decisions. Principle: the child must not lose time because of a fault of Brushka, and a fault stays visible in the logs.
 
 - Only accounts mapped to a child are counted. Their SIDs are in the local table `controlled_accounts`, which sync fills. Other accounts, adults included, are neither counted nor stored, and time before the mapping is never counted.
 - One accounting step runs every 5 seconds and after every session change; steps never overlap. An account counts when its session is the active console session and not locked. The time since the previous step is added only when the same account counted at both steps and at most 30 seconds passed. Otherwise it is dropped, so a switch, lock, or unlock loses at most one step, in the child's favour.

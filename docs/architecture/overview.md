@@ -1,6 +1,6 @@
 # Architecture Overview
 
-Status: Draft, owner decisions incorporated, pending final approval. Product name: **Game Over**. Code name for namespaces, paths, and identifiers: `GameOver`. Repository: `game-over`.
+Status: Draft, owner decisions incorporated, pending final approval. Product name, and code name for namespaces, paths, and identifiers: **Brushka** ([ADR-0033](decisions/0033-product-name.md)). Repository: `brushka`.
 
 This document is the architecture source of truth. Decisions are recorded as ADRs in [decisions/](decisions/). Security and privacy are in [security-and-privacy.md](security-and-privacy.md), hosting costs in [cost-model.md](cost-model.md), hosting and scaling in [deployment.md](deployment.md).
 
@@ -20,7 +20,7 @@ Goals (MVP):
 - The Windows client updates itself automatically from the first release.
 - The Windows client enforces the rules reliably, including offline, and resists common bypass attempts by a child with a standard (non-admin) Windows account.
 - The UI design is easy to change and the theme can be switched at runtime without restart.
-- The backend is containerized, portable between clouds, and costs at most **$20/month for all Game Over resources (dev and prod together)** for up to ~10 families.
+- The backend is containerized, portable between clouds, and costs at most **$20/month for all Brushka resources (dev and prod together)** for up to ~10 families.
 
 Non-goals (MVP):
 
@@ -34,7 +34,7 @@ Non-goals (MVP):
 Anti-goals (a failure even if it works):
 
 - Collecting more data about children than needed for time control. No window titles, URLs, keystrokes, or screenshots in the MVP.
-- Monthly hosting cost above $20 for Game Over, or application code that requires a cloud-proprietary service to function.
+- Monthly hosting cost above $20 for Brushka, or application code that requires a cloud-proprietary service to function.
 - Lock-in to a cloud-proprietary runtime service (Cosmos DB, Azure SignalR, Azure Functions) without an explicit ADR.
 - A client that blocks a child from the PC because the server is down or the network is gone, when the child still has time left.
 
@@ -42,7 +42,7 @@ Anti-goals (a failure even if it works):
 
 | Constraint | Source |
 |---|---|
-| Game Over hosting cost <= $20/month (dev and prod together) at <= 10 families, inside a $50/month Azure credit shared with the owner's VM | Owner |
+| Brushka hosting cost <= $20/month (dev and prod together) at <= 10 families, inside a $50/month Azure credit shared with the owner's VM | Owner |
 | All server-side services run in Docker containers, portable to any cloud | Owner |
 | Start on Azure (existing subscription) | Owner |
 | One developer plus AI agents, one Git repository | Owner |
@@ -56,7 +56,7 @@ Anti-goals (a failure even if it works):
 
 ## 4. Approaches considered
 
-| Approach | Game Over $/month | Verdict |
+| Approach | Brushka $/month | Verdict |
 |---|---|---|
 | A. Container Apps in our own VNet + PostgreSQL on the owner's VM over the private network | ~69 | Rejected: load balancer and public IPs per environment |
 | **A'. Container Apps without own VNet + PostgreSQL on the owner's VM, TLS with client certificates** | **~18** | **Chosen** ([ADR-0018](decisions/0018-azure-container-apps-shared-vm-postgresql.md)) |
@@ -115,7 +115,7 @@ One ASP.NET Core process (.NET 11, [ADR-0012](decisions/0012-dotnet-11-csharp-15
 | Policies | Screen time rules per child, versioning, extra time grants, time requests |
 | Usage | Ingestion of usage intervals from devices, daily aggregates, reports, retention |
 | Security | Tamper events, audit log |
-| Notifications | Email (templates, bounded in-memory queue, SMTP sender; other modules call it only through `GameOver.Notifications.Contracts`) and in-app notifications to parents |
+| Notifications | Email (templates, bounded in-memory queue, SMTP sender; other modules call it only through `Brushka.Notifications.Contracts`) and in-app notifications to parents |
 | Realtime | SignalR hub, connection groups per family and per device ([ADR-0004](decisions/0004-self-hosted-signalr.md)) |
 
 Cross-module communication is in-process: synchronous calls through interfaces in each module's `Contracts` project, and integration events, which are stored in an outbox with the change, delivered in-process after the commit, and delivered again by the hourly `cleanup` job after a failure ([ADR-0031](decisions/0031-transactional-outbox.md)). Domain events stay inside their module. The Realtime module subscribes to integration events and pushes nudges. When the system is split later, a message broker replaces the in-process delivery; module code stays the same.
@@ -147,15 +147,15 @@ Two processes, both .NET 11:
 
 Shared libraries:
 
-- **Policy engine** (`GameOver.Shared.Policy`, time zone rules from NodaTime, [ADR-0028](decisions/0028-nodatime-time-zone-rules.md)). Pure, deterministic evaluation of "how much time is left and is use allowed now" from rules, usage, grants, and time. Used by both the service (enforcement) and the server (display through the API; the web panel does not run it), so the parent sees exactly what the PC enforces.
+- **Policy engine** (`Brushka.Shared.Policy`, time zone rules from NodaTime, [ADR-0028](decisions/0028-nodatime-time-zone-rules.md)). Pure, deterministic evaluation of "how much time is left and is use allowed now" from rules, usage, grants, and time. Used by both the service (enforcement) and the server (display through the API; the web panel does not run it), so the parent sees exactly what the PC enforces.
 - **Contracts** shared with the server.
 - **Theming** shared with the web panel ([ADR-0009](decisions/0009-design-tokens-theming.md)).
 
 Start and end of the service ([ADR-0030](decisions/0030-windows-client-local-storage.md)): the process connects to the Windows service control manager before it checks the data root, takes the single-instance lock, and builds the host. It ends normally only when Windows asked it to stop or the PC shuts down. Every other end, at the start or later, is a failure: the reason goes to the Event Log and the process exits without reporting a stop, so that the recovery actions of Windows restart it.
 
-Local storage ([ADR-0030](decisions/0030-windows-client-local-storage.md)): SQLite file `gameover.db` in the data root `%ProgramFiles%\GameOver\data\`, where standard users cannot create anything. At every start (and in the developer install script) one rule checks that folder: a missing folder is created with an ACL that grants access only to SYSTEM and Administrators; a folder that is a link, has another owner, or has other permissions is rejected and the service does not start. The process enables RedirectionGuard first. The device credential is protected with DPAPI under the LocalSystem account (user scope, no extra entropy). State integrity protected with an HMAC.
+Local storage ([ADR-0030](decisions/0030-windows-client-local-storage.md)): SQLite file `brushka.db` in the data root `%ProgramFiles%\Brushka\data\`, where standard users cannot create anything. At every start (and in the developer install script) one rule checks that folder: a missing folder is created with an ACL that grants access only to SYSTEM and Administrators; a folder that is a link, has another owner, or has other permissions is rejected and the service does not start. The process enables RedirectionGuard first. The device credential is protected with DPAPI under the LocalSystem account (user scope, no extra entropy). State integrity protected with an HMAC.
 
-Paths: binaries and the `appsettings.json` of the build live in `%ProgramFiles%\GameOver\`, in separate subfolders `service\` and `agent\`, because each is published with its own dependencies (both written by the installer only, so the agent path check can trust them). The data root is the third subfolder, `%ProgramFiles%\GameOver\data\`. Machine-level overrides are in `appsettings.machine.json` there (optional, written by an administrator), logs in its `logs\` folder (written by the service), next to the SQLite file. The data root comes from `Environment.SpecialFolder.ProgramFiles`, not from configuration, so no configuration file can redirect logs or the database. `%ProgramData%` is not used, because standard users can create entries there. Per-user folders such as `%LOCALAPPDATA%` are not used: the child can write them and they belong to one profile, while the service serves the whole machine.
+Paths: binaries and the `appsettings.json` of the build live in `%ProgramFiles%\Brushka\`, in separate subfolders `service\` and `agent\`, because each is published with its own dependencies (both written by the installer only, so the agent path check can trust them). The data root is the third subfolder, `%ProgramFiles%\Brushka\data\`. Machine-level overrides are in `appsettings.machine.json` there (optional, written by an administrator), logs in its `logs\` folder (written by the service), next to the SQLite file. The data root comes from `Environment.SpecialFolder.ProgramFiles`, not from configuration, so no configuration file can redirect logs or the database. `%ProgramData%` is not used, because standard users can create entries there. Per-user folders such as `%LOCALAPPDATA%` are not used: the child can write them and they belong to one profile, while the service serves the whole machine.
 
 Configuration sources, in order: `appsettings.json`, `appsettings.{Environment}.json` (optional, the environment is `Production` unless `--environment` is given), `appsettings.machine.json`, then command-line arguments. Environment variables and user secrets are not read, because a user can influence them. The service reaches the server at `Server:BaseUrl`, which is required and must be `https` outside `Development` ([ADR-0029](decisions/0029-windows-client-server-connection.md)).
 
@@ -261,7 +261,7 @@ The service enforces the last known policy indefinitely. Usage intervals and eve
 - Before installing, the updater verifies the manifest signature, the MSI hash, and the MSI Authenticode signature against the pinned publisher certificate. The publisher certificate is self-signed (owner decision: no paid signing). Verification checks the signature cryptographically and compares the signer with a list of trusted signer identities shipped in the client; it does not rely on the Windows trust chain alone. The list changes only through a signed update, which allows a later move to a trusted certificate (for example SignPath Foundation, see [cost-model.md](cost-model.md) section 5) and certificate renewals. Windows SmartScreen shows a warning at first install; the onboarding guide explains it.
 - The MSI installs to Program Files (writable only by administrators). The service's IPC check validates the agent path and signer, not a hash, so updates do not break it.
 - The release key is kept offline or in CI secrets, never on the server. A compromised server can only serve old signed manifests, not new code. Rollback protection: the service refuses manifests with a version lower than the installed one.
-- Failed updates roll back automatically ([ADR-0026](decisions/0026-client-update-rollback.md)). Before installing, the updater keeps the MSI of the installed version and a copy of the local database in a protected folder under `%ProgramFiles%\GameOver\data\`. After the install the new service must start and complete one sync within 10 minutes (or, while the server is unreachable, report itself healthy locally); otherwise the updater reinstalls the kept MSI after verifying its hash and signer. The rollback is local, never driven by a manifest, and the failed version is not retried until a newer one is offered. Local schema changes stay compatible with the previous release.
+- Failed updates roll back automatically ([ADR-0026](decisions/0026-client-update-rollback.md)). Before installing, the updater keeps the MSI of the installed version and a copy of the local database in a protected folder under `%ProgramFiles%\Brushka\data\`. After the install the new service must start and complete one sync within 10 minutes (or, while the server is unreachable, report itself healthy locally); otherwise the updater reinstalls the kept MSI after verifying its hash and signer. The rollback is local, never driven by a manifest, and the failed version is not retried until a newer one is offered. Local schema changes stay compatible with the previous release.
 
 ### 8.7 Account recovery
 
@@ -306,7 +306,7 @@ Details and naming rules: [ADR-0021](decisions/0021-repository-layout.md).
 
 - Cloud-backed product from the MVP, not local-only.
 - Containers everywhere on the server side, start on Azure, keep portability.
-- Hosting budget $20/month for all Game Over resources (dev and prod together), sized for <= 10 families at launch.
+- Hosting budget $20/month for all Brushka resources (dev and prod together), sized for <= 10 families at launch.
 - Hosting on Azure Container Apps with PostgreSQL on the owner's VM, reachable over the internet with TLS and client certificates; separate `dev` and `prod` resource groups; nightly prod backups ([ADR-0018](decisions/0018-azure-container-apps-shared-vm-postgresql.md)).
 - PostgreSQL; domain logic in backend code.
 - SignalR inside the API process, modular monolith in one container.

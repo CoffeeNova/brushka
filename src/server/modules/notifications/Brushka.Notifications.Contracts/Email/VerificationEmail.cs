@@ -1,6 +1,6 @@
-using GameOver.BuildingBlocks.Contracts.Localization;
+using Brushka.BuildingBlocks.Contracts.Localization;
 
-namespace GameOver.Notifications.Contracts.Email;
+namespace Brushka.Notifications.Contracts.Email;
 
 public sealed record VerificationEmail(string To, Locale Locale, Uri Link)
 {

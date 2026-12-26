@@ -1,7 +1,7 @@
-using GameOver.Identity.Application.IdentityProvider;
+using Brushka.Identity.Application.IdentityProvider;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Identity.Infrastructure.IdentityProvider;
+namespace Brushka.Identity.Infrastructure.IdentityProvider;
 
 internal sealed class IdentityProviderOptionsValidator : IValidateOptions<IdentityProviderOptions>
 {

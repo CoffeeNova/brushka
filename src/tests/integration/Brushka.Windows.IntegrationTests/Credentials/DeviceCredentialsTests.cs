@@ -1,13 +1,13 @@
 using System.Text;
-using GameOver.Windows.Application.Credentials;
-using GameOver.Windows.Application.Data;
-using GameOver.Windows.IntegrationTests.Hosting;
-using GameOver.Windows.IntegrationTests.Support;
-using GameOver.Windows.Service.Bootstrap;
+using Brushka.Windows.Application.Credentials;
+using Brushka.Windows.Application.Data;
+using Brushka.Windows.IntegrationTests.Hosting;
+using Brushka.Windows.IntegrationTests.Support;
+using Brushka.Windows.Service.Bootstrap;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-namespace GameOver.Windows.IntegrationTests.Credentials;
+namespace Brushka.Windows.IntegrationTests.Credentials;
 
 public class DeviceCredentialsTests
 {

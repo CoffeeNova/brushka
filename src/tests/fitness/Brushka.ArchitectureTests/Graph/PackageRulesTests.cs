@@ -1,4 +1,4 @@
-namespace GameOver.ArchitectureTests.Graph;
+namespace Brushka.ArchitectureTests.Graph;
 
 public sealed class PackageRulesTests
 {
@@ -31,24 +31,24 @@ public sealed class PackageRulesTests
         violations.ShouldBeEmpty();
     }
 
-    [TestCase("GameOver.BuildingBlocks.Domain", "Any.Package")]
-    [TestCase("GameOver.Devices.Domain", "Microsoft.EntityFrameworkCore")]
-    [TestCase("GameOver.Devices.Domain", "Npgsql.EntityFrameworkCore.PostgreSQL")]
-    [TestCase("GameOver.Devices.Domain", "Mediator.Abstractions")]
-    [TestCase("GameOver.Devices.Domain", "Ardalis.Specification")]
-    [TestCase("GameOver.Devices.Domain", "Microsoft.AspNetCore.Http")]
-    [TestCase("GameOver.Devices.Application", "Microsoft.EntityFrameworkCore.Relational")]
-    [TestCase("GameOver.Devices.Application", "Microsoft.AspNetCore.Mvc.Core")]
-    [TestCase("GameOver.Devices.Application", "Npgsql")]
-    [TestCase("GameOver.Devices.Contracts", "Microsoft.EntityFrameworkCore")]
-    [TestCase("GameOver.Devices.Contracts", "Any.Package")]
-    [TestCase("GameOver.Windows.Domain", "Microsoft.Extensions.Http.Resilience")]
-    [TestCase("GameOver.Windows.Application", "Microsoft.Extensions.Http.Resilience")]
-    [TestCase("GameOver.Windows.Contracts", "Microsoft.Extensions.Http.Resilience")]
-    [TestCase("GameOver.Windows.Service", "Microsoft.Extensions.Http.Resilience")]
-    [TestCase("GameOver.Windows.Agent", "Microsoft.Extensions.Http.Resilience")]
-    [TestCase("GameOver.Shared.Policy", "Any.Package")]
-    [TestCase("GameOver.Shared.Policy", "NodaTime.Serialization.SystemTextJson")]
+    [TestCase("Brushka.BuildingBlocks.Domain", "Any.Package")]
+    [TestCase("Brushka.Devices.Domain", "Microsoft.EntityFrameworkCore")]
+    [TestCase("Brushka.Devices.Domain", "Npgsql.EntityFrameworkCore.PostgreSQL")]
+    [TestCase("Brushka.Devices.Domain", "Mediator.Abstractions")]
+    [TestCase("Brushka.Devices.Domain", "Ardalis.Specification")]
+    [TestCase("Brushka.Devices.Domain", "Microsoft.AspNetCore.Http")]
+    [TestCase("Brushka.Devices.Application", "Microsoft.EntityFrameworkCore.Relational")]
+    [TestCase("Brushka.Devices.Application", "Microsoft.AspNetCore.Mvc.Core")]
+    [TestCase("Brushka.Devices.Application", "Npgsql")]
+    [TestCase("Brushka.Devices.Contracts", "Microsoft.EntityFrameworkCore")]
+    [TestCase("Brushka.Devices.Contracts", "Any.Package")]
+    [TestCase("Brushka.Windows.Domain", "Microsoft.Extensions.Http.Resilience")]
+    [TestCase("Brushka.Windows.Application", "Microsoft.Extensions.Http.Resilience")]
+    [TestCase("Brushka.Windows.Contracts", "Microsoft.Extensions.Http.Resilience")]
+    [TestCase("Brushka.Windows.Service", "Microsoft.Extensions.Http.Resilience")]
+    [TestCase("Brushka.Windows.Agent", "Microsoft.Extensions.Http.Resilience")]
+    [TestCase("Brushka.Shared.Policy", "Any.Package")]
+    [TestCase("Brushka.Shared.Policy", "NodaTime.Serialization.SystemTextJson")]
     public void ForbiddenPackages_ReportsViolation_WhenPackageIsPlanted(string project, string package)
     {
         // Arrange
@@ -63,11 +63,11 @@ public sealed class PackageRulesTests
         violation.Detail.ShouldContain(package);
     }
 
-    [TestCase("GameOver.BuildingBlocks.Domain")]
-    [TestCase("GameOver.Devices.Domain")]
-    [TestCase("GameOver.Devices.Application")]
-    [TestCase("GameOver.Devices.Contracts")]
-    [TestCase("GameOver.Shared.Policy")]
+    [TestCase("Brushka.BuildingBlocks.Domain")]
+    [TestCase("Brushka.Devices.Domain")]
+    [TestCase("Brushka.Devices.Application")]
+    [TestCase("Brushka.Devices.Contracts")]
+    [TestCase("Brushka.Shared.Policy")]
     public void ForbiddenPackages_ReportsViolation_WhenAspNetCoreFrameworkIsPlanted(string project)
     {
         // Arrange
@@ -87,7 +87,7 @@ public sealed class PackageRulesTests
     public void ForbiddenPackages_ReturnsNone_WhenApplicationUsesAllowedPackage(string package)
     {
         // Arrange
-        var graph = RealGraph.Value.WithPackage("GameOver.Devices.Application", package);
+        var graph = RealGraph.Value.WithPackage("Brushka.Devices.Application", package);
 
         // Act
         var violations = PackageRules.ForbiddenPackages(graph);
@@ -96,8 +96,8 @@ public sealed class PackageRulesTests
         violations.ShouldBeEmpty();
     }
 
-    [TestCase("GameOver.Devices.Infrastructure")]
-    [TestCase("GameOver.Devices.Api")]
+    [TestCase("Brushka.Devices.Infrastructure")]
+    [TestCase("Brushka.Devices.Api")]
     public void ForbiddenPackages_ReturnsNone_WhenOuterLayerUsesAnyPackage(string project)
     {
         // Arrange
@@ -115,7 +115,7 @@ public sealed class PackageRulesTests
     {
         // Arrange
         var graph = RealGraph.Value.WithPackage(
-            "GameOver.Windows.Infrastructure",
+            "Brushka.Windows.Infrastructure",
             "Microsoft.Extensions.Http.Resilience"
         );
 

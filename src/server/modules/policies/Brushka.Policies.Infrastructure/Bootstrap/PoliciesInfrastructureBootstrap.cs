@@ -1,10 +1,10 @@
-using GameOver.BuildingBlocks.Infrastructure.Bootstrap;
-using GameOver.Policies.Application;
-using GameOver.Policies.Domain.Limits;
-using GameOver.Policies.Infrastructure.Data;
+using Brushka.BuildingBlocks.Infrastructure.Bootstrap;
+using Brushka.Policies.Application;
+using Brushka.Policies.Domain.Limits;
+using Brushka.Policies.Infrastructure.Data;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Policies.Infrastructure.Bootstrap;
+namespace Brushka.Policies.Infrastructure.Bootstrap;
 
 public static class PoliciesInfrastructureBootstrap
 {

@@ -22,7 +22,7 @@ Milestone: M1 | Status: Todo | Depends on: E06-F08-S01, E10-F01-S01
 
 Acceptance criteria:
 - Avalonia app without a main window, with a tray icon, using generated theme resources.
-- Connects to the service's named pipe, exchanges versioned JSON messages (contract in `GameOver.Windows.Contracts`, the only client project besides `Shared.Theming` that the agent references), sends a heartbeat every 5 seconds, reconnects after service restart.
+- Connects to the service's named pipe, exchanges versioned JSON messages (contract in `Brushka.Windows.Contracts`, the only client project besides `Shared.Theming` that the agent references), sends a heartbeat every 5 seconds, reconnects after service restart.
 - The service tracks the agent heartbeat per session.
 - Only one agent instance per session (second start exits).
 - Tray tooltip shows time left for the current user when the account is mapped.

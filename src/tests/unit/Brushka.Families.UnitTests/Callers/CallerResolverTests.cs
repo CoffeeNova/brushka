@@ -1,10 +1,10 @@
 using System.Security.Claims;
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.Families.Application.Callers;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.Families.Application.Callers;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 
-namespace GameOver.Families.UnitTests.Callers;
+namespace Brushka.Families.UnitTests.Callers;
 
 [TestFixture]
 public sealed class CallerResolverTests
@@ -128,13 +128,13 @@ public sealed class CallerResolverTests
     private static ClaimsPrincipal Device(Guid deviceId, Guid? familyId) => new(DeviceIdentity(deviceId, familyId));
 
     private static ClaimsIdentity ParentIdentity(Guid parentId) =>
-        new([new Claim("gameover_parent_id", parentId.ToString())], "GameOver.Parent");
+        new([new Claim("brushka_parent_id", parentId.ToString())], "Brushka.Parent");
 
     private static ClaimsIdentity DeviceIdentity(Guid deviceId, Guid? familyId)
     {
-        List<Claim> claims = [new("gameover_device_id", deviceId.ToString())];
+        List<Claim> claims = [new("brushka_device_id", deviceId.ToString())];
         if (familyId is { } id)
-            claims.Add(new Claim("gameover_device_family_id", id.ToString()));
-        return new ClaimsIdentity(claims, "GameOver.Device");
+            claims.Add(new Claim("brushka_device_family_id", id.ToString()));
+        return new ClaimsIdentity(claims, "Brushka.Device");
     }
 }

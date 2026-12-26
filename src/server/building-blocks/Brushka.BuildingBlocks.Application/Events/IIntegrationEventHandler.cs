@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
-using GameOver.BuildingBlocks.Contracts;
+using Brushka.BuildingBlocks.Contracts;
 
-namespace GameOver.BuildingBlocks.Application.Events;
+namespace Brushka.BuildingBlocks.Application.Events;
 
 [SuppressMessage(
     "Naming",

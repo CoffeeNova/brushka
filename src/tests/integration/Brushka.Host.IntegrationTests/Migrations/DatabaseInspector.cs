@@ -1,6 +1,6 @@
 using Npgsql;
 
-namespace GameOver.Host.IntegrationTests.Migrations;
+namespace Brushka.Host.IntegrationTests.Migrations;
 
 /// <summary>
 /// Creates isolated databases in the shared PostgreSQL container, reads their migration state, and waits for locks.

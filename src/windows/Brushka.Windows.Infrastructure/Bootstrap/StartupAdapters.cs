@@ -1,9 +1,9 @@
-using GameOver.Windows.Application.Security;
-using GameOver.Windows.Application.Storage;
-using GameOver.Windows.Infrastructure.Security;
-using GameOver.Windows.Infrastructure.Storage;
+using Brushka.Windows.Application.Security;
+using Brushka.Windows.Application.Storage;
+using Brushka.Windows.Infrastructure.Security;
+using Brushka.Windows.Infrastructure.Storage;
 
-namespace GameOver.Windows.Infrastructure.Bootstrap;
+namespace Brushka.Windows.Infrastructure.Bootstrap;
 
 // Adapters needed before the container exists.
 public static class StartupAdapters

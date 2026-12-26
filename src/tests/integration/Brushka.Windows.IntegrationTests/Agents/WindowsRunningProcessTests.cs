@@ -1,9 +1,9 @@
 using System.Diagnostics;
-using GameOver.Windows.Application.Agents;
-using GameOver.Windows.Infrastructure.Agents;
-using GameOver.Windows.IntegrationTests.Support;
+using Brushka.Windows.Application.Agents;
+using Brushka.Windows.Infrastructure.Agents;
+using Brushka.Windows.IntegrationTests.Support;
 
-namespace GameOver.Windows.IntegrationTests.Agents;
+namespace Brushka.Windows.IntegrationTests.Agents;
 
 public class WindowsRunningProcessTests
 {

@@ -1,10 +1,10 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Families.Domain.Children;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Families.Domain.Children;
 using Mediator;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Families.Application.Children.RemoveChild;
+namespace Brushka.Families.Application.Children.RemoveChild;
 
 public sealed class RemoveChildHandler : ICommandHandler<RemoveChildCommand, RemoveChildResult>
 {

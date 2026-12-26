@@ -1,4 +1,4 @@
-using GameOver.Web.Panel;
+using Brushka.Web.Panel;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 

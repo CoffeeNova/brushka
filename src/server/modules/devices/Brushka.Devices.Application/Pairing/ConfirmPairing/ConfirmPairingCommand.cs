@@ -1,6 +1,6 @@
 using Mediator;
 
-namespace GameOver.Devices.Application.Pairing.ConfirmPairing;
+namespace Brushka.Devices.Application.Pairing.ConfirmPairing;
 
 public sealed record ConfirmPairingCommand(Guid FamilyId, string UserCode, string DeviceName)
     : ICommand<ConfirmPairingResult>

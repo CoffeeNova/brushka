@@ -1,8 +1,8 @@
-using GameOver.Devices.Application.Devices.Models;
-using GameOver.Devices.Domain.Devices;
+using Brushka.Devices.Application.Devices.Models;
+using Brushka.Devices.Domain.Devices;
 using Riok.Mapperly.Abstractions;
 
-namespace GameOver.Devices.Application.Devices;
+namespace Brushka.Devices.Application.Devices;
 
 [Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target)]
 internal static partial class DeviceMapper

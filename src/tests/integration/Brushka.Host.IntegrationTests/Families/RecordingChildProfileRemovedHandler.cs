@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
-using GameOver.BuildingBlocks.Application.Events;
-using GameOver.Families.Contracts.Children;
+using Brushka.BuildingBlocks.Application.Events;
+using Brushka.Families.Contracts.Children;
 
-namespace GameOver.Host.IntegrationTests.Families;
+namespace Brushka.Host.IntegrationTests.Families;
 
 internal sealed class RecordingChildProfileRemovedHandler : IIntegrationEventHandler<ChildProfileRemoved>
 {

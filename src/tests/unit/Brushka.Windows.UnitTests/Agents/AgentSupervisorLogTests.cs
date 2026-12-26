@@ -1,10 +1,10 @@
-using GameOver.Windows.Application.Agents;
-using GameOver.Windows.UnitTests.Support;
+using Brushka.Windows.Application.Agents;
+using Brushka.Windows.UnitTests.Support;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
-using static GameOver.Windows.UnitTests.Sessions.TestSessions;
+using static Brushka.Windows.UnitTests.Sessions.TestSessions;
 
-namespace GameOver.Windows.UnitTests.Agents;
+namespace Brushka.Windows.UnitTests.Agents;
 
 public class AgentSupervisorLogTests
 {

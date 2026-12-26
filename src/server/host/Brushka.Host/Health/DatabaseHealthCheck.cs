@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Npgsql;
 
-namespace GameOver.Host.Health;
+namespace Brushka.Host.Health;
 
 internal sealed class DatabaseHealthCheck : IHealthCheck
 {

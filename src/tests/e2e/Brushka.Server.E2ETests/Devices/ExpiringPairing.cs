@@ -1,7 +1,7 @@
-using GameOver.Server.E2ETests.Api.Models;
-using GameOver.Server.E2ETests.Stack;
+using Brushka.Server.E2ETests.Api.Models;
+using Brushka.Server.E2ETests.Stack;
 
-namespace GameOver.Server.E2ETests.Devices;
+namespace Brushka.Server.E2ETests.Devices;
 
 internal sealed record ExpiringPairing(SimulatedPc Pc, PairingRequestResponse Pairing)
 {

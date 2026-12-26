@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\GameOver.Devices.Application\GameOver.Devices.Application.csproj" />
-    <ProjectReference Include="..\GameOver.Devices.Domain\GameOver.Devices.Domain.csproj" />
-    <ProjectReference Include="..\..\..\building-blocks\GameOver.BuildingBlocks.Infrastructure\GameOver.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\Brushka.Devices.Application\Brushka.Devices.Application.csproj" />
+    <ProjectReference Include="..\Brushka.Devices.Domain\Brushka.Devices.Domain.csproj" />
+    <ProjectReference Include="..\..\..\building-blocks\Brushka.BuildingBlocks.Infrastructure\Brushka.BuildingBlocks.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference
@@ -11,6 +11,6 @@
     />
   </ItemGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="GameOver.Host.IntegrationTests" />
+    <InternalsVisibleTo Include="Brushka.Host.IntegrationTests" />
   </ItemGroup>
 </Project>

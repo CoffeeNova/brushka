@@ -1,6 +1,6 @@
-using GameOver.Server.E2ETests.Oidc;
+using Brushka.Server.E2ETests.Oidc;
 
-namespace GameOver.Server.E2ETests.Provider;
+namespace Brushka.Server.E2ETests.Provider;
 
 internal sealed class SecondOidcApp : IAsyncDisposable
 {

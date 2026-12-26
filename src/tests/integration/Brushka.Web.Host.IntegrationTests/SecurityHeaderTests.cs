@@ -1,6 +1,6 @@
 using Microsoft.Net.Http.Headers;
 
-namespace GameOver.Web.Host.IntegrationTests;
+namespace Brushka.Web.Host.IntegrationTests;
 
 public sealed class SecurityHeaderTests
 {

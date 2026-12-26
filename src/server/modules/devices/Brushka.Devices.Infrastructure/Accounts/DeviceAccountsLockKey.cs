@@ -1,4 +1,4 @@
-namespace GameOver.Devices.Infrastructure.Accounts;
+namespace Brushka.Devices.Infrastructure.Accounts;
 
 internal static class DeviceAccountsLockKey
 {

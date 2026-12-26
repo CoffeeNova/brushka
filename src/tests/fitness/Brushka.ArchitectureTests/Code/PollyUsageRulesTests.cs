@@ -1,10 +1,10 @@
-using GameOver.ArchitectureTests.Graph;
+using Brushka.ArchitectureTests.Graph;
 
-namespace GameOver.ArchitectureTests.Code;
+namespace Brushka.ArchitectureTests.Code;
 
 public sealed class PollyUsageRulesTests
 {
-    private const string ModuleFile = "server/modules/devices/GameOver.Devices.Infrastructure/Any.cs";
+    private const string ModuleFile = "server/modules/devices/Brushka.Devices.Infrastructure/Any.cs";
 
     [Test]
     public async Task PollyUsageViolations_ReturnsNone_WhenRealCodeIsScanned()
@@ -34,11 +34,11 @@ public sealed class PollyUsageRulesTests
         violations.ShouldHaveSingleItem().Project.ShouldBe(ModuleFile);
     }
 
-    [TestCase("server/building-blocks/GameOver.BuildingBlocks.Infrastructure/Bootstrap/Any.cs")]
-    [TestCase("server/building-blocks/GameOver.BuildingBlocks.Infrastructure/HttpOther/Any.cs")]
-    [TestCase("windows/GameOver.Windows.Infrastructure/Server/Any.cs")]
-    [TestCase("windows/GameOver.Windows.Service/Http/Any.cs")]
-    [TestCase("tests/integration/GameOver.Host.IntegrationTests/Any.cs")]
+    [TestCase("server/building-blocks/Brushka.BuildingBlocks.Infrastructure/Bootstrap/Any.cs")]
+    [TestCase("server/building-blocks/Brushka.BuildingBlocks.Infrastructure/HttpOther/Any.cs")]
+    [TestCase("windows/Brushka.Windows.Infrastructure/Server/Any.cs")]
+    [TestCase("windows/Brushka.Windows.Service/Http/Any.cs")]
+    [TestCase("tests/integration/Brushka.Host.IntegrationTests/Any.cs")]
     public void PollyUsageViolations_ReportsFile_WhenFolderIsNotAllowed(string path)
     {
         // Act
@@ -48,10 +48,10 @@ public sealed class PollyUsageRulesTests
         violations.ShouldHaveSingleItem().Project.ShouldBe(path);
     }
 
-    [TestCase("server/building-blocks/GameOver.BuildingBlocks.Infrastructure/Http/Any.cs")]
-    [TestCase("windows/GameOver.Windows.Infrastructure/Http/Any.cs")]
-    [TestCase("tests/unit/GameOver.BuildingBlocks.UnitTests/Http/Any.cs")]
-    [TestCase("tests/integration/GameOver.Windows.IntegrationTests/Http/Any.cs")]
+    [TestCase("server/building-blocks/Brushka.BuildingBlocks.Infrastructure/Http/Any.cs")]
+    [TestCase("windows/Brushka.Windows.Infrastructure/Http/Any.cs")]
+    [TestCase("tests/unit/Brushka.BuildingBlocks.UnitTests/Http/Any.cs")]
+    [TestCase("tests/integration/Brushka.Windows.IntegrationTests/Http/Any.cs")]
     public void PollyUsageViolations_ReturnsNone_WhenFolderIsAllowed(string path)
     {
         // Act

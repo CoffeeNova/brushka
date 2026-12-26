@@ -1,4 +1,4 @@
-namespace GameOver.Policies.Application.Limits.ResetUnlinkedDevice;
+namespace Brushka.Policies.Application.Limits.ResetUnlinkedDevice;
 
 internal interface IUnlinkedDeviceReset
 {

@@ -1,10 +1,10 @@
 using System.Text;
 
-namespace GameOver.ArchitectureTests.Graph;
+namespace Brushka.ArchitectureTests.Graph;
 
 public static class ProjectClassifier
 {
-    private const string Prefix = "GameOver.";
+    private const string Prefix = "Brushka.";
 
     public static readonly IReadOnlyList<string> ServerLayers =
     [
@@ -25,7 +25,7 @@ public static class ProjectClassifier
         "Agent",
     ];
 
-    // relativeDirectory: project directory relative to the source root (the folder with GameOver.slnx), with '/'
+    // relativeDirectory: project directory relative to the source root (the folder with Brushka.slnx), with '/'
     // separators. Folders above a project are kebab-case of the name part they stand for (ADR-0021).
     public static ProjectKind Classify(string relativeDirectory, string projectName)
     {
@@ -35,7 +35,7 @@ public static class ProjectClassifier
 
         return segments switch
         {
-            ["server", "host", _] when projectName == "GameOver.Host" => new HostKind(),
+            ["server", "host", _] when projectName == "Brushka.Host" => new HostKind(),
             ["server", "building-blocks", _] => ClassifyLayer(projectName, $"{Prefix}BuildingBlocks.", ServerLayers)
                 is { } layer
                 ? new BuildingBlockKind(layer)

@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Domain;
-using GameOver.Shared.Policy.Limits;
+using Brushka.BuildingBlocks.Domain;
+using Brushka.Shared.Policy.Limits;
 
-namespace GameOver.Policies.Domain.Limits;
+namespace Brushka.Policies.Domain.Limits;
 
 // The policy as it was from ChangedAt until the next version. Never changed after creation.
 public sealed class ChildPolicyVersion : AggregateRoot, IFamilyOwned

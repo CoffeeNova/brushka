@@ -1,8 +1,8 @@
-using GameOver.Windows.Infrastructure.Http;
+using Brushka.Windows.Infrastructure.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 
-namespace GameOver.Windows.IntegrationTests.Http;
+namespace Brushka.Windows.IntegrationTests.Http;
 
 public class ApiHttpLoggerTests
 {

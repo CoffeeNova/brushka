@@ -1,4 +1,4 @@
-namespace GameOver.Windows.IntegrationTests.Support;
+namespace Brushka.Windows.IntegrationTests.Support;
 
 internal static class TestSids
 {

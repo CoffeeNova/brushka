@@ -1,4 +1,4 @@
-namespace GameOver.BuildingBlocks.Contracts;
+namespace Brushka.BuildingBlocks.Contracts;
 
 public interface IIntegrationEvent
 {

@@ -1,6 +1,6 @@
 using System.Security.Claims;
 
-namespace GameOver.Identity.Contracts.Parents;
+namespace Brushka.Identity.Contracts.Parents;
 
 public static class ParentPrincipalExtensions
 {

@@ -1,12 +1,12 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
-using GameOver.Host.IntegrationTests.Identity.Devices;
-using GameOver.Host.IntegrationTests.Identity.Parents;
-using GameOver.Host.IntegrationTests.Migrations;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Contracts.Devices;
-using GameOver.Identity.Contracts.Parents;
+using Brushka.Host.IntegrationTests.Identity.Devices;
+using Brushka.Host.IntegrationTests.Identity.Parents;
+using Brushka.Host.IntegrationTests.Migrations;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Contracts.Devices;
+using Brushka.Identity.Contracts.Parents;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -16,7 +16,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 
-namespace GameOver.Host.IntegrationTests.Identity;
+namespace Brushka.Host.IntegrationTests.Identity;
 
 // A migrated database, a test issuer, fake logging, and probe endpoints. A host for one token kind adds its own
 // services and probes through Build.
@@ -44,7 +44,7 @@ internal abstract class TokenTestHost : IAsyncDisposable
 
     public TestIssuer Issuer { get; }
 
-    public GameOverFactory Factory { get; }
+    public BrushkaFactory Factory { get; }
 
     public HttpClient Client { get; }
 
@@ -126,7 +126,7 @@ internal abstract class TokenTestHost : IAsyncDisposable
     {
         var database = await MigratedDatabase.Create();
         var issuer = new TestIssuer();
-        var factory = new GameOverFactory(
+        var factory = new BrushkaFactory(
             database.ConnectionString,
             services =>
             {
@@ -143,7 +143,7 @@ internal abstract class TokenTestHost : IAsyncDisposable
 
     private static CancellationToken Cancellation => TestContext.CurrentContext.CancellationToken;
 
-    protected sealed record HostParts(MigratedDatabase Database, TestIssuer Issuer, GameOverFactory Factory);
+    protected sealed record HostParts(MigratedDatabase Database, TestIssuer Issuer, BrushkaFactory Factory);
 }
 
 internal sealed record TestParent(Guid ParentId, string Token);

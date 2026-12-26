@@ -1,4 +1,4 @@
-namespace GameOver.Shared.Contracts.Devices;
+namespace Brushka.Shared.Contracts.Devices;
 
 public static class ClientVersionFields
 {

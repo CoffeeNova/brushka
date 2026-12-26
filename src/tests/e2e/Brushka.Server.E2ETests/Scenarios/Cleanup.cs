@@ -1,4 +1,4 @@
-namespace GameOver.Server.E2ETests.Scenarios;
+namespace Brushka.Server.E2ETests.Scenarios;
 
 internal static class Cleanup
 {

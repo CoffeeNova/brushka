@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
-using GameOver.Web.Host.Provider;
+using Brushka.Web.Host.Provider;
 
-namespace GameOver.Web.Host.Sessions;
+namespace Brushka.Web.Host.Sessions;
 
 internal sealed class SessionTokenStore : ISessionTokenStore, IDisposable
 {

@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\GameOver.Policies.Domain\GameOver.Policies.Domain.csproj" />
-    <ProjectReference Include="..\GameOver.Policies.Contracts\GameOver.Policies.Contracts.csproj" />
-    <ProjectReference Include="..\..\devices\GameOver.Devices.Contracts\GameOver.Devices.Contracts.csproj" />
-    <ProjectReference Include="..\..\families\GameOver.Families.Contracts\GameOver.Families.Contracts.csproj" />
-    <ProjectReference Include="..\..\identity\GameOver.Identity.Contracts\GameOver.Identity.Contracts.csproj" />
-    <ProjectReference Include="..\..\..\building-blocks\GameOver.BuildingBlocks.Application\GameOver.BuildingBlocks.Application.csproj" />
-    <ProjectReference Include="..\..\..\..\shared\contracts\GameOver.Shared.Contracts\GameOver.Shared.Contracts.csproj" />
+    <ProjectReference Include="..\Brushka.Policies.Domain\Brushka.Policies.Domain.csproj" />
+    <ProjectReference Include="..\Brushka.Policies.Contracts\Brushka.Policies.Contracts.csproj" />
+    <ProjectReference Include="..\..\devices\Brushka.Devices.Contracts\Brushka.Devices.Contracts.csproj" />
+    <ProjectReference Include="..\..\families\Brushka.Families.Contracts\Brushka.Families.Contracts.csproj" />
+    <ProjectReference Include="..\..\identity\Brushka.Identity.Contracts\Brushka.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\building-blocks\Brushka.BuildingBlocks.Application\Brushka.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\shared\contracts\Brushka.Shared.Contracts\Brushka.Shared.Contracts.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference
@@ -16,7 +16,7 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
-    <InternalsVisibleTo Include="GameOver.Policies.UnitTests" />
-    <InternalsVisibleTo Include="GameOver.Host.IntegrationTests" />
+    <InternalsVisibleTo Include="Brushka.Policies.UnitTests" />
+    <InternalsVisibleTo Include="Brushka.Host.IntegrationTests" />
   </ItemGroup>
 </Project>

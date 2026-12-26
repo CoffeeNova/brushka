@@ -20,7 +20,7 @@ The first domain model gave each child one daily limit per weekday and a per-chi
   - Grants are summed: two grants of 1 hour for two different PCs raise the shared limit by 2 hours.
   - A grant never changes an unlimited limit.
 - Each PC checks the shared limit against its own usage plus the per-device daily totals of the child's other PCs, which the server sends in the sync payload (M2, E05-F04). Until then the shared limit counts only the current PC.
-- The rule is implemented once, in the shared policy engine `GameOver.Shared.Policy`, which the server and the Windows service both run.
+- The rule is implemented once, in the shared policy engine `Brushka.Shared.Policy`, which the server and the Windows service both run.
 
 ## Alternatives
 

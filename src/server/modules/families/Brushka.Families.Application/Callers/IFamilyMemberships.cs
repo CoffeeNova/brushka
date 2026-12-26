@@ -1,4 +1,4 @@
-namespace GameOver.Families.Application.Callers;
+namespace Brushka.Families.Application.Callers;
 
 public interface IFamilyMemberships
 {

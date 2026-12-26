@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace GameOver.Host.IntegrationTests.Identity.Parents;
+namespace Brushka.Host.IntegrationTests.Identity.Parents;
 
 public sealed class ParentLoginTests
 {
@@ -163,7 +163,7 @@ public sealed class ParentLoginTests
     {
         // Arrange
         _host.Issuer.GivenName = "Pat";
-        _host.UseToken(_host.Issuer.Issue(_subject, shape => shape.Claims["gameover_given_name"] = "Forged"));
+        _host.UseToken(_host.Issuer.Issue(_subject, shape => shape.Claims["brushka_given_name"] = "Forged"));
 
         // Act
         await Create();

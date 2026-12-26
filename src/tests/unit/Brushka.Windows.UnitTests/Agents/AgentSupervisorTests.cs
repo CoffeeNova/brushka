@@ -1,8 +1,8 @@
-using GameOver.Windows.Application.Agents;
-using GameOver.Windows.Application.Sessions;
-using static GameOver.Windows.UnitTests.Sessions.TestSessions;
+using Brushka.Windows.Application.Agents;
+using Brushka.Windows.Application.Sessions;
+using static Brushka.Windows.UnitTests.Sessions.TestSessions;
 
-namespace GameOver.Windows.UnitTests.Agents;
+namespace Brushka.Windows.UnitTests.Agents;
 
 public class AgentSupervisorTests
 {

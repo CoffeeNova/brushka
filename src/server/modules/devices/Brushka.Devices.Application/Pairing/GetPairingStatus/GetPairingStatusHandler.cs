@@ -1,12 +1,12 @@
 using System.Diagnostics;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Application.Pairing.Models;
-using GameOver.Devices.Domain.Pairing;
-using GameOver.Identity.Contracts.Devices;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Application.Pairing.Models;
+using Brushka.Devices.Domain.Pairing;
+using Brushka.Identity.Contracts.Devices;
 using Mediator;
 
-namespace GameOver.Devices.Application.Pairing.GetPairingStatus;
+namespace Brushka.Devices.Application.Pairing.GetPairingStatus;
 
 public sealed class GetPairingStatusHandler : IQueryHandler<GetPairingStatusQuery, GetPairingStatusResult>
 {

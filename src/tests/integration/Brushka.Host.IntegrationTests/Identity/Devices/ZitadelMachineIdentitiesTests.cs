@@ -2,15 +2,15 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using GameOver.BuildingBlocks.Infrastructure.Http;
-using GameOver.Host.IntegrationTests.Identity.Parents;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Domain.Devices;
+using Brushka.BuildingBlocks.Infrastructure.Http;
+using Brushka.Host.IntegrationTests.Identity.Parents;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Domain.Devices;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 
-namespace GameOver.Host.IntegrationTests.Identity.Devices;
+namespace Brushka.Host.IntegrationTests.Identity.Devices;
 
 public sealed class ZitadelMachineIdentitiesTests
 {
@@ -20,7 +20,7 @@ public sealed class ZitadelMachineIdentitiesTests
     private readonly Guid _familyId = Guid.NewGuid();
     private RSA _serviceKey = null!;
     private ZitadelFake _zitadel = null!;
-    private GameOverFactory _factory = null!;
+    private BrushkaFactory _factory = null!;
     private IMachineIdentities _identities = null!;
 
     [SetUp]
@@ -28,7 +28,7 @@ public sealed class ZitadelMachineIdentitiesTests
     {
         _serviceKey = RSA.Create(2048);
         _zitadel = new ZitadelFake();
-        _factory = new GameOverFactory(
+        _factory = new BrushkaFactory(
             PostgresFixture.ConnectionString,
             services =>
             {
@@ -75,7 +75,7 @@ public sealed class ZitadelMachineIdentitiesTests
         body["organizationId"]!.GetValue<string>().ShouldBe(ZitadelFake.OrganizationId);
         body["userId"]!.GetValue<string>().ShouldBe(Subject);
         body["username"]!.GetValue<string>().ShouldBe(Subject);
-        body["machine"]!["name"]!.GetValue<string>().ShouldBe("Game Over device");
+        body["machine"]!["name"]!.GetValue<string>().ShouldBe("Brushka device");
         body["machine"]!["accessTokenType"]!.GetValue<string>().ShouldBe("ACCESS_TOKEN_TYPE_JWT");
         AssertFamilyMetadata(body["metadata"]!);
         _zitadel

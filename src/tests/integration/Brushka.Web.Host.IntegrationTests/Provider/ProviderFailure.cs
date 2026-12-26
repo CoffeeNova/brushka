@@ -1,4 +1,4 @@
-namespace GameOver.Web.Host.IntegrationTests.Provider;
+namespace Brushka.Web.Host.IntegrationTests.Provider;
 
 internal enum ProviderFailure
 {

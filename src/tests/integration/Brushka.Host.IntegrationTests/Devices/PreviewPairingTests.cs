@@ -1,8 +1,8 @@
 using System.Net;
-using GameOver.Host.IntegrationTests.Families;
-using GameOver.Shared.Contracts.Devices;
+using Brushka.Host.IntegrationTests.Families;
+using Brushka.Shared.Contracts.Devices;
 
-namespace GameOver.Host.IntegrationTests.Devices;
+namespace Brushka.Host.IntegrationTests.Devices;
 
 public sealed class PreviewPairingTests
 {

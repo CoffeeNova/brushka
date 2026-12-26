@@ -1,12 +1,12 @@
 using System.Diagnostics;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Families.Application.Children.Models;
-using GameOver.Families.Domain.Children;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Families.Application.Children.Models;
+using Brushka.Families.Domain.Children;
 using Mediator;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Families.Application.Children.UpdateChild;
+namespace Brushka.Families.Application.Children.UpdateChild;
 
 public sealed class UpdateChildHandler : ICommandHandler<UpdateChildCommand, UpdateChildResult>
 {

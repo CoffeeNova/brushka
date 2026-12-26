@@ -1,7 +1,7 @@
-using GameOver.Policies.Domain.Limits;
-using GameOver.Shared.Policy.Limits;
+using Brushka.Policies.Domain.Limits;
+using Brushka.Shared.Policy.Limits;
 
-namespace GameOver.Policies.Application.Limits.Models;
+namespace Brushka.Policies.Application.Limits.Models;
 
 public sealed record ChildPolicyModel(string Tag, DailyLimits Shared, IReadOnlyList<DeviceLimits> Devices)
 {

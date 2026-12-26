@@ -1,4 +1,4 @@
-namespace GameOver.Shared.Theming.Tokens;
+namespace Brushka.Shared.Theming.Tokens;
 
 // The order here is the order of the generated CSS, AXAML, and JSON schema; reordering changes all snapshots.
 internal static class TokenCatalog

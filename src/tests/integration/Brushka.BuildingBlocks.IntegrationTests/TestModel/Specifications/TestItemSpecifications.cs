@@ -1,6 +1,6 @@
 using Ardalis.Specification;
 
-namespace GameOver.BuildingBlocks.IntegrationTests.TestModel.Specifications;
+namespace Brushka.BuildingBlocks.IntegrationTests.TestModel.Specifications;
 
 public sealed class TestItemsByNamePrefixSpec : Specification<TestItem>
 {

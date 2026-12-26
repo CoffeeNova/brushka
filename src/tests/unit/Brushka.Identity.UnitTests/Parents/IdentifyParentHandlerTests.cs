@@ -1,10 +1,10 @@
 using Ardalis.Specification;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Application.Parents.IdentifyParent;
-using GameOver.Identity.Domain.Parents;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Application.Parents.IdentifyParent;
+using Brushka.Identity.Domain.Parents;
 
-namespace GameOver.Identity.UnitTests.Parents;
+namespace Brushka.Identity.UnitTests.Parents;
 
 public sealed class IdentifyParentHandlerTests
 {

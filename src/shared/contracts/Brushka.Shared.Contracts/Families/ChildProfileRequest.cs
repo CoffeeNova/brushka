@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace GameOver.Shared.Contracts.Families;
+namespace Brushka.Shared.Contracts.Families;
 
 // These limits mirror the domain's ChildProfile limits; shared contracts cannot reference the domain.
 public sealed record ChildProfileRequest(

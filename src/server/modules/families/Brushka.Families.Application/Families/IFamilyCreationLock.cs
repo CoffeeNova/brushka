@@ -1,4 +1,4 @@
-namespace GameOver.Families.Application.Families;
+namespace Brushka.Families.Application.Families;
 
 public interface IFamilyCreationLock
 {

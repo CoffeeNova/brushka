@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Application.Storage;
+namespace Brushka.Windows.Application.Storage;
 
 public interface IKnownFolders
 {

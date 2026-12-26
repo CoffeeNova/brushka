@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Routing;
 
-namespace GameOver.Web.Host.IntegrationTests;
+namespace Brushka.Web.Host.IntegrationTests;
 
 // Probe paths need a file extension: the panel's page answers every other path that the host does not know.
 internal sealed class ProbeStartupFilter : IStartupFilter

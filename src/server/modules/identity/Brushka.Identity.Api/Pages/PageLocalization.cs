@@ -1,9 +1,9 @@
 using System.Globalization;
-using GameOver.BuildingBlocks.Contracts.Localization;
+using Brushka.BuildingBlocks.Contracts.Localization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Localization;
 
-namespace GameOver.Identity.Api.Pages;
+namespace Brushka.Identity.Api.Pages;
 
 // The page language comes from the locale query parameter, then from Accept-Language. Both go through the fixed list
 // of product locales, so neither is ever parsed into a culture directly.

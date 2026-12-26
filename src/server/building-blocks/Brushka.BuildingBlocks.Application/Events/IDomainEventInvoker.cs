@@ -1,6 +1,6 @@
-using GameOver.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain;
 
-namespace GameOver.BuildingBlocks.Application.Events;
+namespace Brushka.BuildingBlocks.Application.Events;
 
 /// <summary>
 /// Calls the handlers of one domain event type. Registered per event type, keyed by the event's <see cref="Type"/>, by

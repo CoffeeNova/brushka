@@ -1,16 +1,16 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Claims;
-using GameOver.Identity.Api.Authentication;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Application.Parents.IdentifyParent;
-using GameOver.Identity.Contracts.Parents;
+using Brushka.Identity.Api.Authentication;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Application.Parents.IdentifyParent;
+using Brushka.Identity.Contracts.Parents;
 using Mediator;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 
-namespace GameOver.Identity.Api.Parents;
+namespace Brushka.Identity.Api.Parents;
 
 internal sealed class ParentTokenEvents : ProviderTokenEvents
 {

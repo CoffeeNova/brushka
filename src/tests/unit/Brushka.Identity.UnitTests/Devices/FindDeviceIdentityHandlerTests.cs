@@ -1,10 +1,10 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Identity.Application.Devices.FindDeviceIdentity;
-using GameOver.Identity.Contracts.Devices;
-using GameOver.Identity.Domain.Devices;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Identity.Application.Devices.FindDeviceIdentity;
+using Brushka.Identity.Contracts.Devices;
+using Brushka.Identity.Domain.Devices;
 
-namespace GameOver.Identity.UnitTests.Devices;
+namespace Brushka.Identity.UnitTests.Devices;
 
 public sealed class FindDeviceIdentityHandlerTests
 {

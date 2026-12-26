@@ -1,7 +1,7 @@
-using GameOver.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Application.Data;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.BuildingBlocks.UnitTests.Outbox;
+namespace Brushka.BuildingBlocks.UnitTests.Outbox;
 
 public sealed class UnitOfWorkTests
 {

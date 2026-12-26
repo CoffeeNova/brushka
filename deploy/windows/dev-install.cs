@@ -1,14 +1,14 @@
 // Installs the Windows service and agent from the working tree as a Windows service, and removes them. Development only.
 // Usage and steps: docs/operations/windows-service.md
 #:property TargetFramework=net11.0-windows
-#:project ../../src/windows/GameOver.Windows.Infrastructure/GameOver.Windows.Infrastructure.csproj
+#:project ../../src/windows/Brushka.Windows.Infrastructure/Brushka.Windows.Infrastructure.csproj
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
-using GameOver.Windows.Application.Bootstrap;
-using GameOver.Windows.Application.Storage;
-using GameOver.Windows.Infrastructure.Bootstrap;
+using Brushka.Windows.Application.Bootstrap;
+using Brushka.Windows.Application.Storage;
+using Brushka.Windows.Infrastructure.Bootstrap;
 using Microsoft.Win32.SafeHandles;
 
 return await Script.Run(args, CancellationToken.None);
@@ -92,21 +92,21 @@ internal static class Elevation
 
 internal static class Installation
 {
-    // Must equal ServiceName in GameOver.Windows.Service/Bootstrap/WindowsServiceBootstrap.cs.
-    public const string ServiceName = "GameOver";
-    public const string DisplayName = "Game Over";
-    public const string Description = "Game Over screen time service (development install).";
+    // Must equal ServiceName in Brushka.Windows.Service/Bootstrap/WindowsServiceBootstrap.cs.
+    public const string ServiceName = "Brushka";
+    public const string DisplayName = "Brushka";
+    public const string Description = "Brushka screen time service (development install).";
 
     // The hosting package names the Event Log source after the host's ApplicationName, the assembly name.
-    public const string EventLogSource = "GameOver.Windows.Service";
+    public const string EventLogSource = "Brushka.Windows.Service";
 
     public static string Root =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "GameOver");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Brushka");
     public static string ServiceFolder => Path.Combine(Root, "service");
     public static string AgentFolder => Path.Combine(Root, "agent");
-    public static string ServiceExecutable => Path.Combine(ServiceFolder, "GameOver.Windows.Service.exe");
+    public static string ServiceExecutable => Path.Combine(ServiceFolder, "Brushka.Windows.Service.exe");
 
-    // Must equal DataRoot in GameOver.Windows.Service/Hosting/ServiceHostPaths.cs.
+    // Must equal DataRoot in Brushka.Windows.Service/Hosting/ServiceHostPaths.cs.
     public static string DataRoot => Path.Combine(Root, "data");
     public static string SourceRoot => Path.GetFullPath(Path.Combine(ScriptDirectory, "..", "..", "src"));
 
@@ -405,8 +405,8 @@ internal static class Uninstaller
 
 internal static class Installer
 {
-    private const string ServiceProject = "windows/GameOver.Windows.Service/GameOver.Windows.Service.csproj";
-    private const string AgentProject = "windows/GameOver.Windows.Agent/GameOver.Windows.Agent.csproj";
+    private const string ServiceProject = "windows/Brushka.Windows.Service/Brushka.Windows.Service.csproj";
+    private const string AgentProject = "windows/Brushka.Windows.Agent/Brushka.Windows.Agent.csproj";
 
     // The build and the data root check run before the installed service is touched, so a failure in either leaves it running.
     public static async Task<int> Install(CancellationToken cancellationToken)

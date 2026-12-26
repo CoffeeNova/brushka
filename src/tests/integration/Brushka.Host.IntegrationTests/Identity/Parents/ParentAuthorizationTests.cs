@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.Json;
 
-namespace GameOver.Host.IntegrationTests.Identity.Parents;
+namespace Brushka.Host.IntegrationTests.Identity.Parents;
 
 public sealed class ParentAuthorizationTests
 {
@@ -59,8 +59,8 @@ public sealed class ParentAuthorizationTests
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
 
-    [TestCase("gameover_parent_id")]
-    [TestCase("GAMEOVER_PARENT_ID")]
+    [TestCase("brushka_parent_id")]
+    [TestCase("BRUSHKA_PARENT_ID")]
     public async Task ParentOnly_Returns403_WhenTokenContainsForgedParentId(string claimType)
     {
         // Arrange
@@ -79,8 +79,8 @@ public sealed class ParentAuthorizationTests
         // Arrange
         _host.UseToken(_host.Issuer.Issue(_subject, shape =>
             {
-                shape.Claims["gameover_parent_id"] = Guid.NewGuid().ToString();
-                shape.Claims["gameover_email_verified"] = true;
+                shape.Claims["brushka_parent_id"] = Guid.NewGuid().ToString();
+                shape.Claims["brushka_email_verified"] = true;
                 shape.Claims["email_verified"] = false;
             }));
         using var created = await _host.Client.PostAsync(Parents, null, Cancellation);

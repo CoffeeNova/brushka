@@ -1,6 +1,6 @@
-# Game Over
+# Brushka
 
-Game Over is a free parental-control product that joins parents' and children's devices into a family group. The first release (MVP) controls screen time on Windows 11 per Windows user account, managed by parents through a cloud backend and a web panel.
+Brushka is a free parental-control product that joins parents' and children's devices into a family group. The first release (MVP) controls screen time on Windows 11 per Windows user account, managed by parents through a cloud backend and a web panel.
 
 ## Status
 
@@ -20,7 +20,7 @@ Requires the .NET 11 SDK (version pinned in [src/global.json](src/global.json)).
 ```shell
 cd src
 dotnet tool restore
-dotnet build GameOver.slnx
+dotnet build Brushka.slnx
 dotnet csharpier check .
 ```
 

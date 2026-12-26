@@ -1,9 +1,9 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Infrastructure.Data;
-using GameOver.Identity.Infrastructure.Data.Configurations;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Infrastructure.Data;
+using Brushka.Identity.Infrastructure.Data.Configurations;
 using Microsoft.EntityFrameworkCore;
 
-namespace GameOver.Identity.Infrastructure.Data;
+namespace Brushka.Identity.Infrastructure.Data;
 
 internal sealed class IdentityDbContext : ModuleDbContext
 {

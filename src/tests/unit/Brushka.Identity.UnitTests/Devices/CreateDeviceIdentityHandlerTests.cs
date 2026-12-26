@@ -1,14 +1,14 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Identity.Application.Devices;
-using GameOver.Identity.Application.Devices.CreateDeviceIdentity;
-using GameOver.Identity.Application.IdentityProvider;
-using GameOver.Identity.Contracts.Devices;
-using GameOver.Identity.Domain.Devices;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Identity.Application.Devices;
+using Brushka.Identity.Application.Devices.CreateDeviceIdentity;
+using Brushka.Identity.Application.IdentityProvider;
+using Brushka.Identity.Contracts.Devices;
+using Brushka.Identity.Domain.Devices;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 
-namespace GameOver.Identity.UnitTests.Devices;
+namespace Brushka.Identity.UnitTests.Devices;
 
 public sealed class CreateDeviceIdentityHandlerTests
 {

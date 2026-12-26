@@ -1,4 +1,4 @@
-namespace GameOver.Shared.Contracts.Devices;
+namespace Brushka.Shared.Contracts.Devices;
 
 /// <summary>The public identity information needed to request a token using the PC's private key.</summary>
 public sealed record PairingIdentityResponse(

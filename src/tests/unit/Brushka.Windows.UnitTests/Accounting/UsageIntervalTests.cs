@@ -1,7 +1,7 @@
-using GameOver.Windows.Domain.Accounting;
-using static GameOver.Windows.UnitTests.Sessions.TestSessions;
+using Brushka.Windows.Domain.Accounting;
+using static Brushka.Windows.UnitTests.Sessions.TestSessions;
 
-namespace GameOver.Windows.UnitTests.Accounting;
+namespace Brushka.Windows.UnitTests.Accounting;
 
 public class UsageIntervalTests
 {

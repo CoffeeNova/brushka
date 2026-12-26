@@ -1,15 +1,15 @@
-using GameOver.BuildingBlocks.Application.Callers;
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Contracts.Accounts;
-using GameOver.Families.Contracts.Children;
-using GameOver.Policies.Application.Limits.Models;
-using GameOver.Policies.Domain.Limits;
+using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Contracts.Accounts;
+using Brushka.Families.Contracts.Children;
+using Brushka.Policies.Application.Limits.Models;
+using Brushka.Policies.Domain.Limits;
 using Mediator;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespace GameOver.Policies.Application.Limits.SavePolicy;
+namespace Brushka.Policies.Application.Limits.SavePolicy;
 
 public sealed class SavePolicyHandler : ICommandHandler<SavePolicyCommand, SavePolicyResult>
 {

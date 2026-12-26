@@ -1,6 +1,6 @@
-using GameOver.Devices.Domain.Accounts;
+using Brushka.Devices.Domain.Accounts;
 
-namespace GameOver.Devices.UnitTests.Accounts;
+namespace Brushka.Devices.UnitTests.Accounts;
 
 public sealed class AccountNameTests
 {

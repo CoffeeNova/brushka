@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace GameOver.Shared.Theming.Emitters;
+namespace Brushka.Shared.Theming.Emitters;
 
 internal static class NumberFormat
 {

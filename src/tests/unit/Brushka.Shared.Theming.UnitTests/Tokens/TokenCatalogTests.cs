@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
-using GameOver.Shared.Theming.Tokens;
+using Brushka.Shared.Theming.Tokens;
 
-namespace GameOver.Shared.Theming.UnitTests.Tokens;
+namespace Brushka.Shared.Theming.UnitTests.Tokens;
 
 internal sealed class TokenCatalogTests
 {

@@ -1,15 +1,15 @@
-using GameOver.BuildingBlocks.Application.Data;
-using GameOver.BuildingBlocks.Infrastructure.Data;
-using GameOver.Devices.Application;
-using GameOver.Families.Application;
-using GameOver.Identity.Application;
-using GameOver.Notifications.Application;
-using GameOver.Policies.Application;
-using GameOver.Security.Application;
-using GameOver.Usage.Application;
+using Brushka.BuildingBlocks.Application.Data;
+using Brushka.BuildingBlocks.Infrastructure.Data;
+using Brushka.Devices.Application;
+using Brushka.Families.Application;
+using Brushka.Identity.Application;
+using Brushka.Notifications.Application;
+using Brushka.Policies.Application;
+using Brushka.Security.Application;
+using Brushka.Usage.Application;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameOver.Host.IntegrationTests;
+namespace Brushka.Host.IntegrationTests;
 
 public sealed class ModuleRegistrationTests
 {
@@ -28,7 +28,7 @@ public sealed class ModuleRegistrationTests
     public async Task ModuleKeys_ResolveUnitOfWork_ForEveryModuleWithDbContext((Type Marker, string Key) module)
     {
         // Arrange
-        await using var factory = new GameOverFactory(PostgresFixture.ConnectionString);
+        await using var factory = new BrushkaFactory(PostgresFixture.ConnectionString);
         await using var scope = factory.Services.CreateAsyncScope();
 
         // Act
@@ -43,7 +43,7 @@ public sealed class ModuleRegistrationTests
     public async Task ModuleMigrators_CoverEveryModuleWithDbContext_WhenHostIsBuilt()
     {
         // Arrange
-        await using var factory = new GameOverFactory(PostgresFixture.ConnectionString);
+        await using var factory = new BrushkaFactory(PostgresFixture.ConnectionString);
         await using var scope = factory.Services.CreateAsyncScope();
 
         // Act

@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace GameOver.Identity.Infrastructure.Data.Migrations;
+namespace Brushka.Identity.Infrastructure.Data.Migrations;
 
 /// <inheritdoc />
 public partial class _20261212181957_AddDeviceIdentities : Migration

@@ -1,6 +1,6 @@
-using GameOver.Server.E2ETests.Provider;
+using Brushka.Server.E2ETests.Provider;
 
-namespace GameOver.Server.E2ETests.Scenarios;
+namespace Brushka.Server.E2ETests.Scenarios;
 
 public sealed class BootstrapTests : ApiTest
 {

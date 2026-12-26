@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\..\..\server\host\GameOver.Host\GameOver.Host.csproj" />
+    <ProjectReference Include="..\..\..\server\host\Brushka.Host\Brushka.Host.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Testcontainers.PostgreSql" />

@@ -1,11 +1,11 @@
-using GameOver.BuildingBlocks.Contracts.Errors;
-using GameOver.Devices.Contracts.Accounts;
-using GameOver.Families.Contracts.Children;
-using GameOver.Policies.Application.Limits.RemovePolicy;
-using GameOver.Policies.Application.Limits.ResetUnlinkedDevice;
-using GameOver.Policies.Domain.Limits;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Devices.Contracts.Accounts;
+using Brushka.Families.Contracts.Children;
+using Brushka.Policies.Application.Limits.RemovePolicy;
+using Brushka.Policies.Application.Limits.ResetUnlinkedDevice;
+using Brushka.Policies.Domain.Limits;
 
-namespace GameOver.Policies.Application.Limits.SavePolicy;
+namespace Brushka.Policies.Application.Limits.SavePolicy;
 
 // A removal or an unlink that ran during the save may have handled its event before the saved rows were visible.
 // One that runs after this check sees them.

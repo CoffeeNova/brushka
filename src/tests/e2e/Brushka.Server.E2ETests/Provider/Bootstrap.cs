@@ -1,6 +1,6 @@
-using GameOver.Server.E2ETests.Stack;
+using Brushka.Server.E2ETests.Stack;
 
-namespace GameOver.Server.E2ETests.Provider;
+namespace Brushka.Server.E2ETests.Provider;
 
 internal static class Bootstrap
 {

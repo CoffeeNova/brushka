@@ -1,4 +1,4 @@
-namespace GameOver.BuildingBlocks.Application.Callers;
+namespace Brushka.BuildingBlocks.Application.Callers;
 
 public interface ICallerContextWriter
 {

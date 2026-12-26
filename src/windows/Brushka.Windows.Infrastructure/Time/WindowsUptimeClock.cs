@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
-using GameOver.Windows.Application.Time;
+using Brushka.Windows.Application.Time;
 
-namespace GameOver.Windows.Infrastructure.Time;
+namespace Brushka.Windows.Infrastructure.Time;
 
 internal sealed partial class WindowsUptimeClock : IUptimeClock
 {

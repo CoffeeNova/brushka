@@ -1,4 +1,4 @@
-namespace GameOver.Web.Host.Provider;
+namespace Brushka.Web.Host.Provider;
 
 internal sealed record SessionTokens(string AccessToken, string RefreshToken, string IdToken, DateTimeOffset ExpiresAt)
 {

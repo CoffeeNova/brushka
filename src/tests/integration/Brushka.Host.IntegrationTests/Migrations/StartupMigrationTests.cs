@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace GameOver.Host.IntegrationTests.Migrations;
+namespace Brushka.Host.IntegrationTests.Migrations;
 
 public sealed class StartupMigrationTests
 {
@@ -10,7 +10,7 @@ public sealed class StartupMigrationTests
         // Arrange
         var cancellationToken = TestContext.CurrentContext.CancellationToken;
         var connectionString = await DatabaseInspector.CreateDatabase(cancellationToken);
-        await using var factory = new GameOverFactory(connectionString);
+        await using var factory = new BrushkaFactory(connectionString);
         using var client = factory.CreateClient();
 
         // Act

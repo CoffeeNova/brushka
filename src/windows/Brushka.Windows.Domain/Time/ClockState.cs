@@ -1,4 +1,4 @@
-namespace GameOver.Windows.Domain.Time;
+namespace Brushka.Windows.Domain.Time;
 
 public sealed class ClockState : AggregateRoot
 {

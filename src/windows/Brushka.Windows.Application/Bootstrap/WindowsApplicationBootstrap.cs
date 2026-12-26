@@ -1,14 +1,14 @@
-using GameOver.Windows.Application.Accounting;
-using GameOver.Windows.Application.Agents;
-using GameOver.Windows.Application.Credentials;
-using GameOver.Windows.Application.Server;
-using GameOver.Windows.Application.Sessions;
-using GameOver.Windows.Application.Time;
+using Brushka.Windows.Application.Accounting;
+using Brushka.Windows.Application.Agents;
+using Brushka.Windows.Application.Credentials;
+using Brushka.Windows.Application.Server;
+using Brushka.Windows.Application.Sessions;
+using Brushka.Windows.Application.Time;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
-namespace GameOver.Windows.Application.Bootstrap;
+namespace Brushka.Windows.Application.Bootstrap;
 
 public static class WindowsApplicationBootstrap
 {

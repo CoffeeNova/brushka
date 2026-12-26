@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace GameOver.QualityTests.Inspection;
+namespace Brushka.QualityTests.Inspection;
 
 public static class SarifReader
 {

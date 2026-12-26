@@ -1,15 +1,15 @@
-using GameOver.ArchitectureTests.Fixtures.Billing.Api.Endpoints;
-using GameOver.ArchitectureTests.Fixtures.Billing.Application;
-using GameOver.ArchitectureTests.Fixtures.Billing.Contracts;
-using GameOver.ArchitectureTests.Fixtures.Billing.Domain;
-using GameOver.ArchitectureTests.Fixtures.Billing.Infrastructure;
-using GameOver.ArchitectureTests.Fixtures.BuildingBlocks.Application;
-using GameOver.ArchitectureTests.Fixtures.Shop.Domain;
+using Brushka.ArchitectureTests.Fixtures.Billing.Api.Endpoints;
+using Brushka.ArchitectureTests.Fixtures.Billing.Application;
+using Brushka.ArchitectureTests.Fixtures.Billing.Contracts;
+using Brushka.ArchitectureTests.Fixtures.Billing.Domain;
+using Brushka.ArchitectureTests.Fixtures.Billing.Infrastructure;
+using Brushka.ArchitectureTests.Fixtures.BuildingBlocks.Application;
+using Brushka.ArchitectureTests.Fixtures.Shop.Domain;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace GameOver.ArchitectureTests.Fixtures.Shop.Application;
+namespace Brushka.ArchitectureTests.Fixtures.Shop.Application;
 
 public sealed class ShopService;
 
