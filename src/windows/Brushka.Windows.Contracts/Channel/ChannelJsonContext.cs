@@ -4,7 +4,8 @@ namespace Brushka.Windows.Contracts.Channel;
 
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
-    RespectRequiredConstructorParameters = true
+    RespectRequiredConstructorParameters = true,
+    UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
 )]
 [JsonSerializable(typeof(AgentMessage))]
 [JsonSerializable(typeof(ServiceMessage))]

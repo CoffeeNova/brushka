@@ -49,6 +49,20 @@ public sealed class ServiceLinkTests
     }
 
     [Test]
+    public async Task Run_Throws_WhenHeartbeatFails()
+    {
+        // Arrange
+        await _fixture.Greet();
+        _fixture.Dispatcher.Fail(new InvalidOperationException("boom"));
+
+        // Act
+        await _fixture.Pass(5);
+
+        // Assert
+        (await Should.ThrowAsync<InvalidOperationException>(_fixture.End)).Message.ShouldBe("boom");
+    }
+
+    [Test]
     public async Task Run_UpdatesState_WhenTimeLeftArrives()
     {
         // Arrange

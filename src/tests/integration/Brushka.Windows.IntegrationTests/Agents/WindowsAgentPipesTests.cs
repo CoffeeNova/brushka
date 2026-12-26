@@ -77,6 +77,49 @@ public sealed class WindowsAgentPipesTests
     }
 
     [Test]
+    public async Task Accept_ReturnsNextClient_WhenFirstLeftBeforeIt()
+    {
+        // Arrange
+        var name = NewName();
+        using var pipe = Created(_pipes.CreateForCurrentUser(name));
+        using (var leaving = Client(name))
+            await leaving.ConnectAsync(ConnectMilliseconds, Token);
+
+        // Act
+        var accepting = pipe.Accept(Token);
+        using var client = Client(name);
+        await client.ConnectAsync(ConnectMilliseconds, Token);
+
+        // Assert
+        (await accepting).ProcessId.ShouldBe(Environment.ProcessId);
+    }
+
+    [Test]
+    public async Task Accept_WorksAgain_WhenClientLeftWhileConnected()
+    {
+        // Arrange
+        var name = NewName();
+        using var pipe = Created(_pipes.CreateForCurrentUser(name));
+        AgentConnection connection;
+        using (var first = Client(name))
+        {
+            await first.ConnectAsync(ConnectMilliseconds, Token);
+            connection = await pipe.Accept(Token);
+        }
+
+        (await connection.Stream.ReadAsync(new byte[1], Token)).ShouldBe(0);
+        pipe.Disconnect();
+
+        // Act
+        var accepting = pipe.Accept(Token);
+        using var second = Client(name);
+        await second.ConnectAsync(ConnectMilliseconds, Token);
+
+        // Assert
+        (await accepting).ProcessId.ShouldBe(Environment.ProcessId);
+    }
+
+    [Test]
     public async Task Accept_WorksAgain_AfterDisconnect()
     {
         // Arrange

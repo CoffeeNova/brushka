@@ -18,24 +18,26 @@ internal sealed partial class WindowsAgentPipe : IAgentPipe
     {
         while (true)
         {
-            if (await TryConnect(cancellationToken) && GetNamedPipeClientProcessId(_server.SafePipeHandle, out var id))
+            if (!await TryConnect(cancellationToken))
+                Release();
+            else if (GetNamedPipeClientProcessId(_server.SafePipeHandle, out var id))
                 return new AgentConnection(_server, id);
-
-            // The client is gone already, or Windows cannot say who it is.
-            _server.Disconnect();
+            else
+                _server.Disconnect();
         }
     }
 
-    // A client that left is still connected for Windows until this is called.
-    public void Disconnect()
-    {
-        if (_server.IsConnected)
-            _server.Disconnect();
-    }
+    // A client that left is still connected for Windows until this is called, also when a read has seen it leave.
+    public void Disconnect() => _server.Disconnect();
 
     public void Dispose() => _server.Dispose();
 
     internal PipeSecurity Security() => _server.GetAccessControl();
+
+    // A client that connected and left before the wait never became a connection of the stream, which therefore
+    // refuses to disconnect it. Without the native call every later wait fails the same way.
+    // A failure needs no handling: the next wait fails again and this is called again.
+    private void Release() => _ = DisconnectNamedPipe(_server.SafePipeHandle);
 
     private async Task<bool> TryConnect(CancellationToken cancellationToken)
     {
@@ -50,6 +52,10 @@ internal sealed partial class WindowsAgentPipe : IAgentPipe
             return false;
         }
     }
+
+    [LibraryImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool DisconnectNamedPipe(SafePipeHandle pipe);
 
     [LibraryImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

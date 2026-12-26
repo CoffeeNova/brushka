@@ -20,6 +20,8 @@ internal sealed class AgentChannel : IAgentChannel
 
     private bool _warnedRefusal;
     private bool _warnedMessage;
+    private bool _loggedConnected;
+    private bool _loggedDisconnected;
 
     public AgentChannel(
         IAgentPipe pipe,
@@ -120,7 +122,7 @@ internal sealed class AgentChannel : IAgentChannel
         finally
         {
             if (connected)
-                _logger.LogInformation("Agent disconnected in session {SessionId}.", _sessionId);
+                _logger.Log(Once(ref _loggedDisconnected), "Agent disconnected in session {SessionId}.", _sessionId);
         }
     }
 
@@ -181,8 +183,16 @@ internal sealed class AgentChannel : IAgentChannel
             return false;
         }
 
-        _logger.LogInformation("Agent connected in session {SessionId}.", _sessionId);
+        _logger.Log(Once(ref _loggedConnected), "Agent connected in session {SessionId}.", _sessionId);
         return true;
+    }
+
+    // Repeats are kept out of the normal log: an agent that reconnects in a loop would push older lines out of it.
+    private static LogLevel Once(ref bool logged)
+    {
+        var level = logged ? LogLevel.Debug : LogLevel.Information;
+        logged = true;
+        return level;
     }
 
     private void WarnMessage(ChannelProblem problem)

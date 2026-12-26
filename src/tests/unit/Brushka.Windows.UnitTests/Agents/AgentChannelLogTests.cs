@@ -33,6 +33,24 @@ public sealed class AgentChannelLogTests
         AssertNothingPrivate();
     }
 
+    // An agent that the child controls could otherwise push older lines out of the log.
+    [Test]
+    public async Task Serve_LogsConnectionOnce_WhenAgentReconnectsRepeatedly()
+    {
+        // Arrange
+        _fixture.Serve();
+        (await _fixture.Greet()).Leave();
+        (await _fixture.Greet()).Leave();
+
+        // Act
+        var agent = await _fixture.Greet();
+        agent.Leave();
+        await ChannelFixture.Until(() => Records.Count(record => record.Level == LogLevel.Debug) == 4);
+
+        // Assert
+        Records.Count(record => record.Level == LogLevel.Information).ShouldBe(2);
+    }
+
     [Test]
     public async Task Serve_WarnsOnce_WhenProcessesAreRefusedRepeatedly()
     {

@@ -184,10 +184,10 @@ public class AgentSupervisorLogTests
         await _fixture.Time.WaitForDelay(Token);
 
         // Assert
-        await Task.Delay(50, Token); // The line is written after the delay has started.
+        // The line is written after the delay has started.
+        await ChannelFixture.Until(() => Records[^1].Message.Contains("session is ending", StringComparison.Ordinal));
         var record = Records[^1];
         record.Level.ShouldBe(LogLevel.Information);
-        record.Message.ShouldContain("session is ending");
         record.GetStructuredStateValue("DelaySeconds").ShouldBe("30");
     }
 

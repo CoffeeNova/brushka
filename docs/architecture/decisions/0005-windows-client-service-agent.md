@@ -111,6 +111,7 @@ Owner decisions.
 
 Limits, accepted:
 
+- A process of the child that knows the pipe name can take the single pipe instance before the agent, again after every refusal. The agent then gets no welcome and is started again. It has no authority.
 - While another application holds the sign-out for more than 30 seconds, one start every 30 seconds is tried in the session that is closing. It fails at once and shows nothing.
 - A child can end their own agent with code 3 or one of these statuses and so delay its return to 30 seconds. The agent has no authority. Enforcement counts a missing agent from its first absence.
 - The agent does not check who owns the pipe. A child who writes their own pipe server can show themselves a second icon, as with any program of their own.

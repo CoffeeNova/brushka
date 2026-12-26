@@ -16,6 +16,7 @@ public sealed class MessageReaderTests
         new TestCaseData("""{"type":"grantTime"}"""u8.ToArray()).SetArgDisplayNames("unknown type"),
         new TestCaseData("""{"protocolVersion":1}"""u8.ToArray()).SetArgDisplayNames("no type"),
         new TestCaseData("""{"type":"hello"}"""u8.ToArray()).SetArgDisplayNames("no version"),
+        new TestCaseData("""{"type":"heartbeat","minutes":5}"""u8.ToArray()).SetArgDisplayNames("unknown property"),
         new TestCaseData(new byte[] { 0x7B, 0xFF, 0x7D }).SetArgDisplayNames("not UTF-8"),
         new TestCaseData((byte[])[.. "{\"type\":\"heartbeat\",\"x\":\""u8, 0xC3, .. "\"}"u8]).SetArgDisplayNames(
             "not UTF-8 in an ignored value"

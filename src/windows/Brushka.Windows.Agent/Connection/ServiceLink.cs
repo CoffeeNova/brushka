@@ -75,7 +75,7 @@ internal sealed class ServiceLink : IServiceLink
 
                     unwelcomed.CancelAfter(Timeout.InfiniteTimeSpan);
                     Show(new AgentStatus(IsConnected: true, MinutesLeft: null));
-                    heartbeats = SendHeartbeats(stream, connection.Token);
+                    heartbeats = SendHeartbeats(stream, connection);
                     continue;
                 }
 
@@ -116,7 +116,21 @@ internal sealed class ServiceLink : IServiceLink
         }
     }
 
-    private async Task SendHeartbeats(Stream stream, CancellationToken cancellationToken)
+    // A failure that is not a lost connection has to surface at once, so it also ends the reading.
+    private async Task SendHeartbeats(Stream stream, CancellationTokenSource connection)
+    {
+        try
+        {
+            await Beat(stream, connection.Token);
+        }
+        catch (Exception exception) when (exception is not (IOException or OperationCanceledException))
+        {
+            await connection.CancelAsync();
+            throw;
+        }
+    }
+
+    private async Task Beat(Stream stream, CancellationToken cancellationToken)
     {
         while (!cancellationToken.IsCancellationRequested)
         {

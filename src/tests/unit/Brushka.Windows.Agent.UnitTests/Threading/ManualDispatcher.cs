@@ -8,6 +8,7 @@ internal sealed class ManualDispatcher : IUiDispatcher
     private readonly Lock _gate = new();
     private readonly List<Action> _held = [];
     private bool _isHeld;
+    private Exception? _failure;
 
     public void Hold()
     {
@@ -27,6 +28,8 @@ internal sealed class ManualDispatcher : IUiDispatcher
         }
     }
 
+    public void Fail(Exception failure) => _failure = failure;
+
     public void Post(Action action)
     {
         lock (_gate)
@@ -40,6 +43,9 @@ internal sealed class ManualDispatcher : IUiDispatcher
 
     public Task Run(Action action, CancellationToken cancellationToken)
     {
+        if (_failure is not null)
+            return Task.FromException(_failure);
+
         var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         Post(() =>
         {

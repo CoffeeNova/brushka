@@ -11,6 +11,7 @@ Manual checks of the installed Windows service on the [Windows test VM](../windo
 - Cases 27 and 28 only: turn off the Time Synchronization integration service before the VM starts (`Disable-VMIntegrationService -VMName brushka-win11 -Name 'Time Synchronization'`), so that Hyper-V does not [synchronize the clock with the host](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/integration-services). Restoring `clean` turns it on again.
 - Case 8 only: enable remote desktop in the guest (`Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server' fDenyTSConnections 0`, `Enable-NetFirewallRule -DisplayGroup 'Remote Desktop'`) and add the connecting child to `Remote Desktop Users`.
 - Cases 12 to 20 only: the agent installed in `%ProgramFiles%\Brushka\agent\`. List the agents as the administrator with `Get-Process Brushka.Windows.Agent -IncludeUserName | Format-Table Id, SessionId, UserName, StartTime`; the `Elevated` column of Task Manager (Details) shows whether one is elevated.
+- Cases 30 to 40: a new tray icon is in the overflow flyout of the taskbar. To see exit codes of ended agents, enable `auditpol /set /subcategory:"Process Termination" /success:enable` and read event 4689 of the Security log. `shutdown /l` forces the sign-out, so use the Start menu or Win+X for case 37.
 - Read the log as the administrator. The file holds one JSON object per line, so render the session lines:
 
 ```
@@ -52,6 +53,18 @@ A session line, with its values filled in, says `Session <number> started|change
 | 27 | As the controlled `child-a`, stay signed in for 2 minutes. As administrator, stop the service, turn the clock back a day, and start it | New intervals continue from the last known moment (at most a minute before the end of the earlier ones), not a day before them; the log says that the PC clock is behind the last known time |
 | 28 | While `child-a` is counted, as administrator turn the clock back a day | The open interval keeps growing; the next interval starts after it, not a day before |
 | 29 | While `child-a` is counted, put the PC to sleep for over 30 seconds without a lock, then wake it | The interval ends at the sleep and a new one starts after it |
+| 30 | Sign in `child-a`, open the tray, hover the icon, choose "About" twice, then follow the link | The icon has the tooltip `Brushka`. One "About" window opens. The link opens the repository at the installed commit |
+| 31 | Restart Explorer (`Stop-Process -Name explorer -Force`) | The same agent process shows its icon again |
+| 32 | Restart the PC and sign in as soon as the sign-in screen appears | The icon is there |
+| 33 | Sign out through the Start menu | One line says the agent left because the session is ending, then `ended`. No agent start in that session after the sign-out began |
+| 34 | Sign out with `logoff` | As case 33 |
+| 35 | Restart the PC while signed in | As case 33 |
+| 36 | With `child-a` and `child-b` signed in, sign out `child-b` | The agent of `child-a` keeps its process ID |
+| 37 | Hold a sign-out with an application that refuses to close. Cancel after a few seconds. In a second run choose "Sign out anyway" after about 45 seconds | Cancelled: the agent is back after about 30 seconds. Confirmed: at most one start every 30 seconds, each leaving at once, then `ended` |
+| 38 | Suspend the agent process (`NtSuspendProcess`) | One warning. The agent is ended 25 to 35 seconds later and a new one connects |
+| 39 | As `child-a`, start the installed agent by hand, without arguments and with `--pipe <name of the running one>` | Each copy exits with code 2 (the second after about 10 seconds). No second icon; the real agent stays connected |
+| 40 | Set the display language of `child-a` to Russian, sign out and in | Menu and "About" window are in Russian |
+| 41 | On a real PC, sleep for over a minute and wake it | The agent is not restarted |
 
 Run case 11 last, so that it covers the logs of all other cases.
 
@@ -121,3 +134,15 @@ The enhanced session mode was not measured: it uses Remote Desktop Services, and
 | 2026-12-25 | 26300.9457 | f473464 | 29 | Not run: the VM has no sleep states |
 | 2026-12-25 | 26300.9457 | f473464 | 25 | Pass. The open interval was closed with its saved duration; the new one continued from the last known moment, 20 seconds before that end |
 | 2026-12-25 | 26300.9457 | f473464 | 11 | Pass, log files and Application event log, after cases 27, 28, and 25 |
+| 2026-12-26 | 26300.9457 | 9b85d52 | 30 | Pass. The VM is offline, so the address of the link was checked |
+| 2026-12-26 | 26300.9457 | 9b85d52 | 31 | Pass |
+| 2026-12-26 | 26300.9457 | 9b85d52 | 32 | Pass |
+| 2026-12-26 | 26300.9457 | 9b85d52 | 38 | Pass: ended 26 seconds after the suspend |
+| 2026-12-26 | 26300.9457 | 9b85d52 | 39 | Pass |
+| 2026-12-26 | 26300.9457 | 6f9a9e1 | 16 | Pass, Start menu and `logoff`: no agent of the session remained and no later start was logged |
+| 2026-12-26 | 26300.9457 | 6f9a9e1 | 33 | Pass. Windows ended the agent with `0x40010004` |
+| 2026-12-26 | 26300.9457 | 6f9a9e1 | 34 | Pass, status `0x40010004` |
+| 2026-12-26 | 26300.9457 | 6f9a9e1 | 35 | Pass, status `0x40010004` |
+| 2026-12-26 | 26300.9457 | 6f9a9e1 | 36 | Pass |
+| 2026-12-26 | 26300.9457 | 6f9a9e1 | 37 | Pass: back after 30 seconds when cancelled. When held, one start after 30 seconds failed with `0xC000026B`. Windows gives up on its blocking screen after about 60 seconds and locks the session, which keeps the sign-in |
+| 2026-12-26 | 26300.9457 | 6f9a9e1 | 41 | Not run: the VM has no sleep states |

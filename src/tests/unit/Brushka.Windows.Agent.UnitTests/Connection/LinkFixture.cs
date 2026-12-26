@@ -71,7 +71,9 @@ internal sealed class LinkFixture : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         await _cancellation.CancelAsync();
-        await End();
+        // A failed link has been asserted by its test.
+        if (!Running.IsFaulted)
+            await End();
         _cancellation.Dispose();
     }
 }
