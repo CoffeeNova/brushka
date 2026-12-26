@@ -106,6 +106,32 @@ public class ServiceHostFactoryTests
     }
 
     [Test]
+    public void CreateBuilder_HasDevelopmentAgentChannel_WhenRunModeIsConsole()
+    {
+        // Arrange
+        using var host = ServiceHostFactory.CreateBuilder(["--console"], _folders.Paths).Build();
+
+        // Act
+        var services = HostedServiceNames(host);
+
+        // Assert
+        services.ShouldContain("DevelopmentAgentChannel");
+    }
+
+    [Test]
+    public void CreateBuilder_HasNoDevelopmentAgentChannel_WhenRunModeIsService()
+    {
+        // Arrange
+        using var host = ServiceHostFactory.CreateBuilder([], _folders.Paths).Build();
+
+        // Act
+        var services = HostedServiceNames(host);
+
+        // Assert
+        services.ShouldNotContain("DevelopmentAgentChannel");
+    }
+
+    [Test]
     public void CreateBuilder_BuildsHostThatRejectsScopedService_WhenResolvedFromRoot()
     {
         // Arrange

@@ -15,6 +15,7 @@ internal sealed class SupervisorFixture : IAsyncDisposable
     public SupervisorFixture()
     {
         var agents = new SessionAgentFactory(
+            Channels,
             Processes,
             new AgentExecutable(Executable),
             new RestartBackoff(),
@@ -27,6 +28,8 @@ internal sealed class SupervisorFixture : IAsyncDisposable
     public TrackerFixture Sessions { get; } = new();
 
     public FakeAgentProcesses Processes { get; } = new();
+
+    public FakeAgentChannels Channels { get; } = new();
 
     public RecordingTimeProvider Time { get; } = new();
 
@@ -47,6 +50,8 @@ internal sealed class SupervisorFixture : IAsyncDisposable
     public Task WaitForEnd() => Running.WaitAsync(_waitLimit, Token);
 
     public Task<FakeAgentProcess> WaitForStart(int sessionId) => Processes.WaitForStart(sessionId, Token);
+
+    public Task<FakeAgentChannel> WaitForChannel(int sessionId) => Channels.WaitForOpen(sessionId, Token);
 
     // Lets the next delay pass and returns its length in seconds.
     public async Task<double> PassDelay()

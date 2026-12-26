@@ -11,12 +11,19 @@ internal sealed class WindowsAgentProcess : IAgentProcess
     private readonly SafeProcessHandle _process;
 
     // Takes over the handle from the creation of the process: opening the process again by its ID may be refused.
-    public WindowsAgentProcess(SafeProcessHandle process)
+    public WindowsAgentProcess(SafeProcessHandle process, int id)
     {
         _process = process;
+        Id = id;
     }
 
-    public Task WaitForExit(CancellationToken cancellationToken) => _process.WaitForExitAsync(cancellationToken);
+    public int Id { get; }
+
+    public async Task<int> WaitForExit(CancellationToken cancellationToken)
+    {
+        var status = await _process.WaitForExitAsync(cancellationToken);
+        return status.ExitCode;
+    }
 
     // The handle has full access, so a denied access means that the process is already exiting, for example at sign-out.
     // Kill ignores that only once the process has an exit code.

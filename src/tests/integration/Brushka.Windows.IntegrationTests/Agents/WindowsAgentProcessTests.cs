@@ -16,7 +16,10 @@ public class WindowsAgentProcessTests
     {
         _folder = new TempFolder();
         _agent = TestAgent.Start(_folder.Path);
-        _process = new WindowsAgentProcess(new SafeProcessHandle(_agent.Process.Handle, ownsHandle: false));
+        _process = new WindowsAgentProcess(
+            new SafeProcessHandle(_agent.Process.Handle, ownsHandle: false),
+            _agent.Process.Id
+        );
     }
 
     [TearDown]
@@ -41,6 +44,19 @@ public class WindowsAgentProcessTests
         // Assert
         completedBefore.ShouldBeFalse();
         _agent.Process.HasExited.ShouldBeTrue();
+    }
+
+    [Test]
+    public async Task WaitForExit_ReturnsExitCode_WhenProcessExits()
+    {
+        // Arrange
+        var exit = _process.WaitForExit(Token);
+
+        // Act
+        await _agent.Process.StandardInput.WriteLineAsync("exit 3");
+
+        // Assert
+        (await exit.WaitAsync(_limit, Token)).ShouldBe(3);
     }
 
     [Test]

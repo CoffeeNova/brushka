@@ -60,6 +60,8 @@ internal static class WindowsServiceBootstrap
             builder.Services.AddHostedService<UsageMonitor>();
             if (runMode == ServiceRunMode.Service)
                 builder.Services.AddHostedService<AgentSupervision>();
+            else
+                builder.Services.AddHostedService<DevelopmentAgentChannel>();
 
             builder.Services.AddHostedService<ServerReachabilityCheck>();
             builder.Services.Configure<ConsoleLifetimeOptions>(options => options.SuppressStatusMessages = true);

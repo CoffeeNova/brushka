@@ -26,7 +26,7 @@ public class AgentSupervisorTests
 
         // Assert
         _fixture.Processes.Calls.ShouldBe(["EndAll", "Start 1"]);
-        _fixture.Processes.Executables.ShouldAllBe(path => path == SupervisorFixture.Executable);
+        _fixture.Processes.Launches.ShouldAllBe(launch => launch.Executable == SupervisorFixture.Executable);
     }
 
     [Test]
@@ -378,7 +378,173 @@ public class AgentSupervisorTests
         other.IsDisposed.ShouldBeTrue();
     }
 
+    [Test]
+    public async Task Run_OpensNewChannelForEachStart_WhenAgentRestarts()
+    {
+        // Arrange
+        _fixture.Sessions.Read(ChildA());
+        _fixture.Start();
+        var first = await _fixture.WaitForStart(1);
+        var firstChannel = await _fixture.WaitForChannel(1);
+        var served = await firstChannel.Served;
+
+        // Act
+        first.Exit();
+        await _fixture.PassDelay();
+        await _fixture.WaitForStart(1);
+        var second = await _fixture.WaitForChannel(1);
+
+        // Assert
+        served.ShouldBe(first.Id);
+        firstChannel.IsDisposed.ShouldBeTrue();
+        firstChannel.UserSid.ShouldBe(SidA);
+        second.PipeName.ShouldNotBe(firstChannel.PipeName);
+        _fixture.Processes.Launches[0].CommandLine.ShouldEndWith($"--pipe {firstChannel.PipeName}");
+        _fixture.Processes.Launches[1].CommandLine.ShouldEndWith($"--pipe {second.PipeName}");
+    }
+
+    [Test]
+    public async Task Run_EndsAndRestartsAgent_WhenAgentIsSilent()
+    {
+        // Arrange
+        _fixture.Sessions.Read(ChildA());
+        _fixture.Start();
+        var agent = await _fixture.WaitForStart(1);
+        var channel = await _fixture.WaitForChannel(1);
+
+        // Act
+        channel.Silence();
+        var delay = await _fixture.PassDelay();
+        await _fixture.WaitForStart(1);
+
+        // Assert
+        delay.ShouldBe(1);
+        agent.IsTerminated.ShouldBeTrue();
+        channel.IsDisposed.ShouldBeTrue();
+    }
+
+    [Test]
+    public async Task Run_KeepsOtherAgent_WhenOneIsSilent()
+    {
+        // Arrange
+        _fixture.Sessions.Read(ChildA(), ChildB());
+        _fixture.Start();
+        var silent = await _fixture.WaitForStart(1);
+        var other = await _fixture.WaitForStart(2);
+        var channel = await _fixture.WaitForChannel(1);
+
+        // Act
+        channel.Silence();
+        await _fixture.PassDelay();
+        await _fixture.WaitForStart(1);
+
+        // Assert
+        silent.IsTerminated.ShouldBeTrue();
+        other.IsTerminated.ShouldBeFalse();
+    }
+
+    [Test]
+    public async Task Run_DoesNotStartAgent_WhenSessionEndsAfterExitCode3()
+    {
+        // Arrange
+        _fixture.Sessions.Read(ChildA());
+        _fixture.Start();
+        var agent = await _fixture.WaitForStart(1);
+        agent.Exit(3);
+        await _fixture.Time.WaitForDelay(Token);
+
+        // Act
+        _fixture.Sessions.Read(ChildB());
+        await _fixture.WaitForStart(2);
+        _fixture.Time.Advance(TimeSpan.FromSeconds(60));
+
+        // Assert
+        await Task.Delay(50, Token); // A wrong start would run on the thread pool.
+        _fixture.Processes.Starts.ShouldBe([1, 2]);
+    }
+
+    [Test]
+    public async Task Run_StartsAgentAfterThirtySeconds_WhenSessionStaysAfterExitCode3()
+    {
+        // Arrange
+        _fixture.Sessions.Read(ChildA());
+        _fixture.Start();
+
+        // Act
+        var before = await ExitWith(0);
+        var sessionEnding = await ExitWith(3);
+        var after = await ExitWith(0);
+
+        // Assert
+        new[] { before, sessionEnding, after }.ShouldBe([1, 30, 2]);
+    }
+
+    [Test]
+    public async Task Run_KeepsOtherAgent_WhenOneUserSignsOut()
+    {
+        // Arrange
+        _fixture.Sessions.Read(ChildA(), ChildB());
+        _fixture.Start();
+        var leaving = await _fixture.WaitForStart(1);
+        var staying = await _fixture.WaitForStart(2);
+        leaving.Exit(3);
+        await _fixture.Time.WaitForDelay(Token);
+
+        // Act
+        _fixture.Sessions.Read(ChildB());
+        _fixture.Time.Advance(TimeSpan.FromSeconds(60));
+
+        // Assert
+        await Task.Delay(50, Token); // A wrong end or start would run on the thread pool.
+        staying.IsTerminated.ShouldBeFalse();
+        _fixture.Processes.Starts.ShouldBe([1, 2], ignoreOrder: true);
+    }
+
+    [Test]
+    public async Task Run_RetriesWithDelays_WhenPipeCannotBeCreated()
+    {
+        // Arrange
+        _fixture.Channels.Fail(1, 5);
+        _fixture.Sessions.Read(ChildA());
+
+        // Act
+        _fixture.Start();
+        var first = await _fixture.PassDelay();
+        var second = await _fixture.PassDelay();
+        await _fixture.Time.WaitForDelay(Token);
+
+        // Assert
+        new[] { first, second }.ShouldBe([1, 2]);
+        _fixture.Processes.Starts.ShouldBeEmpty();
+    }
+
+    [Test]
+    public async Task Run_Fails_WhenChannelThrows()
+    {
+        // Arrange
+        _fixture.Sessions.Read(ChildA());
+        _fixture.Start();
+        var agent = await _fixture.WaitForStart(1);
+        var channel = await _fixture.WaitForChannel(1);
+
+        // Act
+        channel.Break(new InvalidOperationException("boom"));
+        var exception = await Should.ThrowAsync<InvalidOperationException>(_fixture.WaitForEnd);
+
+        // Assert
+        exception.Message.ShouldBe("boom");
+        agent.IsTerminated.ShouldBeTrue();
+    }
+
     private static CancellationToken Token => TestContext.CurrentContext.CancellationToken;
+
+    // Returns the delay before the next start.
+    private async Task<double> ExitWith(int exitCode)
+    {
+        var agent = await _fixture.WaitForStart(1);
+        agent.Exit(exitCode);
+        return await _fixture.PassDelay();
+    }
 
     private async Task<IReadOnlyList<double>> ExitRepeatedly(int count)
     {

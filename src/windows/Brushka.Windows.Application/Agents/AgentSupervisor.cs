@@ -89,7 +89,7 @@ internal sealed class AgentSupervisor : IAgentSupervisor
         );
         var cancellation = CancellationTokenSource.CreateLinkedTokenSource(stop.Token);
         var task = Task.Run(
-            () => Supervise(signIn.SessionId, earlier, stop, cancellation.Token),
+            () => Supervise(signIn, earlier, stop, cancellation.Token),
             CancellationToken.None
         );
         return new Supervision(signIn, cancellation, task);
@@ -98,7 +98,7 @@ internal sealed class AgentSupervisor : IAgentSupervisor
     // Waits for the earlier agents of a reused session first, at most up to their exit limit: a process that is stuck
     // after its end must not leave the new user without an agent.
     private async Task Supervise(
-        int sessionId,
+        SignIn signIn,
         Task earlier,
         CancellationTokenSource stop,
         CancellationToken cancellationToken
@@ -107,7 +107,7 @@ internal sealed class AgentSupervisor : IAgentSupervisor
         try
         {
             await earlier;
-            await _agents.Create(sessionId).Run(cancellationToken);
+            await _agents.Create(signIn).Run(cancellationToken);
         }
         catch
         {
