@@ -31,7 +31,10 @@ internal static class SignInBootstrap
 
         private void AddProviderClient()
         {
-            services.AddHttpClient(ProviderHttpClient, client => client.Timeout = _providerTimeout);
+            services.AddTransient<BackchannelHandler>();
+            services
+                .AddHttpClient(ProviderHttpClient, client => client.Timeout = _providerTimeout)
+                .AddHttpMessageHandler<BackchannelHandler>();
             services.AddSingleton<IProviderDiscovery, ProviderDiscovery>();
         }
 

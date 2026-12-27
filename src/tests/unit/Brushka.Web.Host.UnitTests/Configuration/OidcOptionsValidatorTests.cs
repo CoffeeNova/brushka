@@ -84,6 +84,41 @@ public sealed class OidcOptionsValidatorTests
         AssertFails(result, "Oidc:AudienceScope");
     }
 
+    [TestCase(null)]
+    [TestCase("")]
+    [TestCase("http://identity-proxy:8080")]
+    public void Validate_Succeeds_WhenBackchannelAddressIsUnsetOrAnOrigin(string? backchannelAddress)
+    {
+        // Act
+        var result = Validate(backchannelAddress: backchannelAddress);
+
+        // Assert
+        result.Succeeded.ShouldBeTrue();
+    }
+
+    [Test]
+    public void Validate_Fails_WhenBackchannelAddressIsSetAndInsecureHttpIsNotAllowed(
+        [Values("http://identity-proxy:8080", "https://identity-proxy")] string backchannelAddress
+    )
+    {
+        // Act
+        var result = Validate("https://id.test", allowInsecureHttp: false, backchannelAddress: backchannelAddress);
+
+        // Assert
+        AssertFails(result, "Oidc:BackchannelAddress");
+    }
+
+    [TestCase("http://identity-proxy:8080/path")]
+    [TestCase("identity-proxy")]
+    public void Validate_Fails_WhenBackchannelAddressIsNotAnOrigin(string backchannelAddress)
+    {
+        // Act
+        var result = Validate(backchannelAddress: backchannelAddress);
+
+        // Assert
+        AssertFails(result, "Oidc:BackchannelAddress");
+    }
+
     private static void AssertFails(ValidateOptionsResult result, string key)
     {
         result.Failures.ShouldNotBeNull().ShouldHaveSingleItem().ShouldContain(key);
@@ -95,7 +130,8 @@ public sealed class OidcOptionsValidatorTests
         string? clientId = "web-panel",
         string? clientSecret = Secret,
         string? audienceScope = "urn:test:audience",
-        bool allowInsecureHttp = true
+        bool allowInsecureHttp = true,
+        string? backchannelAddress = null
     )
     {
         var options = new OidcOptions
@@ -105,6 +141,7 @@ public sealed class OidcOptionsValidatorTests
             ClientSecret = clientSecret!,
             AudienceScope = audienceScope!,
             AllowInsecureHttp = allowInsecureHttp,
+            BackchannelAddress = backchannelAddress,
         };
         return new OidcOptionsValidator().Validate(name: null, options);
     }
