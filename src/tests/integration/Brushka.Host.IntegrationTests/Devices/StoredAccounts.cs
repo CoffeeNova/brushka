@@ -6,6 +6,7 @@ using Brushka.Devices.Domain.Accounts;
 using Brushka.Devices.Domain.Devices;
 using Brushka.Host.IntegrationTests.Families;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 
 namespace Brushka.Host.IntegrationTests.Devices;
 
@@ -33,6 +34,18 @@ internal static class StoredAccounts
         await using var scope = FamilyScopes.CreateForParent(services, familyId);
         var repository = scope.ServiceProvider.GetRequiredService<IReadRepository<DeviceAccount>>();
         return await repository.List(new EveryAccountOfDevice(deviceId), Cancellation);
+    }
+
+    // Turns the account into one that was mapped before the start of a mapping was recorded.
+    public static async Task ForgetMappedSince(string connectionString, Guid accountId)
+    {
+        await using var dataSource = NpgsqlDataSource.Create(connectionString);
+        await using var command = dataSource.CreateCommand(
+            "UPDATE devices.device_accounts SET mapped_since = NULL WHERE id = @id"
+        );
+        command.Parameters.AddWithValue("id", accountId);
+        var changed = await command.ExecuteNonQueryAsync(Cancellation);
+        changed.ShouldBe(1);
     }
 
     // The returned scope holds the lock of the device's accounts until it is disposed, as a running report does.

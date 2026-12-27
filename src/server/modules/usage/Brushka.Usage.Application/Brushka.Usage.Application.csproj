@@ -2,6 +2,10 @@
   <ItemGroup>
     <ProjectReference Include="..\Brushka.Usage.Domain\Brushka.Usage.Domain.csproj" />
     <ProjectReference Include="..\Brushka.Usage.Contracts\Brushka.Usage.Contracts.csproj" />
+    <ProjectReference Include="..\..\devices\Brushka.Devices.Contracts\Brushka.Devices.Contracts.csproj" />
+    <ProjectReference Include="..\..\families\Brushka.Families.Contracts\Brushka.Families.Contracts.csproj" />
+    <ProjectReference Include="..\..\identity\Brushka.Identity.Contracts\Brushka.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\..\policies\Brushka.Policies.Contracts\Brushka.Policies.Contracts.csproj" />
     <ProjectReference Include="..\..\..\building-blocks\Brushka.BuildingBlocks.Application\Brushka.BuildingBlocks.Application.csproj" />
     <ProjectReference Include="..\..\..\..\shared\contracts\Brushka.Shared.Contracts\Brushka.Shared.Contracts.csproj" />
   </ItemGroup>
