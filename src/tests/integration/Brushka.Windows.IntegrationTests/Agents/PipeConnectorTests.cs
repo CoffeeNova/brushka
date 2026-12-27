@@ -3,7 +3,7 @@ using System.Security.AccessControl;
 using System.Security.Principal;
 using Brushka.Windows.Agent.Connection;
 
-namespace Brushka.Windows.Agent.UnitTests.Connection;
+namespace Brushka.Windows.IntegrationTests.Agents;
 
 public sealed class PipeConnectorTests
 {

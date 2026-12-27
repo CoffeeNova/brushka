@@ -1,3 +1,5 @@
+using Brushka.Windows.Contracts.Channel;
+using Brushka.Windows.UnitTests.Channels;
 using Brushka.Windows.UnitTests.Support;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
@@ -57,10 +59,10 @@ public sealed class AgentChannelLogTests
     {
         // Arrange
         _fixture.Serve();
-        await Refused(_fixture.Pipe.Connect(999));
+        await Refused(_fixture.Connect(999));
 
         // Act
-        await Refused(_fixture.Pipe.Connect(998));
+        await Refused(_fixture.Connect(998));
 
         // Assert
         Records.ShouldHaveSingleItem().Level.ShouldBe(LogLevel.Warning);
@@ -88,14 +90,14 @@ public sealed class AgentChannelLogTests
 
     private async Task SendInvalid()
     {
-        var agent = _fixture.Pipe.Connect(ChannelFixture.ProcessId);
+        var agent = _fixture.Connect(ChannelFixture.ProcessId);
         await agent.SendText(Secret + "\n");
         var message = await agent.Receive();
         message.ShouldBeNull();
     }
 
     // The pause after a refusal has to pass before the next connection is accepted.
-    private async Task Refused(FakeAgent stranger)
+    private async Task Refused(MessagePeer<AgentMessage, ServiceMessage> stranger)
     {
         var message = await stranger.Receive();
         message.ShouldBeNull();

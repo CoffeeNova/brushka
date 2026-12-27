@@ -1,5 +1,7 @@
 using System.Text;
 using Brushka.Windows.Contracts.Channel;
+using NSubstitute.ExceptionExtensions;
+using NSubstitute.Extensions;
 
 namespace Brushka.Windows.UnitTests.Channels;
 
@@ -40,7 +42,7 @@ public sealed class MessageReaderTests
     public async Task ReadAll_ReturnsBothMessages_WhenTheyArriveTogether()
     {
         // Arrange
-        using var stream = Chunks("""{"type":"hello","protocolVersion":1}""" + "\n" + Heartbeat + "\n");
+        using var stream = Text("""{"type":"hello","protocolVersion":1}""" + "\n" + Heartbeat + "\n");
 
         // Act
         var results = await ReadAll(stream);
@@ -53,9 +55,7 @@ public sealed class MessageReaderTests
     public async Task ReadAll_ReturnsMalformed_WhenLineIsNoMessage(byte[] line)
     {
         // Arrange
-        using var stream = new ChunkStream([
-            [.. line, (byte)'\n'],
-        ]);
+        using var stream = new MemoryStream([.. line, (byte)'\n']);
 
         // Act
         var results = await ReadAll(stream);
@@ -68,7 +68,7 @@ public sealed class MessageReaderTests
     public async Task ReadAll_ReturnsMessage_WhenLineHasMaximumLength()
     {
         // Arrange
-        using var stream = Chunks(Heartbeat.PadRight(MaxLineBytes) + "\n");
+        using var stream = Text(Heartbeat.PadRight(MaxLineBytes) + "\n");
 
         // Act
         var results = await ReadAll(stream);
@@ -82,7 +82,7 @@ public sealed class MessageReaderTests
     public async Task ReadAll_ReturnsTooLong_WhenLineIsOneByteLonger(string lineEnd)
     {
         // Arrange
-        using var stream = Chunks(Heartbeat.PadRight(MaxLineBytes + 1) + lineEnd);
+        using var stream = Text(Heartbeat.PadRight(MaxLineBytes + 1) + lineEnd);
 
         // Act
         var results = await ReadAll(stream);
@@ -95,7 +95,7 @@ public sealed class MessageReaderTests
     public async Task ReadAll_Ends_WhenStreamEndsInsideLine()
     {
         // Arrange
-        using var stream = Chunks(Heartbeat + "\n" + """{"type":""");
+        using var stream = Text(Heartbeat + "\n" + """{"type":""");
 
         // Act
         var results = await ReadAll(stream);
@@ -108,7 +108,8 @@ public sealed class MessageReaderTests
     public async Task ReadAll_Ends_WhenStreamThrowsIoException()
     {
         // Arrange
-        using var stream = new ChunkStream([Encoding.UTF8.GetBytes("""{"type":""")], new IOException());
+        using var stream = Substitute.ForPartsOf<Stream>();
+        stream.Configure().ReadAsync(default!, default, default, default).ThrowsAsyncForAnyArgs(new IOException());
 
         // Act
         var results = await ReadAll(stream);
@@ -134,7 +135,7 @@ public sealed class MessageReaderTests
     public async Task ReadAll_Throws_WhenCancelled()
     {
         // Arrange
-        using var stream = Chunks(Heartbeat + "\n");
+        using var stream = Text(Heartbeat + "\n");
         using var cancellation = new CancellationTokenSource();
         await cancellation.CancelAsync();
 
@@ -142,8 +143,28 @@ public sealed class MessageReaderTests
         await Should.ThrowAsync<OperationCanceledException>(() => ReadAll(stream, cancellation.Token));
     }
 
-    private static ChunkStream Chunks(params ReadOnlySpan<string> chunks) =>
-        new([.. chunks.ToArray().Select(Encoding.UTF8.GetBytes)]);
+    // A stream that returns one chunk per read, then its end.
+    private static Stream Chunks(params ReadOnlySpan<string> chunks)
+    {
+        var waiting = new Queue<byte[]>(chunks.ToArray().Select(Encoding.UTF8.GetBytes));
+        var stream = Substitute.ForPartsOf<Stream>();
+        stream
+            .Configure()
+            .ReadAsync(default!, default, default, default)
+            .ReturnsForAnyArgs(call => Next(call.Arg<byte[]>(), call.ArgAt<int>(1)));
+        return stream;
+
+        int Next(byte[] buffer, int offset)
+        {
+            if (!waiting.TryDequeue(out var chunk))
+                return 0;
+
+            chunk.CopyTo(buffer, offset);
+            return chunk.Length;
+        }
+    }
+
+    private static MemoryStream Text(string text) => new(Encoding.UTF8.GetBytes(text));
 
     private static async Task<List<ReadMessageResult<AgentMessage>>> ReadAll(
         Stream stream,

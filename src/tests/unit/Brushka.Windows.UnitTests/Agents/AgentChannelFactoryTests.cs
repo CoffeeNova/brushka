@@ -1,5 +1,5 @@
 using Brushka.Windows.Application.Agents;
-using Brushka.Windows.UnitTests.Time;
+using Brushka.Windows.Application.Time;
 using Microsoft.Extensions.Logging.Testing;
 
 namespace Brushka.Windows.UnitTests.Agents;
@@ -15,11 +15,13 @@ public sealed class AgentChannelFactoryTests
     public void SetUp()
     {
         _pipes = Substitute.For<IAgentPipes>();
-        _pipes.Create(default!, default!).ReturnsForAnyArgs(_ => new AgentPipeCreated(new FakeAgentPipe()));
-        _pipes.CreateForCurrentUser(default!).ReturnsForAnyArgs(_ => new AgentPipeCreated(new FakeAgentPipe()));
+        _pipes.Create(default!, default!).ReturnsForAnyArgs(_ => new AgentPipeCreated(Substitute.For<IAgentPipe>()));
+        _pipes
+            .CreateForCurrentUser(default!)
+            .ReturnsForAnyArgs(_ => new AgentPipeCreated(Substitute.For<IAgentPipe>()));
         _factory = new AgentChannelFactory(
             _pipes,
-            new FakeUnbiasedClock(),
+            Substitute.For<IUnbiasedClock>(),
             TimeProvider.System,
             new FakeLogger<AgentChannel>()
         );

@@ -11,7 +11,7 @@ public sealed class AboutViewModelTests
     public void VersionText_ShowsVersion_WhenBuildHasNoCommit()
     {
         // Act
-        var viewModel = new AboutViewModel(_build, new FakeBrowser());
+        var viewModel = new AboutViewModel(_build, Substitute.For<IBrowser>());
 
         // Assert
         viewModel.VersionText.ShouldBe("Version 1.2.3");
@@ -21,7 +21,7 @@ public sealed class AboutViewModelTests
     public void LicenseText_ShowsLicense_WhenCreated()
     {
         // Act
-        var viewModel = new AboutViewModel(_build, new FakeBrowser());
+        var viewModel = new AboutViewModel(_build, Substitute.For<IBrowser>());
 
         // Assert
         viewModel.LicenseText.ShouldBe("License: AGPL-3.0-or-later");
@@ -34,7 +34,7 @@ public sealed class AboutViewModelTests
         var build = _build with { Commit = "0123456789abcdef0123456789abcdef01234567" };
 
         // Act
-        var viewModel = new AboutViewModel(build, new FakeBrowser());
+        var viewModel = new AboutViewModel(build, Substitute.For<IBrowser>());
 
         // Assert
         viewModel.VersionText.ShouldBe("Version 1.2.3 (0123456)");
@@ -44,26 +44,13 @@ public sealed class AboutViewModelTests
     public async Task OpenSource_OpensSourceLink_WhenChosen()
     {
         // Arrange
-        var browser = new FakeBrowser();
+        var browser = Substitute.For<IBrowser>();
         var viewModel = new AboutViewModel(_build, browser);
 
         // Act
         await viewModel.OpenSource();
 
         // Assert
-        browser.Opened.ShouldBe([_build.SourceUrl]);
-    }
-
-    private sealed class FakeBrowser : IBrowser
-    {
-        private readonly List<Uri> _opened = [];
-
-        public IReadOnlyList<Uri> Opened => _opened;
-
-        public Task Open(Uri address)
-        {
-            _opened.Add(address);
-            return Task.CompletedTask;
-        }
+        await browser.Received(1).Open(_build.SourceUrl);
     }
 }

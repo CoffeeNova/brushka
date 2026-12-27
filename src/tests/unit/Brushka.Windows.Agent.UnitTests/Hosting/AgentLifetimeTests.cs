@@ -1,78 +1,72 @@
 using Brushka.Windows.Agent.Connection;
 using Brushka.Windows.Agent.Hosting;
+using NSubstitute.ExceptionExtensions;
 
 namespace Brushka.Windows.Agent.UnitTests.Hosting;
 
 public sealed class AgentLifetimeTests
 {
     private static readonly TimeSpan _limit = TimeSpan.FromSeconds(5);
-    private readonly List<int> _shutdowns = [];
+    private IServiceLink _link = null!;
+    private Action<int> _shutdown = null!;
+    private AgentLifetime _lifetime = null!;
 
     [SetUp]
-    public void SetUp() => _shutdowns.Clear();
+    public void SetUp()
+    {
+        _link = Substitute.For<IServiceLink>();
+        _shutdown = Substitute.For<Action<int>>();
+        _lifetime = new AgentLifetime(_link, _shutdown);
+    }
+
+    [TearDown]
+    public void TearDown() => _lifetime.Dispose();
 
     [Test]
     public async Task Run_EndsApplicationWithExitCode2_WhenNeverWelcomed()
     {
         // Arrange
-        var lifetime = Lifetime((_, _) => Task.FromResult(LinkEnd.NeverWelcomed));
+        _link.Run("pipe", Arg.Any<CancellationToken>()).Returns(LinkEnd.NeverWelcomed);
 
         // Act
-        await lifetime.Run("pipe").WaitAsync(_limit);
+        await _lifetime.Run("pipe").WaitAsync(_limit);
 
         // Assert
-        _shutdowns.ShouldBe([2]);
-        lifetime.ExitCode.ShouldBe(2);
+        _shutdown.Received(1).Invoke(2);
+        _lifetime.ExitCode.ShouldBe(2);
     }
 
     [Test]
     public async Task SessionEnding_CancelsConnectionAndSetsExitCode3_WhenConnectionRuns()
     {
         // Arrange
-        var lifetime = Lifetime(
-            async (_, cancellationToken) =>
-            {
-                await Task.Delay(Timeout.Infinite, cancellationToken)
-                    .ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
-                return LinkEnd.Stopped;
-            }
-        );
-        var running = lifetime.Run("pipe");
+        _link.Run("pipe", Arg.Any<CancellationToken>()).Returns(call => UntilCancelled(call.Arg<CancellationToken>()));
+        var running = _lifetime.Run("pipe");
 
         // Act
-        lifetime.SessionEnding();
+        _lifetime.SessionEnding();
 
         // Assert
         await running.WaitAsync(_limit);
-        lifetime.ExitCode.ShouldBe(3);
-        _shutdowns.ShouldBeEmpty();
+        _lifetime.ExitCode.ShouldBe(3);
+        _shutdown.DidNotReceiveWithAnyArgs().Invoke(default);
     }
 
     [Test]
     public async Task Run_Throws_WhenConnectionFails()
     {
         // Arrange
-        var lifetime = Lifetime((_, _) => throw new InvalidOperationException("boom"));
+        _link.Run("pipe", Arg.Any<CancellationToken>()).ThrowsAsync(new InvalidOperationException("boom"));
 
         // Act and Assert
-        var exception = await Should.ThrowAsync<InvalidOperationException>(() => lifetime.Run("pipe"));
+        var exception = await Should.ThrowAsync<InvalidOperationException>(() => _lifetime.Run("pipe"));
         exception.Message.ShouldBe("boom");
-        _shutdowns.ShouldBeEmpty();
+        _shutdown.DidNotReceiveWithAnyArgs().Invoke(default);
     }
 
-    private AgentLifetime Lifetime(Func<string, CancellationToken, Task<LinkEnd>> run) =>
-        new(new FakeLink(run), _shutdowns.Add);
-
-    private sealed class FakeLink : IServiceLink
+    private static async Task<LinkEnd> UntilCancelled(CancellationToken cancellationToken)
     {
-        private readonly Func<string, CancellationToken, Task<LinkEnd>> _run;
-
-        public FakeLink(Func<string, CancellationToken, Task<LinkEnd>> run)
-        {
-            _run = run;
-        }
-
-        public Task<LinkEnd> Run(string pipeName, CancellationToken cancellationToken) =>
-            _run(pipeName, cancellationToken);
+        await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        return LinkEnd.Stopped;
     }
 }

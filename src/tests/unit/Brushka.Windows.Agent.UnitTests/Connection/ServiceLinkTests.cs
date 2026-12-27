@@ -1,6 +1,7 @@
 using Brushka.Windows.Agent.Connection;
 using Brushka.Windows.Agent.State;
 using Brushka.Windows.Contracts.Channel;
+using NSubstitute.ExceptionExtensions;
 
 namespace Brushka.Windows.Agent.UnitTests.Connection;
 
@@ -29,7 +30,7 @@ public sealed class ServiceLinkTests
         // Assert
         var message = await service.Receive();
         message.ShouldBe(new AgentHeartbeat());
-        _fixture.Connector.PipeNames.ShouldBe([LinkFixture.PipeName]);
+        await _fixture.Connector.Received(1).Connect(LinkFixture.PipeName, Arg.Any<CancellationToken>());
         _fixture.State.Current.ShouldBe(_connected);
     }
 
@@ -38,14 +39,15 @@ public sealed class ServiceLinkTests
     {
         // Arrange
         var service = await _fixture.Greet();
-        _fixture.Dispatcher.Hold();
+        _fixture.BlockUi();
 
         // Act
         await _fixture.Pass(5);
+        await _fixture.WaitForBlockedCall();
 
         // Assert
-        var quiet = await service.IsQuiet();
-        quiet.ShouldBeTrue();
+        // The hello and the first heartbeat.
+        await service.Stream.ReceivedWithAnyArgs(2).WriteAsync(default(ReadOnlyMemory<byte>));
     }
 
     [Test]
@@ -53,11 +55,12 @@ public sealed class ServiceLinkTests
     {
         // Arrange
         var service = await _fixture.Greet();
-        _fixture.Dispatcher.Hold();
+        _fixture.BlockUi();
         await _fixture.Pass(5);
+        await _fixture.WaitForBlockedCall();
 
         // Act
-        _fixture.Dispatcher.Release();
+        _fixture.ReleaseUi();
 
         // Assert
         var message = await service.Receive();
@@ -69,7 +72,7 @@ public sealed class ServiceLinkTests
     {
         // Arrange
         await _fixture.Greet();
-        _fixture.Dispatcher.Fail(new InvalidOperationException("boom"));
+        _fixture.Dispatcher.Run(default!, default).ThrowsAsyncForAnyArgs(new InvalidOperationException("boom"));
         await _fixture.Pass(5);
 
         // Act and Assert
@@ -95,13 +98,13 @@ public sealed class ServiceLinkTests
     {
         // Arrange
         var service = await _fixture.Greet();
-        _fixture.Dispatcher.Hold();
+        _fixture.BlockUi();
 
         // Act
         await service.Send(new ServiceTimeLeft(80));
+        await _fixture.WaitForBlockedCall();
 
         // Assert
-        await Task.Delay(50); // A direct update would have happened by now.
         _fixture.State.Current.ShouldBe(_connected);
     }
 
@@ -125,7 +128,7 @@ public sealed class ServiceLinkTests
     {
         // Arrange
         var first = await _fixture.Greet();
-        var second = _fixture.Connector.Offer();
+        var second = _fixture.Offer();
 
         // Act
         first.Leave();
@@ -145,7 +148,7 @@ public sealed class ServiceLinkTests
             await _fixture.Pass(1);
 
         // Act
-        var later = _fixture.Connector.Offer();
+        var later = _fixture.Offer();
         await _fixture.Pass(1);
 
         // Assert
@@ -157,7 +160,7 @@ public sealed class ServiceLinkTests
     public async Task Run_ReturnsNeverWelcomed_WhenPipeStaysSilentForTenSeconds()
     {
         // Arrange
-        _fixture.Connector.Offer();
+        _fixture.Offer();
         _fixture.Start();
         _fixture.Time.Advance(TimeSpan.FromSeconds(9));
         var endedEarly = _fixture.Running.IsCompleted;
@@ -184,14 +187,14 @@ public sealed class ServiceLinkTests
         // Assert
         var end = await _fixture.End();
         end.ShouldBe(LinkEnd.NeverWelcomed);
-        _fixture.Connector.PipeNames.Count.ShouldBeGreaterThan(1);
+        _fixture.Connector.ReceivedCalls().Count().ShouldBeGreaterThan(1);
     }
 
     [Test]
     public async Task Run_ReturnsNeverWelcomed_WhenPipeClosesAtOnce()
     {
         // Arrange
-        _fixture.Connector.Offer().Leave();
+        _fixture.Offer().Leave();
         _fixture.Start();
 
         // Act
@@ -209,7 +212,7 @@ public sealed class ServiceLinkTests
     public async Task Run_EndsConnectionWithoutConnecting_WhenFirstAnswerIsNoValidWelcome(string line)
     {
         // Arrange
-        var service = _fixture.Connector.Offer();
+        var service = _fixture.Offer();
         _fixture.Start();
         await service.Receive();
 
@@ -226,7 +229,9 @@ public sealed class ServiceLinkTests
     public async Task Run_ReturnsStopped_WhenCancelledWhileConnecting()
     {
         // Arrange
-        _fixture.Connector.Hang();
+        _fixture
+            .Connector.Connect(default!, default)
+            .ReturnsForAnyArgs(call => NeverConnects(call.Arg<CancellationToken>()));
         _fixture.Start();
 
         // Act
@@ -267,5 +272,11 @@ public sealed class ServiceLinkTests
         // Assert
         var end = await _fixture.End();
         end.ShouldBe(LinkEnd.Stopped);
+    }
+
+    private static async Task<ConnectResult> NeverConnects(CancellationToken cancellationToken)
+    {
+        await Task.Delay(Timeout.Infinite, cancellationToken);
+        return new ServiceUnavailable();
     }
 }

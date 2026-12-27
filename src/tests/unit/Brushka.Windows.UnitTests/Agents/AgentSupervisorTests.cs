@@ -25,8 +25,12 @@ public class AgentSupervisorTests
         await _fixture.WaitForStart(1);
 
         // Assert
-        _fixture.Processes.Calls.ShouldBe(["EndAll", "Start 1"]);
-        _fixture.Processes.Launches.ShouldAllBe(launch => launch.Executable == SupervisorFixture.Executable);
+        Received.InOrder(() =>
+        {
+            _fixture.Leftovers.EndAll(Arg.Any<CancellationToken>());
+            _fixture.Processes.Start(Arg.Any<AgentLaunch>());
+        });
+        _fixture.Launches.ShouldAllBe(launch => launch.Executable == SupervisorFixture.Executable);
     }
 
     [Test]
@@ -41,7 +45,7 @@ public class AgentSupervisorTests
         await _fixture.WaitForStart(2);
 
         // Assert
-        _fixture.Processes.Starts.ShouldBe([1, 2], ignoreOrder: true);
+        _fixture.Starts.ShouldBe([1, 2], ignoreOrder: true);
     }
 
     [Test]
@@ -49,7 +53,7 @@ public class AgentSupervisorTests
     {
         // Arrange
         _fixture.Start();
-        var startsBefore = _fixture.Processes.Starts;
+        var startsBefore = _fixture.Starts;
 
         // Act
         _fixture.Sessions.Read(ChildA());
@@ -57,7 +61,7 @@ public class AgentSupervisorTests
 
         // Assert
         startsBefore.ShouldBeEmpty();
-        _fixture.Processes.Starts.ShouldBe([1]);
+        _fixture.Starts.ShouldBe([1]);
     }
 
     [Test]
@@ -74,8 +78,8 @@ public class AgentSupervisorTests
         await _fixture.WaitForStart(2);
 
         // Assert
-        _fixture.Processes.Starts.ShouldBe([1, 2]);
-        agent.IsTerminated.ShouldBeFalse();
+        _fixture.Starts.ShouldBe([1, 2]);
+        agent.Process.DidNotReceive().Terminate();
     }
 
     [Test]
@@ -105,13 +109,13 @@ public class AgentSupervisorTests
         // Act
         _fixture.Time.Advance(TimeSpan.FromMilliseconds(999));
         await Task.Delay(50, Token); // A wrong restart would run on the thread pool.
-        var startsBefore = _fixture.Processes.Starts;
+        var startsBefore = _fixture.Starts;
         _fixture.Time.Advance(TimeSpan.FromMilliseconds(1));
         await _fixture.WaitForStart(1);
 
         // Assert
         startsBefore.ShouldBe([1]);
-        _fixture.Processes.Starts.ShouldBe([1, 1]);
+        _fixture.Starts.ShouldBe([1, 1]);
     }
 
     [Test]
@@ -136,7 +140,7 @@ public class AgentSupervisorTests
     public async Task Run_RetriesWithGrowingDelays_WhenStartFails()
     {
         // Arrange
-        _fixture.Processes.Fail(1, new AgentStartFailedError(AgentStartStep.CreateProcess, 2));
+        _fixture.FailStart(1, new AgentStartFailedError(AgentStartStep.CreateProcess, 2));
         _fixture.Sessions.Read(ChildA());
 
         // Act
@@ -144,21 +148,21 @@ public class AgentSupervisorTests
         var first = await _fixture.PassDelay();
         var second = await _fixture.PassDelay();
         var third = await _fixture.Time.WaitForDelay(Token);
-        _fixture.Processes.Recover(1);
+        _fixture.RecoverStart(1);
         _fixture.Time.Advance(third);
         await _fixture.WaitForStart(1);
 
         // Assert
         new[] { first, second, third.TotalSeconds }.ShouldBe([1, 2, 5]);
-        _fixture.Processes.Starts.Count.ShouldBe(4);
+        _fixture.Starts.Count.ShouldBe(4);
     }
 
     [Test]
     public async Task Run_StartsDelaysFromOneSecond_WhenAnotherSessionHasLongerDelays()
     {
         // Arrange
-        _fixture.Processes.Fail(1, new SessionWithoutUser());
-        _fixture.Processes.Fail(2, new SessionWithoutUser());
+        _fixture.FailStart(1, new SessionWithoutUser());
+        _fixture.FailStart(2, new SessionWithoutUser());
         _fixture.Sessions.Read(ChildA());
         _fixture.Start();
         await _fixture.PassDelay();
@@ -178,26 +182,26 @@ public class AgentSupervisorTests
     public async Task Run_RetriesStart_WhenSessionHasNoUser()
     {
         // Arrange
-        _fixture.Processes.Fail(1, new SessionWithoutUser());
+        _fixture.FailStart(1, new SessionWithoutUser());
         _fixture.Sessions.Read(ChildA());
 
         // Act
         _fixture.Start();
         var delay = await _fixture.Time.WaitForDelay(Token);
-        _fixture.Processes.Recover(1);
+        _fixture.RecoverStart(1);
         _fixture.Time.Advance(delay);
         await _fixture.WaitForStart(1);
 
         // Assert
         delay.ShouldBe(TimeSpan.FromSeconds(1));
-        _fixture.Processes.Starts.ShouldBe([1, 1]);
+        _fixture.Starts.ShouldBe([1, 1]);
     }
 
     [Test]
     public async Task Run_StartsOtherSession_WhenOneSessionFails()
     {
         // Arrange
-        _fixture.Processes.Fail(1, new AgentStartFailedError(AgentStartStep.CreateProcess, 2));
+        _fixture.FailStart(1, new AgentStartFailedError(AgentStartStep.CreateProcess, 2));
         _fixture.Sessions.Read(ChildA(), ChildB());
 
         // Act
@@ -207,8 +211,8 @@ public class AgentSupervisorTests
         await _fixture.PassDelay();
 
         // Assert
-        other.IsTerminated.ShouldBeFalse();
-        _fixture.Processes.Starts.Count(session => session == 2).ShouldBe(1);
+        other.Process.DidNotReceive().Terminate();
+        _fixture.Starts.Count(session => session == 2).ShouldBe(1);
     }
 
     [Test]
@@ -222,11 +226,11 @@ public class AgentSupervisorTests
 
         // Act
         _fixture.Sessions.Read(ChildB());
-        await ended.WaitForDispose(Token);
+        await ended.Disposed.WaitAsync(TimeSpan.FromSeconds(5), Token);
 
         // Assert
-        ended.IsTerminated.ShouldBeTrue();
-        kept.IsTerminated.ShouldBeFalse();
+        ended.Process.Received(1).Terminate();
+        kept.Process.DidNotReceive().Terminate();
     }
 
     [Test]
@@ -245,7 +249,7 @@ public class AgentSupervisorTests
         _fixture.Time.Advance(TimeSpan.FromMinutes(1));
 
         // Assert
-        _fixture.Processes.Starts.ShouldBe([1, 2]);
+        _fixture.Starts.ShouldBe([1, 2]);
     }
 
     [Test]
@@ -254,14 +258,20 @@ public class AgentSupervisorTests
         // Arrange
         _fixture.Sessions.Read(ChildA());
         _fixture.Start();
-        await _fixture.WaitForStart(1);
+        var old = await _fixture.WaitForStart(1);
 
         // Act
         _fixture.Sessions.Read(new SessionReading(1, SidB, IsActiveConsole: true, SessionLockState.Unlocked));
         await _fixture.WaitForStart(1);
 
         // Assert
-        _fixture.Processes.Calls.ShouldBe(["EndAll", "Start 1", "Terminate 1", "Start 1"]);
+        Received.InOrder(() =>
+        {
+            _fixture.Channels.Open(1, SidA);
+            old.Process.Terminate();
+            _fixture.Channels.Open(1, SidB);
+        });
+        _fixture.Starts.ShouldBe([1, 1]);
     }
 
     [Test]
@@ -271,12 +281,12 @@ public class AgentSupervisorTests
         _fixture.Sessions.Read(ChildA());
         _fixture.Start();
         var ended = await _fixture.WaitForStart(1);
-        ended.IgnoreTerminate();
+        ended.IgnoresTerminate = true;
 
         // Act
         _fixture.Sessions.Read(ChildB());
         await _fixture.WaitForStart(2);
-        var endedWasRunning = !ended.IsDisposed;
+        var endedWasRunning = !ended.Disposed.IsCompleted;
         ended.Exit();
 
         // Assert
@@ -290,19 +300,19 @@ public class AgentSupervisorTests
         _fixture.Sessions.Read(ChildA());
         _fixture.Start();
         var old = await _fixture.WaitForStart(1);
-        old.IgnoreTerminate();
+        old.IgnoresTerminate = true;
 
         // Act
         _fixture.Sessions.Read(new SessionReading(1, SidB, IsActiveConsole: true, SessionLockState.Unlocked));
         await _fixture.Time.WaitForDelay(Token);
         await Task.Delay(50, Token); // A wrong start would run on the thread pool.
-        var startsBefore = _fixture.Processes.Starts;
+        var startsBefore = _fixture.Starts;
         old.Exit();
         await _fixture.WaitForStart(1);
 
         // Assert
         startsBefore.ShouldBe([1]);
-        _fixture.Processes.Starts.ShouldBe([1, 1]);
+        _fixture.Starts.ShouldBe([1, 1]);
     }
 
     [Test]
@@ -312,7 +322,7 @@ public class AgentSupervisorTests
         _fixture.Sessions.Read(ChildA());
         _fixture.Start();
         var old = await _fixture.WaitForStart(1);
-        old.IgnoreTerminate();
+        old.IgnoresTerminate = true;
 
         // Act
         _fixture.Sessions.Read(new SessionReading(1, SidB, IsActiveConsole: true, SessionLockState.Unlocked));
@@ -321,7 +331,7 @@ public class AgentSupervisorTests
 
         // Assert
         limit.ShouldBe(5);
-        _fixture.Processes.Starts.ShouldBe([1, 1]);
+        _fixture.Starts.ShouldBe([1, 1]);
     }
 
     [Test]
@@ -330,13 +340,18 @@ public class AgentSupervisorTests
         // Arrange
         _fixture.Sessions.Read(ChildA(), ChildB());
         _fixture.Start();
-        FakeAgentProcess[] agents = [await _fixture.WaitForStart(1), await _fixture.WaitForStart(2)];
+        AgentRun[] agents = [await _fixture.WaitForStart(1), await _fixture.WaitForStart(2)];
 
         // Act
         await _fixture.Stop();
 
         // Assert
-        agents.ShouldAllBe(agent => agent.IsTerminated && agent.IsDisposed);
+        foreach (var agent in agents)
+        {
+            agent.Process.Received(1).Terminate();
+            agent.Process.Received(1).Dispose();
+        }
+
         _fixture.Running.IsCompletedSuccessfully.ShouldBeTrue();
     }
 
@@ -347,7 +362,7 @@ public class AgentSupervisorTests
         _fixture.Sessions.Read(ChildA());
         _fixture.Start();
         var agent = await _fixture.WaitForStart(1);
-        agent.IgnoreTerminate();
+        agent.IgnoresTerminate = true;
 
         // Act
         await _fixture.Cancel();
@@ -356,7 +371,7 @@ public class AgentSupervisorTests
 
         // Assert
         limit.ShouldBe(5);
-        agent.IsDisposed.ShouldBeTrue();
+        agent.Process.Received(1).Dispose();
     }
 
     [Test]
@@ -366,14 +381,14 @@ public class AgentSupervisorTests
         _fixture.Sessions.Read(ChildB());
         _fixture.Start();
         var other = await _fixture.WaitForStart(2);
-        _fixture.Processes.Throw(1, new InvalidOperationException("boom"));
+        _fixture.ThrowOnStart(1, new InvalidOperationException("boom"));
 
         // Act and Assert
         _fixture.Sessions.Read(ChildA(), ChildB());
         var exception = await Should.ThrowAsync<InvalidOperationException>(_fixture.WaitForEnd);
         exception.Message.ShouldBe("boom");
-        other.IsTerminated.ShouldBeTrue();
-        other.IsDisposed.ShouldBeTrue();
+        other.Process.Received(1).Terminate();
+        other.Process.Received(1).Dispose();
     }
 
     [Test]
@@ -383,22 +398,19 @@ public class AgentSupervisorTests
         _fixture.Sessions.Read(ChildA());
         _fixture.Start();
         var first = await _fixture.WaitForStart(1);
-        var firstChannel = await _fixture.WaitForChannel(1);
-        var served = await firstChannel.Served;
 
         // Act
         first.Exit();
         await _fixture.PassDelay();
-        await _fixture.WaitForStart(1);
-        var second = await _fixture.WaitForChannel(1);
+        var second = await _fixture.WaitForStart(1);
 
         // Assert
-        served.ShouldBe(first.Id);
-        firstChannel.IsDisposed.ShouldBeTrue();
-        firstChannel.UserSid.ShouldBe(SidA);
-        second.PipeName.ShouldNotBe(firstChannel.PipeName);
-        _fixture.Processes.Launches[0].CommandLine.ShouldEndWith($"--pipe {firstChannel.PipeName}");
-        _fixture.Processes.Launches[1].CommandLine.ShouldEndWith($"--pipe {second.PipeName}");
+        await first.Channel.Received(1).Serve(first.Process.Id, Arg.Any<CancellationToken>());
+        first.Channel.Received(1).Dispose();
+        _fixture.Channels.Received(2).Open(1, SidA);
+        second.Channel.PipeName.ShouldNotBe(first.Channel.PipeName);
+        _fixture.Launches[0].CommandLine.ShouldEndWith($"--pipe {first.Channel.PipeName}");
+        _fixture.Launches[1].CommandLine.ShouldEndWith($"--pipe {second.Channel.PipeName}");
     }
 
     [Test]
@@ -408,17 +420,16 @@ public class AgentSupervisorTests
         _fixture.Sessions.Read(ChildA());
         _fixture.Start();
         var agent = await _fixture.WaitForStart(1);
-        var channel = await _fixture.WaitForChannel(1);
 
         // Act
-        channel.Silence();
+        agent.Silence();
         var delay = await _fixture.PassDelay();
         await _fixture.WaitForStart(1);
 
         // Assert
         delay.ShouldBe(1);
-        agent.IsTerminated.ShouldBeTrue();
-        channel.IsDisposed.ShouldBeTrue();
+        agent.Process.Received(1).Terminate();
+        agent.Channel.Received(1).Dispose();
     }
 
     [Test]
@@ -429,16 +440,15 @@ public class AgentSupervisorTests
         _fixture.Start();
         var silent = await _fixture.WaitForStart(1);
         var other = await _fixture.WaitForStart(2);
-        var channel = await _fixture.WaitForChannel(1);
 
         // Act
-        channel.Silence();
+        silent.Silence();
         await _fixture.PassDelay();
         await _fixture.WaitForStart(1);
 
         // Assert
-        silent.IsTerminated.ShouldBeTrue();
-        other.IsTerminated.ShouldBeFalse();
+        silent.Process.Received(1).Terminate();
+        other.Process.DidNotReceive().Terminate();
     }
 
     [Test]
@@ -458,7 +468,7 @@ public class AgentSupervisorTests
 
         // Assert
         await Task.Delay(50, Token); // A wrong start would run on the thread pool.
-        _fixture.Processes.Starts.ShouldBe([1, 2]);
+        _fixture.Starts.ShouldBe([1, 2]);
     }
 
     [Test]
@@ -496,15 +506,15 @@ public class AgentSupervisorTests
 
         // Assert
         await Task.Delay(50, Token); // A wrong end or start would run on the thread pool.
-        staying.IsTerminated.ShouldBeFalse();
-        _fixture.Processes.Starts.ShouldBe([1, 2, 3], ignoreOrder: true);
+        staying.Process.DidNotReceive().Terminate();
+        _fixture.Starts.ShouldBe([1, 2, 3], ignoreOrder: true);
     }
 
     [Test]
     public async Task Run_RetriesWithDelays_WhenPipeCannotBeCreated()
     {
         // Arrange
-        _fixture.Channels.Fail(1, 5);
+        _fixture.FailPipe(1, 5);
         _fixture.Sessions.Read(ChildA());
 
         // Act
@@ -515,7 +525,7 @@ public class AgentSupervisorTests
 
         // Assert
         new[] { first, second }.ShouldBe([1, 2]);
-        _fixture.Processes.Starts.ShouldBeEmpty();
+        _fixture.Starts.ShouldBeEmpty();
     }
 
     [Test]
@@ -525,13 +535,12 @@ public class AgentSupervisorTests
         _fixture.Sessions.Read(ChildA());
         _fixture.Start();
         var agent = await _fixture.WaitForStart(1);
-        var channel = await _fixture.WaitForChannel(1);
 
         // Act and Assert
-        channel.Break(new InvalidOperationException("boom"));
+        agent.BreakChannel(new InvalidOperationException("boom"));
         var exception = await Should.ThrowAsync<InvalidOperationException>(_fixture.WaitForEnd);
         exception.Message.ShouldBe("boom");
-        agent.IsTerminated.ShouldBeTrue();
+        agent.Process.Received(1).Terminate();
     }
 
     private static CancellationToken Token => TestContext.CurrentContext.CancellationToken;

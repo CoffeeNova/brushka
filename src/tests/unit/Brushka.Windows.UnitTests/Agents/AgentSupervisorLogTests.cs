@@ -20,17 +20,17 @@ public class AgentSupervisorLogTests
     public async Task Run_WarnsOncePerSeries_WhenSameStartErrorRepeats()
     {
         // Arrange
-        _fixture.Processes.Fail(1, Failure(2));
+        _fixture.FailStart(1, Failure(2));
         _fixture.Sessions.Read(ChildA());
 
         // Act
         _fixture.Start();
         await _fixture.PassDelay();
         await _fixture.PassDelay();
-        await PassDelayAfter(() => _fixture.Processes.Fail(1, Failure(5)));
-        await PassDelayAfter(() => _fixture.Processes.Recover(1));
+        await PassDelayAfter(() => _fixture.FailStart(1, Failure(5)));
+        await PassDelayAfter(() => _fixture.RecoverStart(1));
         var agent = await _fixture.WaitForStart(1);
-        _fixture.Processes.Fail(1, Failure(2));
+        _fixture.FailStart(1, Failure(2));
         agent.Exit();
         await _fixture.PassDelay();
         await _fixture.Time.WaitForDelay(Token);
@@ -47,7 +47,7 @@ public class AgentSupervisorLogTests
     public async Task Run_LogsNothing_WhenSessionHasNoUser()
     {
         // Arrange
-        _fixture.Processes.Fail(1, new SessionWithoutUser());
+        _fixture.FailStart(1, new SessionWithoutUser());
         _fixture.Sessions.Read(ChildA());
 
         // Act
@@ -90,7 +90,7 @@ public class AgentSupervisorLogTests
         _fixture.Sessions.Read(ChildA());
         _fixture.Start();
         var agent = await _fixture.WaitForStart(1);
-        agent.IgnoreTerminate();
+        agent.IgnoresTerminate = true;
 
         // Act
         await _fixture.Cancel();
@@ -111,7 +111,7 @@ public class AgentSupervisorLogTests
 
         // Act
         var agent = await _fixture.WaitForStart(1);
-        _fixture.Processes.Fail(1, Failure(5));
+        _fixture.FailStart(1, Failure(5));
         agent.Exit();
         await _fixture.PassDelay();
         await _fixture.Time.WaitForDelay(Token);
@@ -158,13 +158,13 @@ public class AgentSupervisorLogTests
     public async Task Run_WarnsOncePerSeries_WhenPipeCannotBeCreated()
     {
         // Arrange
-        _fixture.Channels.Fail(1, 5);
+        _fixture.FailPipe(1, 5);
         _fixture.Sessions.Read(ChildA());
 
         // Act
         _fixture.Start();
         await _fixture.PassDelay();
-        await PassDelayAfter(() => _fixture.Channels.Fail(1, 231));
+        await PassDelayAfter(() => _fixture.FailPipe(1, 231));
         await _fixture.Time.WaitForDelay(Token);
 
         // Assert
@@ -176,12 +176,12 @@ public class AgentSupervisorLogTests
     public async Task Run_WarnsAgain_WhenPipeWorkedInBetween()
     {
         // Arrange
-        _fixture.Channels.Fail(1, 5);
+        _fixture.FailPipe(1, 5);
         _fixture.Sessions.Read(ChildA());
         _fixture.Start();
-        await PassDelayAfter(() => _fixture.Channels.Recover(1));
+        await PassDelayAfter(() => _fixture.RecoverPipe(1));
         var agent = await _fixture.WaitForStart(1);
-        _fixture.Channels.Fail(1, 5);
+        _fixture.FailPipe(1, 5);
 
         // Act
         agent.Exit();
@@ -218,12 +218,9 @@ public class AgentSupervisorLogTests
 
     private async Task SilenceAgent(bool heartbeat)
     {
-        await _fixture.WaitForStart(1);
-        var channel = await _fixture.WaitForChannel(1);
-        if (heartbeat)
-            channel.Beat();
-
-        channel.Silence();
+        var agent = await _fixture.WaitForStart(1);
+        agent.Channel.HasHeartbeat.Returns(heartbeat);
+        agent.Silence();
         await _fixture.PassDelay();
     }
 

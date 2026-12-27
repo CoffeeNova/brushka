@@ -1,3 +1,4 @@
+using Brushka.Windows.Agent.About;
 using Brushka.Windows.Agent.State;
 using Brushka.Windows.Agent.Tray;
 
@@ -7,7 +8,7 @@ namespace Brushka.Windows.Agent.UnitTests.Tray;
 public sealed class TrayViewModelTests
 {
     private AgentState _state = null!;
-    private FakeAboutPresenter _about = null!;
+    private IAboutPresenter _about = null!;
     private TrayViewModel _viewModel = null!;
     private List<string?> _changed = null!;
 
@@ -15,7 +16,7 @@ public sealed class TrayViewModelTests
     public void SetUp()
     {
         _state = new AgentState();
-        _about = new FakeAboutPresenter();
+        _about = Substitute.For<IAboutPresenter>();
         _viewModel = new TrayViewModel(_state, _about);
         _changed = [];
         _viewModel.PropertyChanged += (_, change) => _changed.Add(change.PropertyName);
@@ -74,6 +75,6 @@ public sealed class TrayViewModelTests
         _viewModel.OpenAbout();
 
         // Assert
-        _about.Shown.ShouldBe(1);
+        _about.Received(1).Show();
     }
 }

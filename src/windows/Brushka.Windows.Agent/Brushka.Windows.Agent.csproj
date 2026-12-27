@@ -23,6 +23,9 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Brushka.Windows.Agent.UnitTests" />
+    <InternalsVisibleTo Include="Brushka.Windows.IntegrationTests" />
+    <!-- NSubstitute implements internal interfaces in this assembly. -->
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
   </ItemGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />

@@ -20,7 +20,7 @@ public sealed class AgentChannelTests
     {
         // Arrange
         _fixture.Serve();
-        var agent = _fixture.Pipe.Connect(ChannelFixture.ProcessId);
+        var agent = _fixture.Connect(ChannelFixture.ProcessId);
 
         // Act
         await agent.Send(new AgentHello(1));
@@ -37,7 +37,7 @@ public sealed class AgentChannelTests
     {
         // Arrange
         _fixture.Serve();
-        var agent = _fixture.Pipe.Connect(ChannelFixture.ProcessId);
+        var agent = _fixture.Connect(ChannelFixture.ProcessId);
 
         // Act
         await agent.SendText(text);
@@ -98,7 +98,7 @@ public sealed class AgentChannelTests
         _fixture.Serve();
 
         // Act
-        var stranger = _fixture.Pipe.Connect(999);
+        var stranger = _fixture.Connect(999);
 
         // Assert
         var message = await stranger.Receive();
@@ -110,7 +110,7 @@ public sealed class AgentChannelTests
     {
         // Arrange
         _fixture.Serve();
-        await _fixture.Pipe.Connect(999).Receive();
+        await _fixture.Connect(999).Receive();
         var pause = await _fixture.Time.WaitForDelay(TestContext.CurrentContext.CancellationToken);
 
         // Act
@@ -127,7 +127,7 @@ public sealed class AgentChannelTests
     {
         // Arrange
         _fixture.Serve(processId: null);
-        var agent = _fixture.Pipe.Connect(999);
+        var agent = _fixture.Connect(999);
 
         // Act
         await agent.Send(new AgentHello(1));
@@ -159,7 +159,7 @@ public sealed class AgentChannelTests
     {
         // Arrange
         _fixture.Serve();
-        _fixture.Pipe.Connect(ChannelFixture.ProcessId);
+        _fixture.Connect(ChannelFixture.ProcessId);
         var silence = _fixture.WatchSilence();
 
         // Act

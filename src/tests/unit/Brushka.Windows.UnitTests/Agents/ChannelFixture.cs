@@ -1,11 +1,14 @@
+using System.Threading.Channels;
 using Brushka.Windows.Application.Agents;
 using Brushka.Windows.Contracts.Channel;
+using Brushka.Windows.UnitTests.Channels;
 using Brushka.Windows.UnitTests.Time;
 using Microsoft.Extensions.Logging.Testing;
 
 namespace Brushka.Windows.UnitTests.Agents;
 
-// An AgentChannel of session 1 over a fake pipe and fake clocks. The agent's process ID is 100.
+// The real AgentChannel of session 1 over a substituted pipe and fake clocks. The test plays the agent.
+// The agent's process ID is 100.
 internal sealed class ChannelFixture : IAsyncDisposable
 {
     public const int ProcessId = 100;
@@ -13,15 +16,19 @@ internal sealed class ChannelFixture : IAsyncDisposable
 
     private static readonly TimeSpan _waitLimit = TimeSpan.FromSeconds(5);
     private readonly CancellationTokenSource _cancellation = new();
+    private readonly Channel<AgentConnection> _connections =
+        System.Threading.Channels.Channel.CreateUnbounded<AgentConnection>();
+    private readonly IAgentPipe _pipe = Substitute.For<IAgentPipe>();
+    private Stream? _current;
     private Task _serving = Task.CompletedTask;
     private Task? _silence;
 
     public ChannelFixture()
     {
-        Channel = new AgentChannel(Pipe, PipeName, sessionId: 1, Clock, Time, Logger);
+        _pipe.Accept(default).ReturnsForAnyArgs(call => Accept(call.Arg<CancellationToken>()));
+        _pipe.When(pipe => pipe.Disconnect()).Do(_ => _current?.Dispose());
+        Channel = new AgentChannel(_pipe, PipeName, sessionId: 1, Clock, Time, Logger);
     }
-
-    public FakeAgentPipe Pipe { get; } = new();
 
     public FakeUnbiasedClock Clock { get; } = new();
 
@@ -35,9 +42,17 @@ internal sealed class ChannelFixture : IAsyncDisposable
 
     public Task WatchSilence() => _silence = Channel.WaitForSilence(_cancellation.Token);
 
-    public async Task<FakeAgent> Greet()
+    public MessagePeer<AgentMessage, ServiceMessage> Connect(int processId)
     {
-        var agent = Pipe.Connect(ProcessId);
+        var context = ChannelJsonContext.Default;
+        var agent = new MessagePeer<AgentMessage, ServiceMessage>(context.AgentMessage, context.ServiceMessage);
+        _connections.Writer.TryWrite(new AgentConnection(agent.Stream, processId));
+        return agent;
+    }
+
+    public async Task<MessagePeer<AgentMessage, ServiceMessage>> Greet()
+    {
+        var agent = Connect(ProcessId);
         await agent.Send(new AgentHello(1));
         var welcome = await agent.Receive();
         welcome.ShouldBe(new ServiceWelcome(1));
@@ -74,6 +89,13 @@ internal sealed class ChannelFixture : IAsyncDisposable
     }
 
     private static CancellationToken Token => TestContext.CurrentContext.CancellationToken;
+
+    private async Task<AgentConnection> Accept(CancellationToken cancellationToken)
+    {
+        var connection = await _connections.Reader.ReadAsync(cancellationToken);
+        _current = connection.Stream;
+        return connection;
+    }
 
     private static async Task Stopped(Task task)
     {
