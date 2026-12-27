@@ -61,7 +61,7 @@ public sealed class ChildDevicesTests
     private async Task Save(Device device, string sid, Guid childId, DateTimeOffset? removedAt = null)
     {
         var account = StoredAccounts.Create(device, sid);
-        account.MapTo(childId);
+        account.MapTo(childId, DateTimeOffset.UtcNow);
         if (removedAt is { } time)
             account.MarkRemoved(time);
         await StoredAccounts.Save(Services, account);

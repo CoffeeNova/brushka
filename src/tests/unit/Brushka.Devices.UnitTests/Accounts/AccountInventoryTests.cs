@@ -37,7 +37,7 @@ public sealed class AccountInventoryTests
         // Arrange
         var childId = Guid.NewGuid();
         var account = Stored(Sid);
-        account.MapTo(childId);
+        account.MapTo(childId, DateTimeOffset.UtcNow);
 
         // Act
         var applied = Apply([account], new AccountReport(Sid, "Misha", true));
@@ -55,7 +55,7 @@ public sealed class AccountInventoryTests
         // Arrange
         var childId = Guid.NewGuid();
         var account = Stored(Sid);
-        account.MapTo(childId);
+        account.MapTo(childId, DateTimeOffset.UtcNow);
 
         // Act
         var applied = Apply([account], Report(OtherSid));
@@ -86,7 +86,7 @@ public sealed class AccountInventoryTests
         // Arrange
         var childId = Guid.NewGuid();
         var account = Removed(Sid, _now.AddDays(-3));
-        account.MapTo(childId);
+        account.MapTo(childId, DateTimeOffset.UtcNow);
 
         // Act
         Apply([account], Report(Sid));
@@ -135,7 +135,7 @@ public sealed class AccountInventoryTests
     {
         // Arrange
         var mapped = Removed(OtherSid, _now.AddDays(-80));
-        mapped.MapTo(Guid.NewGuid());
+        mapped.MapTo(Guid.NewGuid(), DateTimeOffset.UtcNow);
         var oldest = Removed(Numbered(500), _now.AddDays(-50));
         DeviceAccount[] stored = [mapped, .. RemovedAccounts(198), oldest];
 
@@ -153,7 +153,7 @@ public sealed class AccountInventoryTests
         var oldest = Removed(Numbered(500), _now.AddDays(-50));
         DeviceAccount[] stored = [.. RemovedAccounts(199), oldest];
         foreach (var account in stored)
-            account.MapTo(Guid.NewGuid());
+            account.MapTo(Guid.NewGuid(), DateTimeOffset.UtcNow);
 
         // Act
         var applied = Apply(stored, Report(Sid));

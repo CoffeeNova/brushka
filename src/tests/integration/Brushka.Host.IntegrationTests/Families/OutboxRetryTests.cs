@@ -145,7 +145,7 @@ public sealed class OutboxRetryTests
     {
         var device = await RegisteredDevices.CreateAndSave(_host.Factory.Services, Guid.NewGuid());
         var account = StoredAccounts.Create(device, $"S-1-5-21-1-2-3-{++_nextSid}");
-        account.MapTo(childId);
+        account.MapTo(childId, DateTimeOffset.UtcNow);
         await StoredAccounts.Save(_host.Factory.Services, account);
         return account;
     }

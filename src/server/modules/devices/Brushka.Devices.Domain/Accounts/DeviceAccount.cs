@@ -22,6 +22,9 @@ public sealed class DeviceAccount : AggregateRoot, IFamilyOwned
 
     public Guid? ChildId { get; private set; }
 
+    /// <summary>Null for an unmapped account, and for a mapping older than this property.</summary>
+    public DateTimeOffset? MappedSince { get; private set; }
+
     public DateTimeOffset? RemovedAt { get; private set; }
 
     public static DeviceAccount Create(Guid familyId, Guid deviceId, AccountReport report)
@@ -48,9 +51,19 @@ public sealed class DeviceAccount : AggregateRoot, IFamilyOwned
 
     public void MarkRemoved(DateTimeOffset now) => RemovedAt ??= now;
 
-    public void MapTo(Guid childId) => ChangeChild(childId);
+    public void MapTo(Guid childId, DateTimeOffset now)
+    {
+        if (ChildId != childId)
+            MappedSince = now;
 
-    public void Unmap() => ChangeChild(null);
+        ChangeChild(childId);
+    }
+
+    public void Unmap()
+    {
+        MappedSince = null;
+        ChangeChild(null);
+    }
 
     private void ChangeChild(Guid? childId)
     {
