@@ -2,7 +2,10 @@ namespace Brushka.Windows.Application.Agents;
 
 public interface IAgentProcess : IDisposable
 {
-    Task WaitForExit(CancellationToken cancellationToken);
+    int Id { get; }
+
+    /// <summary>Returns the exit code.</summary>
+    Task<int> WaitForExit(CancellationToken cancellationToken);
 
     void Terminate();
 }

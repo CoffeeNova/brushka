@@ -1,0 +1,33 @@
+<Window
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:about="clr-namespace:Brushka.Windows.Agent.About"
+  x:Class="Brushka.Windows.Agent.About.AboutWindow"
+  x:DataType="about:IAboutViewModel"
+  Title="{Binding Title}"
+  Icon="/Assets/brushka.ico"
+  SizeToContent="WidthAndHeight"
+  CanResize="False"
+  CanMinimize="False"
+  CanMaximize="False"
+  WindowStartupLocation="CenterScreen"
+  Background="{DynamicResource ColorBackgroundBrush}"
+  Foreground="{DynamicResource ColorOnBackgroundBrush}"
+  FontFamily="{DynamicResource FontFamilyBase}"
+  FontSize="{DynamicResource FontBodySize}"
+>
+  <StackPanel Margin="{DynamicResource Space6Thickness}" Spacing="{DynamicResource Space2}">
+    <TextBlock
+      Text="Brushka"
+      FontSize="{DynamicResource FontTitleSize}"
+      FontWeight="{DynamicResource FontTitleWeight}"
+    />
+    <TextBlock Text="{Binding VersionText}" />
+    <TextBlock Text="{Binding LicenseText}" />
+    <HyperlinkButton
+      Content="{Binding SourceText}"
+      Foreground="{DynamicResource ColorAccentBrush}"
+      Click="OnSourceClicked"
+    />
+  </StackPanel>
+</Window>

@@ -1,0 +1,224 @@
+using System.Diagnostics;
+using Brushka.Windows.Application.Time;
+using Brushka.Windows.Contracts.Channel;
+using Microsoft.Extensions.Logging;
+
+namespace Brushka.Windows.Application.Agents;
+
+internal sealed class AgentChannel : IAgentChannel
+{
+    private readonly IAgentPipe _pipe;
+    private readonly int _sessionId;
+    private readonly IUnbiasedClock _clock;
+    private readonly TimeProvider _time;
+    private readonly ILogger<AgentChannel> _logger;
+
+    // Serve writes and WaitForSilence reads on different threads.
+    private readonly Lock _gate = new();
+    private TimeSpan? _lastSign;
+    private bool _hasHeartbeat;
+
+    private bool _warnedRefusal;
+    private bool _warnedMessage;
+    private bool _loggedConnected;
+    private bool _loggedDisconnected;
+
+    public AgentChannel(
+        IAgentPipe pipe,
+        string pipeName,
+        int sessionId,
+        IUnbiasedClock clock,
+        TimeProvider time,
+        ILogger<AgentChannel> logger
+    )
+    {
+        _pipe = pipe;
+        PipeName = pipeName;
+        _sessionId = sessionId;
+        _clock = clock;
+        _time = time;
+        _logger = logger;
+    }
+
+    public string PipeName { get; }
+
+    public bool HasHeartbeat
+    {
+        get
+        {
+            lock (_gate)
+                return _hasHeartbeat;
+        }
+    }
+
+    public async Task Serve(int? processId, CancellationToken cancellationToken)
+    {
+        while (!cancellationToken.IsCancellationRequested)
+        {
+            var connection = await _pipe.Accept(cancellationToken);
+            if (processId is not null && connection.ProcessId != processId)
+            {
+                await Refuse(cancellationToken);
+                continue;
+            }
+
+            await Talk(connection.Stream, cancellationToken);
+            _pipe.Disconnect();
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+    }
+
+    public async Task WaitForSilence(CancellationToken cancellationToken)
+    {
+        var start = _clock.Elapsed;
+        do await Task.Delay(AgentLimits.HeartbeatCheckInterval, _time, cancellationToken);
+        while (!IsSilent(start));
+    }
+
+    public void Dispose() => _pipe.Dispose();
+
+    private bool IsSilent(TimeSpan start)
+    {
+        lock (_gate)
+        {
+            if (_lastSign is { } lastSign)
+                return _clock.Elapsed - lastSign >= AgentLimits.MaximumSilence;
+
+            return _clock.Elapsed - start >= AgentLimits.MaximumStartTime;
+        }
+    }
+
+    private async Task Refuse(CancellationToken cancellationToken)
+    {
+        _pipe.Disconnect();
+        if (!_warnedRefusal)
+        {
+            _warnedRefusal = true;
+            _logger.LogWarning("Another process was refused at the agent pipe of session {SessionId}.", _sessionId);
+        }
+
+        await Task.Delay(AgentLimits.RefusalPause, _time, cancellationToken);
+    }
+
+    private async Task Talk(Stream stream, CancellationToken cancellationToken)
+    {
+        var connected = false;
+        try
+        {
+            var type = ChannelJsonContext.Default.AgentMessage;
+            await foreach (var result in MessageReader.ReadAll(stream, type, cancellationToken))
+            {
+                if (!Receive(result, connected))
+                    break;
+
+                connected = connected || await Welcome(stream, cancellationToken);
+            }
+        }
+        finally
+        {
+            if (connected)
+                LogDisconnected();
+        }
+    }
+
+    private void LogDisconnected() =>
+        _logger.Log(LevelOfNext(ref _loggedDisconnected), "Agent disconnected in session {SessionId}.", _sessionId);
+
+    // False for a message that ends the connection.
+    private bool Receive(ReadMessageResult<AgentMessage> result, bool connected)
+    {
+        var problem = result switch
+        {
+            MessageReceived<AgentMessage> received => CheckAndRecord(received.Message, connected),
+            InvalidMessageError { Problem: MessageProblem.TooLong } => ChannelProblem.LineTooLong,
+            InvalidMessageError => ChannelProblem.Malformed,
+            null => throw new UnreachableException(),
+        };
+        if (problem is { } found)
+            WarnMessage(found);
+
+        return problem is null;
+    }
+
+    private ChannelProblem? CheckAndRecord(AgentMessage message, bool connected)
+    {
+        var problem = Check(message, connected);
+        if (problem is null)
+            Record(message);
+
+        return problem;
+    }
+
+    private static ChannelProblem? Check(AgentMessage message, bool connected) =>
+        message switch
+        {
+            AgentHello when connected => ChannelProblem.RepeatedHello,
+            AgentHello hello when hello.ProtocolVersion != ChannelProtocol.Version => ChannelProblem.OtherVersion,
+            AgentHello => null,
+            AgentHeartbeat when !connected => ChannelProblem.HeartbeatBeforeHello,
+            AgentHeartbeat => null,
+        };
+
+    // Only the first hello counts: an agent that hangs could reconnect again and again.
+    private void Record(AgentMessage message)
+    {
+        lock (_gate)
+        {
+            if (message is AgentHeartbeat)
+                _hasHeartbeat = true;
+            else if (_lastSign is not null)
+                return;
+
+            _lastSign = _clock.Elapsed;
+        }
+    }
+
+    private async Task<bool> Welcome(Stream stream, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var welcome = new ServiceWelcome(ChannelProtocol.Version);
+            var type = ChannelJsonContext.Default.ServiceMessage;
+            await MessageWriter.Write(stream, welcome, type, cancellationToken);
+        }
+        catch (IOException)
+        {
+            _logger.LogDebug("The agent in session {SessionId} left before the welcome.", _sessionId);
+            return false;
+        }
+
+        _logger.Log(LevelOfNext(ref _loggedConnected), "Agent connected in session {SessionId}.", _sessionId);
+        return true;
+    }
+
+    // Repeats are kept out of the normal log: an agent that reconnects in a loop would push older lines out of it.
+    private static LogLevel LevelOfNext(ref bool logged)
+    {
+        var level = logged ? LogLevel.Debug : LogLevel.Information;
+        logged = true;
+        return level;
+    }
+
+    private void WarnMessage(ChannelProblem problem)
+    {
+        if (_warnedMessage)
+            return;
+
+        _warnedMessage = true;
+        _logger.LogWarning(
+            "The agent connection of session {SessionId} was ended for a message: {Problem}.",
+            _sessionId,
+            problem
+        );
+    }
+
+    private enum ChannelProblem
+    {
+        LineTooLong,
+        Malformed,
+        OtherVersion,
+        HeartbeatBeforeHello,
+        RepeatedHello,
+    }
+}

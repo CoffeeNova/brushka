@@ -1,0 +1,57 @@
+using System.Reflection;
+using Brushka.Windows.Agent.About;
+using Brushka.Windows.Agent.Connection;
+using Brushka.Windows.Agent.Hosting;
+using Brushka.Windows.Agent.State;
+using Brushka.Windows.Agent.Threading;
+using Brushka.Windows.Agent.Tray;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Brushka.Windows.Agent.Bootstrap;
+
+internal static class AgentBootstrap
+{
+    private const string RepositoryUrlKey = "RepositoryUrl";
+
+    extension(IServiceCollection services)
+    {
+        public IServiceCollection AddAgent(Action<int> shutdown)
+        {
+            services.AddConnection(shutdown);
+            services.AddAbout();
+            services.AddSingleton<ITrayViewModel, TrayViewModel>();
+            services.AddSingleton<ITrayPresenter, TrayPresenter>();
+            return services;
+        }
+
+        private void AddConnection(Action<int> shutdown)
+        {
+            services.AddSingleton(TimeProvider.System);
+            services.AddSingleton<IUiDispatcher, AvaloniaUiDispatcher>();
+            services.AddSingleton<IAgentState, AgentState>();
+            services.AddSingleton<IPipeConnector, PipeConnector>();
+            services.AddSingleton<IServiceLink, ServiceLink>();
+            services.AddSingleton<IAgentLifetime>(provider => new AgentLifetime(
+                provider.GetRequiredService<IServiceLink>(),
+                shutdown
+            ));
+        }
+
+        private void AddAbout()
+        {
+            services.AddSingleton(Build(typeof(AgentBootstrap).Assembly));
+            services.AddSingleton<IBrowser, AvaloniaBrowser>();
+            services.AddSingleton<IAboutWindowFactory, AboutWindowFactory>();
+            services.AddSingleton<IAboutPresenter, AboutPresenter>();
+        }
+    }
+
+    private static BuildInfo Build(Assembly assembly) =>
+        BuildInfo.Parse(
+            assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion,
+            assembly
+                .GetCustomAttributes<AssemblyMetadataAttribute>()
+                .Single(attribute => attribute.Key == RepositoryUrlKey)
+                .Value!
+        );
+}

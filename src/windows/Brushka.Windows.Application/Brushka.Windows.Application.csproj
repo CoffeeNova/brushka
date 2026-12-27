@@ -17,6 +17,8 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Brushka.Windows.IntegrationTests" />
     <InternalsVisibleTo Include="Brushka.Windows.UnitTests" />
+    <!-- NSubstitute implements internal interfaces in this assembly. -->
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
     <InternalsVisibleTo Include="Brushka.Windows.IntegrationTests" />
   </ItemGroup>
 </Project>

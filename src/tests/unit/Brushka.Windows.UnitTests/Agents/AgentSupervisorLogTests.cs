@@ -20,17 +20,17 @@ public class AgentSupervisorLogTests
     public async Task Run_WarnsOncePerSeries_WhenSameStartErrorRepeats()
     {
         // Arrange
-        _fixture.Processes.Fail(1, Failure(2));
+        _fixture.FailStart(1, Failure(2));
         _fixture.Sessions.Read(ChildA());
 
         // Act
         _fixture.Start();
         await _fixture.PassDelay();
         await _fixture.PassDelay();
-        await PassDelayAfter(() => _fixture.Processes.Fail(1, Failure(5)));
-        await PassDelayAfter(() => _fixture.Processes.Recover(1));
+        await PassDelayAfter(() => _fixture.FailStart(1, Failure(5)));
+        await PassDelayAfter(() => _fixture.RecoverStart(1));
         var agent = await _fixture.WaitForStart(1);
-        _fixture.Processes.Fail(1, Failure(2));
+        _fixture.FailStart(1, Failure(2));
         agent.Exit();
         await _fixture.PassDelay();
         await _fixture.Time.WaitForDelay(Token);
@@ -47,7 +47,7 @@ public class AgentSupervisorLogTests
     public async Task Run_LogsNothing_WhenSessionHasNoUser()
     {
         // Arrange
-        _fixture.Processes.Fail(1, new SessionWithoutUser());
+        _fixture.FailStart(1, new SessionWithoutUser());
         _fixture.Sessions.Read(ChildA());
 
         // Act
@@ -80,6 +80,7 @@ public class AgentSupervisorLogTests
         Records[0].Message.ShouldContain("started");
         Records[1].Message.ShouldContain("exited");
         Records[1].GetStructuredStateValue("DelaySeconds").ShouldBe("1");
+        Records[1].GetStructuredStateValue("ExitCode").ShouldBe("0");
     }
 
     [Test]
@@ -89,7 +90,7 @@ public class AgentSupervisorLogTests
         _fixture.Sessions.Read(ChildA());
         _fixture.Start();
         var agent = await _fixture.WaitForStart(1);
-        agent.IgnoreTerminate();
+        agent.IgnoresTerminate = true;
 
         // Act
         await _fixture.Cancel();
@@ -110,7 +111,7 @@ public class AgentSupervisorLogTests
 
         // Act
         var agent = await _fixture.WaitForStart(1);
-        _fixture.Processes.Fail(1, Failure(5));
+        _fixture.FailStart(1, Failure(5));
         agent.Exit();
         await _fixture.PassDelay();
         await _fixture.Time.WaitForDelay(Token);
@@ -123,7 +124,105 @@ public class AgentSupervisorLogTests
         Records.SelectMany(LogTexts.Of).ShouldNotContain(text => text.Contains("S-1-", StringComparison.Ordinal));
     }
 
+    [Test]
+    public async Task Run_WarnsOnce_WhenAgentStaysSilentWithoutHeartbeat()
+    {
+        // Arrange
+        _fixture.Sessions.Read(ChildA());
+        _fixture.Start();
+        await SilenceAgent(heartbeat: false);
+
+        // Act
+        await SilenceAgent(heartbeat: false);
+
+        // Assert
+        Warnings.ShouldHaveSingleItem().GetStructuredStateValue("SessionId").ShouldBe("1");
+    }
+
+    [Test]
+    public async Task Run_WarnsAgain_WhenHeartbeatArrivedInBetween()
+    {
+        // Arrange
+        _fixture.Sessions.Read(ChildA());
+        _fixture.Start();
+        await SilenceAgent(heartbeat: false);
+
+        // Act
+        await SilenceAgent(heartbeat: true);
+
+        // Assert
+        Warnings.Count.ShouldBe(2);
+    }
+
+    [Test]
+    public async Task Run_WarnsOncePerSeries_WhenPipeCannotBeCreated()
+    {
+        // Arrange
+        _fixture.FailPipe(1, 5);
+        _fixture.Sessions.Read(ChildA());
+
+        // Act
+        _fixture.Start();
+        await _fixture.PassDelay();
+        await PassDelayAfter(() => _fixture.FailPipe(1, 231));
+        await _fixture.Time.WaitForDelay(Token);
+
+        // Assert
+        Warnings.Select(record => record.GetStructuredStateValue("Win32Error")).ShouldBe(["5", "231"]);
+        Records.SelectMany(LogTexts.Of).ShouldNotContain(text => text.Contains("S-1-", StringComparison.Ordinal));
+    }
+
+    [Test]
+    public async Task Run_WarnsAgain_WhenPipeWorkedInBetween()
+    {
+        // Arrange
+        _fixture.FailPipe(1, 5);
+        _fixture.Sessions.Read(ChildA());
+        _fixture.Start();
+        await PassDelayAfter(() => _fixture.RecoverPipe(1));
+        var agent = await _fixture.WaitForStart(1);
+        _fixture.FailPipe(1, 5);
+
+        // Act
+        agent.Exit();
+        await _fixture.PassDelay();
+        await _fixture.Time.WaitForDelay(Token);
+
+        // Assert
+        Warnings.Select(record => record.GetStructuredStateValue("Win32Error")).ShouldBe(["5", "5"]);
+    }
+
+    [Test]
+    public async Task Run_LogsSessionEnding_WhenAgentExitsWithCode3()
+    {
+        // Arrange
+        _fixture.Sessions.Read(ChildA());
+        _fixture.Start();
+        var agent = await _fixture.WaitForStart(1);
+
+        // Act
+        agent.Exit(3);
+        await _fixture.Time.WaitForDelay(Token);
+
+        // Assert
+        // The line is written after the delay has started.
+        await ChannelFixture.Until(() => Records[^1].Message.Contains("session is ending", StringComparison.Ordinal));
+        var record = Records[^1];
+        record.Level.ShouldBe(LogLevel.Information);
+        record.GetStructuredStateValue("DelaySeconds").ShouldBe("30");
+    }
+
     private static CancellationToken Token => TestContext.CurrentContext.CancellationToken;
+
+    private IReadOnlyList<FakeLogRecord> Warnings => [.. Records.Where(record => record.Level == LogLevel.Warning)];
+
+    private async Task SilenceAgent(bool heartbeat)
+    {
+        var agent = await _fixture.WaitForStart(1);
+        agent.Channel.HasHeartbeat.Returns(heartbeat);
+        agent.Silence();
+        await _fixture.PassDelay();
+    }
 
     private IReadOnlyList<FakeLogRecord> Records => _fixture.Logger.Collector.GetSnapshot();
 

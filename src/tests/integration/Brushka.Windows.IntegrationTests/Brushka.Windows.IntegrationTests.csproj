@@ -4,6 +4,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\..\windows\Brushka.Windows.Agent\Brushka.Windows.Agent.csproj" />
     <ProjectReference Include="..\..\..\windows\Brushka.Windows.Infrastructure\Brushka.Windows.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\windows\Brushka.Windows.Service\Brushka.Windows.Service.csproj" />
   </ItemGroup>

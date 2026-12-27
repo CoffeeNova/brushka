@@ -3,6 +3,7 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0-windows</TargetFramework>
     <GenerateThemeAxaml>true</GenerateThemeAxaml>
+    <ApplicationIcon>Assets\brushka.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Brushka.Windows.Contracts\Brushka.Windows.Contracts.csproj" />
@@ -17,6 +18,21 @@
   <ItemGroup>
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Simple" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Brushka.Windows.Agent.UnitTests" />
+    <InternalsVisibleTo Include="Brushka.Windows.IntegrationTests" />
+    <!-- NSubstitute implements internal interfaces in this assembly. -->
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+  <!-- The "About" window links to the source here, at the built commit. A fork changes this line. -->
+  <ItemGroup>
+    <AssemblyMetadata Include="RepositoryUrl" Value="https://github.com/CoffeeNova/brushka" />
   </ItemGroup>
   <Import Project="..\..\shared\theming\Brushka.Shared.Theming\build\Brushka.Shared.Theming.targets" />
 </Project>

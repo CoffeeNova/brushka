@@ -27,7 +27,9 @@ public class WindowsAgentProcessesTests
         Assume.That(current.SessionId, Is.Not.Zero);
 
         // Act
-        var result = _processes.Start(_installed.Combine(TestAgent.FileName), current.SessionId);
+        var result = _processes.Start(
+            AgentLaunch.Create(_installed.Combine(TestAgent.FileName), "test", current.SessionId)
+        );
 
         // Assert
         result.Value.ShouldBe(new AgentStartFailedError(AgentStartStep.ReadUserToken, 1314));

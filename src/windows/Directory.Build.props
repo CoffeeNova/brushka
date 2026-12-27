@@ -1,0 +1,7 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <PropertyGroup>
+    <!-- One version for the whole Windows client, ADR-0034. -->
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+</Project>

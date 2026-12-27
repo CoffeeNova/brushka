@@ -17,5 +17,5 @@ public union StartAgentResult(AgentStarted, SessionWithoutUser, AgentStartFailed
 
 public interface IAgentProcesses
 {
-    StartAgentResult Start(string executable, int sessionId);
+    StartAgentResult Start(AgentLaunch launch);
 }

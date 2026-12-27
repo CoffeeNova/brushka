@@ -10,13 +10,13 @@ internal sealed partial class WindowsAgentProcesses : IAgentProcesses
     private const uint CreateUnicodeEnvironment = 0x00000400;
     private const string UserDesktop = @"winsta0\default";
 
-    public StartAgentResult Start(string executable, int sessionId)
+    public StartAgentResult Start(AgentLaunch launch)
     {
-        if (!WtsQueryUserToken(sessionId, out var token))
+        if (!WtsQueryUserToken(launch.SessionId, out var token))
             return TokenFailure(Marshal.GetLastPInvokeError());
 
         using (token)
-            return StartWithEnvironment(executable, token);
+            return StartWithEnvironment(launch, token);
     }
 
     private static StartAgentResult TokenFailure(int error)
@@ -27,14 +27,14 @@ internal sealed partial class WindowsAgentProcesses : IAgentProcesses
         return new AgentStartFailedError(AgentStartStep.ReadUserToken, error);
     }
 
-    private static StartAgentResult StartWithEnvironment(string executable, SafeAccessTokenHandle token)
+    private static StartAgentResult StartWithEnvironment(AgentLaunch launch, SafeAccessTokenHandle token)
     {
         if (!CreateEnvironmentBlock(out var environment, token, inherit: false))
             return new AgentStartFailedError(AgentStartStep.CreateEnvironment, Marshal.GetLastPInvokeError());
 
         try
         {
-            return CreateAgent(executable, token, environment);
+            return CreateAgent(launch, token, environment);
         }
         finally
         {
@@ -43,26 +43,31 @@ internal sealed partial class WindowsAgentProcesses : IAgentProcesses
         }
     }
 
-    private static StartAgentResult CreateAgent(string executable, SafeAccessTokenHandle token, nint environment)
+    private static StartAgentResult CreateAgent(AgentLaunch launch, SafeAccessTokenHandle token, nint environment)
     {
         var desktop = Marshal.StringToCoTaskMemUni(UserDesktop);
+        // CreateProcessAsUserW may write into the command line, so it gets a copy of its own.
+        var commandLine = Marshal.StringToCoTaskMemUni(launch.CommandLine);
         try
         {
             var startup = new StartupInfo { Size = Marshal.SizeOf<StartupInfo>(), Desktop = desktop };
-            if (!CreateProcess(executable, token, environment, in startup, out var process))
+            if (!CreateProcess(launch.Executable, commandLine, token, environment, in startup, out var process))
                 return new AgentStartFailedError(AgentStartStep.CreateProcess, Marshal.GetLastPInvokeError());
 
             using var thread = new SafeWaitHandle(process.Thread, ownsHandle: true);
-            return new AgentStarted(new WindowsAgentProcess(new SafeProcessHandle(process.Process, ownsHandle: true)));
+            var handle = new SafeProcessHandle(process.Process, ownsHandle: true);
+            return new AgentStarted(new WindowsAgentProcess(handle, process.ProcessId));
         }
         finally
         {
+            Marshal.FreeCoTaskMem(commandLine);
             Marshal.FreeCoTaskMem(desktop);
         }
     }
 
     private static bool CreateProcess(
         string executable,
+        nint commandLine,
         SafeAccessTokenHandle token,
         nint environment,
         in StartupInfo startup,
@@ -71,7 +76,7 @@ internal sealed partial class WindowsAgentProcesses : IAgentProcesses
         CreateProcessAsUser(
             token,
             executable,
-            commandLine: 0,
+            commandLine,
             processAttributes: 0,
             threadAttributes: 0,
             inheritHandles: false,

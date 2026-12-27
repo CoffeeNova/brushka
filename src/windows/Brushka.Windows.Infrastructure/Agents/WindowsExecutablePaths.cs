@@ -7,7 +7,6 @@ namespace Brushka.Windows.Infrastructure.Agents;
 internal sealed partial class WindowsExecutablePaths : IExecutablePaths
 {
     private const string LongPathPrefix = @"\\?\";
-    private const int Win32ErrorMask = 0xFFFF;
 
     public ResolvePathResult Resolve(string executable)
     {
@@ -18,7 +17,7 @@ internal sealed partial class WindowsExecutablePaths : IExecutablePaths
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            return new PathUnresolvedError(exception.HResult & Win32ErrorMask);
+            return new PathUnresolvedError(exception.Win32Error);
         }
     }
 
