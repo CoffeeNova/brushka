@@ -27,6 +27,13 @@ Add more integration tests when your judgment says the risk is in the wiring, fo
 
 Exception: tests of `Brushka.Windows.Infrastructure` and `Brushka.Windows.Service` classes stay in `Brushka.Windows.IntegrationTests` even when a unit test could observe the behavior, because those projects target `net11.0-windows` and `Brushka.Windows.UnitTests` stays cross-platform ([ADR-0014](../../docs/architecture/decisions/0014-clean-architecture-modules.md), Windows client).
 
+## Test doubles
+
+- Replace an interface only with `Substitute.For<T>()`. Never write a class that implements a production interface for a test, whatever it is called (`Fake`, `Stub`, `Recording`, `InMemory`).
+- NSubstitute fails on an `internal` interface until its project has `<InternalsVisibleTo Include="DynamicProxyGenAssembly2" />`. Add that line; it is no reason for a hand-written class.
+- Exception: a stand-in for an external system with behavior of its own (identity provider, HTTP server), with the reason in the PR.
+- Hand-written doubles listed below that do not fit the exception are older than this rule. Use them where they already serve, but do not take them as an example for new ones.
+
 ## Shared test infrastructure
 
 Shared test code that already exists. Extend it instead of writing a parallel copy (workflow, Before coding, step 5). Paths are relative to `src/tests/`.
