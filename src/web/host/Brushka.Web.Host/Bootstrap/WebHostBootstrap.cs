@@ -20,6 +20,9 @@ internal static class WebHostBootstrap
         ["Microsoft.AspNetCore.Hosting.Diagnostics"] = LogLevel.Warning,
         ["Yarp.ReverseProxy.Forwarder.HttpForwarder"] = LogLevel.Warning,
 
+        // It logs the addresses of parents.
+        ["Microsoft.AspNetCore.HttpOverrides.ForwardedHeadersMiddleware"] = LogLevel.Warning,
+
         // On Debug it writes a stored key that it cannot read into the log, with its secret value.
         ["Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager"] = LogLevel.Information,
 
@@ -58,6 +61,20 @@ internal static class WebHostBootstrap
     {
         public IServiceCollection AddPanelHost(IConfiguration configuration)
         {
+            services.AddHostOptions(configuration);
+            services.AddSessionKeys();
+            services.AddSignIn();
+            services.AddHttpForwarder();
+            services.AddSingleton<HttpTransformer, ApiRequestTransformer>();
+            services.AddSingleton<IApiForwarder, ApiForwarder>();
+            services.AddHealthChecks().AddCheck<SessionKeysHealthCheck>("session-keys", tags: [ReadyTag]);
+            services.AddProblemDetails();
+            services.AddExceptionHandler<UnhandledExceptionHandler>();
+            return services;
+        }
+
+        private void AddHostOptions(IConfiguration configuration)
+        {
             services.AddValidatedOptions<OidcOptions, OidcOptionsValidator>(
                 configuration.GetSection(OidcOptions.SectionName)
             );
@@ -70,15 +87,9 @@ internal static class WebHostBootstrap
             services.AddValidatedOptions<SessionKeysOptions, SessionKeysOptionsValidator>(
                 configuration.GetSection(SessionKeysOptions.SectionName)
             );
-            services.AddSessionKeys();
-            services.AddSignIn();
-            services.AddHttpForwarder();
-            services.AddSingleton<HttpTransformer, ApiRequestTransformer>();
-            services.AddSingleton<IApiForwarder, ApiForwarder>();
-            services.AddHealthChecks().AddCheck<SessionKeysHealthCheck>("session-keys", tags: [ReadyTag]);
-            services.AddProblemDetails();
-            services.AddExceptionHandler<UnhandledExceptionHandler>();
-            return services;
+            services.AddValidatedOptions<ProxyOptions, ProxyOptionsValidator>(
+                configuration.GetSection(ProxyOptions.SectionName)
+            );
         }
 
         private void AddValidatedOptions<TOptions, TValidator>(IConfigurationSection section)
@@ -94,6 +105,7 @@ internal static class WebHostBootstrap
     {
         public WebApplication UsePanelHost()
         {
+            app.UseTrustedProxies();
             app.UseExceptionHandler();
             app.UseMiddleware<PanelOriginMiddleware>();
             // After the panel's origin is set: it decides whether the request counts as HTTPS.
