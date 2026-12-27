@@ -1,3 +1,4 @@
+using System.Net;
 using System.Xml.Linq;
 using Azure.Security.KeyVault.Secrets;
 using Brushka.Web.Host.IntegrationTests.Sessions;
@@ -67,6 +68,22 @@ public sealed class SessionKeyStorageTests
 
         // Assert
         SessionTickets.KeyId(browser).ShouldBe(newKey);
+    }
+
+    [Test]
+    public async Task GetUser_EndsSession_WhenVaultHasNoKeys()
+    {
+        // Arrange
+        var cookies = await SignInAndStop();
+        await using var emptyVault = await KeyVaultEmulator.Start();
+        await using var restarted = await PanelTestHost.Start(vault: emptyVault.Client);
+
+        // Act
+        using var response = await restarted.NewBrowser(cookies).Get("/auth/user");
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        emptyVault.Client.GetPropertiesOfSecretVersions(SecretName).ShouldHaveSingleItem();
     }
 
     [Test]

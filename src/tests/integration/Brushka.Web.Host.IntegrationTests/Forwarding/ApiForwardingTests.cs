@@ -235,6 +235,7 @@ public sealed class ApiForwardingTests
             "X-Forwarded-Host",
             "X-Forwarded-Proto",
             "X-Forwarded-Prefix",
+            "X-Original-For",
         ];
         foreach (var name in names)
             request.Headers.TryAddWithoutValidation(name, "for=evil.test");

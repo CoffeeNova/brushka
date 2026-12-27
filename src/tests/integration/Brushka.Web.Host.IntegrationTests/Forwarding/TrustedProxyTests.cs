@@ -20,7 +20,9 @@ public sealed class TrustedProxyTests
         await GetApi(browser, forwarded);
 
         // Assert
-        host.Api.Requests.ShouldHaveSingleItem().Header("X-Forwarded-For").ShouldBe("203.0.113.9");
+        var received = host.Api.Requests.ShouldHaveSingleItem();
+        received.Header("X-Forwarded-For").ShouldBe("203.0.113.9");
+        received.Header("X-Original-For").ShouldBeNullOrEmpty();
     }
 
     [Test]
