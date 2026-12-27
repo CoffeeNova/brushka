@@ -24,6 +24,8 @@ internal sealed class PanelHostFactory : WebApplicationFactory<Program>
         ["Oidc:AudienceScope"] = "urn:test:audience",
         ["Panel:Origin"] = PanelOrigin,
         ["Api:BaseAddress"] = "https://api.test",
+        ["SessionKeys:VaultUri"] = "https://keys.test",
+        ["SessionKeys:ManagedIdentityClientId"] = "00000000-0000-0000-0000-000000000001",
     };
 
     private readonly IEnumerable<KeyValuePair<string, string?>> _defaults;

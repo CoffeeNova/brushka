@@ -61,6 +61,9 @@ internal static class WebHostBootstrap
             services.AddValidatedOptions<ApiOptions, ApiOptionsValidator>(
                 configuration.GetSection(ApiOptions.SectionName)
             );
+            services.AddValidatedOptions<SessionKeysOptions, SessionKeysOptionsValidator>(
+                configuration.GetSection(SessionKeysOptions.SectionName)
+            );
             services.AddSignIn();
             services.AddHttpForwarder();
             services.AddSingleton<HttpTransformer, ApiRequestTransformer>();

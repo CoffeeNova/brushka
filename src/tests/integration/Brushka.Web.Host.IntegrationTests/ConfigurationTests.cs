@@ -7,17 +7,18 @@ public sealed class ConfigurationTests
 {
     private const string ClientSecret = "Oidc:ClientSecret";
 
-    [Test]
-    public async Task Start_Throws_WhenSettingIsMissing()
+    [TestCase(ClientSecret)]
+    [TestCase("SessionKeys:VaultUri")]
+    public async Task Start_Throws_WhenSettingIsMissing(string setting)
     {
         // Arrange
-        await using var factory = new PanelHostFactory(omit: ClientSecret);
+        await using var factory = new PanelHostFactory(omit: setting);
 
         // Act and Assert
         var exception = Should.Throw<OptionsValidationException>(() => factory.CreateClient());
 
         // Assert
-        exception.Message.ShouldContain(ClientSecret);
+        exception.Message.ShouldContain(setting);
     }
 
     [Test]
