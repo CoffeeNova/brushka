@@ -107,5 +107,5 @@ This story changes only documents, so there are no automated tests.
 
 ## Needs approval
 
-- Approved by the owner (2026-12-27): ADR-0011 gets the terms for artwork. The rights to the logo and the mascot are transferred to the owner; they are not under the AGPL and may not be used in other products. Ordinary icons and illustrations are under the AGPL together with the code. The transfer is agreed with the designer in writing.
+- Approved by the owner (2026-12-27): ADR-0011 gets the terms for artwork. The rights to the logo and the mascot are transferred to the owner; they are not under the AGPL and may not be used in other products. Ordinary icons and illustrations are under the AGPL together with the code. No written agreement is needed (owner decision).
 - New dependency, child data, or hosting cost: none.

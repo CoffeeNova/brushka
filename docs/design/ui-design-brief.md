@@ -55,7 +55,7 @@ When both limits are set, the child gets the smaller of the two remaining times.
 
 ## 2. What we need
 
-1. **Brand:** logo, mascot, colors, type, illustration style, icon style. You decide the character and the mood.
+1. **Brand:** logo, mascot, colors, type, illustration style, icon style. You decide the character and the mood. The name "Brushka" has no meaning. It was chosen because it sounds fun and is easy for English speakers. In Russian it is "Брушка".
 2. **Component library:** the shared controls with all their states.
 3. **Screens:** everything in section 6, in the states listed there.
 
@@ -128,7 +128,7 @@ A time value can be a normal value, zero, **unlimited**, or **unknown** (the PC 
 
 - Today the product uses only the fonts of the system. You may propose another font. It must support Latin and Cyrillic, and we must check its license before you use it in any screen, also in stage 1. Tell us early.
 - Icons, illustrations, and images from others need a license that fits a public open-source project. Many popular "free" licenses do not. Send us the source and the license of each before you use it, and we will check it.
-- The rights to the logo and the mascot are transferred to the owner of Brushka. They are not open source, and nobody else may use them for another product. Other icons and illustrations become part of the open-source project under its license, [AGPL-3.0-or-later](https://www.gnu.org/licenses/agpl-3.0.html). The written agreement about this is made with you before stage 1 starts.
+- The rights to the logo and the mascot are transferred to the owner of Brushka. They are not open source, and nobody else may use them for another product. Other icons and illustrations become part of the open-source project under its license, [AGPL-3.0-or-later](https://www.gnu.org/licenses/agpl-3.0.html).
 
 ## 5. Technical limits
 
@@ -731,7 +731,6 @@ We will answer these before the stage that needs them. Do not guess, ask.
 
 | Question | Screens | Needed for |
 |---|---|---|
-| What does the name "Brushka" mean, how is it pronounced, and is it written differently in other alphabets? | Brand | Stage 1 |
 | How long is the countdown before the sign-out, and how long is the warning before an unexpected end? | AG-05, AG-07 | Stage 2, use "2 minutes" as an example |
 | Are warnings visible above every full-screen game? Some games may cover them | AG-06, AG-07 | Stage 2 |
 | If the parent notices the wrong family after pairing, is the reset (AG-09) the only way back? | AG-08 | Stage 2, assume yes |

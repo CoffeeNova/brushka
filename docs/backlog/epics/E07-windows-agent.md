@@ -49,7 +49,6 @@ Milestone: M1 | Status: Todo | Depends on: E07-F09-S01
 The designer delivers stages 1 and 2 of the [brief](../../design/ui-design-brief.md).
 
 Acceptance criteria:
-- The transfer of the rights to the logo and the mascot is agreed in writing before stage 1 starts.
 - Stage 1: the owner approves the logo, the mascot, the style, and the three trial screens.
 - Stage 2: the component library and every entry marked "Stage 2" are drawn in all listed states and meet section 4 of the brief; the owner approves them.
 - The source and the license of every font and every image made by others are listed and checked against [ADR-0011](../../architecture/decisions/0011-license-agpl.md).

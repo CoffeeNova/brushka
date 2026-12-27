@@ -49,15 +49,13 @@ Container images (E01-F04-S05, verified 2026-12-03 from GitHub license metadata)
 
 Third-party data shipped in an artifact follows the same allowlist. The CI license check reads only NuGet packages, so these files are checked by hand when added or updated.
 
-| File | Source | License |
-|---|---|---|
-| [`common-passwords.txt`](../../../src/server/modules/identity/Brushka.Identity.Application/Accounts/Passwords/common-passwords.txt), embedded in `Brushka.Identity.Application` | SecLists [`xato-net-10-million-passwords-100000.txt`](https://github.com/danielmiessler/SecLists/blob/66fffe1c4a2cd5318d6dd33259762717e9e2a09a/Passwords/Common-Credentials/xato-net-10-million-passwords-100000.txt) at commit `66fffe1`, filtered to 10,000 entries (E02-F01-S01, verified 2026-12-05) | [MIT](https://github.com/danielmiessler/SecLists/blob/66fffe1c4a2cd5318d6dd33259762717e9e2a09a/LICENSE), Copyright (c) 2018 Daniel Miessler; the notice is in the file header |
+No such file is shipped today.
 
 ## Artwork
 
 Owner decision of 2026-12-27, for the product design (E07-F09):
 
-- The logo and the mascot are not under the AGPL, an exception from the allowlist above for these files only. Their rights are transferred to the owner, agreed with the designer in writing, and they may not be used in other products. Their files get a notice with these terms when they are added to the repository.
+- The logo and the mascot are not under the AGPL, an exception from the allowlist above for these files only. Their rights are transferred to the owner, and they may not be used in other products. Their files get a notice with these terms when they are added to the repository.
 - Icons and illustrations made for the product are under the AGPL together with the code.
 - Third-party artwork and fonts follow the allowlist above. SIL OFL, the usual license of free fonts, is not on it, so bundling such a font needs an update of this ADR and of [theming.md](../theming.md) first.
 - To check before applying for SignPath Foundation: whether files outside the open-source license affect the eligibility.
