@@ -10,6 +10,7 @@
     <ProjectReference Include="..\..\..\..\shared\contracts\Brushka.Shared.Contracts\Brushka.Shared.Contracts.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Riok.Mapperly" />
     <PackageReference
       Include="stbychkov.AutoLoggerMessage"
       PrivateAssets="analyzers;build;compile;contentfiles;native"

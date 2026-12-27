@@ -3,8 +3,7 @@ using Brushka.Shared.Contracts.Policies;
 namespace Brushka.Shared.Contracts.Sync;
 
 /// <summary>
-/// The full state a PC enforces. Every sent interval that is not in RejectedIntervals is stored; both outcomes are
-/// final.
+/// The full state a PC enforces. Sent intervals not in RejectedIntervals are stored. Send neither kind again.
 /// </summary>
 public sealed record SyncResponse(
     DateTimeOffset ServerTime,
@@ -38,5 +37,5 @@ public sealed record SyncChild(
 /// <summary>Extra minutes for one family date. DeviceId is null when they hold on every PC.</summary>
 public sealed record SyncGrant(DateOnly Date, int Minutes, Guid? DeviceId);
 
-// The reason is a string, not an enum: an older PC must be able to read a reason added later.
+// ADR-0010, sync on the server.
 public sealed record SyncRejectedInterval(Guid Id, string Reason);

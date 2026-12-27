@@ -6,7 +6,6 @@ using Brushka.Usage.Api.RateLimiting;
 using Brushka.Usage.Application;
 using Brushka.Usage.Application.Sync.Models;
 using Brushka.Usage.Application.Sync.SyncDevice;
-using Brushka.Usage.Domain.Intervals;
 using Mediator;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -44,12 +43,10 @@ internal static class SyncEndpoints
         CancellationToken cancellationToken
     )
     {
-        // The JSON reader accepts a null item, and built-in validation skips it.
-        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract : a JSON array can hold null
-        if (request.Intervals.Any(interval => interval is null))
+        if (ValidationProblems.HasNullItem(request.Intervals))
             return ValidationProblems.Of("intervals", "An interval must not be null.");
 
-        var command = new SyncDeviceCommand([.. request.Intervals.Select(ToReported)]);
+        var command = new SyncDeviceCommand([.. request.Intervals.Select(SyncRequestMapper.ToReported)]);
         var result = await mediator.Send(command, cancellationToken);
         return result switch
         {
@@ -58,7 +55,4 @@ internal static class SyncEndpoints
             null => throw new UnreachableException(),
         };
     }
-
-    private static ReportedInterval ToReported(SyncInterval interval) =>
-        new(interval.Id, interval.Sid, interval.StartedAt, interval.DurationMilliseconds);
 }

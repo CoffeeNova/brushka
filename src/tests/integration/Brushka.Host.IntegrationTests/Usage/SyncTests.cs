@@ -156,24 +156,34 @@ public sealed class SyncTests
         stored.ShouldHaveSingleItem().IntervalId.ShouldBe(valid["id"]!.GetValue<Guid>());
     }
 
-    [TestCase(true)]
-    [TestCase(false)]
-    public async Task PostSync_RejectsSid_WhenAccountIsOfOtherPc(bool sameFamily)
+    [Test]
+    public async Task PostSync_RejectsSid_WhenAccountIsOfOtherPcInFamily()
     {
         // Arrange
         var own = await PolicyApi.CreateChild(_host);
-        var other = sameFamily ? await AddSibling(own) : await PolicyApi.CreateChild(_host);
-        var pc = await SyncApi.CreatePc(_host, own, OtherSid);
-        await SyncApi.CreatePc(_host, other);
+        var other = await AddSibling(own);
+        var pc = await CreatePcBesideOther(own, other);
 
         // Act
         var state = await SyncApi.Sync(_host, pc.Token, SyncApi.Interval());
 
         // Assert
-        state.RejectedIntervals.ShouldHaveSingleItem().Reason.ShouldBe("notMapped");
-        state.Accounts.ShouldHaveSingleItem().Sid.ShouldBe(OtherSid);
-        await AssertNothingStored(own);
-        await AssertNothingStored(other);
+        await AssertSidRejected(state, own, other);
+    }
+
+    [Test]
+    public async Task PostSync_RejectsSid_WhenAccountIsOfOtherFamily()
+    {
+        // Arrange
+        var own = await PolicyApi.CreateChild(_host);
+        var other = await PolicyApi.CreateChild(_host);
+        var pc = await CreatePcBesideOther(own, other);
+
+        // Act
+        var state = await SyncApi.Sync(_host, pc.Token, SyncApi.Interval());
+
+        // Assert
+        await AssertSidRejected(state, own, other);
     }
 
     [Test]
@@ -211,6 +221,22 @@ public sealed class SyncTests
         new(minutes, minutes, minutes, minutes, minutes, minutes, minutes);
 
     private async Task<SyncPc> CreatePc() => await SyncApi.CreatePc(_host, await PolicyApi.CreateChild(_host));
+
+    // A second PC, of the other child, has the SID that the returned one does not have.
+    private async Task<SyncPc> CreatePcBesideOther(PolicyChild own, PolicyChild other)
+    {
+        var pc = await SyncApi.CreatePc(_host, own, OtherSid);
+        await SyncApi.CreatePc(_host, other);
+        return pc;
+    }
+
+    private async Task AssertSidRejected(SyncResponse state, PolicyChild own, PolicyChild other)
+    {
+        state.RejectedIntervals.ShouldHaveSingleItem().Reason.ShouldBe("notMapped");
+        state.Accounts.ShouldHaveSingleItem().Sid.ShouldBe(OtherSid);
+        await AssertNothingStored(own);
+        await AssertNothingStored(other);
+    }
 
     private async Task<PolicyChild> AddSibling(PolicyChild child)
     {

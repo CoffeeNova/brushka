@@ -72,14 +72,14 @@ Each interval is checked alone, in this order. One bad interval never blocks the
 
 | Check | Outcome |
 |---|---|
-| The PC already sent this interval ID, in an earlier request or in this one | The first outcome stands, the repeated one changes nothing |
+| This PC's interval ID is already stored, or appears earlier in this request | The first outcome stands, the repeated one changes nothing |
 | Empty ID, or a duration outside 1 ms to 15 minutes | Rejected, `invalid` |
 | SID not mapped to an existing child on this PC | Rejected, `notMapped` |
 | Starts before the current mapping | Rejected, `beforeMapping` |
 | Ends more than 5 minutes after server time | Rejected, `inFuture`: a PC that ran offline with a clock that was ahead would take time from the child on a later day |
 | Started more than 90 days ago | Rejected, `tooOld`: the retention period of intervals |
 
-- Every interval that is not in the list of rejected ones is stored. Both outcomes are final, so the PC does not send the interval again. The reason is a string, not an enum, so that an older PC can read a reason added later.
+- Every interval that is not in the list of rejected ones is stored. The PC sends neither kind again. Only stored intervals are remembered: a rejected one that is sent again anyway, for example after a lost response, is checked again. The reason is a string, not an enum, so that an older PC can read a reason added later.
 - Interval IDs are unique per PC. With a unique ID across all PCs, one PC could block or probe the IDs of another.
 - Daily totals per account, child, and family day are stored and updated together with the intervals. Computing them on each read was rejected, because intervals are deleted after 90 days and totals live for 1 year.
 - One advisory lock per family orders uploads and the removal of a child. The sync checks which children exist after it has the lock, so a removal that runs at the same time leaves no usage behind. A family has few PCs, so one lock is enough and cannot deadlock.

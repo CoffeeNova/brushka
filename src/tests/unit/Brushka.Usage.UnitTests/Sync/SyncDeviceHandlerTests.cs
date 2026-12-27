@@ -9,6 +9,7 @@ using Brushka.Usage.Application.Intervals;
 using Brushka.Usage.Application.Sync.Models;
 using Brushka.Usage.Application.Sync.SyncDevice;
 using Brushka.Usage.Domain.Intervals;
+using Brushka.Usage.UnitTests.Intervals;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Time.Testing;
 
@@ -16,7 +17,7 @@ namespace Brushka.Usage.UnitTests.Sync;
 
 public sealed class SyncDeviceHandlerTests
 {
-    private const string Sid = "S-1-5-21-1-2-3-1001";
+    private const string Sid = TestIntervals.Sid;
     private const string TimeZone = "Europe/Berlin";
     private static readonly DateTimeOffset _now = new(2027, 1, 4, 12, 0, 0, TimeSpan.Zero);
     private static readonly WeekdayLimits _hour = new(60, 60, 60, 60, 60, 60, 60);
@@ -46,7 +47,9 @@ public sealed class SyncDeviceHandlerTests
         _logger = new FakeLogger<SyncDeviceHandler>();
         Map(_account);
         _timeZones.Find(_familyId, Cancellation).Returns(TimeZone);
-        _children.Exists(_familyId, Arg.Any<Guid>(), Cancellation).Returns(true);
+        _children
+            .ListExisting(_familyId, Arg.Any<IReadOnlyList<Guid>>(), Cancellation)
+            .Returns(call => [.. call.Arg<IReadOnlyList<Guid>>()]);
         _limits
             .List(_familyId, _deviceId, Arg.Any<IReadOnlyList<Guid>>(), Cancellation)
             .Returns(call =>
@@ -120,7 +123,7 @@ public sealed class SyncDeviceHandlerTests
         Received.InOrder(() =>
         {
             _lock.Acquire(_familyId, Cancellation);
-            _children.Exists(_familyId, _account.ChildId, Cancellation);
+            _children.ListExisting(_familyId, Arg.Any<IReadOnlyList<Guid>>(), Cancellation);
             _recorder.Record(
                 Arg.Any<UsageDevice>(),
                 Arg.Any<IReadOnlyList<ReportedInterval>>(),
@@ -136,7 +139,7 @@ public sealed class SyncDeviceHandlerTests
         // Arrange
         var removed = new MappedAccount(Guid.NewGuid(), "S-1-5-21-1-2-3-1002", Guid.NewGuid(), _now);
         Map(_account, removed);
-        _children.Exists(_familyId, removed.ChildId, Cancellation).Returns(false);
+        _children.ListExisting(_familyId, Arg.Any<IReadOnlyList<Guid>>(), Cancellation).Returns([_account.ChildId]);
 
         // Act
         var result = await Sync(Interval());
@@ -196,7 +199,7 @@ public sealed class SyncDeviceHandlerTests
 
     private static CancellationToken Cancellation => TestContext.CurrentContext.CancellationToken;
 
-    private static ReportedInterval Interval() => new(Guid.NewGuid(), Sid, _now.AddHours(-1), 1000);
+    private static ReportedInterval Interval() => TestIntervals.Reported(_now.AddHours(-1), 1000);
 
     private SyncDeviceHandler CreateHandler()
     {

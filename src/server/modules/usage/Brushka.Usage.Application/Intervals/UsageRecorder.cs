@@ -57,7 +57,7 @@ internal sealed class UsageRecorder : IUsageRecorder
         {
             if (DayShares.Of(interval, timeZoneId) is not DayShareList days)
             {
-                // Refusing the sync instead would keep new rules from the PC.
+                // ADR-0010, sync on the server.
                 _logger.LogError("Family {FamilyId} has an unknown time zone: stored usage without totals.", familyId);
                 return;
             }

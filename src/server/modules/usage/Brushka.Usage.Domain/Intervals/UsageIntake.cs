@@ -1,6 +1,6 @@
 namespace Brushka.Usage.Domain.Intervals;
 
-/// <summary>Decides which reported intervals count. The outcome of each interval is final.</summary>
+/// <summary>Decides which reported intervals count.</summary>
 public static class UsageIntake
 {
     // A PC closes an interval after 5 minutes plus one step.

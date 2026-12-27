@@ -124,7 +124,7 @@ In `unit/Brushka.Web.Host.UnitTests/`: `Sessions/TokenStoreFixture` (a `SessionT
 - `unit/Brushka.BuildingBlocks.UnitTests/Outbox/UnreachableOutbox`: modules over a database that refuses connections (`Services()`, `NoteDbContext` with an outbox, `NoOutboxDbContext` without one), for tests that need a module context without a database.
 - `unit/Brushka.BuildingBlocks.UnitTests/Http/StubHandler`: scripted `HttpMessageHandler` (respond, throw, custom behavior) that records requests.
 - `unit/Brushka.Identity.UnitTests/Devices/`: `FakeMachineIdentities` (fails once before a chosen step, for retry tests), `InMemoryDeviceIdentities` (rows visible after `Commit`), `TestKeys` (RSA PEM keys).
-- `unit/Brushka.Usage.UnitTests/Intervals/TestIntervals`: usage intervals and their PC for the domain and recorder tests.
+- `unit/Brushka.Usage.UnitTests/Intervals/TestIntervals`: the Windows SID, reported intervals, and stored intervals with their PC for the usage unit tests.
 - `unit/Brushka.Policies.UnitTests/Limits/TestLimits`: `EveryDay(minutes)`, the same daily limit for all seven days.
 - `unit/Brushka.Shared.Policy.UnitTests/Limits/DailyLimitInputBuilder`: builds a `DailyLimitInput` (defaults in the class comment) and evaluates it; `Laptop` and `Desktop` are fixed PC IDs.
 - `unit/Brushka.Shared.Theming.UnitTests/`: `SourcePaths`, `Themes/RepositoryThemes`, `Themes/ThemeJsonBuilder`.

@@ -3,7 +3,6 @@ using Brushka.Usage.Domain.Intervals;
 
 namespace Brushka.Usage.Domain.Days;
 
-// Stored, not summed on each read: the intervals are deleted long before the daily totals.
 public sealed class DailyUsage : AggregateRoot, IFamilyOwned
 {
     private DailyUsage() { }

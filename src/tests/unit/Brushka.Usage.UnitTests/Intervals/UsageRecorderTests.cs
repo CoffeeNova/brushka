@@ -11,7 +11,7 @@ namespace Brushka.Usage.UnitTests.Intervals;
 
 public sealed class UsageRecorderTests
 {
-    private const string Sid = "S-1-5-21-1-2-3-1001";
+    private const string Sid = TestIntervals.Sid;
     private const string TimeZone = "Europe/Berlin";
     private static readonly DateTimeOffset _now = new(2027, 1, 4, 12, 0, 0, TimeSpan.Zero);
     private static readonly DateOnly _today = new(2027, 1, 4);
@@ -142,7 +142,7 @@ public sealed class UsageRecorderTests
     private static CancellationToken Cancellation => TestContext.CurrentContext.CancellationToken;
 
     private static ReportedInterval Interval(int minutesAgo, long duration) =>
-        new(Guid.NewGuid(), Sid, _now.AddMinutes(-minutesAgo), duration);
+        TestIntervals.Reported(_now.AddMinutes(-minutesAgo), duration);
 
     private Task<UsageDecision> Record(params ReportedInterval[] reported) =>
         _recorder.Record(_device, reported, TimeZone, Cancellation);

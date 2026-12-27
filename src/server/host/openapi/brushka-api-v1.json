@@ -1930,7 +1930,7 @@
             }
           }
         },
-        "description": "The full state a PC enforces. Every sent interval that is not in RejectedIntervals is stored; both outcomes are\r\nfinal."
+        "description": "The full state a PC enforces. Sent intervals not in RejectedIntervals are stored. Send neither kind again."
       },
       "WeekdayLimits": {
         "required": [

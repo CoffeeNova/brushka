@@ -56,7 +56,7 @@ public sealed class SyncDeviceHandler : ICommandHandler<SyncDeviceCommand, SyncD
         if (await _timeZones.Find(mapped.FamilyId, cancellationToken) is not { } timeZone)
             return new NotFoundError();
 
-        // Before the children are checked: a removal that commits later deletes this usage after waiting for the lock.
+        // ADR-0010, sync on the server.
         if (command.Intervals.Count > 0)
             await _lock.Acquire(mapped.FamilyId, cancellationToken);
 
@@ -73,19 +73,11 @@ public sealed class SyncDeviceHandler : ICommandHandler<SyncDeviceCommand, SyncD
         CancellationToken cancellationToken
     )
     {
-        var existing = new HashSet<Guid>();
-        foreach (var childId in mapped.Accounts.Select(account => account.ChildId).Distinct())
-        {
-            if (await _children.Exists(mapped.FamilyId, childId, cancellationToken))
-                existing.Add(childId);
-        }
-
-        var accounts = mapped.Accounts.Where(account => existing.Contains(account.ChildId)).Select(ToUsageAccount);
-        return new UsageDevice(mapped.FamilyId, deviceId, [.. accounts]);
+        var childIds = mapped.Accounts.Select(account => account.ChildId).Distinct().ToList();
+        var existing = await _children.ListExisting(mapped.FamilyId, childIds, cancellationToken);
+        var accounts = mapped.Accounts.Where(account => existing.Contains(account.ChildId));
+        return new UsageDevice(mapped.FamilyId, deviceId, [.. accounts.Select(SyncDeviceMapper.ToAccount)]);
     }
-
-    private static UsageAccount ToUsageAccount(MappedAccount account) =>
-        new(account.AccountId, account.Sid, account.ChildId, account.MappedSince);
 
     private async Task<IReadOnlyList<RejectedInterval>> Record(
         UsageDevice device,
@@ -129,14 +121,6 @@ public sealed class SyncDeviceHandler : ICommandHandler<SyncDeviceCommand, SyncD
     {
         var childIds = device.Accounts.Select(account => account.ChildId).Distinct().ToList();
         var limits = await _limits.List(device.FamilyId, device.DeviceId, childIds, cancellationToken);
-        return
-        [
-            .. limits.Select(child => new ChildLimitsModel(
-                child.ChildId,
-                child.PolicyVersion,
-                child.Device,
-                child.Shared
-            )),
-        ];
+        return [.. limits.Select(SyncDeviceMapper.ToModel)];
     }
 }

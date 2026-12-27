@@ -4,7 +4,7 @@ namespace Brushka.Usage.UnitTests.Intervals;
 
 public sealed class UsageIntakeTests
 {
-    private const string Sid = "S-1-5-21-1-2-3-1001";
+    private const string Sid = TestIntervals.Sid;
     private const long FiveMinutes = 300_000;
     private static readonly DateTimeOffset _now = new(2027, 1, 4, 12, 0, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset _mappedSince = new(2027, 1, 1, 0, 0, 0, TimeSpan.Zero);
@@ -255,7 +255,7 @@ public sealed class UsageIntakeTests
     }
 
     private static ReportedInterval Interval(DateTimeOffset? startedAt = null, long duration = FiveMinutes) =>
-        new(Guid.NewGuid(), Sid, startedAt ?? _start, duration);
+        TestIntervals.Reported(startedAt ?? _start, duration);
 
     private static void AssertRejected(UsageDecision decision, RejectionReason reason)
     {

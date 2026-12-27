@@ -82,8 +82,7 @@ internal static class PolicyEndpoints
 
     private static RequestCheck Check(string? ifMatch, ChildPolicyRequest request)
     {
-        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract : a JSON array can hold null, and built-in validation skips it
-        if (request.Devices.Any(device => device is null))
+        if (ValidationProblems.HasNullItem(request.Devices))
             return ValidationProblems.Of("devices", "A device must not be null.");
 
         var header = IfMatchHeader.Parse(ifMatch);

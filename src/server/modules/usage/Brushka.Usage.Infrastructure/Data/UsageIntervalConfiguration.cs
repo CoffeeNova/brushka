@@ -10,7 +10,7 @@ internal sealed class UsageIntervalConfiguration : IEntityTypeConfiguration<Usag
     public void Configure(EntityTypeBuilder<UsageInterval> builder)
     {
         builder.MapAggregate("usage_intervals");
-        // Per PC: with a unique ID across all PCs, one PC could block or probe the IDs of another.
+        // ADR-0010, sync on the server.
         builder.HasIndex(interval => new { interval.DeviceId, interval.IntervalId }).IsUnique();
         builder.HasIndex(interval => new { interval.ChildId, interval.StartedAt });
     }
