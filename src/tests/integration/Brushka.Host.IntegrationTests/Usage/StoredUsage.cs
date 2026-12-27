@@ -3,6 +3,7 @@ using Brushka.BuildingBlocks.Application.Data;
 using Brushka.BuildingBlocks.Domain;
 using Brushka.Host.IntegrationTests.Families;
 using Brushka.Usage.Application;
+using Brushka.Usage.Application.Intervals;
 using Brushka.Usage.Domain.Days;
 using Brushka.Usage.Domain.Intervals;
 using Microsoft.Extensions.DependencyInjection;
@@ -55,6 +56,14 @@ internal static class StoredUsage
             repository.Add(aggregate);
 
         await scope.ServiceProvider.GetRequiredKeyedService<IUnitOfWork>(UsageModule.Key).SaveChanges(Cancellation);
+    }
+
+    // The returned scope holds the lock of the family's usage until it is disposed, as a running sync does.
+    public static async Task<AsyncServiceScope> Lock(IServiceProvider services, Guid familyId)
+    {
+        var scope = FamilyScopes.CreateForParent(services, familyId);
+        await scope.ServiceProvider.GetRequiredService<IUsageLock>().Acquire(familyId, Cancellation);
+        return scope;
     }
 
     private static CancellationToken Cancellation => TestContext.CurrentContext.CancellationToken;
