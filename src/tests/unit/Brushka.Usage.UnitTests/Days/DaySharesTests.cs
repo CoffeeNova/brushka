@@ -42,13 +42,16 @@ public sealed class DaySharesTests
     }
 
     [Test]
-    public void Of_AddsUpToDuration_WhenClocksChange()
+    public void Of_SplitsAtFamilyMidnight_WhenDayHas23Hours()
     {
         // Act
-        var shares = Shares(new DateTimeOffset(2027, 3, 28, 0, 58, 0, TimeSpan.Zero));
+        var shares = Shares(new DateTimeOffset(2027, 3, 28, 21, 58, 0, TimeSpan.Zero));
 
         // Assert
-        shares.ShouldBe([new DayShare(new DateOnly(2027, 3, 28), FiveMinutes)]);
+        shares.ShouldBe([
+            new DayShare(new DateOnly(2027, 3, 28), 120_000),
+            new DayShare(new DateOnly(2027, 3, 29), 180_000),
+        ]);
     }
 
     [Test]

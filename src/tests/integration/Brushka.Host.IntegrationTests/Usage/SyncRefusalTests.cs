@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text.Json.Nodes;
 using Brushka.Host.IntegrationTests.Devices;
@@ -10,6 +11,7 @@ namespace Brushka.Host.IntegrationTests.Usage;
 public sealed class SyncRefusalTests
 {
     private const string UnmappedSid = "S-1-5-21-1-2-3-1002";
+    private const string LongestSid = "S-1-5-21-4294967295-4294967295-4294967295-4294967295";
     private const int BodyLimit = 131072;
     private DeviceTokenTestHost _host = null!;
 
@@ -75,6 +77,24 @@ public sealed class SyncRefusalTests
         response.StatusCode.ShouldBe(HttpStatusCode.RequestEntityTooLarge);
     }
 
+    // On Kestrel, because the test server does not apply the body limit.
+    [Test]
+    public async Task PostSync_AcceptsBatch_WhenItHasMostIntervalsWithLongestSids()
+    {
+        // Arrange
+        await using var host = PairingApi.UseVerifiedParents(await PairingTestHost.Create());
+        var child = await PolicyApi.CreateChild(host);
+        var device = await RegisteredDevices.Register(host, child.FamilyId);
+        var intervals = Enumerable.Range(0, 500).Select(_ => (JsonNode)SyncApi.Interval(LongestSid)).ToArray();
+
+        // Act
+        var state = await SyncApi.Sync(host, device.Token, intervals);
+
+        // Assert
+        state.RejectedIntervals.Count.ShouldBe(500);
+        state.RejectedIntervals.ShouldAllBe(interval => interval.Reason == "notMapped");
+    }
+
     [Test]
     public async Task PostSync_ReturnsTooManyRequests_WhenLimitIsExceeded()
     {
@@ -98,9 +118,12 @@ public sealed class SyncRefusalTests
     {
         // Arrange
         var pc = await CreatePc();
-        var accepted = SyncApi.Interval();
-        var rejected = SyncApi.Interval(sid: UnmappedSid);
-        var startedAt = accepted["startedAt"]!.ToJsonString().Trim('"');
+        // Half an hour ago, so that no log line about the present has the same minute and second.
+        var startedAt = DateTimeOffset.UtcNow.AddMinutes(-30);
+        var accepted = SyncApi.Interval(startedAt: startedAt, duration: 654_321);
+        var rejected = SyncApi.Interval(UnmappedSid, startedAt, duration: 654_321);
+        // In every date format, unlike the whole time.
+        var minuteAndSecond = startedAt.ToString(":mm:ss", CultureInfo.InvariantCulture);
         _host.ClearLogs();
 
         // Act
@@ -108,7 +131,7 @@ public sealed class SyncRefusalTests
 
         // Assert
         state.RejectedIntervals.ShouldHaveSingleItem();
-        _host.ShouldNotLogAny([SyncApi.Sid, UnmappedSid, startedAt]);
+        _host.ShouldNotLogAny([SyncApi.Sid, UnmappedSid, minuteAndSecond, "654321"]);
         var deviceId = pc.Account.DeviceId.ToString();
         _host.LogTexts().ShouldContain(text => text.Contains(deviceId, StringComparison.Ordinal));
     }

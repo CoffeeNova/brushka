@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Brushka.Host.IntegrationTests.Devices;
 using Brushka.Host.IntegrationTests.Families;
 using Brushka.Host.IntegrationTests.Identity.Devices;
+using Brushka.Host.IntegrationTests.Migrations;
 using Brushka.Host.IntegrationTests.Policies;
 using Brushka.Shared.Contracts.Policies;
 using Brushka.Shared.Contracts.Sync;
@@ -88,12 +89,18 @@ public sealed class SyncTests
         // Arrange
         var pc = await CreatePc();
         var interval = SyncApi.Interval();
+        var holder = await StoredUsage.Lock(_host.Factory.Services, pc.Child.FamilyId);
 
         // Act
-        await Task.WhenAll(
-            SyncApi.Sync(_host, pc.Token, interval.DeepClone()),
-            SyncApi.Sync(_host, pc.Token, interval.DeepClone())
+        var first = SyncApi.Sync(_host, pc.Token, interval.DeepClone());
+        var second = SyncApi.Sync(_host, pc.Token, interval.DeepClone());
+        await DatabaseInspector.WaitUntilBlocked(
+            _host.Database.ConnectionString,
+            2,
+            TestContext.CurrentContext.CancellationToken
         );
+        await holder.DisposeAsync();
+        await Task.WhenAll(first, second);
 
         // Assert
         var stored = await Intervals(pc.Child);
