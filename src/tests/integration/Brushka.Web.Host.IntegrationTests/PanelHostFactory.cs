@@ -1,4 +1,6 @@
+using Azure.Security.KeyVault.Secrets;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.Repositories;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -31,16 +33,19 @@ internal sealed class PanelHostFactory : WebApplicationFactory<Program>
     private readonly IEnumerable<KeyValuePair<string, string?>> _defaults;
     private readonly IReadOnlyDictionary<string, string?> _settings;
     private readonly Action<IServiceCollection>? _configureServices;
+    private readonly SecretClient? _vault;
 
     public PanelHostFactory(
         IReadOnlyDictionary<string, string?>? settings = null,
         Action<IServiceCollection>? configureServices = null,
-        string? omit = null
+        string? omit = null,
+        SecretClient? vault = null
     )
     {
         _defaults = _defaultSettings.Where(setting => setting.Key != omit);
         _settings = settings ?? new Dictionary<string, string?>();
         _configureServices = configureServices;
+        _vault = vault;
         UseKestrel(0);
     }
 
@@ -58,10 +63,23 @@ internal sealed class PanelHostFactory : WebApplicationFactory<Program>
         builder.ConfigureTestServices(services =>
         {
             services.AddLogging(logging => logging.SetMinimumLevel(LogLevel.Trace).AddFakeLogging());
-            // Cookies are never encrypted with the key ring of the developer's Windows profile.
-            services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());
+            ConfigureSessionKeys(services);
             _configureServices?.Invoke(services);
         });
+    }
+
+    private void ConfigureSessionKeys(IServiceCollection services)
+    {
+        if (_vault is not null)
+        {
+            services.AddSingleton(_vault);
+            return;
+        }
+
+        var emptyStorage = Substitute.For<IXmlRepository>();
+        emptyStorage.GetAllElements().Returns([]);
+        services.AddSingleton(emptyStorage);
+        services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());
     }
 
     private static void ConfigureEnvironment(IWebHostBuilder builder)

@@ -17,6 +17,9 @@ internal static class WebHostBootstrap
         ["Microsoft.AspNetCore.Hosting.Diagnostics"] = LogLevel.Warning,
         ["Yarp.ReverseProxy.Forwarder.HttpForwarder"] = LogLevel.Warning,
 
+        // On Debug it writes a stored key that it cannot read into the log, with its secret value.
+        ["Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager"] = LogLevel.Information,
+
         // Its error records can hold tokens and account data. SignInEvents logs every failure without them.
         ["Microsoft.AspNetCore.Authentication.OpenIdConnect.OpenIdConnectHandler"] = LogLevel.None,
     };
@@ -64,6 +67,7 @@ internal static class WebHostBootstrap
             services.AddValidatedOptions<SessionKeysOptions, SessionKeysOptionsValidator>(
                 configuration.GetSection(SessionKeysOptions.SectionName)
             );
+            services.AddSessionKeys();
             services.AddSignIn();
             services.AddHttpForwarder();
             services.AddSingleton<HttpTransformer, ApiRequestTransformer>();
