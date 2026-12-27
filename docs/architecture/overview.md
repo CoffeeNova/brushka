@@ -34,7 +34,7 @@ Non-goals (MVP):
 Anti-goals (a failure even if it works):
 
 - Collecting more data about children than needed for time control. No window titles, URLs, keystrokes, or screenshots in the MVP.
-- Monthly hosting cost above $20 for Brushka, or application code that requires a cloud-proprietary service to function.
+- Monthly hosting cost above $20 for Brushka, or application code that requires a cloud-proprietary service to function. One exception: the panel host stores its session keys in Azure Key Vault, behind one replaceable class ([ADR-0016](decisions/0016-web-panel-bff.md#session-keys)).
 - Lock-in to a cloud-proprietary runtime service (Cosmos DB, Azure SignalR, Azure Functions) without an explicit ADR.
 - A client that blocks a child from the PC because the server is down or the network is gone, when the child still has time left.
 

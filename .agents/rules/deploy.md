@@ -20,7 +20,7 @@ globs:
 - A C# script that outgrows one file keeps its entry point `<script>.cs` in the script directory and puts the other files into `<script>/`, listed with `#:include`. Code, constants, and paths that two scripts of the directory use live in `shared/`, never as a copy in each script.
 - Hosting per [ADR-0018](../../docs/architecture/decisions/0018-azure-container-apps-shared-vm-postgresql.md). Only Container Apps ingress and the PostgreSQL port on the owner's VM (TLS plus client certificate, NSG limited to `AzureCloud.NorthEurope`) are public. Database clients always use `SSL Mode=VerifyFull` with the private CA certificate.
 - Secrets only from Key Vault references or GitHub environment secrets. Never in images, compose files, Bicep parameter files, or the repository.
-- Azure-specific items only in `deploy/azure/`, the CD workflow, and the telemetry exporter registration in the host composition.
+- Azure-specific items only in `deploy/azure/`, the CD workflow, the telemetry exporter registration in the host composition, and the session keys of the panel host (folder `SessionKeys` and its registration, [ADR-0016](../../docs/architecture/decisions/0016-web-panel-bff.md#session-keys)).
 - CI workflows have no Azure access. Only the CD workflow deploys, through one federated credential per environment bound to the matching GitHub environment.
 - No pipeline gets rights in the owner's resource group `proxy_group` or access to the VM; changes there are done by runbook.
 - CPU and memory sizes on every container app and job; a memory limit on every compose container.

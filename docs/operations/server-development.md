@@ -6,14 +6,15 @@ Run `dotnet` commands from `src/`, and `docker compose` and `bash build/...` com
 
 ## Dev environment
 
-[`deploy/compose/docker-compose.dev.yml`](../../deploy/compose/docker-compose.dev.yml) starts the services the API needs and applies migrations with the API image built from your working tree ([`deploy/docker/api.Dockerfile`](../../deploy/docker/api.Dockerfile)). For debugging, run the API on the host (see below); the `api` profile runs the same image in a container. All ports are published on `127.0.0.1` only.
+[`deploy/compose/docker-compose.dev.yml`](../../deploy/compose/docker-compose.dev.yml) starts the services the API needs and applies migrations with the API image built from your working tree ([`deploy/docker/api.Dockerfile`](../../deploy/docker/api.Dockerfile)). For debugging, run the API on the host (see below); the `api` profile runs the same image in a container, and the `web` profile also runs the panel host in one. All ports are published on `127.0.0.1` only.
 
 | Service | Address | Purpose |
 |---|---|---|
 | PostgreSQL 18 | `localhost:5432`, database `brushka`, user `postgres`, no password (trust authentication) | Application database; also holds Zitadel's database `zitadel` |
 | Mailpit | SMTP `localhost:1025`, web UI [http://localhost:8025](http://localhost:8025) | Mail catcher: accepts every email and shows it in the UI; nothing is delivered |
 | `migrate` | none | One-shot: applies the migrations of all modules on every `up`, then exits |
-| `api` (profile `api`) | [http://localhost:5081](http://localhost:5081) | The API image of your working tree, to check the image itself; starts after `migrate` succeeded |
+| `api` (profiles `api` and `web`) | [http://localhost:5081](http://localhost:5081) | The API image of your working tree, to check the image itself; starts after `migrate` succeeded |
+| `web` (profile `web`) | [http://localhost:5090](http://localhost:5090) | The panel host image of your working tree ([`deploy/docker/web.Dockerfile`](../../deploy/docker/web.Dockerfile)), connected to `api`. Its session keys are in the volume `web-session-keys`, so a rebuild signs nobody out |
 | `identity-proxy` (Traefik) | [http://localhost:8080](http://localhost:8080) | Reverse proxy in front of Zitadel and Login V2; the only published port of the identity provider. See [Identity provider](#identity-provider) |
 | `zitadel` | through the proxy, console [http://localhost:8080/ui/console](http://localhost:8080/ui/console) | Parent and device identity provider ([ADR-0024](../architecture/decisions/0024-external-identity-provider.md)) |
 | `zitadel-login` | through the proxy, [http://localhost:8080/ui/v2/login](http://localhost:8080/ui/v2/login) | Zitadel's Login V2: sign-in and registration pages |
@@ -24,9 +25,12 @@ Before the first `up`, create the untracked `deploy/compose/.env` once per clone
 ```
 docker compose -f deploy/compose/docker-compose.dev.yml up -d --wait --build    # start, rebuild the API image
 docker compose -f deploy/compose/docker-compose.dev.yml --profile api up -d --wait --build    # also run the API container
-docker compose -f deploy/compose/docker-compose.dev.yml --profile api down      # stop, keep data
-docker compose -f deploy/compose/docker-compose.dev.yml --profile api down -v   # stop and delete data
+docker compose -f deploy/compose/docker-compose.dev.yml --profile web up -d --wait --build    # also run the API and the panel host
+docker compose -f deploy/compose/docker-compose.dev.yml --profile web down      # stop, keep data
+docker compose -f deploy/compose/docker-compose.dev.yml --profile web down -v   # stop and delete data
 ```
+
+Port 5090 also belongs to the panel host started with `dotnet run`, so the two do not run at the same time. That is intended: cookies ignore the port, so two hosts on `localhost` would overwrite each other's session.
 
 `--wait` returns once the migrations are applied and Zitadel, Login V2, and the proxy are healthy: about a minute on the first start, while Zitadel creates its database. `mailpit` starts only after `migrate` succeeded, so a failed `migrate` makes `up` fail with `service "migrate" didn't complete successfully` (`docker compose -f deploy/compose/docker-compose.dev.yml logs migrate` shows why). The first `--build` takes about a minute; later builds reuse the Docker layer cache. Drop `--build` to start with the image built last time. Every `docker compose` command for this file, `down` included, needs `deploy/compose/.env`.
 
@@ -134,11 +138,45 @@ The host reads environment variables, and User Secrets (`brushka-web-host`) in `
 | `Oidc__ClientId`, `Oidc__ClientSecret` | none | The confidential client `web-panel`. The bootstrap writes them to User Secrets |
 | `Oidc__AudienceScope` | none | The scope that puts the API's audience into the access token. The bootstrap writes it to User Secrets |
 | `Oidc__AllowInsecureHttp` | `false` | Allows plain `http` for the provider. Local runs only; the launch profile sets `true` |
+| `Oidc__BackchannelAddress` | unset | Origin where the host calls the provider when the public address does not reach it, as inside the compose network. Issuer and browser redirects stay unchanged. The compose `web` service sets `http://identity-proxy:8080`. Startup rejects it unless `Oidc__AllowInsecureHttp` is `true` |
 | `Panel__Origin` | none | The address of the panel in the browser, without a path: `https`, or `http` for a loopback host. Redirect addresses and the `Origin` check use it. The launch profile sets `http://localhost:5090` |
 | `Api__BaseAddress` | none | The API's address without a path, `https` unless `Api__AllowInsecureHttp` is `true`. The launch profile sets `http://localhost:5080` |
 | `Api__AllowInsecureHttp` | `false` | Sends access tokens to the API unencrypted. Local runs only; the launch profile sets `true` |
+| `SessionKeys__VaultUri` | unset | `https` address of the Key Vault that holds the [session keys](../architecture/decisions/0016-web-panel-bff.md#session-keys). Required outside `Development`. When it is unset, the keys are in your user profile (`dotnet run`) or in the volume `web-session-keys` (compose) |
+| `SessionKeys__ManagedIdentityClientId` | unset | Client ID (GUID) of the managed identity that reads the vault. Set both or neither |
+| `Proxy__TrustedNetworks__0` | unset | First trusted proxy CIDR range; add more with consecutive indexes. Only from these networks does the host take the parent's address from `X-Forwarded-For`. With none configured the header is ignored |
+
+`http://localhost:5090/health/live` and `/health/ready` answer `200` when the host runs and its session keys are usable.
 
 For work on the panel and its host alone, `web.slnf` builds only them, their tests, and the shared projects they use.
+
+### Work on the panel only
+
+You need Docker and one `dotnet` command, and no build of the backend on your machine. Set up the [identity provider](#set-up) once, then:
+
+1. From the repository root, start the API container: `docker compose -f deploy/compose/docker-compose.dev.yml --profile api up -d --wait --build`. The service `web` must not run, because it uses the same port (`--profile web stop web`).
+2. From `src/`, start the panel host with hot reload. The launch profile `compose-api` differs from the default one only in the API's address, `http://localhost:5081`:
+
+```
+dotnet watch --project web/host/Brushka.Web.Host --launch-profile compose-api
+```
+
+3. Open [http://localhost:5090](http://localhost:5090) and edit.
+
+What happens after you save (checked on 2026-12-27 with SDK 11.0.101):
+
+- A `.razor` file: the open page shows the change within a second or two, without a reload.
+- Code of the host that runs for a request: the running host uses it, without a restart.
+- Code of the host that runs only at the start (service registration, options, order of the pipeline): press Ctrl+R in the terminal to restart the host.
+
+### End all panel sessions
+
+Emergency step for a deployed environment, when the session keys or many session cookies may have leaked:
+
+1. Disable every version of the Key Vault secret `panel-session-keys`. Do not delete the secret: a deleted name [stays reserved](https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview) until it is purged.
+2. Restart the app `web`. It finds no usable key and creates a new one.
+
+Every parent then has to sign in again. The refresh tokens in the old cookies stay valid at the identity provider; end the sessions there too when the tokens may have been read.
 
 ## Test environment
 
@@ -184,7 +222,7 @@ From `src/`, with Docker running:
 1. `dotnet run ../deploy/compose/scripts/zitadel-bootstrap.cs -- init` creates `deploy/compose/.env` with a random masterkey (`ZITADEL_MASTERKEY`), console admin password (`ZITADEL_ADMIN_PASSWORD`), and Login V2 cookie secret (`ZITADEL_LOGIN_COOKIE_SECRET`). The file is git-ignored. `init` only adds the settings that are missing and never changes a line that exists, so run it again after an update that needs a new setting. It refuses to generate a masterkey or admin password while the Docker volume `brushka-dev_zitadel-bootstrap` exists, because Zitadel already ran and a new value does not fit its data: see [When .env is lost](#when-env-is-lost).
 2. Start the stack (see [Dev environment](#dev-environment)). On the first start Zitadel creates its database, the organization `Brushka`, the console user `admin`, and two machine users with tokens in Docker volumes: `bootstrap` (instance owner, used only by the next step) and `login-client` (used by Login V2).
 3. `dotnet run ../deploy/compose/scripts/zitadel-bootstrap.cs -- apply` configures the instance and writes the generated values into User Secrets (table below). Run it again whenever you like: it changes only what differs and prints `unchanged` for the rest.
-4. `apply` also writes the API's audience, parent client ID, and service account key into `deploy/compose/.env` (`IDENTITY_PROVIDER_AUDIENCE`, `IDENTITY_PROVIDER_PARENT_CLIENT_ID`, `IDENTITY_PROVIDER_SERVICE_ACCOUNT_KEY`) for the compose `api` service. Recreate it afterwards: `docker compose -f ../deploy/compose/docker-compose.dev.yml --profile api up -d --build api`. Without these entries the service starts with placeholders and rejects parent tokens.
+4. `apply` also writes the API's audience, parent client ID, and service account key into `deploy/compose/.env` (`IDENTITY_PROVIDER_AUDIENCE`, `IDENTITY_PROVIDER_PARENT_CLIENT_ID`, `IDENTITY_PROVIDER_SERVICE_ACCOUNT_KEY`) and the panel's client secret (`IDENTITY_PROVIDER_PARENT_CLIENT_SECRET`) for the compose services `api` and `web`. Recreate them afterwards: `docker compose -f ../deploy/compose/docker-compose.dev.yml --profile web up -d --build api web`. Without these entries `api` starts with placeholders and rejects parent tokens, and `web` exits and names `Oidc:ClientSecret` in its log.
 5. `apply` also writes `bruno/.env` (git-ignored) with `IDENTITY_PROVIDER_PROJECT_ID`, `WEB_PANEL_CLIENT_ID`, and `WEB_PANEL_CLIENT_SECRET` for the Bruno `Identity provider` requests. Other lines in that file stay as they are. Bruno reads these values from it, so after a new bootstrap nothing needs copying by hand.
 
 `apply` sets:
@@ -231,12 +269,12 @@ For parent API calls, request `openid profile email urn:zitadel:iam:org:project:
 Restore the old file if you have it. Otherwise the Zitadel data has to go, because no new masterkey fits it. This deletes the application database, the Zitadel users, and the token volumes. `docker compose` needs the three variables even for `down`, so give them dummy values for that one command (bash, then PowerShell):
 
 ```bash
-ZITADEL_MASTERKEY=x ZITADEL_ADMIN_PASSWORD=x ZITADEL_LOGIN_COOKIE_SECRET=x docker compose -f deploy/compose/docker-compose.dev.yml --profile api down -v
+ZITADEL_MASTERKEY=x ZITADEL_ADMIN_PASSWORD=x ZITADEL_LOGIN_COOKIE_SECRET=x docker compose -f deploy/compose/docker-compose.dev.yml --profile web down -v
 ```
 
 ```powershell
 $env:ZITADEL_MASTERKEY = "x"; $env:ZITADEL_ADMIN_PASSWORD = "x"; $env:ZITADEL_LOGIN_COOKIE_SECRET = "x"
-docker compose -f deploy/compose/docker-compose.dev.yml --profile api down -v
+docker compose -f deploy/compose/docker-compose.dev.yml --profile web down -v
 Remove-Item Env:ZITADEL_MASTERKEY, Env:ZITADEL_ADMIN_PASSWORD, Env:ZITADEL_LOGIN_COOKIE_SECRET
 ```
 

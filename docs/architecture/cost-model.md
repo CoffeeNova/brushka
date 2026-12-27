@@ -15,7 +15,7 @@ Prices are pay-as-you-go list prices, region North Europe, retrieved 2026-12-05 
 | dev `api` and `web` | about 40 active hours each | ~2.2 |
 | Jobs (`migrate`, `backup`, `cleanup`) | `migrate` and `backup`: minutes per month. `cleanup` runs hourly in both environments: 730 runs x 2 x 30 s (assumed, not measured) at 0.25 vCPU / 0.5 GiB with the `api` rates above (assumes jobs bill like apps, not verified): about $0.33. A run can take about 10 minutes plus the deletes, but only during an identity provider outage or with a large pairing backlog, so the estimate stays | ~0.4 (not verified) |
 | HTTP requests | under 2 million free per month | 0 |
-| Key Vault (2) | a few thousand operations at $0.03 per 10,000 | <0.05 |
+| Key Vault (2) | secrets and the panel host's session keys ([ADR-0016](decisions/0016-web-panel-bff.md#session-keys)): a few thousand operations at $0.03 per 10,000 | <0.05 |
 | Log Analytics and Application Insights | ingestion free up to 5 GB/month per billing account, then $2.76/GB; daily caps keep Brushka below it. The existing workspace `DefaultWorkspace-...-NEU` in the subscription shares the same allowance; its usage is checked in E01-F05 | 0 |
 | Blob Storage backups | under 1 GB Hot LRS at $0.022/GB | <0.05 |
 | VM outbound traffic to Container Apps | well inside the first 100 GB free | 0 |
