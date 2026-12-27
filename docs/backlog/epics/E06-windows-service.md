@@ -185,9 +185,10 @@ Milestone: M1 | Status: Todo | Depends on: E06-F03-S02, E06-F06-S02, E06-F08-S01
 Acceptance criteria:
 - The policy engine is evaluated for the active mapped SID every 5 seconds and on every session or sync change.
 - When time is up the service tells the agent to show the overlay; when the agent does not confirm the overlay within 30 seconds, the session is logged off (`WTSLogoffSession`).
+- A confirmed overlay never cancels the sign-out: while use stays not allowed, the service logs the session off by its own clock after a fixed time, whatever the agent reports (test with an agent that confirms the overlay and keeps sending heartbeats). The design of this story sets the length.
 - A child who signs in without time left gets the overlay immediately, then the same backstop.
 - Unmapped accounts are never affected (test).
 - A block is never sudden: when time runs out unexpectedly during use (moved records, a sync, a limit changed by a parent), the child is warned first and gets time to leave the game. The design of this story sets the length.
 - Nothing is blocked while the family's day is unknown (test).
 
-Notes: the warnings at 15, 5, and 1 minutes, allowed windows, and grants on the PC are M2. A missing agent counts from its first absence: an agent that exits with code 3 (session ending) delays the next start by 30 seconds, and a child can cause that ([ADR-0005](../../architecture/decisions/0005-windows-client-service-agent.md)).
+Notes: the warnings at 15, 5, and 1 minutes, allowed windows, and grants on the PC are M2. A missing agent counts from its first absence: an agent that exits with code 3 (session ending) delays the next start by 30 seconds, and a child can cause that ([ADR-0005](../../architecture/decisions/0005-windows-client-service-agent.md)). A child can forge the overlay confirmation, for example with [`DOTNET_STARTUP_HOOKS`](https://github.com/dotnet/runtime/blob/main/docs/design/features/host-startup-hook.md) in their user environment, and a path or signature check of the agent does not stop that. The design of this story also updates overview sections that make the sign-out depend on the confirmation.

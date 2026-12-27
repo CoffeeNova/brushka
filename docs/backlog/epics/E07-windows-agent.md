@@ -79,6 +79,7 @@ Milestone: M1 | Status: Todo | Depends on: E07-F01-S01, E07-F09-S01
 Acceptance criteria:
 - On command from the service, a borderless, topmost, full-screen window covers every monitor, re-asserts focus when lost, and cannot be closed with Alt+F4 or Escape.
 - The agent confirms to the service that the overlay is visible, and hides it on command.
+- Each new message type from the agent has hostile-input tests (malformed, oversized, repeated, and out of order): it ends at most its own connection, never the service.
 - Text and layout use theme tokens and resource strings (all supported languages, following the Windows display language).
 
-Notes: PIN prompt and "request more time" buttons are M2.
+Notes: PIN prompt and "request more time" buttons are M2. The confirmation is a hint that a child can forge; it must not cancel the sign-out by the service (E06-F04-S01).
