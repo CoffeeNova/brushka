@@ -8,6 +8,7 @@ internal static class ApiPaths
     public const string CurrentDevice = "/api/v1/devices/me";
     public const string CurrentDeviceClient = "/api/v1/devices/me/client";
     public const string CurrentDeviceAccounts = "/api/v1/devices/me/accounts";
+    public const string CurrentDeviceSync = "/api/v1/devices/me/sync";
     public const string PairingRequests = "/api/v1/devices/pairing-requests";
     public const string Pairings = "/api/v1/devices/pairings";
     public const string PairingPreview = "/api/v1/devices/pairings/preview";
