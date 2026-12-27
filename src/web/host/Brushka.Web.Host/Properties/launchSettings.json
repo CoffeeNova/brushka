@@ -13,6 +13,19 @@
         "Api__BaseAddress": "http://localhost:5080",
         "Api__AllowInsecureHttp": "true"
       }
+    },
+    "compose-api": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": false,
+      "applicationUrl": "http://localhost:5090",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Oidc__AllowInsecureHttp": "true",
+        "Panel__Origin": "http://localhost:5090",
+        "Api__BaseAddress": "http://localhost:5081",
+        "Api__AllowInsecureHttp": "true"
+      }
     }
   }
 }

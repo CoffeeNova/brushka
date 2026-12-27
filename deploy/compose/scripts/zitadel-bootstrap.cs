@@ -89,13 +89,18 @@ internal static class EnvFile
         return 0;
     }
 
-    // The compose api container reads these. Single quotes keep a value literal in a Compose env file.
-    public static async Task SetApiSettings(string path, UserSecrets secrets, CancellationToken cancellationToken)
+    // The compose containers api and web read these. Single quotes keep a value literal in a Compose env file.
+    public static async Task SetServiceSettings(
+        string path,
+        UserSecrets apiSecrets,
+        UserSecrets panelSecrets,
+        CancellationToken cancellationToken
+    )
     {
         if (!File.Exists(path))
             throw new InvalidOperationException($"{path} is missing: run the init command first.");
 
-        var settings = ApiSettings(secrets);
+        var settings = ServiceSettings(apiSecrets, panelSecrets);
         var lines = await File.ReadAllLinesAsync(path, cancellationToken);
         string[] updated =
         [
@@ -104,28 +109,28 @@ internal static class EnvFile
         ];
         if (lines.SequenceEqual(updated))
         {
-            Report.Line($"{path} api settings", "unchanged");
+            Report.Line($"{path} service settings", "unchanged");
             return;
         }
 
         await File.WriteAllTextAsync(path, string.Join('\n', updated) + "\n", cancellationToken);
-        Report.Line($"{path} api settings", "written");
+        Report.Line($"{path} service settings", "written");
     }
 
-    private static Dictionary<string, string> ApiSettings(UserSecrets secrets) =>
+    private static Dictionary<string, string> ServiceSettings(UserSecrets apiSecrets, UserSecrets panelSecrets) =>
         new()
         {
-            [EnvKeys.Audience] = Required(secrets, SecretKeys.ApiAudience),
-            [EnvKeys.ParentClientId] = Required(secrets, SecretKeys.ApiParentClientId),
+            [EnvKeys.Audience] = Required(apiSecrets, SecretKeys.ApiAudience),
+            [EnvKeys.ParentClientId] = Required(apiSecrets, SecretKeys.ApiParentClientId),
             // One line: the key file from Zitadel is indented JSON.
             [EnvKeys.ServiceAccountKey] = JsonNode
-                .Parse(Required(secrets, SecretKeys.ApiServiceAccountKey))!
+                .Parse(Required(apiSecrets, SecretKeys.ApiServiceAccountKey))!
                 .ToJsonString(),
+            [EnvKeys.ParentClientSecret] = Required(panelSecrets, SecretKeys.PanelClientSecret),
         };
 
     private static string Required(UserSecrets secrets, string key) =>
-        secrets.Get(key)
-        ?? throw new InvalidOperationException($"User Secrets {DevEnvironment.ApiSecretsId} miss {key}.");
+        secrets.Get(key) ?? throw new InvalidOperationException($"User Secrets {secrets.Id} miss {key}.");
 
     internal static string Quoted(string value) =>
         value.Contains('\'', StringComparison.Ordinal)
@@ -214,6 +219,7 @@ internal static class EnvKeys
 {
     public const string Audience = "IDENTITY_PROVIDER_AUDIENCE";
     public const string ParentClientId = "IDENTITY_PROVIDER_PARENT_CLIENT_ID";
+    public const string ParentClientSecret = "IDENTITY_PROVIDER_PARENT_CLIENT_SECRET";
     public const string ServiceAccountKey = "IDENTITY_PROVIDER_SERVICE_ACCOUNT_KEY";
 }
 
@@ -232,8 +238,8 @@ internal static class Bootstrap
         var projectId = await Project.Ensure(zitadel, cancellationToken);
         var clientId = await WebPanel.Ensure(zitadel, projectId, cancellationToken);
         var apiSecrets = await ApiServiceAccount.Ensure(zitadel, projectId, clientId, cancellationToken);
-        await EnvFile.SetApiSettings(envFile, apiSecrets, cancellationToken);
         var panelSecrets = await UserSecrets.Load(DevEnvironment.PanelSecretsId, cancellationToken);
+        await EnvFile.SetServiceSettings(envFile, apiSecrets, panelSecrets, cancellationToken);
         await BrunoSettings.Set(projectId, clientId, panelSecrets, cancellationToken);
         return 0;
     }

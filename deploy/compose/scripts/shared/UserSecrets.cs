@@ -13,6 +13,8 @@ internal sealed class UserSecrets
         _values = values;
     }
 
+    public string Id => _id;
+
     public static async Task<UserSecrets> Load(string id, CancellationToken cancellationToken)
     {
         var output = await Command.Run("dotnet", ["user-secrets", "list", "--json", "--id", id], cancellationToken);
