@@ -111,7 +111,7 @@ ASP.NET Core hides these failures: it starts without keys, and it reads a cookie
 
 - Only "the secret does not exist" means "no keys". Every other failure of the vault is an error, because the framework would otherwise create a new key and sign everybody out.
 - At the start the host encrypts a test value before it accepts requests. When that fails, it logs the error and exits with a non-zero code. The platform starts it again, and in a deploy the old revision keeps serving.
-- A running host works from memory and reads the keys again about once a day. When that fails, the framework keeps the old keys but throws in one request. The host therefore tries to decrypt a session cookie twice. An invalid cookie fails twice and answers `401`.
+- A running host works from memory and reads the keys again about once a day. When that fails, the framework keeps the old keys but throws in one request. The host therefore tries to decrypt a session cookie twice. An invalid cookie fails twice and answers `401`. Encryption is not repeated: when the failing request writes a cookie (a sign-in or a token renewal), that one request fails.
 
 Accepted limit: in the first 2 minutes after a start, a cookie with an unknown key ID makes the framework read Key Vault again, so invented cookies can cause such reads in that time.
 
