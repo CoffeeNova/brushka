@@ -5,4 +5,15 @@
     <ProjectReference Include="..\..\..\building-blocks\Brushka.BuildingBlocks.Application\Brushka.BuildingBlocks.Application.csproj" />
     <ProjectReference Include="..\..\..\..\shared\contracts\Brushka.Shared.Contracts\Brushka.Shared.Contracts.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference
+      Include="stbychkov.AutoLoggerMessage"
+      PrivateAssets="analyzers;build;compile;contentfiles;native"
+    />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
+    <InternalsVisibleTo Include="Brushka.Usage.UnitTests" />
+    <InternalsVisibleTo Include="Brushka.Host.IntegrationTests" />
+  </ItemGroup>
 </Project>

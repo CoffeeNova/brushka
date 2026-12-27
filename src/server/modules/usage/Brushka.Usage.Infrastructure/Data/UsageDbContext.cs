@@ -11,5 +11,10 @@ internal sealed class UsageDbContext : ModuleDbContext
     public UsageDbContext(DbContextOptions<UsageDbContext> options, ICallerContext callerContext)
         : base(options, callerContext) { }
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder) => modelBuilder.HasDefaultSchema(Schema);
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.HasDefaultSchema(Schema);
+        modelBuilder.ApplyConfiguration(new UsageIntervalConfiguration());
+        modelBuilder.ApplyConfiguration(new DailyUsageConfiguration());
+    }
 }
