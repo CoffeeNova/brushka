@@ -3,6 +3,7 @@
 | Area | Document |
 |---|---|
 | Product | [Vision](product/vision.md), [MVP scope](product/mvp-scope.md) |
+| Design | [UI design brief](design/ui-design-brief.md): all screens of the product, for the designer |
 | Architecture | [Overview](architecture/overview.md), [Decisions (ADRs)](architecture/decisions/README.md), [How a command saves to the database](architecture/persistence-flow.md) |
 | Security | [Security and privacy](architecture/security-and-privacy.md) |
 | Cost | [Cost model](architecture/cost-model.md) |

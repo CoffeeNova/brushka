@@ -74,6 +74,17 @@ Notes (from E09-F11-S01, contract in [ADR-0016](../../architecture/decisions/001
 - The host already sends `Content-Security-Policy: frame-ancestors 'none'`. Extend that header with the panel's policy instead of adding a second one.
 - The .NET SignalR client in the browser cannot set headers on a WebSocket; the host checks `Origin` there. Its negotiate request needs the CSRF header.
 
+### E09-F01-S02 Apply the design to the panel
+Milestone: M2 | Status: Todo | Depends on: E09-F01-S01, E09-F07-S01, E09-F06-S01, E09-F06-S02, E09-F03-S01, E07-F09-S02, E07-F09-S03
+
+The M1 screens of the panel start with temporary styles, so that they do not wait for the designer (owner decision of 2026-12-27). This story gives them the approved design.
+
+Acceptance criteria:
+- The components in `Ui` and every M1 screen follow the approved Figma design at 360 px and 1440 px, with all listed states.
+- Only theme tokens are used, no literal colors or sizes.
+- Logo, browser icon, and loading screen are in place.
+- The sign-in pages of the identity provider have the approved logo, colors, and font through its branding settings ([ADR-0024](../../architecture/decisions/0024-external-identity-provider.md)).
+
 ### E09-F07-S01 Family setup screens
 Milestone: M1 | Status: Todo | Depends on: E09-F01-S01, E03-F02-S01
 
