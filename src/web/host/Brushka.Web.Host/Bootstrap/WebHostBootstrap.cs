@@ -3,6 +3,7 @@ using Brushka.Web.Host.Csrf;
 using Brushka.Web.Host.ErrorHandling;
 using Brushka.Web.Host.Forwarding;
 using Brushka.Web.Host.PanelFiles;
+using Brushka.Web.Host.SessionKeys;
 using Brushka.Web.Host.SignIn;
 using Microsoft.Extensions.Options;
 using Yarp.ReverseProxy.Forwarder;
@@ -11,6 +12,8 @@ namespace Brushka.Web.Host.Bootstrap;
 
 internal static class WebHostBootstrap
 {
+    private const string ReadyTag = "ready";
+
     private static readonly Dictionary<string, LogLevel> _categoryLimits = new()
     {
         // These log request addresses with their query strings, which can carry authorization codes.
@@ -72,6 +75,7 @@ internal static class WebHostBootstrap
             services.AddHttpForwarder();
             services.AddSingleton<HttpTransformer, ApiRequestTransformer>();
             services.AddSingleton<IApiForwarder, ApiForwarder>();
+            services.AddHealthChecks().AddCheck<SessionKeysHealthCheck>("session-keys", tags: [ReadyTag]);
             services.AddProblemDetails();
             services.AddExceptionHandler<UnhandledExceptionHandler>();
             return services;
@@ -105,10 +109,18 @@ internal static class WebHostBootstrap
 
         public WebApplication MapPanelHostEndpoints()
         {
+            app.MapHealthEndpoints();
             app.MapAuthEndpoints();
             app.MapForwarding();
             app.MapPanelFiles();
             return app;
+        }
+
+        private void MapHealthEndpoints()
+        {
+            app.MapHealthChecks("/health/live", new() { Predicate = _ => false }).RequireCsrf(CsrfCheck.None);
+            app.MapHealthChecks("/health/ready", new() { Predicate = check => check.Tags.Contains(ReadyTag) })
+                .RequireCsrf(CsrfCheck.None);
         }
     }
 
