@@ -1,6 +1,5 @@
 namespace Brushka.Web.Host.SessionKeys;
 
-// ASP.NET Core only logs that the keys cannot be loaded and starts anyway.
 internal sealed class SessionKeyStartup : IHostedService
 {
     private readonly ISessionKeyProbe _probe;

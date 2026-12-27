@@ -30,8 +30,6 @@ internal sealed class KeyVaultKeyRepository : IXmlRepository
         _vault.SetSecret(secret, CancellationToken.None);
     }
 
-    // Any other failure must reach the caller: read as "no keys", it would make the framework create a new key and
-    // sign every parent out.
     private List<SecretProperties> ListVersions()
     {
         try

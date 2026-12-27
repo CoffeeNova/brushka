@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.DataProtection;
 
 namespace Brushka.Web.Host.IntegrationTests.SessionKeys;
 
-// Session keys that work until FailNextUnprotects or StopWorking is called.
 internal sealed class UnreliableKeys
 {
     private readonly IDataProtector _inner = new EphemeralDataProtectionProvider().CreateProtector("test");

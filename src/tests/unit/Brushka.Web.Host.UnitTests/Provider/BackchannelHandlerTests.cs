@@ -52,7 +52,8 @@ public sealed class BackchannelHandlerTests
             BackchannelAddress = backchannel,
         };
         using var inner = new RecordingHandler();
-        using var handler = new BackchannelHandler(Options.Create(options)) { InnerHandler = inner };
+        using var handler = new BackchannelHandler(Options.Create(options));
+        handler.InnerHandler = inner;
         using var invoker = new HttpMessageInvoker(handler);
         using var request = new HttpRequestMessage(HttpMethod.Get, address);
         using var response = await invoker.SendAsync(request, CancellationToken.None);

@@ -11,7 +11,6 @@ namespace Brushka.Web.Host.Bootstrap;
 
 internal static class SessionKeysBootstrap
 {
-    // Fixed: the default is the content root, so moving the files in the image would sign every parent out.
     private const string ApplicationName = "Brushka.Web.Host";
 
     private static readonly TimeSpan _vaultTimeout = TimeSpan.FromSeconds(5);
