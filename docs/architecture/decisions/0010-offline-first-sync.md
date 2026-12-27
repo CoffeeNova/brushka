@@ -9,7 +9,7 @@ PCs lose connectivity; the server is a single VM without high availability. Enfo
 ## Decision
 
 - The Windows service enforces the last known policy indefinitely when offline.
-- Usage intervals and events are stored locally and uploaded idempotently (client-generated IDs and sequence numbers).
+- Usage intervals and events are stored locally and uploaded idempotently (client-generated IDs).
 - The server pushes small nudges over SignalR; the client then pulls the full sync payload over REST. The client also syncs every 5 minutes and at startup.
 - The sync payload includes server time and the family time zone; the client uses them with a monotonic clock for day boundaries.
 
@@ -20,7 +20,7 @@ PCs lose connectivity; the server is a single VM without high availability. Enfo
 
 ## Consequences
 
-- One sync endpoint and one code path for state.
+- One sync endpoint and one code path for state: a `POST` that takes the recorded usage and returns the full state, without a cursor.
 - Cross-device daily limits are eventually consistent; small overruns are accepted.
 
 ## Update 2026-12-25: time on the PC
@@ -48,3 +48,44 @@ Accepted limits:
 - Offline after the clock was ahead once: the last known moment is ahead too, with the same effect until the next sync.
 - For up to one accounting step after server time arrives, today's usage does not include the moved records.
 - A run that ends before server time arrives keeps its times forever.
+
+## Update 2026-12-27: sync on the server
+
+`POST /api/v1/devices/me/sync` takes the usage a PC recorded and returns everything the PC enforces: server time, family time zone, accounts with a child, their limits, and extra time (empty until E05-F05).
+
+Owner decisions. The principle above holds here too: in doubt, usage is not counted, and the reason is visible in the response and the logs.
+
+- Changing the child of an account resets the time. Usage that started before the current mapping counts for nobody. No child loses hours, and a parent can add minutes when a case feels unfair.
+- A mapping back to an earlier child also starts from zero. Saving the same mapping again resets nothing.
+- Usage the server already received stays in the history of the earlier child.
+- Usage of accounts without a child is rejected.
+- No sync cursor: the response is always the full state. It is small, nothing would use a cursor, and a missed sync breaks nothing.
+- The Usage module owns the endpoint and reads the rest through the `Contracts` of Devices, Families, and Policies.
+
+| Approach to the owner of the endpoint | Trade-off | Outcome |
+|---|---|---|
+| A. Usage | Writes only its own tables, one transaction, no new project. Usage also returns data of other modules | Chosen |
+| B. New module that only composes | Cleaner roles, but new projects now for later features | Rejected. The endpoint can move there without a change for clients when a PC uploads more than usage (E08-F04, E05-F05) |
+| C. Devices | The path is there, but the device registry would depend on Policies and Usage, while Policies depends on it | Rejected |
+
+Each interval is checked alone, in this order. One bad interval never blocks the sync of a PC.
+
+| Check | Outcome |
+|---|---|
+| The PC already sent this interval ID, in an earlier request or in this one | The first outcome stands, the repeated one changes nothing |
+| Empty ID, or a duration outside 1 ms to 15 minutes | Rejected, `invalid` |
+| SID not mapped to an existing child on this PC | Rejected, `notMapped` |
+| Starts before the current mapping | Rejected, `beforeMapping` |
+| Ends more than 5 minutes after server time | Rejected, `inFuture`: a PC that ran offline with a clock that was ahead would take time from the child on a later day |
+| Started more than 90 days ago | Rejected, `tooOld`: the retention period of intervals |
+
+- Every interval that is not in the list of rejected ones is stored. Both outcomes are final, so the PC does not send the interval again. The reason is a string, not an enum, so that an older PC can read a reason added later.
+- Interval IDs are unique per PC. With a unique ID across all PCs, one PC could block or probe the IDs of another.
+- Daily totals per account, child, and family day are stored and updated together with the intervals. Computing them on each read was rejected, because intervals are deleted after 90 days and totals live for 1 year.
+- One advisory lock per family orders uploads and the removal of a child. The sync checks which children exist after it has the lock, so a removal that runs at the same time leaves no usage behind. A family has few PCs, so one lock is enough and cannot deadlock.
+
+Accepted limits:
+
+- A PC can report wrong usage of its own accounts, never of another PC.
+- An interval that spans the moment of the mapping is rejected as a whole.
+- When the server does not know the family's time zone, intervals are stored without daily totals and an error is logged. Refusing the sync would keep new rules from the PC.

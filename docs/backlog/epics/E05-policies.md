@@ -55,3 +55,5 @@ The panel shows what the PC enforces without running the policy engine itself ([
 Acceptance criteria:
 - `GET /api/v1/children/{id}/status` for Owners and Admins returns, for each PC of the child: local date, today's usage in seconds, seconds left (or unlimited), allowed now, instant of the next change. Values come from the shared policy engine on the server with the stored usage, grants, and family time zone.
 - Same results as the engine for the same inputs (test); cross-family test.
+
+Notes from E06-F06-S01: sum today's usage of a PC from the intervals that start at or after `mappedSince` of the account, not from the daily total. The total also holds time from before a mapping back to the same child, which the PC does not count.

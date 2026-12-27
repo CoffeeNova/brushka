@@ -158,15 +158,16 @@ Acceptance criteria:
 Notes: the time source, the unverified state, the moved records, and the accepted limits are in [ADR-0010](../../architecture/decisions/0010-offline-first-sync.md). Manual cases 27 to 29 are in the [Windows sessions checklist](../../operations/test-scenarios/windows-sessions.md).
 
 ### E06-F06-S01 Sync endpoint (server)
-Milestone: M1 | Status: Todo | Depends on: E04-F02-S01, E05-F02-S01, E01-F01-S09
+Milestone: M1 | Status: Done | Depends on: E04-F02-S01, E05-F02-S01, E01-F01-S09
 
 Acceptance criteria:
-- `POST /api/v1/devices/me/sync` accepts usage intervals (idempotent by interval ID) and returns: server time, family time zone, account mapping, policies of mapped children, today's grants, and a sync cursor.
-- Duplicate uploads do not double-count (test); intervals for unmapped or foreign SIDs are rejected.
+- `POST /api/v1/devices/me/sync` accepts usage intervals (idempotent by interval ID) and returns: server time, family time zone, account mapping, policies of mapped children, and grants (empty until E05-F05). The response is always the full state.
+- Duplicate uploads do not double-count (test); intervals for unmapped or foreign SIDs are rejected. One bad interval does not affect the others.
+- Changing the child of an account resets the time: usage that started before the current mapping counts for nobody.
 - The Usage module stores intervals and maintains daily totals per device account.
 - On `ChildProfileRemoved`, delete the usage intervals and daily totals of the child's accounts without deleting other children's usage (test). The event is delivered through the transactional outbox (E01-F01-S09).
 
-Notes: usage must store the child it belongs to, because an account can be remapped, unmapped, or deleted before its usage expires. Daily totals divide intervals by day with `FamilyDay.Overlap` of the policy library, as the PC does.
+Notes: usage must store the child it belongs to, because an account can be remapped, unmapped, or deleted before its usage expires. Daily totals divide intervals by day with `FamilyDay.Overlap` of the policy library, as the PC does. The rejection rules, the rejected approaches, and the accepted limits are in [ADR-0010](../../architecture/decisions/0010-offline-first-sync.md), sync on the server.
 
 ### E06-F06-S02 Sync client and offline queue
 Milestone: M1 | Status: Todo | Depends on: E06-F06-S01, E04-F01-S03, E06-F03-S01
@@ -178,6 +179,8 @@ Acceptance criteria:
 - The service sends the time left today to the agent of a mapped account, and null when it is unknown.
 
 Notes: choose the retry policy in this story; `Microsoft.Extensions.Http.Resilience` is allowed since E01-F01-S08 ([ADR-0029](../../architecture/decisions/0029-windows-client-server-connection.md)). Design retries inside the HTTP client together with the backoff of the offline queue, so they do not multiply. Sync fills the local table `controlled_accounts` with the SIDs mapped to children (time accounting counts only these) and adjusts it when needed. It hands server time and the family time zone of each sync to `ITimeKeeping.Synchronize` and saves. It uploads closed usage intervals only, and none whose `ProvisionalRun` is the current run: the server recognizes intervals by ID and would treat the moved version as a duplicate. It deletes an uploaded interval only after its family day has ended, because today's usage is summed from the local intervals; nothing deletes them before this story.
+
+Notes from E06-F06-S01: today's usage counts only intervals that start at or after `mappedSince` of the account, because the PC sums by account and a new child would inherit the time. `mappedSince` null means no cutoff. Every sent interval that is not in `rejectedIntervals` is stored; rejected intervals are final too and are deleted locally. Send at most 500 intervals per request. Round the duration down to milliseconds and do not send an interval of 0.
 
 ### E06-F04-S01 Basic enforcement
 Milestone: M1 | Status: Todo | Depends on: E06-F03-S02, E06-F06-S02, E06-F08-S01, E07-F04-S01
