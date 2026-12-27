@@ -14,7 +14,7 @@ Architecture: [ADR-0006](../../architecture/decisions/0006-avalonia-agent-ui.md)
 | E07-F06 | Request more time | Button on overlay and tray, status of the request | MVP | Should | E07-F04, E05-F06 |
 | E07-F07 | Pairing UI | Show device code and URL during pairing, success state | MVP | Must | E04-F01 |
 | E07-F08 | Agent theme and language | Child chooses a theme; language follows Windows (all supported languages) or a parent setting | MVP | Must | E10-F03 |
-| E07-F09 | Agent visual design | One design for every element the agent shows | MVP | Must | E07-F01 |
+| E07-F09 | Product design | One design for the whole UI: brand, agent, web panel, sign-in pages, emails, installer, and download page | MVP | Must | |
 
 ## Stories
 
@@ -31,39 +31,56 @@ Acceptance criteria:
 
 Notes: behavior and rejected approaches are in [ADR-0005](../../architecture/decisions/0005-windows-client-service-agent.md), agent channel. Client path and signature validation are M2 (E08-F01). The service sends no time left yet (E06-F06-S02). The protocol must already treat agent messages as requests only. Define how pipe messages reach the UI thread (Avalonia dispatcher), how pending operations are cancelled on disconnect or shutdown, and the lifetime of view models for windows that open and close repeatedly (tray popup, overlay). The service starts the agent and restarts it on exit (E06-F08-S01): the one-instance rule must not let a copy started by the child replace or block the agent started by the service. The agent can start before the taskbar exists, so the tray icon must cope with that.
 
-### E07-F09-S01 Agent visual design
-Milestone: M1 | Status: Todo | Depends on: E07-F01-S01, E10-F01-S01
+### E07-F09-S01 UI design brief
+Milestone: M1 | Status: Done | Depends on: none
 
-A designer designs everything the agent shows, before further screens are built. Today the agent uses the bare Avalonia `Simple` theme with the theme tokens only.
-
-| Element | Content and states | Built by |
-|---|---|---|
-| Application and tray icon | The current "b" on a circle is temporary. States such as normal, little time left, and not connected are the designer's proposal | E07-F01-S01 (exists), E07-F02 |
-| Tray tooltip | Product name alone, or with the time left | E07-F01-S01 (exists) |
-| Tray menu | "About" (exists). Later: request more time, parent PIN, theme, report a problem | E07-F01-S01, E07-F05, E07-F06, E07-F08, E14-F02 |
-| "About" window | Name, version, license, link to the source | E07-F01-S01 (exists) |
-| Tray popup | Time left today, today's schedule with allowed hours, unlimited, unknown, and offline states, status of a time request | E07-F02, E07-F06 |
-| Warnings | 15, 5, and 1 minutes left, and the warning before an unexpected end of time (records moved, sync, limit changed by a parent) | E07-F03, E06-F04 |
-| "Time is up" overlay | Full screen on every monitor. Time is up, outside allowed hours, countdown before sign-out, buttons "request more time" and "parent PIN" | E07-F04 |
-| Parent PIN prompt | From the overlay or the tray: entry, wrong PIN, wait after repeated failures, choice of the duration, success | E07-F05 |
-| Request more time | Button, sending, sent, approved, declined, no connection | E07-F06 |
-| Pairing window | Administrator sessions: code, panel address, QR code, renewed code, success with the family joined, error, reset of the pairing | E07-F07-S01 |
-| "This PC is not set up yet" | Shown in the tray only, in standard user sessions | E07-F07-S01 |
-| Theme choice | Light, dark, child-friendly | E07-F08, E10-F04 |
-| Screen time control is off | Open: E06-F01-S06 decides whether the agent shows it | E06-F01-S06 |
-| Common controls | Window frame, buttons, links, text fields, menu items, typography, spacing, icons, illustrations | All of the above |
+One document from which a designer (a person) can design the whole UI of the product in Figma, not only the agent: brand, web panel, agent, sign-in pages, emails, installer, and download page.
 
 Acceptance criteria:
-- Mockups of every element and state in the table, in the light theme, approved by the owner.
-- A written style guide for the common controls, using semantic tokens only ([theming.md](../../architecture/theming.md)); missing tokens are listed with their proposed values.
-- Layouts hold the longest text of all supported languages and Windows display scaling from 100% to 200%.
-- The overlay and the warnings are readable and usable by a child, and every action works with the keyboard.
-- The shared control styles are in the agent, and the tray menu and the "About" window follow the design.
+- [UI design brief](../../design/ui-design-brief.md) in English explains the product, the users, the technical limits, the deliverables, and the stages without needing other documents.
+- It lists every existing and planned MVP screen, window, menu, dialog, and email with content, actions, and states. Undecided behavior is marked as open.
+- It describes facts and situations, not the look. Logo, mascot, and visual style are the designer's.
 
-Notes: the tray tooltip and the icon area of the taskbar are drawn by Windows and cannot be styled. Dark and child-friendly values belong to E10-F04. Only system fonts, nothing bundled (theming.md).
+Notes (owner decisions of 2026-12-27): the design comes first, and the tokens of [theming.md](../../architecture/theming.md) are changed to fit it. Only one theme, the light one, is designed now; dark and child-friendly values and the screens for choosing a theme stay in the MVP (E10-F04, E07-F08, E09-F08) and are ordered from the designer separately. Terms for the logo, the mascot, and other artwork are in [ADR-0011](../../architecture/decisions/0011-license-agpl.md#artwork). A story that adds or changes a screen updates the brief until the design of that screen is delivered.
+
+### E07-F09-S02 Style and M1 screens in Figma
+Milestone: M1 | Status: Todo | Depends on: E07-F09-S01
+
+The designer delivers stages 1 and 2 of the [brief](../../design/ui-design-brief.md).
+
+Acceptance criteria:
+- The transfer of the rights to the logo and the mascot is agreed in writing before stage 1 starts.
+- Stage 1: the owner approves the logo, the mascot, the style, and the three trial screens.
+- Stage 2: the component library and every entry marked "Stage 2" are drawn in all listed states and meet section 4 of the brief; the owner approves them.
+- The source and the license of every font and every image made by others are listed and checked against [ADR-0011](../../architecture/decisions/0011-license-agpl.md).
+- The link to the Figma file is in the brief.
+
+Notes: work of the designer, so the usual story size does not apply. The open questions of the brief that stage 2 needs are answered first.
+
+### E07-F09-S03 Apply the design to the agent
+Milestone: M1 | Status: Todo | Depends on: E07-F09-S02
+
+Acceptance criteria:
+- The token catalog and the light theme follow the approved design; [theming.md](../../architecture/theming.md) is updated.
+- The shared control styles are in the agent and replace the bare Avalonia `Simple` look.
+- The application icon, the tray icon with its approved states that M1 can show, the tray menu, and the "About" window follow the design.
+- The window and the menu hold the longest text of all supported languages and Windows display scaling from 100% to 200%, and every action works with the keyboard.
+
+Notes: the panel uses the same tokens, so its temporary styles must still work after the catalog changes. The panel itself follows in E09-F01-S02.
+
+### E07-F09-S04 Remaining MVP screens in Figma
+Milestone: M2 | Status: Todo | Depends on: E07-F09-S02
+
+The designer delivers stage 3 of the [brief](../../design/ui-design-brief.md).
+
+Acceptance criteria:
+- Every entry marked "Stage 3" is drawn in all listed states and meets section 4 of the brief; the owner approves it. Entries of features that were cut are removed from the brief.
+- The clickable prototype connects the journeys of section 7.
+
+Notes: work of the designer, so the usual story size does not apply. Answer the open questions of the brief first. The stories of E07-F02, E07-F03, E07-F05, E07-F06, E09-F02 to E09-F09, E11-F02, E12-F01, and E12-F05 use this design; name the dependency when they are written.
 
 ### E07-F07-S01 Pairing UI
-Milestone: M1 | Status: Todo | Depends on: E07-F01-S01, E07-F09-S01
+Milestone: M1 | Status: Todo | Depends on: E07-F01-S01, E07-F09-S03
 
 Acceptance criteria:
 - In an administrator session on an unpaired PC, the agent opens a window with the user code, the panel URL, and a QR code of the URL; it updates when the code is renewed and shows success when paired.
@@ -74,7 +91,7 @@ Acceptance criteria:
 Notes: the API does not yet tell the PC anything that identifies the family to a person. This story adds it.
 
 ### E07-F04-S01 Time-is-up overlay
-Milestone: M1 | Status: Todo | Depends on: E07-F01-S01, E07-F09-S01
+Milestone: M1 | Status: Todo | Depends on: E07-F01-S01, E07-F09-S03
 
 Acceptance criteria:
 - On command from the service, a borderless, topmost, full-screen window covers every monitor, re-asserts focus when lost, and cannot be closed with Alt+F4 or Escape.
