@@ -1,5 +1,6 @@
 using Brushka.Web.Host.Configuration;
 using Brushka.Web.Host.Provider;
+using Brushka.Web.Host.SessionKeys;
 using Brushka.Web.Host.Sessions;
 using Brushka.Web.Host.SignIn;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -49,14 +50,23 @@ internal static class SignInBootstrap
                 .AddAuthentication()
                 .AddCookie(PanelSchemes.Cookie, ConfigureCookie)
                 .AddOpenIdConnect(PanelSchemes.OpenIdConnect, ConfigureOpenIdConnect);
+            services.ConfigureSessionCookie();
+            services
+                .AddOptions<OpenIdConnectOptions>(PanelSchemes.OpenIdConnect)
+                .Configure<IOptions<OidcOptions>, IHttpClientFactory>(ConfigureProvider);
+        }
+
+        private void ConfigureSessionCookie()
+        {
             services
                 .AddOptions<CookieAuthenticationOptions>(PanelSchemes.Cookie)
                 .Configure<ISessionTokenStore>(
                     (options, sessions) => options.CookieManager = new SessionCookieManager(sessions)
                 );
-            services
-                .AddOptions<OpenIdConnectOptions>(PanelSchemes.OpenIdConnect)
-                .Configure<IOptions<OidcOptions>, IHttpClientFactory>(ConfigureProvider);
+            // After AddCookie, whose own PostConfigure creates the format.
+            services.PostConfigure<CookieAuthenticationOptions>(PanelSchemes.Cookie, options =>
+                options.TicketDataFormat = new RetryingTicketFormat(options.TicketDataFormat)
+            );
         }
 
         private void AddSessionPolicy()

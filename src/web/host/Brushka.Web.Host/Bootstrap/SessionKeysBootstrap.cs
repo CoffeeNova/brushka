@@ -26,6 +26,8 @@ internal static class SessionKeysBootstrap
             services
                 .AddOptions<KeyManagementOptions>()
                 .Configure<IOptions<SessionKeysOptions>, IServiceProvider>(UseKeyVault);
+            services.AddSingleton<ISessionKeyProbe, SessionKeyProbe>();
+            services.AddHostedService<SessionKeyStartup>();
         }
     }
 
