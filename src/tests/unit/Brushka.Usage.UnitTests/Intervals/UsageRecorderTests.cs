@@ -57,7 +57,7 @@ public sealed class UsageRecorderTests
 
         // Assert
         _addedIntervals.ShouldBe(decision.Accepted);
-        _addedIntervals.ShouldHaveSingleItem().IntervalId.ShouldBe(reported.Id);
+        _addedIntervals.ShouldHaveSingleItem().IntervalId.ShouldBe(reported.IntervalId);
         var day = _addedDays.ShouldHaveSingleItem();
         day.Date.ShouldBe(_today);
         day.DurationMilliseconds.ShouldBe(1000);
@@ -110,7 +110,7 @@ public sealed class UsageRecorderTests
     {
         // Arrange
         var reported = Interval(minutesAgo: 60, duration: 1000);
-        StoreIds(reported.Id);
+        StoreIds(reported.IntervalId);
 
         // Act
         var decision = await Record(reported);

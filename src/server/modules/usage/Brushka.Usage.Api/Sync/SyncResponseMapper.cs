@@ -19,6 +19,7 @@ internal static partial class SyncResponseMapper
     [MapValue(nameof(SyncChild.Grants), Use = nameof(NoGrants))]
     private static partial SyncChild ToChild(ChildLimitsModel child);
 
+    [MapProperty(nameof(RejectedInterval.IntervalId), nameof(SyncRejectedInterval.Id))]
     private static partial SyncRejectedInterval ToRejected(RejectedInterval interval);
 
     private static IReadOnlyList<SyncGrant> NoGrants() => [];

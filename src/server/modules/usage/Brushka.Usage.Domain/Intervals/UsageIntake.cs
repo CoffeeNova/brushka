@@ -22,7 +22,9 @@ public static class UsageIntake
         ArgumentNullException.ThrowIfNull(device);
         ArgumentNullException.ThrowIfNull(reported);
         ArgumentNullException.ThrowIfNull(storedIds);
-        var fresh = reported.Where(interval => !storedIds.Contains(interval.Id)).DistinctBy(interval => interval.Id);
+        var fresh = reported
+            .Where(interval => !storedIds.Contains(interval.IntervalId))
+            .DistinctBy(interval => interval.IntervalId);
         var outcomes = fresh.Select(interval => Judge(device, interval, now)).ToList();
         return new UsageDecision(
             [.. outcomes.Select(outcome => outcome.Value).OfType<UsageInterval>()],
@@ -33,17 +35,17 @@ public static class UsageIntake
 
     private static IntervalOutcome Judge(UsageDevice device, ReportedInterval interval, DateTimeOffset now)
     {
-        if (interval.Id == Guid.Empty || interval.DurationMilliseconds is < 1 or > MaxDurationMilliseconds)
-            return new RejectedInterval(interval.Id, RejectionReason.Invalid);
+        if (interval.IntervalId == Guid.Empty || interval.DurationMilliseconds is < 1 or > MaxDurationMilliseconds)
+            return new RejectedInterval(interval.IntervalId, RejectionReason.Invalid);
 
         var account = device.Accounts.FirstOrDefault(account =>
             string.Equals(account.Sid, interval.Sid, StringComparison.Ordinal)
         );
         if (account is null)
-            return new RejectedInterval(interval.Id, RejectionReason.NotMapped);
+            return new RejectedInterval(interval.IntervalId, RejectionReason.NotMapped);
 
         return CheckTime(account, interval, now) is { } reason
-            ? new RejectedInterval(interval.Id, reason)
+            ? new RejectedInterval(interval.IntervalId, reason)
             : UsageInterval.Create(device, account, interval);
     }
 

@@ -30,7 +30,7 @@ public sealed class UsageIntakeTests
         accepted.DeviceId.ShouldBe(_deviceId);
         accepted.DeviceAccountId.ShouldBe(_account.AccountId);
         accepted.ChildId.ShouldBe(_account.ChildId);
-        accepted.IntervalId.ShouldBe(reported.Id);
+        accepted.IntervalId.ShouldBe(reported.IntervalId);
         accepted.StartedAt.ShouldBe(_start);
         accepted.DurationMilliseconds.ShouldBe(FiveMinutes);
     }
@@ -67,7 +67,7 @@ public sealed class UsageIntakeTests
     public void Decide_RejectsInvalid_WhenIdIsEmpty()
     {
         // Act
-        var decision = Decide(Interval() with { Id = Guid.Empty });
+        var decision = Decide(Interval() with { IntervalId = Guid.Empty });
 
         // Assert
         AssertRejected(decision, RejectionReason.Invalid);
@@ -184,7 +184,12 @@ public sealed class UsageIntakeTests
         var reported = Interval() with { Sid = sid };
 
         // Act
-        var decision = UsageIntake.Decide(Device(_account), [reported], new HashSet<Guid> { reported.Id }, _now);
+        var decision = UsageIntake.Decide(
+            Device(_account),
+            [reported],
+            new HashSet<Guid> { reported.IntervalId },
+            _now
+        );
 
         // Assert
         decision.Accepted.ShouldBeEmpty();
@@ -235,8 +240,8 @@ public sealed class UsageIntakeTests
         var decision = Decide(first, bad, last);
 
         // Assert
-        decision.Accepted.Select(interval => interval.IntervalId).ShouldBe([first.Id, last.Id]);
-        decision.Rejected.ShouldBe([new RejectedInterval(bad.Id, RejectionReason.Invalid)]);
+        decision.Accepted.Select(interval => interval.IntervalId).ShouldBe([first.IntervalId, last.IntervalId]);
+        decision.Rejected.ShouldBe([new RejectedInterval(bad.IntervalId, RejectionReason.Invalid)]);
     }
 
     [Test]

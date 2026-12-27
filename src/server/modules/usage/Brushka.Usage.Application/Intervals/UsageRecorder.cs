@@ -35,7 +35,7 @@ internal sealed class UsageRecorder : IUsageRecorder
         CancellationToken cancellationToken
     )
     {
-        var ids = reported.Select(interval => interval.Id).ToList();
+        var ids = reported.Select(interval => interval.IntervalId).ToList();
         var storedIds = await _stored.List(new StoredIntervalIds(device.DeviceId, ids), cancellationToken);
         var decision = UsageIntake.Decide(device, reported, storedIds.ToHashSet(), _clock.GetUtcNow());
         foreach (var interval in decision.Accepted)

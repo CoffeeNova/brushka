@@ -30,7 +30,7 @@ public sealed class UsageInterval : AggregateRoot, IFamilyOwned
             DeviceId = device.DeviceId,
             DeviceAccountId = account.AccountId,
             ChildId = account.ChildId,
-            IntervalId = reported.Id,
+            IntervalId = reported.IntervalId,
             StartedAt = ToWholeMilliseconds(reported.StartedAt),
             DurationMilliseconds = reported.DurationMilliseconds,
         };
