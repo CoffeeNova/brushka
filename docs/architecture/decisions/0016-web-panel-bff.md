@@ -15,7 +15,7 @@ The owner wants a stateless backend and the freedom to replace the web UI later,
 - Tokens never reach the browser's scripts. The panel host keeps the access, refresh, and ID token inside its own authentication cookie, encrypted with ASP.NET Core Data Protection: HttpOnly, Secure, SameSite=Strict, host-only. No server-side session store: the cookie is the only copy of a session; instances share only the Data Protection keys.
 - The SPA calls `/api/*` and `/hubs/*` on its own origin. The panel host forwards them to the API with YARP (MIT) and adds the access token as a bearer header. The API stays a pure resource server: it validates bearer tokens and knows nothing about cookies or the panel.
 - The host's [HTTP contract](#http-contract) does not depend on the UI stack. Blazor knowledge stays in one place of the host, the folder `PanelFiles`, and any UI that speaks HTTP can replace the panel.
-- Libraries: only ASP.NET Core and YARP (MIT). Commercial BFF libraries are not used unless their license passes [ADR-0011](0011-license-agpl.md).
+- Libraries: only ASP.NET Core, YARP (MIT), and for the [session keys](#session-keys) the Azure SDK packages `Azure.Security.KeyVault.Secrets` and `Azure.Identity` (MIT). Commercial BFF libraries are not used unless their license passes [ADR-0011](0011-license-agpl.md).
 - Other clients are not affected: the Windows service authenticates at the identity provider with its own key pair, and a future mobile app uses authorization code with PKCE directly against the identity provider with the platform's secure storage.
 
 The sections below were decided with the owner on 2026-12-23 (E09-F11-S01).
@@ -29,12 +29,15 @@ The sections below were decided with the owner on 2026-12-23 (E09-F11-S01).
 | `POST /auth/logout` (form post) | `Origin` | `302` to the provider's end-session address, which returns to `/`. Without a session: `302` to `/`. Provider unreachable: `302` to `/?signOut=incomplete` |
 | `/api/{**}`, `/hubs/{**}` | header; `Origin` for WebSocket | The API's answer; `401` without a session; `502` when the API is unreachable |
 | other `/auth/{**}` | header | `404`, never the panel's page |
+| `GET /health/live` | none | `200` while the process answers |
+| `GET /health/ready` | none | `200` when a test value can be encrypted with the session keys, otherwise `503` |
 | anything else | none | A panel file, or the panel's `index.html` for a path without a file extension |
 
 - The CSRF header is `X-CSRF: 1`. `Origin` must equal the configured panel origin (`Panel:Origin`) exactly; a missing `Origin` fails. A failed check answers `403` before authentication, so it never triggers a token renewal.
 - `503` on `/auth/user`, `/api`, and `/hubs`: the access token has expired and the provider cannot be reached. The panel shows an error and does not start a sign-in.
 - `401` and `503` are never redirects. Error bodies are problem details without internals.
 - `/auth/*` answers carry `Cache-Control: no-store`.
+- The health endpoints need no session and return only the status word. The API and the provider are not part of `/health/ready`: their outage must not take the panel's own error page away.
 - Every endpoint of the host declares its CSRF check. A request that reaches an endpoint without a declaration answers `403`, and a test fails for such an endpoint.
 - Every answer carries `X-Content-Type-Options: nosniff` and `Content-Security-Policy: frame-ancestors 'none'`. HTTPS answers outside loopback also carry `Strict-Transport-Security`. The panel's full Content Security Policy depends on its markup and is added with the panel (E09-F01-S01).
 
@@ -90,6 +93,30 @@ The host calls the provider's token and revocation endpoints with its own named 
 - The session is checked when a request starts, so a WebSocket that was opened before the sign-out stays open until one side closes it, also after its access token expired. The API has no hub yet. The work that adds the first hub (E11-F01) must end such connections.
 - A sign-in while a session exists replaces the cookie without ending the old session: its refresh token is not revoked, and a request of the old session that renewed during the sign-in can write the old cookie over the new one. The panel starts a sign-in only without a session, and ending the old session in `/auth/login` would sign the parent out when the new sign-in is cancelled.
 
+## Session keys
+
+Decided with the owner on 2026-12-27 (E09-F11-S02).
+
+The session cookie is encrypted with the key ring of ASP.NET Core Data Protection. The framework rotates the keys itself: a key lives 90 days, its successor is created at least two days before it expires, and old keys stay readable. Nobody rotates keys by hand.
+
+- In Azure the keys are versions of one Key Vault secret, `panel-session-keys`: the value is the XML of one key, the content type `application/xml`. Reading takes every enabled version. The host never changes or deletes a version; about four are added per year. Key Vault encrypts the values at rest, so the framework's warning "No XML encryptor configured" with every new key is expected.
+- The host reads the vault with a user-assigned managed identity (`SessionKeys:VaultUri`, `SessionKeys:ManagedIdentityClientId`). Without these settings the framework's default storage applies (the user profile, in the dev compose a Docker volume). That is allowed only in `Development`; elsewhere the host does not start.
+- The application name of Data Protection is fixed (`Brushka.Web.Host`). The default is the content root path, so moving the files in the image would sign everybody out.
+
+This is the owner's exception to two rules: Azure-specific items only in `deploy/azure/` ([ADR-0018](0018-azure-container-apps-shared-vm-postgresql.md)) and no cloud-proprietary service in application code ([overview](../overview.md) section 2). The keys are created at run time, so they cannot arrive as environment variables like other secrets, and every other storage in Azure needs one more resource and a second access path. Azure types stay in the folder `SessionKeys` and its registration in `Bootstrap`; another cloud needs another `IXmlRepository`.
+
+### When Key Vault is unavailable
+
+ASP.NET Core hides these failures: it starts without keys, and it reads a cookie that it cannot decrypt as "no session". A signed-in parent would look signed out. Therefore:
+
+- Only "the secret does not exist" means "no keys". Every other failure of the vault is an error, because the framework would otherwise create a new key and sign everybody out.
+- At the start the host encrypts a test value before it accepts requests. When that fails, it logs the error and exits with a non-zero code. The platform starts it again, and in a deploy the old revision keeps serving.
+- A running host works from memory and reads the keys again about once a day. When that fails, the framework keeps the old keys but throws in one request. The host therefore tries to decrypt a session cookie twice. An invalid cookie fails twice and answers `401`. Encryption is not repeated: when the failing request writes a cookie (a sign-in or a token renewal), that one request fails.
+
+Accepted limit: in the first 2 minutes after a start, a cookie with an unknown key ID makes the framework read Key Vault again, so invented cookies can cause such reads in that time.
+
+Rejected: Blob storage with a Key Vault key, and an Azure Files volume with a certificate (both need a storage account, the second also a certificate to rotate); a community package for Key Vault (hardly used, for security-critical code); one secret per key (listing them needs access to the names of all secrets in the vault).
+
 ## Host structure
 
 One project with a folder per capability, not the layer projects of [ADR-0014](0014-clean-architecture-modules.md): the host has no domain, and every part of it adapts a framework or the provider.
@@ -102,6 +129,7 @@ One project with a folder per capability, not the layer projects of [ADR-0014](0
 | `PanelFiles` | The panel's files | `Csrf` |
 | `Sessions` | The cookie session and when its tokens are renewed | `Provider`, `ErrorHandling` |
 | `Provider` | Calls to the identity provider and their answers | `Configuration` |
+| `SessionKeys` | Storage of the session keys, the checks that they are usable, and the second decryption attempt | `Configuration` |
 | `Csrf` | The CSRF check | `Configuration`, `ErrorHandling` |
 | `Configuration`, `ErrorHandling` | Options, scheme names, problem details | nothing |
 
@@ -131,4 +159,6 @@ The host serves the panel with `MapStaticAssets` and a fallback to `index.html`.
 - The panel's cookie grows with the tokens (several kilobytes, split by ASP.NET Core). The measured size is in the notes of [E09-F11-S01](../../backlog/epics/E09-web-panel.md).
 - The panel host references no server project (no module, no building block), and the architecture tests check it ([ADR-0014](0014-clean-architecture-modules.md) Enforcement). Small pieces that the API host also has (configuration sources, logging filters, exception handler) are therefore written again in the panel host.
 - `web-panel` becomes a confidential client: its secret lives in the panel host's environment like other secrets ([security and privacy](../security-and-privacy.md) section 6).
-- The Data Protection key ring of the panel host must survive restarts and deploys, or every parent is signed out; where it is stored and how it is protected is decided in E09-F11-S02.
+- The host does not run outside `Development` without a Key Vault. The vault is needed at the start and about once a day.
+- The dev compose runs the host in the profile `web`. There the provider's public address is the container itself, so `Oidc:BackchannelAddress` sends the host's own calls to another address with the original `Host` header, as in the API. It is refused unless `Oidc:AllowInsecureHttp` is `true`.
+- Behind the ingress the host sees the parent's address only from the networks in `Proxy:TrustedNetworks`, with the same rules as the API host ([security and privacy](../security-and-privacy.md) section 5), and sends it to the API in `X-Forwarded-For`.

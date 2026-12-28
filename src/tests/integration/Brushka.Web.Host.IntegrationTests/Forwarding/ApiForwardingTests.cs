@@ -221,7 +221,7 @@ public sealed class ApiForwardingTests
 
         // Assert
         _host.Api.Requests.ShouldHaveSingleItem().PathAndQuery.ShouldEndWith("query-secret-77");
-        _host.Logs().SelectMany(LogCapture.Texts).Where(text => text.Contains("query-secret-77")).ShouldBeEmpty();
+        LogCapture.AssertContainsNone(_host.Logs(), ["query-secret-77"]);
         _host.AssertLogsArePrivate(browser);
     }
 
@@ -235,6 +235,7 @@ public sealed class ApiForwardingTests
             "X-Forwarded-Host",
             "X-Forwarded-Proto",
             "X-Forwarded-Prefix",
+            "X-Original-For",
         ];
         foreach (var name in names)
             request.Headers.TryAddWithoutValidation(name, "for=evil.test");

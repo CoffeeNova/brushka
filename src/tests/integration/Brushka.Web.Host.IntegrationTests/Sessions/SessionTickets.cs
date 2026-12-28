@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
@@ -21,6 +22,10 @@ internal static class SessionTickets
 
     public static Dictionary<string, string> Cookie(PanelTestHost host, AuthenticationTicket ticket) =>
         new() { [PanelTestHost.SessionCookie] = Format(host).Protect(ticket) };
+
+    // ASP.NET Core Data Protection writes 4 bytes that mark its format, then the ID of the key.
+    public static Guid KeyId(PanelBrowser browser) =>
+        new(WebEncoders.Base64UrlDecode(CookieValue(browser)).AsSpan(4, 16));
 
     private static ISecureDataFormat<AuthenticationTicket> Format(PanelTestHost host) =>
         host

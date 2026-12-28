@@ -44,7 +44,8 @@ public sealed class CsrfEndpointTests
             .ShouldBeEmpty();
         checkedEndpoints
             .Where(endpoint => endpoint.Metadata.GetMetadata<CsrfMetadata>()?.Check == CsrfCheck.None)
-            .ShouldAllBe(endpoint => endpoint.RoutePattern.RawText == "/auth/login");
+            .Select(endpoint => endpoint.RoutePattern.RawText)
+            .ShouldBe(["/auth/login", "/health/live", "/health/ready"], ignoreOrder: true);
     }
 
     [Test]

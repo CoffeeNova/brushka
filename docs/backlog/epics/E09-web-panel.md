@@ -42,7 +42,7 @@ Notes: YARP is MIT; check the license job.
 - Zitadel v4.22.0 answers `invalid_request` with status 400 for a refresh token that was already used; the host treats it like `invalid_grant`.
 
 ### E09-F11-S02 Panel host container
-Milestone: M1 | Status: Todo | Depends on: E09-F11-S01, E01-F04-S05
+Milestone: M1 | Status: Done | Depends on: E09-F11-S01, E01-F04-S05
 
 Acceptance criteria:
 - `deploy/docker/web.Dockerfile` builds a non-root image for `linux/amd64` and `linux/arm64` from pinned base images; the images workflow builds, scans, and (on `main`) pushes it like the API image.
@@ -50,6 +50,12 @@ Acceptance criteria:
 - The Data Protection key ring survives container restarts and deploys; where it is stored and how it is protected is recorded in ADR-0016.
 - Behind the ingress, the host sends the API the parent's address, not the ingress's: it accepts `X-Forwarded-For` only from configured trusted networks, like the API host's `Proxy` setting.
 - [Local development](../../operations/server-development.md) documents the frontend loop: API from dev compose, panel host with hot reload against it, no backend build needed.
+
+Notes:
+- After the merge the owner makes `Build and scan web image` a required check in the repository settings, and after the first push checks that the package `brushka-web` is public (GitHub may [create it private](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility)).
+- Verified manually on 2026-12-27 against the compose service `web`, in headless Chromium: [`WEB-SIG-01` to `WEB-SIG-04`](../../operations/test-scenarios/e2e/web/sign-in.md) behave as described, and the session survives `docker compose restart web` and `up --build --force-recreate web`. Without the client secret in `.env` only `web` stops, and its log names `Oidc:ClientSecret`.
+- Verified manually on 2026-12-27: with a vault address that does not resolve, the host exits with a non-zero code after 14 seconds and never listens. The frontend loop works as documented.
+- Not verified: a real Key Vault and the ingress of Container Apps (E01-F05).
 
 ### E09-F01-S01 Panel shell and sign-in
 Milestone: M1 | Status: Todo | Depends on: E09-F11-S01, E10-F01-S01

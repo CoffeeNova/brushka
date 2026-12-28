@@ -13,4 +13,6 @@ internal sealed class OidcOptions
     public required string AudienceScope { get; init; }
 
     public bool AllowInsecureHttp { get; init; }
+
+    public string? BackchannelAddress { get; init; }
 }

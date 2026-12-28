@@ -39,6 +39,7 @@ internal sealed class ApiRequestTransformer : HttpTransformer
         headers.Remove(HeaderNames.Authorization);
         headers.Remove(CsrfHeader.Name);
         headers.Remove(ForwardedHeader);
+        headers.Remove(ForwardedHeadersDefaults.XOriginalForHeaderName);
         var forwarded = headers
             .NonValidated.Select(header => header.Key)
             .Where(name => name.StartsWith(ForwardedHeaderPrefix, StringComparison.OrdinalIgnoreCase))

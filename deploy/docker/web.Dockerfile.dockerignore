@@ -1,0 +1,14 @@
+# Build context exclusions for web.Dockerfile (BuildKit reads <Dockerfile>.dockerignore next to the Dockerfile).
+**/bin/
+**/obj/
+**/TestResults/
+.git/
+.github/
+.vs/
+.idea/
+src/tests/
+src/windows/
+src/server/
+docs/
+deploy/
+.scratch/

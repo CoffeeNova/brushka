@@ -64,15 +64,16 @@ Shared test code that already exists. Extend it instead of writing a parallel co
 
 ## Panel host tests
 
-In `integration/Brushka.Web.Host.IntegrationTests/` (no Docker):
+In `integration/Brushka.Web.Host.IntegrationTests/` (only `SessionKeys/SessionKeyStorageTests` needs Docker):
 
-- `PanelTestHost`: the panel host on Kestrel with a `FakeProvider` and a `StubApi` of its own. `Start(settings, keys, clock)`, `NewBrowser(cookies)`, `SignedInBrowser(accessTokenLifetime)`, `Logs`, and `AssertLogsArePrivate(browser)`: every flow with tokens or personal data has one test that calls it. Two hosts with the same data protection keys accept each other's cookies.
-- `PanelHostFactory`: the host alone with valid default settings, for tests without a sign-in; `omit` leaves one setting out.
+- `PanelTestHost`: the panel host on Kestrel with a `FakeProvider` and a `StubApi` of its own. `Start(settings, keys, clock, vault)`, `NewBrowser(cookies)`, `SignedInBrowser(accessTokenLifetime)`, `Logs`, and `AssertLogsArePrivate(browser)`: every flow with tokens or personal data has one test that calls it. Two hosts with the same data protection keys accept each other's cookies.
+- `PanelHostFactory`: the host alone with valid default settings, for tests without a sign-in; `omit` leaves one setting out. Without `vault` (a `SecretClient`) both hosts replace the key storage, so no test calls a vault or writes into the developer's profile.
+- `SessionKeys/KeyVaultEmulator`: a Key Vault emulator container with its own certificate (`Start`, `Client`), one per test, because the secret name is fixed. `SessionKeys/KeyXml.SecretValues(key)`: the secret values in the XML of a stored key. `SessionKeys/UnreliableKeys`: data protection keys that fail on demand (`Provider`, `FailNextUnprotects(count)`, `StopWorking`).
 - `PanelBrowser`: a browser at the panel's origin that keeps `Secure` cookies over http and follows no redirect itself. `Get` and `Send` add the CSRF header, `Navigate` and `SendAsIs` do not; `SignIn`, `StartSignIn`, `SignOut(origin)`, `CreateSocket(origin)`.
 - `Provider/FakeProvider`: an OpenID Connect provider with PKCE, one-time refresh tokens, revocation, and end session. `Failure`, `DiscoveryAvailable`, `HoldRenewals`, `AccessTokenLifetime`, and `TokenPadding` change its behavior; `Renewals`, `Revocations`, and `BackchannelCalls` record what the host sent.
 - `Forwarding/StubApi`: the API behind the host; records requests, `Respond` scripts the answer, `/hubs/echo` echoes a WebSocket message.
-- `Sessions/SessionTickets`: decrypts the browser's session cookie (`Read`, `Subject`, `Token`), or builds one from a ticket. `PanelBrowser.AssertSignedIn` asks the host for the parent.
-- `LogCapture` and `ProbeStartupFilter`: copies of the API host's helpers, because the web tests reference no server test code (ADR-0016).
+- `Sessions/SessionTickets`: decrypts the browser's session cookie (`Read`, `Subject`, `Token`), names the key it is encrypted with (`KeyId`), or builds one from a ticket. `PanelBrowser.AssertSignedIn` asks the host for the parent.
+- `LogCapture` and `ProbeStartupFilter`: copies of the API host's helpers, because the web tests reference no server test code (ADR-0016). This `LogCapture` also has `AssertContainsNone(records, values)`: use it to assert that no secret reached the logs.
 
 In `unit/Brushka.Web.Host.UnitTests/`: `Sessions/TokenStoreFixture` (a `SessionTokenStore` with a substituted provider and a clock) and `Provider/ScriptedProvider` (`ProviderTokenClient` over a scripted HTTP handler, with signed ID tokens and `IdTokenDefect`).
 

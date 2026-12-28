@@ -2,7 +2,7 @@
 # PostgreSQL uses trust authentication on purpose: no password or secret lives in the repository,
 # and every port is published on 127.0.0.1 only, so the stack is reachable from this machine only.
 # The API image is built from the current working tree (deploy/docker/api.Dockerfile): migrate runs on every up,
-# the api service only with --profile api.
+# the api service only with --profile api, and api and web (deploy/docker/web.Dockerfile) with --profile web.
 # Zitadel's masterkey, admin password, and Login V2 cookie secret come from the untracked deploy/compose/.env,
 # created by the bootstrap's init command.
 # Usage: docs/operations/server-development.md
@@ -88,7 +88,7 @@ services:
 
   api:
     <<: *api-image
-    profiles: [api]
+    profiles: [api, web]
     environment:
       <<: [*database-connection, *smtp-settings]
       ASPNETCORE_ENVIRONMENT: Development
@@ -105,6 +105,37 @@ services:
         condition: service_completed_successfully
       mailpit:
         condition: service_started
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+
+  web:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/web.Dockerfile
+    image: brushka-web:dev
+    profiles: [web]
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Oidc__Authority: http://localhost:8080
+      Oidc__AllowInsecureHttp: "true"
+      Oidc__BackchannelAddress: http://identity-proxy:8080
+      Oidc__ClientId: ${IDENTITY_PROVIDER_PARENT_CLIENT_ID:-web-panel}
+      Oidc__ClientSecret: ${IDENTITY_PROVIDER_PARENT_CLIENT_SECRET:-}
+      Oidc__AudienceScope: urn:zitadel:iam:org:project:id:${IDENTITY_PROVIDER_AUDIENCE:-brushka-api}:aud
+      Panel__Origin: http://localhost:5090
+      Api__BaseAddress: http://api:8080
+      Api__AllowInsecureHttp: "true"
+    ports:
+      - "127.0.0.1:5090:8080"
+    volumes:
+      - web-session-keys:/home/app/.aspnet/DataProtection-Keys
+    depends_on:
+      api:
+        condition: service_started
+      identity-proxy:
+        condition: service_healthy
     deploy:
       resources:
         limits:
@@ -293,5 +324,6 @@ configs:
 
 volumes:
   postgres-data:
+  web-session-keys:
   zitadel-bootstrap:
   zitadel-admin:

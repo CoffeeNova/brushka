@@ -1,3 +1,4 @@
+using Azure.Security.KeyVault.Secrets;
 using Brushka.Web.Host.IntegrationTests.Forwarding;
 using Brushka.Web.Host.IntegrationTests.Provider;
 using Microsoft.AspNetCore.DataProtection;
@@ -29,7 +30,8 @@ internal sealed class PanelTestHost : IAsyncDisposable
     public static async Task<PanelTestHost> Start(
         IReadOnlyDictionary<string, string?>? settings = null,
         IDataProtectionProvider? keys = null,
-        TimeProvider? clock = null
+        TimeProvider? clock = null,
+        SecretClient? vault = null
     )
     {
         var provider = await FakeProvider.Start();
@@ -38,9 +40,15 @@ internal sealed class PanelTestHost : IAsyncDisposable
         foreach (var setting in settings ?? new Dictionary<string, string?>())
             all[setting.Key] = setting.Value;
 
-        var sessionKeys = keys ?? new EphemeralDataProtectionProvider();
-        var factory = new PanelHostFactory(all, services =>
-            services.AddSingleton(sessionKeys).AddSingleton(clock ?? TimeProvider.System)
+        var factory = new PanelHostFactory(
+            all,
+            services =>
+            {
+                services.AddSingleton(clock ?? TimeProvider.System);
+                if (keys is not null)
+                    services.AddSingleton(keys);
+            },
+            vault: vault
         );
         factory.StartServer();
         return new PanelTestHost(provider, api, factory);
@@ -75,7 +83,6 @@ internal sealed class PanelTestHost : IAsyncDisposable
 
     public void AssertLogsArePrivate(PanelBrowser browser)
     {
-        var texts = Logs().SelectMany(LogCapture.Texts).ToList();
         string[] secrets =
         [
             .. Provider.PrivateValues,
@@ -85,9 +92,7 @@ internal sealed class PanelTestHost : IAsyncDisposable
             FakeProvider.ClientSecret,
             FakeProvider.PrivateErrorDescription,
         ];
-        texts.ShouldNotBeEmpty();
-        foreach (var secret in secrets)
-            texts.Where(text => text.Contains(secret, StringComparison.OrdinalIgnoreCase)).ShouldBeEmpty();
+        LogCapture.AssertContainsNone(Logs(), secrets);
     }
 
     public async ValueTask DisposeAsync()
