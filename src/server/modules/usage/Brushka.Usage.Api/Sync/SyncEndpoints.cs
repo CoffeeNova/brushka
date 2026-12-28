@@ -1,0 +1,58 @@
+using System.Diagnostics;
+using Brushka.BuildingBlocks.Api;
+using Brushka.BuildingBlocks.Contracts.Errors;
+using Brushka.Shared.Contracts.Sync;
+using Brushka.Usage.Api.RateLimiting;
+using Brushka.Usage.Application;
+using Brushka.Usage.Application.Sync.Models;
+using Brushka.Usage.Application.Sync.SyncDevice;
+using Mediator;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Routing;
+
+namespace Brushka.Usage.Api.Sync;
+
+internal static class SyncEndpoints
+{
+    // Fits the largest number of intervals, about 200 bytes each.
+    private const int BodyLimit = 131072;
+
+    extension(RouteGroupBuilder group)
+    {
+        public RouteGroupBuilder MapSyncEndpoints()
+        {
+            group
+                .MapPost("/devices/me/sync", Sync)
+                .RequireAuthorization(UsageAccessPolicies.DeviceToken)
+                .WithTags("Devices")
+                .WithMetadata(new RequestSizeLimitAttribute(BodyLimit))
+                .RequireRateLimiting(UsageRateLimits.DeviceSync)
+                .Produces(StatusCodes.Status401Unauthorized)
+                .Produces(StatusCodes.Status413PayloadTooLarge)
+                .Produces(StatusCodes.Status429TooManyRequests);
+            return group;
+        }
+    }
+
+    private static async Task<Results<Ok<SyncResponse>, ValidationProblem, NotFound>> Sync(
+        SyncRequest request,
+        IMediator mediator,
+        CancellationToken cancellationToken
+    )
+    {
+        if (ValidationProblems.HasNullItem(request.Intervals))
+            return ValidationProblems.Of("intervals", "An interval must not be null.");
+
+        var command = new SyncDeviceCommand([.. request.Intervals.Select(SyncRequestMapper.ToReported)]);
+        var result = await mediator.Send(command, cancellationToken);
+        return result switch
+        {
+            SyncDeviceModel model => TypedResults.Ok(SyncResponseMapper.ToResponse(model)),
+            NotFoundError => TypedResults.NotFound(),
+            null => throw new UnreachableException(),
+        };
+    }
+}

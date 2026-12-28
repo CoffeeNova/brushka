@@ -33,6 +33,31 @@ internal static class DeviceAccountSteps
         return await E2EStack.Api.Put(path, token, new { childId }, cancellationToken);
     }
 
+    public static async Task MapRequired(
+        FamilyOwner caller,
+        PairedPc paired,
+        Guid accountId,
+        Guid? childId,
+        CancellationToken cancellationToken
+    )
+    {
+        var reply = await Map(caller, paired, accountId, childId, cancellationToken);
+        reply.Require(HttpStatusCode.NoContent, "Mapping an account");
+    }
+
+    public static async Task<Guid> ReportOne(
+        FamilyOwner owner,
+        PairedPc paired,
+        string sid,
+        CancellationToken cancellationToken
+    )
+    {
+        var reply = await Report(paired, [Account(sid, "Masha")], cancellationToken);
+        reply.Require(HttpStatusCode.NoContent, "Reporting accounts");
+        var accounts = await List(owner, paired, cancellationToken);
+        return accounts.Single().Id;
+    }
+
     public static async Task<DeviceAccountResponse[]> List(
         FamilyOwner caller,
         PairedPc paired,

@@ -8,6 +8,7 @@ namespace Brushka.Devices.UnitTests.Accounts;
 
 public sealed class DeviceAccountTests
 {
+    private static readonly DateTimeOffset _now = new(2027, 1, 4, 12, 0, 0, TimeSpan.Zero);
     private readonly Guid _childId = Guid.NewGuid();
     private DeviceAccount _account = null!;
 
@@ -23,7 +24,7 @@ public sealed class DeviceAccountTests
     public void Unmap_RaisesEvent_WhenAccountIsMapped()
     {
         // Arrange
-        _account.MapTo(_childId);
+        _account.MapTo(_childId, _now);
 
         // Act
         _account.Unmap();
@@ -36,10 +37,10 @@ public sealed class DeviceAccountTests
     public void MapTo_RaisesEventForPreviousChild_WhenChildChanges()
     {
         // Arrange
-        _account.MapTo(_childId);
+        _account.MapTo(_childId, _now);
 
         // Act
-        _account.MapTo(Guid.NewGuid());
+        _account.MapTo(Guid.NewGuid(), _now);
 
         // Assert
         _account.DomainEvents.ShouldHaveSingleItem().ShouldBe(Unmapped(_childId));
@@ -49,10 +50,10 @@ public sealed class DeviceAccountTests
     public void MapTo_RaisesNoEvent_WhenChildIsSame()
     {
         // Arrange
-        _account.MapTo(_childId);
+        _account.MapTo(_childId, _now);
 
         // Act
-        _account.MapTo(_childId);
+        _account.MapTo(_childId, _now);
 
         // Assert
         _account.DomainEvents.ShouldBeEmpty();
@@ -62,7 +63,7 @@ public sealed class DeviceAccountTests
     public void MapTo_RaisesNoEvent_WhenAccountWasUnmapped()
     {
         // Act
-        _account.MapTo(_childId);
+        _account.MapTo(_childId, _now);
 
         // Assert
         _account.DomainEvents.ShouldBeEmpty();
@@ -82,7 +83,7 @@ public sealed class DeviceAccountTests
     public void MarkRemoved_RaisesNoEvent_WhenAccountIsMapped()
     {
         // Arrange
-        _account.MapTo(_childId);
+        _account.MapTo(_childId, _now);
 
         // Act
         _account.MarkRemoved(DateTimeOffset.UtcNow);
@@ -92,10 +93,73 @@ public sealed class DeviceAccountTests
     }
 
     [Test]
+    public void MapTo_SetsMappedSince_WhenAccountWasUnmapped()
+    {
+        // Act
+        _account.MapTo(_childId, _now);
+
+        // Assert
+        _account.MappedSince.ShouldBe(_now);
+    }
+
+    [Test]
+    public void MapTo_RestartsMappedSince_WhenChildChanges()
+    {
+        // Arrange
+        _account.MapTo(_childId, _now);
+
+        // Act
+        _account.MapTo(Guid.NewGuid(), _now.AddHours(1));
+
+        // Assert
+        _account.MappedSince.ShouldBe(_now.AddHours(1));
+    }
+
+    [Test]
+    public void MapTo_KeepsMappedSince_WhenChildIsSame()
+    {
+        // Arrange
+        _account.MapTo(_childId, _now);
+
+        // Act
+        _account.MapTo(_childId, _now.AddHours(1));
+
+        // Assert
+        _account.MappedSince.ShouldBe(_now);
+    }
+
+    [Test]
+    public void MapTo_RestartsMappedSince_WhenChildIsMappedBack()
+    {
+        // Arrange
+        _account.MapTo(_childId, _now);
+        _account.MapTo(Guid.NewGuid(), _now.AddHours(1));
+
+        // Act
+        _account.MapTo(_childId, _now.AddHours(2));
+
+        // Assert
+        _account.MappedSince.ShouldBe(_now.AddHours(2));
+    }
+
+    [Test]
+    public void Unmap_ClearsMappedSince_WhenAccountIsMapped()
+    {
+        // Arrange
+        _account.MapTo(_childId, _now);
+
+        // Act
+        _account.Unmap();
+
+        // Assert
+        _account.MappedSince.ShouldBeNull();
+    }
+
+    [Test]
     public void AddDevicesApplication_DeclaresChildAccountUnmapped_WhenRegistered()
     {
         // Arrange
-        _account.MapTo(_childId);
+        _account.MapTo(_childId, _now);
         _account.Unmap();
         var domainEvent = _account.DomainEvents.ShouldHaveSingleItem();
 

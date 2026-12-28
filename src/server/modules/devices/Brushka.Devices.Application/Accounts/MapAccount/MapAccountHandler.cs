@@ -11,16 +11,19 @@ public sealed class MapAccountHandler : ICommandHandler<MapAccountCommand, MapAc
 {
     private readonly IRepository<DeviceAccount> _accounts;
     private readonly IChildProfiles _children;
+    private readonly TimeProvider _clock;
     private readonly ILogger<MapAccountHandler> _logger;
 
     public MapAccountHandler(
         IRepository<DeviceAccount> accounts,
         IChildProfiles children,
+        TimeProvider clock,
         ILogger<MapAccountHandler> logger
     )
     {
         _accounts = accounts;
         _children = children;
+        _clock = clock;
         _logger = logger;
     }
 
@@ -38,7 +41,7 @@ public sealed class MapAccountHandler : ICommandHandler<MapAccountCommand, MapAc
         if (!await _children.Exists(account.FamilyId, childId, cancellationToken))
             return new NotFoundError();
 
-        account.MapTo(childId);
+        account.MapTo(childId, _clock.GetUtcNow());
         _logger.LogInformation(
             "Mapped account {AccountId} of device {DeviceId} to child {ChildId}.",
             account.Id,

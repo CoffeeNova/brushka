@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="..\..\..\building-blocks\Brushka.BuildingBlocks.Domain\Brushka.BuildingBlocks.Domain.csproj" />
+    <ProjectReference Include="..\..\..\..\shared\policy\Brushka.Shared.Policy\Brushka.Shared.Policy.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Brushka.Usage.UnitTests" />
+    <InternalsVisibleTo Include="Brushka.Host.IntegrationTests" />
   </ItemGroup>
 </Project>

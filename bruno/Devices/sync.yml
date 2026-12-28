@@ -1,0 +1,38 @@
+info:
+  name: Sync
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/devices/me/sync"
+  auth: inherit
+  body:
+    type: json
+    data: |-
+      {
+        "intervals": []
+      }
+
+settings:
+  encodeUrl: true
+
+docs: |-
+  Uploads the usage of the device of the caller's device token and returns everything the PC enforces: server time,
+  family time zone, accounts with a child, and the limits of these children. Without intervals it only returns the state.
+  An interval looks like this, with an account from "Report Windows accounts" that is mapped to a child:
+
+      {
+        "id": "0198c2f0-0000-7000-8000-000000000001",
+        "sid": "S-1-5-21-1-2-3-1001",
+        "startedAt": "2027-01-04T12:00:00Z",
+        "durationMilliseconds": 60000
+      }
+
+  - 200: every interval that is not in `rejectedIntervals` is stored. Reasons: `invalid`, `notMapped`, `beforeMapping`,
+    `inFuture`, `tooOld`.
+  - 400: missing field, null item, or more than 500 intervals.
+  - 401: missing or invalid device access token.
+  - 404: the device record is missing.
+  - 413: body too large.
+  - 429: rate limit exceeded; see Retry-After.

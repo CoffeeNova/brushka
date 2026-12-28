@@ -96,7 +96,7 @@ public sealed class ChildRemovalTests
     private static DeviceAccount Mapped(Device device, string sid, Guid childId)
     {
         var account = StoredAccounts.Create(device, sid, Name);
-        account.MapTo(childId);
+        account.MapTo(childId, DateTimeOffset.UtcNow);
         return account;
     }
 

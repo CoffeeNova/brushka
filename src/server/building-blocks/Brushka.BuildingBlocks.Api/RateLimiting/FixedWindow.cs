@@ -1,8 +1,8 @@
 using System.Threading.RateLimiting;
 
-namespace Brushka.Devices.Api.RateLimiting;
+namespace Brushka.BuildingBlocks.Api.RateLimiting;
 
-internal static class FixedWindow
+public static class FixedWindow
 {
     public static FixedWindowRateLimiterOptions Of(int permitLimit, TimeSpan window) =>
         new()

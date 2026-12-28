@@ -42,7 +42,7 @@ internal static class PolicyApi
     {
         var device = await RegisteredDevices.CreateAndSave(host.Factory.Services, child.FamilyId);
         var account = StoredAccounts.Create(device, "S-1-5-21-1-2-3-1001");
-        account.MapTo(child.ChildId);
+        account.MapTo(child.ChildId, DateTimeOffset.UtcNow);
         await StoredAccounts.Save(host.Factory.Services, account);
         return device.Id;
     }

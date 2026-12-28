@@ -17,6 +17,7 @@ public static class DevicesApplicationBootstrap
             services
                 .AddScoped<IPairingCompensation, PairingCompensation>()
                 .AddScoped<IChildDevices, ChildDevices>()
+                .AddScoped<IMappedAccounts, MappedAccounts>()
                 .AddIntegrationEvent<AccountUnmappedDomainEvent, ChildAccountUnmapped>(
                     "devices.child-account-unmapped",
                     unmapped => new ChildAccountUnmapped(unmapped.FamilyId, unmapped.DeviceId, unmapped.ChildId)
