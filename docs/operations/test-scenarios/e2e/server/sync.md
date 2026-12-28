@@ -10,7 +10,7 @@ Status: Automated: SRV_SYN_01_PostSync_ReturnsLimitsOfChild_WhenUsageIsUploaded
 Source: E06-F06-S01
 
 Preconditions:
-- The child has a shared limit of 120 minutes for every weekday.
+- The child has a shared limit of 120 minutes and a limit of 1440 minutes for the PC, both for every weekday.
 
 Steps:
 - When the PC sends `POST /api/v1/devices/me/sync` with one interval
