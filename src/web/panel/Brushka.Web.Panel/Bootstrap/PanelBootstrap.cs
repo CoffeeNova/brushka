@@ -13,6 +13,7 @@ internal static class PanelBootstrap
         {
             services.AddApi(baseAddress);
             services.AddSession();
+            services.AddLocalization();
             return services;
         }
 

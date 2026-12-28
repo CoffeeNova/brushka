@@ -1,0 +1,13 @@
+@using Brushka.Web.Panel.Session
+@using Brushka.Web.Panel.Ui
+@inject ISessionStarter Starter
+@inject IStringLocalizer<ShellText> Text
+
+<PageTitle>@Text["UnavailableTitle"]</PageTitle>
+
+<h1>Brushka</h1>
+<ErrorMessage
+    Title="@Text["UnavailableTitle"]"
+    Description="@Text["UnavailableText"]"
+    RetryLabel="@Text["TryAgain"]"
+    OnRetry="@(() => Starter.Start(CancellationToken.None))" />
