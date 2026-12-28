@@ -11,6 +11,8 @@ public sealed class ApiClientTests
 {
     private const string Path = "/api/v1/x";
     private const string HtmlPage = "<html><body>Welcome to the hotel</body></html>";
+    private const string ProblemJson = "application/problem+json";
+    private const string AttemptsLeft = """{"status":503,"remainingAttempts":2}""";
 
     private ISessionLossListener _listener;
     private FakeLogger<ApiClient> _logger;
@@ -158,7 +160,7 @@ public sealed class ApiClientTests
         using var handler = ScriptedHandler.Answers(
             HttpStatusCode.Conflict,
             """{"type":"urn:test:limit"}""",
-            "application/problem+json"
+            ProblemJson
         );
 
         // Act
@@ -410,6 +412,149 @@ public sealed class ApiClientTests
         handler.Requests.ShouldHaveSingleItem();
     }
 
+    [Test]
+    public async Task Send_ReturnsFieldErrors_WhenFieldsAreInvalid()
+    {
+        // Arrange
+        using var handler = Refusing(
+            """{"errors":{"userCode":["Wrong code."],"name":["Too long.","Bad character."]}}"""
+        );
+
+        // Act
+        var answer = await Send(handler);
+
+        // Assert
+        var errors = answer.Value.ShouldBeOfType<RequestRefusedError>().FieldErrors;
+        errors["userCode"].ShouldBe(["Wrong code."]);
+        errors["UserCode"].ShouldBe(["Wrong code."]);
+        errors["name"].ShouldBe(["Too long.", "Bad character."]);
+    }
+
+    [Test]
+    public async Task Send_KeepsErrorsWithoutField_WhenDomainRefuses()
+    {
+        // Arrange
+        using var handler = Refusing("""{"errors":{"":["The time zone is unknown."]}}""");
+
+        // Act
+        var answer = await Send(handler);
+
+        // Assert
+        var errors = answer.Value.ShouldBeOfType<RequestRefusedError>().FieldErrors;
+        errors[string.Empty].ShouldBe(["The time zone is unknown."]);
+    }
+
+    [Test]
+    public async Task Send_JoinsFieldErrors_WhenNamesDifferOnlyInCase()
+    {
+        // Arrange
+        using var handler = Refusing("""{"errors":{"name":["A"],"Name":["B"]}}""");
+
+        // Act
+        var answer = await Send(handler);
+
+        // Assert
+        var errors = answer.Value.ShouldBeOfType<RequestRefusedError>().FieldErrors;
+        errors.ShouldHaveSingleItem().Value.ShouldBe(["A", "B"]);
+    }
+
+    [TestCase("\"broken\"")]
+    [TestCase("null")]
+    [TestCase("[\"broken\"]")]
+    [TestCase("{\"name\":\"broken\"}")]
+    [TestCase("{\"name\":[1,null]}")]
+    public async Task Send_ReturnsRefusal_WhenFieldErrorsAreUnreadable(string errors)
+    {
+        // Arrange
+        using var handler = Refusing($$"""{"type":"urn:test:invalid","errors":{{errors}}}""");
+
+        // Act
+        var answer = await Send(handler);
+
+        // Assert
+        var refusal = answer.Value.ShouldBeOfType<RequestRefusedError>();
+        refusal.Status.ShouldBe(HttpStatusCode.BadRequest);
+        refusal.ProblemType.ShouldBe("urn:test:invalid");
+        refusal.FieldErrors.ShouldBeEmpty();
+    }
+
+    [Test]
+    public async Task Send_KeepsExtensions_WhenServiceIsUnavailable()
+    {
+        // Arrange
+        using var handler = ScriptedHandler.Answers(HttpStatusCode.ServiceUnavailable, AttemptsLeft, ProblemJson);
+
+        // Act
+        var answer = await Send(handler);
+
+        // Assert
+        var extensions = answer.Value.ShouldBeOfType<ServiceUnavailableError>().Extensions;
+        extensions.ShouldHaveSingleItem().Key.ShouldBe("remainingAttempts");
+        extensions["remainingAttempts"].GetInt32().ShouldBe(2);
+    }
+
+    [Test]
+    public async Task Send_KeepsExtensions_WhenNoContentIsExpected()
+    {
+        // Arrange
+        using var handler = ScriptedHandler.Answers(HttpStatusCode.ServiceUnavailable, AttemptsLeft, ProblemJson);
+
+        // Act
+        var answer = await SendWithoutContent(handler, NewRequest(HttpMethod.Post));
+
+        // Assert
+        var extensions = answer.Value.ShouldBeOfType<ServiceUnavailableError>().Extensions;
+        extensions["remainingAttempts"].GetInt32().ShouldBe(2);
+    }
+
+    [TestCase(HttpStatusCode.InternalServerError)]
+    [TestCase(HttpStatusCode.BadGateway)]
+    [TestCase(HttpStatusCode.GatewayTimeout)]
+    public async Task Send_ReturnsNoExtensions_WhenServerFails(HttpStatusCode status)
+    {
+        // Arrange
+        using var handler = ScriptedHandler.Answers(status, AttemptsLeft, ProblemJson);
+
+        // Act
+        var answer = await Send(handler);
+
+        // Assert
+        answer.Value.ShouldBe(new ServiceUnavailableError());
+        _logger.Collector.GetSnapshot().ShouldBeEmpty();
+    }
+
+    [Test]
+    public async Task Send_ReturnsNoExtensions_WhenProblemHasOnlyStandardMembers()
+    {
+        // Arrange
+        using var handler = ScriptedHandler.Answers(
+            HttpStatusCode.ServiceUnavailable,
+            """{"type":"about:blank","title":"Service Unavailable","status":503,"detail":"x","instance":"/x"}""",
+            ProblemJson
+        );
+
+        // Act
+        var answer = await Send(handler);
+
+        // Assert
+        answer.Value.ShouldBe(new ServiceUnavailableError());
+    }
+
+    [TestCase(HtmlPage, "text/html")]
+    [TestCase("", "application/json")]
+    [TestCase("null", "application/json")]
+    public async Task Send_ReturnsNoExtensions_WhenUnavailableAnswerHasNoProblem(string body, string contentType)
+    {
+        // Arrange
+        using var handler = ScriptedHandler.Answers(HttpStatusCode.ServiceUnavailable, body, contentType);
+
+        // Act
+        var answer = await Send(handler);
+
+        // Assert
+        answer.Value.ShouldBe(new ServiceUnavailableError());
+    }
+
     private Task<ApiAnswer<Person>> Send(ScriptedHandler handler) => Send(handler, NewRequest(HttpMethod.Get));
 
     private async Task<ApiAnswer<Person>> Send(ScriptedHandler handler, ApiRequest request)
@@ -431,6 +576,9 @@ public sealed class ApiClientTests
             Uri = new Uri(address, UriKind.Relative),
             Operation = "test.read",
         };
+
+    private static ScriptedHandler Refusing(string problem) =>
+        ScriptedHandler.Answers(HttpStatusCode.BadRequest, problem, ProblemJson);
 
     private static ScriptedHandler Failing(string failure) =>
         failure switch

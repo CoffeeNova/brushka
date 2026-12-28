@@ -77,22 +77,26 @@ internal sealed class ApiClient : IApiClient
             return new SessionLostError();
         }
 
-        if (response.StatusCode >= HttpStatusCode.InternalServerError)
+        // Only a 503 has details for the caller; other failures can hold a proxy's page.
+        if (response.StatusCode is >= HttpStatusCode.InternalServerError and not HttpStatusCode.ServiceUnavailable)
             return new ServiceUnavailableError();
 
         var problem = await ReadProblem(response, operation, cancellationToken);
-        return new RequestRefusedError(response.StatusCode, problem?.Type);
+        return response.StatusCode == HttpStatusCode.ServiceUnavailable
+            ? new ServiceUnavailableError { Extensions = problem.Extensions }
+            : new RequestRefusedError(response.StatusCode, problem.Type) { FieldErrors = problem.FieldErrors };
     }
 
-    private async Task<Problem?> ReadProblem(
+    private async Task<Problem> ReadProblem(
         HttpResponseMessage response,
         string operation,
         CancellationToken cancellationToken
     )
     {
-        // The API refuses some requests without a body, for example with 404, so there is nothing to report.
         var body = await response.Content.ReadAsByteArrayAsync(cancellationToken);
-        return body.Length == 0 ? null : Parse<Problem>(body, operation);
+
+        // The API refuses some requests without a body, for example with 404, so there is nothing to report.
+        return Problem.From(body.Length == 0 ? default : Parse<JsonElement>(body, operation));
     }
 
     private async Task<T?> Read<T>(HttpResponseMessage response, string operation, CancellationToken cancellationToken)
@@ -118,6 +122,4 @@ internal sealed class ApiClient : IApiClient
 
     private void LogUnreadableAnswer(string operation, string? field) =>
         _logger.LogWarning("The answer of {Operation} is unreadable at {JsonPath}.", operation, field);
-
-    private sealed record Problem(string? Type);
 }
