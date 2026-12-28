@@ -410,6 +410,21 @@ Notes:
 - The license check and the Docker setup on Windows stay in `local-development.md`, because several guides need them. The web panel host is in the server guide: it needs the same stack and bootstrap.
 - Removed: the steps for outdated local databases and User Secrets (interim database container, PascalCase tables, the old Identity schema, missing `Oidc:AudienceScope`), the second copy of the environment variables for `migrate`, and the reason why `mailpit` waits for `migrate`, which is a comment in the compose file.
 
+### E01-F03-S10 Android emulator for panel checks
+Milestone: M1 | Status: Todo | Depends on: E09-F01-S01
+
+An AI agent checks the web panel in Chrome on an emulated Android phone, without a real phone. Needed before the first screens with forms, where the on-screen keyboard can cover a field or a button (owner decision of 2026-12-28).
+
+Acceptance criteria:
+- A guide in `docs/operations/` installs the command line tools, the emulator, and one system image with Chrome on Windows 11, and removes them again.
+- An agent starts the emulator, opens the panel of the dev stack at `http://localhost:5090`, signs in with a test account, types into a field with the on-screen keyboard open, takes a screenshot, and stops the emulator, all without the owner.
+- The emulator and the dev stack run at the same time on the development PC; the memory and disk space they need are recorded.
+
+Notes:
+- The emulator needs the Windows Hypervisor Platform, which is off on the development PC (checked on 2026-12-28). Turning it on takes administrator rights and a restart, so the owner does it.
+- The license terms of the Android SDK are checked against the rules for build-only tools in [ADR-0011](../../architecture/decisions/0011-license-agpl.md) first.
+- An iPhone simulator is not possible on Windows: it is part of Xcode. WebKit in Playwright covers the engine of Safari, real Safari is checked after the deployment to `dev`.
+
 ### E01-F04-S01 Pull request build
 Milestone: M0 | Status: Done | Depends on: E01-F01-S03
 

@@ -62,6 +62,7 @@ Milestone: M1 | Status: Todo | Depends on: E09-F11-S01, E10-F01-S01
 
 Acceptance criteria:
 - Blazor WebAssembly app served by the panel host; sign-in and sign-out through its `/auth` endpoints; no token in browser storage or JavaScript-readable memory; API calls send the CSRF header.
+- A visitor without a session sees a page with "Sign in" and "Create account"; the panel never redirects to the sign-in by itself. "Create account" opens the registration of the identity provider through `GET /auth/register` of the panel host (owner decision of 2026-12-28).
 - Responsive layout usable at 360 px width; navigation: Family, Devices, Rules.
 - All strings from resource files (English, Russian); language follows the browser.
 - CSP without `unsafe-inline` for scripts.
@@ -71,6 +72,7 @@ Acceptance criteria:
 - `401` and `503` are handled as in ADR-0032: only `Session` starts a sign-in, and a test shows that `503` starts none.
 - Component tests with bUnit cover the shell and the messages for a failed sign-in and an incomplete sign-out.
 - Architecture tests check the folder dependencies of the panel (ADR-0032) and of the host ([ADR-0016](../../architecture/decisions/0016-web-panel-bff.md), Host structure). A planted violation is reported for each, including a component used in the markup of another feature. ADR-0014 (Enforcement) and ADR-0016 are updated.
+- The panel is checked by the developer agent in Chromium and WebKit at 360 px and 1440 px in both languages, and in Chrome on the owner's Android phone; the owner confirms the phone check (owner decision of 2026-12-28).
 
 Notes (from E09-F11-S01, contract in [ADR-0016](../../architecture/decisions/0016-web-panel-bff.md)):
 - Show a message for `/?signIn=failed` and for `/?signOut=incomplete` (the parent may still be signed in at the provider). On `503` show an error and do not start a sign-in.
@@ -92,7 +94,7 @@ Acceptance criteria:
 - The sign-in pages of the identity provider have the approved logo, colors, and font through its branding settings ([ADR-0024](../../architecture/decisions/0024-external-identity-provider.md)).
 
 ### E09-F07-S01 Family setup screens
-Milestone: M1 | Status: Todo | Depends on: E09-F01-S01, E03-F02-S01
+Milestone: M1 | Status: Todo | Depends on: E09-F01-S01, E03-F02-S01, E01-F03-S10
 
 Acceptance criteria:
 - A parent without a family is guided to create one (name, time zone preselected from the browser).
