@@ -555,6 +555,21 @@ public sealed class ApiClientTests
         answer.Value.ShouldBe(new ServiceUnavailableError());
     }
 
+    [Test]
+    public async Task Send_SendsOnce_WhenClientComesFromServices()
+    {
+        // Arrange
+        using var handler = Failing("503");
+        await using var services = NewServices(handler);
+        var client = services.GetRequiredService<IApiClient>();
+
+        // Act
+        await client.Send(NewRequest(HttpMethod.Put), CancellationToken.None);
+
+        // Assert
+        handler.Requests.ShouldHaveSingleItem();
+    }
+
     private Task<ApiAnswer<Person>> Send(ScriptedHandler handler) => Send(handler, NewRequest(HttpMethod.Get));
 
     private async Task<ApiAnswer<Person>> Send(ScriptedHandler handler, ApiRequest request)

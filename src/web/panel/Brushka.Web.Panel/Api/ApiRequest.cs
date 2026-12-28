@@ -6,7 +6,6 @@ internal sealed record ApiRequest
 
     public required Uri Uri { get; init; }
 
-    // Named in the log instead of the address, which can hold IDs and codes.
     public required string Operation { get; init; }
 
     public object? Content { get; init; }

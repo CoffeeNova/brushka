@@ -217,9 +217,9 @@ public sealed class ParentFamilyTests
 
         // Act
         _parentFamily.ReportChange();
+        var result = await Get();
 
         // Assert
-        var result = await Get();
         result.Value.ShouldBe(_changedFamily);
     }
 
@@ -232,9 +232,9 @@ public sealed class ParentFamilyTests
 
         // Act
         _parentFamily.ReportChange();
+        var result = await Get();
 
         // Assert
-        var result = await Get();
         result.Value.ShouldBeOfType<ServiceUnavailableError>();
     }
 
@@ -251,11 +251,11 @@ public sealed class ParentFamilyTests
         for (var report = 0; report < reports; report++)
             _parentFamily.ReportChange();
         old.SetResult(Content(_family));
+        var oldResult = await running;
+        var result = await Get();
 
         // Assert
-        var oldResult = await running;
         oldResult.Value.ShouldBe(_family);
-        var result = await Get();
         result.Value.ShouldBe(_changedFamily);
     }
 
@@ -272,9 +272,9 @@ public sealed class ParentFamilyTests
         await Get();
         old.SetResult(Content(_family));
         await running;
+        var result = await Get();
 
         // Assert
-        var result = await Get();
         result.Value.ShouldBe(_changedFamily);
         await AssertLoads(2);
     }

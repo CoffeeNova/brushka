@@ -13,7 +13,7 @@ globs:
 - A feature never uses another feature; link by address. `Ui` never uses `Api`, `Features`, or `Brushka.Shared.Contracts`.
 - Components never use `HttpClient`: call the feature's typed client, which returns expected failures as a `union`. Never handle `401` in a feature: `Session` shows the welcome page, and only its buttons start a sign-in. Never redirect to a sign-in or retry a request automatically.
 - Addresses of screens come from `ScreenAddresses`, routes too: `@attribute [Route(ScreenAddresses.Family)]`, never `@page`.
-- The parent's family and its children come from `IParentFamily`, never from a request of the feature. Call `ReportChange` after every request that changes the family and succeeded or ended as `ServiceUnavailableError`.
+- The parent's family and its children come from `IParentFamily`, never from a request of the feature. Call `ReportChange` after every request that changes the family and succeeded, ended as `ServiceUnavailableError`, or was cancelled: the API may have applied it.
 - Errors on a screen: nothing for `SessionLostError`; `ServiceUnavailableMessage` for `ServiceUnavailableError`, whose `Extensions` can be empty; `FieldErrors` with an empty name next to the form.
 - No Mediator, Fluxor, or project per feature in the panel.
 - UI uses theme tokens (CSS custom properties) only, no literal colors or sizes. Theme switch must work without reload.

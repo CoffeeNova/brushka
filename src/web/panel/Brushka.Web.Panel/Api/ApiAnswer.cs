@@ -24,7 +24,6 @@ internal sealed record ServiceUnavailableError
 
 internal sealed record RequestRefusedError(HttpStatusCode Status, string? ProblemType)
 {
-    // Errors without a field have an empty name.
     public IReadOnlyDictionary<string, IReadOnlyList<string>> FieldErrors { get; init; } =
         ReadOnlyDictionary<string, IReadOnlyList<string>>.Empty;
 }
