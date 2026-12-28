@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Brushka.BuildingBlocks.Contracts.Errors;
 using Brushka.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain.Text;
 
 namespace Brushka.Families.Domain.Children;
 
@@ -36,7 +37,7 @@ public sealed partial class ChildProfile : AggregateRoot, IFamilyOwned, IAuditab
     public ChildProfileUpdateResult Update(string displayName, string? avatar)
     {
         var trimmed = displayName.Trim();
-        if (trimmed.Length is 0 or > DisplayNameMaxLength)
+        if (trimmed.Length is 0 or > DisplayNameMaxLength || InvisibleNameCharacters.AreIn(trimmed))
             return InvalidDisplayName();
         if (avatar is not null && (avatar.Length is 0 or > AvatarMaxLength || !AvatarPattern().IsMatch(avatar)))
             return InvalidAvatar();
@@ -49,7 +50,9 @@ public sealed partial class ChildProfile : AggregateRoot, IFamilyOwned, IAuditab
     public void MarkRemoved() => RaiseDomainEvent(new ChildProfileRemovedDomainEvent(FamilyId, Id));
 
     private static ValidationError InvalidDisplayName() =>
-        new([$"The display name must have 1 to {DisplayNameMaxLength} characters."]);
+        new([
+            $"The display name must have 1 to {DisplayNameMaxLength} characters and no control, invisible formatting, or line separator characters.",
+        ]);
 
     private static ValidationError InvalidAvatar() =>
         new([$"The avatar key must have 1 to {AvatarMaxLength} lowercase ASCII letters, digits, or hyphens."]);

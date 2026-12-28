@@ -49,6 +49,18 @@ public sealed class FamilyTests
         result.Value.ShouldBeOfType<ValidationError>();
     }
 
+    [TestCase("A\u0000B")]
+    [TestCase("A\nB")]
+    [TestCase("A\u202EB")]
+    public void Create_ReturnsValidationError_WhenNameHasInvisibleCharacter(string name)
+    {
+        // Act
+        var result = Family.Create(name, ValidTimeZone, Guid.CreateVersion7());
+
+        // Assert
+        result.Value.ShouldBeOfType<ValidationError>();
+    }
+
     [Test]
     public void Create_ReturnsValidationError_WhenNameIsLongerThan60()
     {
