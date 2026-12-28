@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 internal sealed class RemoveCommand
 {
     private readonly CheckFolder _folder;
@@ -11,8 +13,12 @@ internal sealed class RemoveCommand
 
     public async Task<int> Run(CancellationToken cancellationToken)
     {
+        if (await StopCheck(cancellationToken) is var result and not 0)
+            return result;
+
         using (await _store.Lock(cancellationToken))
         {
+            await StopAdbServer(cancellationToken);
             if (Directory.Exists(_folder.Root))
                 Directory.Delete(_folder.Root, recursive: true);
         }
@@ -20,5 +26,24 @@ internal sealed class RemoveCommand
         File.Delete(_folder.LockPath);
         Report.Line("folder", "deleted");
         return 0;
+    }
+
+    private async Task<int> StopCheck(CancellationToken cancellationToken) =>
+        _folder.IsInstalled ? await new DownCommand(_folder, _store).Run(cancellationToken) : 0;
+
+    // The server keeps its file in use. A server of another installation stays.
+    private async Task StopAdbServer(CancellationToken cancellationToken)
+    {
+        foreach (var process in Process.GetProcessesByName("adb"))
+        {
+            using (process)
+            {
+                if (!string.Equals(process.MainModule?.FileName, _folder.Adb, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                process.Kill();
+                await process.WaitForExitAsync(cancellationToken);
+            }
+        }
     }
 }

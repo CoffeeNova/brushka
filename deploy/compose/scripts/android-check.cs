@@ -11,12 +11,22 @@
 #:include shared/Report.cs
 #:include shared/Repository.cs
 #:include shared/ScriptFailure.cs
+#:include android-check/Adb.cs
 #:include android-check/CheckFolder.cs
 #:include android-check/CheckState.cs
 #:include android-check/CommandLine.cs
+#:include android-check/DevTools.cs
+#:include android-check/DownCommand.cs
+#:include android-check/ElementPlace.cs
 #:include android-check/InstallCommand.cs
+#:include android-check/PageCommand.cs
+#:include android-check/PageTool.cs
 #:include android-check/RemoveCommand.cs
+#:include android-check/Screen.cs
+#:include android-check/ScreenCommands.cs
 #:include android-check/StatusCommand.cs
+#:include android-check/TouchCommands.cs
+#:include android-check/UpCommand.cs
 #:include android-check/VirtualPhone.cs
 
 using System.Text;
@@ -66,7 +76,23 @@ internal static class Script
         return invocation switch
         {
             InstallInvocation install => await new InstallCommand(folder, store).Run(install, cancellationToken),
+            UpInvocation up => await new UpCommand(folder, store).Run(up, cancellationToken),
+            PageInvocation page => await new PageCommand(folder, store).Run(page, cancellationToken),
+            TapInvocation tap => await new TouchCommands(folder, store).Tap(tap.Selector, cancellationToken),
+            VisibleInvocation visible => await new TouchCommands(folder, store).ShowVisibility(
+                visible.Selector,
+                cancellationToken
+            ),
+            RotateInvocation rotate => await new ScreenCommands(folder, store).Rotate(
+                rotate.Orientation,
+                cancellationToken
+            ),
+            ScreenshotInvocation screenshot => await new ScreenCommands(folder, store).Capture(
+                screenshot.Name,
+                cancellationToken
+            ),
             StatusInvocation => await new StatusCommand(folder, store).Run(cancellationToken),
+            DownInvocation => await new DownCommand(folder, store).Run(cancellationToken),
             RemoveInvocation => await new RemoveCommand(folder, store).Run(cancellationToken),
         };
     }

@@ -21,6 +21,16 @@ internal sealed class StatusCommand
 
         Report.Line("check", $"{(state.IsPhone ? "phone" : "emulator")} {state.Serial}");
         Report.Line("tab", state.PageId is null ? "not open" : "open");
+        Report.Line("keyboard", await DescribeKeyboard(state, cancellationToken));
         return 0;
+    }
+
+    private async Task<string> DescribeKeyboard(CheckState state, CancellationToken cancellationToken)
+    {
+        var adb = new Adb(_folder, state.Serial);
+        if (!await adb.IsConnected(cancellationToken))
+            return "unknown, the device is not connected";
+
+        return await new Screen(adb).IsKeyboardOpen(cancellationToken) ? "open" : "closed";
     }
 }

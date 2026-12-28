@@ -39,7 +39,7 @@ From `src/`: `dotnet run ../deploy/compose/scripts/android-check.cs -- <command>
 | `up` | Starts the emulator without a window, forwards the ports, opens the panel in a new tab |
 | `up --phone <address:port>` | The same on a paired phone, in an isolated (incognito) tab |
 | `page <command> [arguments]` | Runs one command of the package on the tab of the script. The script adds the page ID |
-| `tap <css selector>` | A real touch in the middle of the element. Fails when the element is missing or the middle is outside the visible part of the page |
+| `tap <css selector>` | A real touch in the middle of the element. Waits up to 10 seconds for the element. Fails when the element is missing or the middle is outside the visible part of the page |
 | `visible <css selector>` | Says whether the whole element is in the visible part, and whether the keyboard is open |
 | `rotate portrait` or `rotate landscape` | Turns the screen and waits until the page has the new size |
 | `screenshot <name>` | Emulator: the whole screen with the keyboard. Phone: only the page |
@@ -49,7 +49,7 @@ From `src/`: `dotnet run ../deploy/compose/scripts/android-check.cs -- <command>
 
 Exit codes as in `dev-test.cs`: 0 success, 1 failure, 2 wrong usage.
 
-`page` accepts only `take_snapshot`, `click`, `fill`, `type_text`, `press_key`, `navigate_page`, `wait_for`, `evaluate_script`, `take_screenshot`, and `list_console_messages`. Commands that list, select, open, or close tabs are refused.
+`page` accepts only `take_snapshot`, `click`, `fill`, `type_text`, `press_key`, `navigate_page`, `evaluate_script`, `take_screenshot`, and `list_console_messages`. Commands that list, select, open, or close tabs are refused.
 
 ## A check from start to end
 

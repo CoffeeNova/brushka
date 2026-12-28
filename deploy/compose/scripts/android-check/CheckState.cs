@@ -10,6 +10,10 @@ internal sealed class CheckState
     public string? TargetId { get; set; }
     public int? PageId { get; set; }
     public ScreenRotation? OriginalRotation { get; set; }
+
+    [JsonIgnore]
+    public int OpenPage =>
+        PageId ?? throw new ScriptFailure("The panel is not open. Run the down command, then the up command.");
 }
 
 internal sealed record ScreenRotation(string Automatic, string User);
