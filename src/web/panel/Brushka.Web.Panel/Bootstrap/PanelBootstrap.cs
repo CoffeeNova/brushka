@@ -26,7 +26,9 @@ internal static class PanelBootstrap
                     client.BaseAddress = new Uri(baseAddress);
                     client.Timeout = _requestTimeout;
                 })
-                .AddHttpMessageHandler<CsrfHandler>();
+                .AddHttpMessageHandler<CsrfHandler>()
+                // The default logging writes the address of every request.
+                .RemoveAllLoggers();
         }
 
         private void AddSession()

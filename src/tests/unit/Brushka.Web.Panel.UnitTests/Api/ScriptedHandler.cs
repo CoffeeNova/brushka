@@ -7,6 +7,7 @@ internal sealed class ScriptedHandler : HttpMessageHandler
 {
     private readonly Func<CancellationToken, Task<HttpResponseMessage>> _answer;
     private readonly List<HttpRequestMessage> _requests = [];
+    private readonly List<string?> _bodies = [];
 
     private ScriptedHandler(Func<CancellationToken, Task<HttpResponseMessage>> answer)
     {
@@ -15,16 +16,22 @@ internal sealed class ScriptedHandler : HttpMessageHandler
 
     public IReadOnlyList<HttpRequestMessage> Requests => _requests;
 
+    public IReadOnlyList<string?> Bodies => _bodies;
+
     public static ScriptedHandler Answers(
         HttpStatusCode status,
         string body = "",
-        string contentType = "application/json"
+        string contentType = "application/json",
+        string? eTag = null
     ) =>
         new(_ =>
         {
             var content = new ByteArrayContent(Encoding.UTF8.GetBytes(body));
             content.Headers.TryAddWithoutValidation("Content-Type", contentType);
-            return Task.FromResult(new HttpResponseMessage(status) { Content = content });
+            var response = new HttpResponseMessage(status) { Content = content };
+            if (eTag is not null)
+                response.Headers.TryAddWithoutValidation("ETag", eTag);
+            return Task.FromResult(response);
         });
 
     public static ScriptedHandler Throws(Exception exception) =>
@@ -37,12 +44,14 @@ internal sealed class ScriptedHandler : HttpMessageHandler
             return new HttpResponseMessage(HttpStatusCode.OK);
         });
 
-    protected override Task<HttpResponseMessage> SendAsync(
+    protected override async Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
         CancellationToken cancellationToken
     )
     {
         _requests.Add(request);
-        return _answer(cancellationToken);
+        // Read now, because the client disposes the content after the request.
+        _bodies.Add(request.Content is { } content ? await content.ReadAsStringAsync(cancellationToken) : null);
+        return await _answer(cancellationToken);
     }
 }

@@ -142,7 +142,8 @@ public sealed class SessionStarterTests
     {
         // Arrange
         var account = new TaskCompletionSource<ApiAnswer<ParentResponse>>();
-        _api.Post<ParentResponse>(ParentsPath, Arg.Any<CancellationToken>()).Returns(account.Task);
+        _api.Send<ParentResponse>(Request(HttpMethod.Post, ParentsPath), Arg.Any<CancellationToken>())
+            .Returns(account.Task);
 
         // Act
         _ = _starter.Start(CancellationToken.None);
@@ -152,11 +153,15 @@ public sealed class SessionStarterTests
     }
 
     private void AnswerUser(ApiAnswer<SignedInParentResponse> answer) =>
-        _api.Get<SignedInParentResponse>(UserPath, Arg.Any<CancellationToken>()).Returns(answer);
+        _api.Send<SignedInParentResponse>(Request(HttpMethod.Get, UserPath), Arg.Any<CancellationToken>())
+            .Returns(answer);
 
     private void AnswerParent(ApiAnswer<ParentResponse> answer) =>
-        _api.Post<ParentResponse>(ParentsPath, Arg.Any<CancellationToken>()).Returns(answer);
+        _api.Send<ParentResponse>(Request(HttpMethod.Post, ParentsPath), Arg.Any<CancellationToken>()).Returns(answer);
 
     private async Task AssertNoAccountRequest() =>
-        await _api.DidNotReceive().Post<ParentResponse>(Arg.Any<string>(), Arg.Any<CancellationToken>());
+        await _api.DidNotReceive().Send<ParentResponse>(Arg.Any<ApiRequest>(), Arg.Any<CancellationToken>());
+
+    private static ApiRequest Request(HttpMethod method, string address) =>
+        Arg.Is<ApiRequest>(request => request.Method == method && request.Uri.OriginalString == address);
 }

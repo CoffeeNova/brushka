@@ -2,7 +2,7 @@ namespace Brushka.Web.Panel.Api;
 
 internal interface IApiClient
 {
-    Task<ApiAnswer<T>> Get<T>(string path, CancellationToken cancellationToken);
+    Task<ApiAnswer<NoContent>> Send(ApiRequest request, CancellationToken cancellationToken);
 
-    Task<ApiAnswer<T>> Post<T>(string path, CancellationToken cancellationToken);
+    Task<ApiAnswer<T>> Send<T>(ApiRequest request, CancellationToken cancellationToken);
 }
