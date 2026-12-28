@@ -16,6 +16,8 @@ E11-F01 note (panel sign-out, E09-F11-S01): the panel host checks the session on
 
 E11-F01 note (Content Security Policy, E09-F01-S01): the panel's policy has `connect-src 'self'`. Check in Safari that it allows the WebSocket to the panel's own origin ([ADR-0016](../../architecture/decisions/0016-web-panel-bff.md#content-security-policy)).
 
+E11-F01 note (family in the panel, E09-F01-S03): until live updates exist, the panel loads the family once per page load, so a child added by the other parent stays invisible. On a nudge, `CurrentFamily` must load again and the open screen must update. This needs an event on `IParentFamily` and a change of [ADR-0032](../../architecture/decisions/0032-web-panel-structure.md), whose folder table does not connect `Live` and `CurrentFamily`.
+
 ## Stories
 
 ### E11-F02-S01 Email layout compatibility

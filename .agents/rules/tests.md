@@ -82,7 +82,7 @@ In `unit/Brushka.Web.Host.UnitTests/`: `Sessions/TokenStoreFixture` (a `SessionT
 In `unit/Brushka.Web.Panel.UnitTests/`:
 
 - `PanelContext`: a bUnit context with the panel's real services and a substituted `Starter` and `SignInPages`. `Open(address, status)` renders the whole panel at an address in a session state; `SessionWriter` changes the state, `Navigation` shows the address. A fixture that checks texts sets `[SetUICulture("en")]`.
-- `Api/ScriptedHandler`: scripted HTTP handler for tests of `Api` (`Answers`, `Throws`, `Hangs`) that records requests. Tests of a feature replace its client instead.
+- `Api/ScriptedHandler`: scripted HTTP handler for tests of `Api` (`Answers`, optionally with an `ETag`, `Throws`, `Hangs`) that records `Requests` and their `Bodies`. Tests of a feature replace its client and `IParentFamily` instead.
 - `Texts/TextFileTests` finds every text file and every `Text["Key"]` by itself, so a new folder needs no change there.
 
 ## E2E tests (`e2e/Brushka.Server.E2ETests/`)

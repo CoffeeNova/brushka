@@ -104,12 +104,12 @@ Acceptance criteria:
 - The sign-in pages of the identity provider have the approved logo, colors, and font through its branding settings ([ADR-0024](../../architecture/decisions/0024-external-identity-provider.md)).
 
 ### E09-F01-S03 Common base for the panel's screens
-Milestone: M1 | Status: Todo | Depends on: E09-F01-S01, E03-F02-S01
+Milestone: M1 | Status: Done | Depends on: E09-F01-S01, E03-F02-S01
 
 The family, devices, and rules screens can be built side by side: they share the API client, the parent's family, the addresses, and the message for an unavailable service instead of each building its own.
 
 Acceptance criteria:
-- `IApiClient` sends `GET`, `POST`, `PUT`, and `DELETE`, with or without a JSON body. A successful answer without a body (`204`) is a success, not "unavailable".
+- `IApiClient` has one method, `Send`, which takes an `ApiRequest` and sends `GET`, `POST`, `PUT`, and `DELETE`, with or without a JSON body (a `GET` only without: browsers refuse one). A successful answer without a body (`204`) is a success, not "unavailable".
 - An answer carries its `ETag`, and a `PUT` can send it back in `If-Match`. A `412` reaches the caller as a refusal with its status.
 - The field errors of a `400` reach the caller by field name.
 - A `503` with problem details keeps their extension members, so that a screen can read `remainingAttempts`. Every other `5xx`, a lost connection, and a timeout stay "unavailable" without details.
@@ -120,11 +120,12 @@ Acceptance criteria:
 - The folder table in `Brushka.Web.ArchitectureTests` matches [ADR-0032](../../architecture/decisions/0032-web-panel-structure.md). Planted violations are reported for `CurrentFamily` using a feature and for `Session` using `CurrentFamily`. `.agents/rules/web.md` has the new folders and says that a screen shows nothing for a lost session.
 
 Notes:
-- Nothing changes for the parent: the sections still show their placeholders. The first screens that use the base are E09-F07-S01 and E09-F06-S01.
+- Nothing changes for the parent, except the browser tab title of the page "Service not available", which is now "Brushka": the sections still show their placeholders. The first screens that use the base are E09-F07-S01 and E09-F06-S01.
 - The API needs no change: `GET /api/v1/families`, then `GET /api/v1/families/{familyId}`, which includes the children. In the MVP a parent has at most one family (E03-F01-S01), but the list can hold more later, so only `CurrentFamily` picks one.
 - `@page` takes only a literal. A route from a constant is written as `@attribute [Route(...)]`.
 - The two users of the new answers: `PUT /api/v1/children/{childId}/policy` needs `If-Match` (E09-F03-S01), and `POST /api/v1/devices/pairings` answers `503` with `remainingAttempts` (E09-F06-S01).
 - Out of scope: creating or changing a family (E09-F07-S01), live updates (E11-F01), and a choice between several families.
+- Accepted limit (owner decision of 2026-12-28): a change of the family made in another browser or by the other parent is visible only after a page load. E11-F01 changes this.
 
 ### E09-F07-S01 Family setup screens
 Milestone: M1 | Status: Todo | Depends on: E09-F01-S01, E09-F01-S03, E03-F02-S01, E01-F03-S10
