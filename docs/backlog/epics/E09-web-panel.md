@@ -58,7 +58,7 @@ Notes:
 - Not verified: a real Key Vault and the ingress of Container Apps (E01-F05).
 
 ### E09-F01-S01 Panel shell and sign-in
-Milestone: M1 | Status: Todo | Depends on: E09-F11-S01, E10-F01-S01
+Milestone: M1 | Status: Done | Depends on: E09-F11-S01, E10-F01-S01
 
 Acceptance criteria:
 - Blazor WebAssembly app served by the panel host; sign-in and sign-out through its `/auth` endpoints; no token in browser storage or JavaScript-readable memory; API calls send the CSRF header.
@@ -87,6 +87,8 @@ Checked on 2026-12-28, with Playwright on Windows:
 - Chromium with the real API and Zitadel v4.22.0: [`WEB-SIG-01` to `WEB-SIG-07`](../../operations/test-scenarios/e2e/web/sign-in.md), [`WEB-SHL-04` and `WEB-SHL-05`](../../operations/test-scenarios/e2e/web/shell.md). `prompt=create` opens the registration page and ends signed in at the panel, and the sign-out form passes the policy.
 - The image, on the same PC: the source link has the commit with `SOURCE_COMMIT` and leads to the repository without it, Russian texts work, and the first load took about 0.6 seconds. The welcome page also loads with the stricter policy that applies outside `Development`.
 - `dotnet watch` shows a changed component within a second, without a reload.
+- Chrome 155 on the owner's phone (Android 14) with the published image: creating an account, the three sections, landscape, sign-out, and sign-in work, without sideways scrolling or console errors. The first load took 4 to 5 seconds, a load with a filled cache about 3.5 seconds, both through the debugging connection over Wi-Fi. The owner confirmed the panel on the phone. How to repeat it: [server development](../../operations/server-development.md#check-the-panel-on-an-android-phone).
+- Follow-up: measure the load time on a phone after the deployment to `dev`.
 - Not verified: sign-in in real Safari, until the deployment to `dev`. WebKit may [not keep `Secure` cookies on `http://localhost`](https://bugs.webkit.org/show_bug.cgi?id=281149).
 
 ### E09-F01-S02 Apply the design to the panel

@@ -169,6 +169,37 @@ What happens after you save (checked on 2026-12-27 with SDK 11.0.101):
 - Code of the host that runs for a request: the running host uses it, without a restart.
 - Code of the host that runs only at the start (service registration, options, order of the pipeline): press Ctrl+R in the terminal to restart the host.
 
+### Check the panel on an Android phone
+
+Chrome on the phone opens the panel of your PC at `http://localhost:5090`, so no address in the configuration changes. Checked on 2026-12-28 with Android 14, Chrome 155, and platform tools 37.0.4.
+
+1. Install `adb`: `winget install --id Google.PlatformTools -e`, then open a new terminal.
+2. Start the dev stack with the profile `web` ([Dev environment](#dev-environment)). The published image shows real load times better than `dotnet run`.
+3. On the phone, turn on the developer options and connect in one of two ways:
+   - USB: turn on "USB debugging", connect the cable, and allow the PC on the phone.
+   - Wi-Fi (Android 11 or later, same home network): turn on "Wireless debugging" and tap "Pair device with pairing code". Run `adb pair <address:port>` with the address from the pairing window and enter the code, then `adb connect <address:port>` with the address from the main "Wireless debugging" screen. The two ports differ.
+4. `adb devices` shows the phone as `device`. Forward the ports of the panel, Zitadel, and Mailpit:
+
+```
+adb reverse tcp:5090 tcp:5090
+adb reverse tcp:8080 tcp:8080
+adb reverse tcp:8025 tcp:8025
+```
+
+5. Open `http://localhost:5090` in Chrome on the phone. Use a made-up address for "Create account"; the emailed code is at `http://localhost:8025`.
+6. At the end sign out, run `adb reverse --remove-all` and `adb disconnect`, and turn debugging off on the phone.
+
+When the phone is not in the list:
+
+- Windows does not show the phone at all: use another cable, because many only charge, or another port.
+- Windows shows it, but `adb` does not: check that "USB debugging" is still on. On a Samsung phone also check "Auto Blocker" in "Security and privacy".
+- The Samsung driver fails to start (`CM_PROB_FAILED_START` in the Device Manager): use Wi-Fi.
+
+A script can drive the page through Chrome's [remote debugging](https://developer.chrome.com/docs/devtools/remote-debugging) after `adb forward tcp:9222 localabstract:chrome_devtools_remote`:
+
+- This port gives access to every open tab of the phone. On a personal phone create a tab of your own with `Target.createTarget` (`/json/new` fails on Android), connect only to its ID, and never request the list of tabs. Close the tab and run `adb forward --remove-all` at the end.
+- Wait until a field of Zitadel's pages is active before typing. What is typed before the scripts of the page have started is lost.
+
 ### End all panel sessions
 
 Emergency step for a deployed environment, when the session keys or many session cookies may have leaked:
