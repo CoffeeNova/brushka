@@ -97,7 +97,7 @@ Accepted limit (owner decision of 2026-12-28): a change made in another browser 
 
 `ServiceUnavailableMessage`: uses `ErrorMessage`, has the parameter `OnRetry`, and takes title, text, and button label from the new `UiText` (`UiText.resx`, `UiText.ru.resx`). The keys `UnavailableTitle`, `UnavailableText`, and `TryAgain` move there from `ShellText` with unchanged texts.
 
-`UnavailablePage` uses it. Its browser tab title becomes "Brushka", as on the welcome page, because `Shell` must not read the texts of `Ui`. This is the only visible change (proposed to the owner on 2026-12-28).
+`UnavailablePage` uses it. Its browser tab title becomes "Brushka", as on the welcome page, because `Shell` must not read the texts of `Ui`. This is the only visible change (approved by the owner on 2026-12-28).
 
 ### Folder rules and documents
 
