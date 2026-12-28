@@ -15,6 +15,16 @@ internal static class LogCapture
             .. record.Scopes.SelectMany(ScopeTexts),
         ];
 
+    public static void AssertContainsNone(IEnumerable<FakeLogRecord> records, IEnumerable<string> values)
+    {
+        var texts = records.SelectMany(Texts).ToList();
+        var secrets = values.ToList();
+        texts.ShouldNotBeEmpty();
+        secrets.ShouldNotBeEmpty();
+        foreach (var secret in secrets)
+            texts.Where(text => text.Contains(secret, StringComparison.OrdinalIgnoreCase)).ShouldBeEmpty();
+    }
+
     private static IEnumerable<string> ScopeTexts(object? scope) =>
         scope is IEnumerable<KeyValuePair<string, object?>> pairs
             ? [scope.ToString() ?? string.Empty, .. pairs.Select(pair => pair.Value?.ToString() ?? string.Empty)]

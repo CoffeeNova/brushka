@@ -83,7 +83,6 @@ internal sealed class PanelTestHost : IAsyncDisposable
 
     public void AssertLogsArePrivate(PanelBrowser browser)
     {
-        var texts = Logs().SelectMany(LogCapture.Texts).ToList();
         string[] secrets =
         [
             .. Provider.PrivateValues,
@@ -93,9 +92,7 @@ internal sealed class PanelTestHost : IAsyncDisposable
             FakeProvider.ClientSecret,
             FakeProvider.PrivateErrorDescription,
         ];
-        texts.ShouldNotBeEmpty();
-        foreach (var secret in secrets)
-            texts.Where(text => text.Contains(secret, StringComparison.OrdinalIgnoreCase)).ShouldBeEmpty();
+        LogCapture.AssertContainsNone(Logs(), secrets);
     }
 
     public async ValueTask DisposeAsync()

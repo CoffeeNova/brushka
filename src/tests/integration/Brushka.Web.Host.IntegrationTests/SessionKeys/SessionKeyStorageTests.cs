@@ -1,5 +1,4 @@
 using System.Net;
-using System.Xml.Linq;
 using Azure.Security.KeyVault.Secrets;
 using Brushka.Web.Host.IntegrationTests.Sessions;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
@@ -27,7 +26,8 @@ public sealed class SessionKeyStorageTests
         await using var host = await PanelTestHost.Start(vault: _vault.Client);
 
         // Assert
-        Versions().ShouldHaveSingleItem().ContentType.ShouldBe(ContentType);
+        var versions = await Versions(_vault.Client);
+        versions.ShouldHaveSingleItem().ContentType.ShouldBe(ContentType);
     }
 
     [Test]
@@ -37,11 +37,10 @@ public sealed class SessionKeyStorageTests
         var cookies = await SignInAndStop();
         await using var restarted = await PanelTestHost.Start(vault: _vault.Client);
 
-        // Act
+        // Act and Assert
         await restarted.NewBrowser(cookies).AssertSignedIn();
-
-        // Assert
-        Versions().ShouldHaveSingleItem();
+        var versions = await Versions(_vault.Client);
+        versions.ShouldHaveSingleItem();
     }
 
     [Test]
@@ -83,7 +82,8 @@ public sealed class SessionKeyStorageTests
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
-        emptyVault.Client.GetPropertiesOfSecretVersions(SecretName).ShouldHaveSingleItem();
+        var versions = await Versions(emptyVault.Client);
+        versions.ShouldHaveSingleItem();
     }
 
     [Test]
@@ -96,7 +96,7 @@ public sealed class SessionKeyStorageTests
         var browser = await host.SignedInBrowser();
 
         // Assert
-        AssertNotLogged(host, StoredKeyMaterial());
+        LogCapture.AssertContainsNone(host.Logs(), await StoredKeyMaterial());
         host.AssertLogsArePrivate(browser);
     }
 
@@ -112,7 +112,7 @@ public sealed class SessionKeyStorageTests
         await using var host = await PanelTestHost.Start(vault: _vault.Client);
 
         // Assert
-        AssertNotLogged(host, [Material]);
+        LogCapture.AssertContainsNone(host.Logs(), [Material]);
     }
 
     private static Guid RotateKey(PanelTestHost host)
@@ -120,14 +120,6 @@ public sealed class SessionKeyStorageTests
         var now = DateTimeOffset.UtcNow;
         var keys = host.Factory.Services.GetRequiredService<IKeyManager>();
         return keys.CreateNewKey(now, now.AddDays(90)).KeyId;
-    }
-
-    private static void AssertNotLogged(PanelTestHost host, IReadOnlyList<string> material)
-    {
-        material.ShouldNotBeEmpty();
-        var texts = host.Logs().SelectMany(LogCapture.Texts).ToList();
-        foreach (var value in material)
-            texts.Where(text => text.Contains(value, StringComparison.Ordinal)).ShouldBeEmpty();
     }
 
     private async Task<IReadOnlyDictionary<string, string>> SignInAndStop(Func<PanelTestHost, Guid>? beforeStop = null)
@@ -138,13 +130,18 @@ public sealed class SessionKeyStorageTests
         return browser.Cookies;
     }
 
-    private List<SecretProperties> Versions() => [.. _vault.Client.GetPropertiesOfSecretVersions(SecretName)];
+    private static ValueTask<List<SecretProperties>> Versions(SecretClient vault) =>
+        vault.GetPropertiesOfSecretVersionsAsync(SecretName).ToListAsync();
 
-    private List<string> StoredKeyMaterial() =>
-        [
-            .. Versions()
-                .Select(version => _vault.Client.GetSecret(SecretName, version.Version, CancellationToken.None))
-                .SelectMany(secret => XElement.Parse(secret.Value.Value).Descendants("value"))
-                .Select(value => value.Value),
-        ];
+    private async Task<List<string>> StoredKeyMaterial()
+    {
+        List<string> material = [];
+        foreach (var version in await Versions(_vault.Client))
+        {
+            var secret = await _vault.Client.GetSecretAsync(SecretName, version.Version, CancellationToken.None);
+            material.AddRange(KeyXml.SecretValues(secret.Value.Value));
+        }
+
+        return material;
+    }
 }

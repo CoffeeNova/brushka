@@ -16,8 +16,6 @@ public sealed class ConfigurationTests
 
         // Act and Assert
         var exception = Should.Throw<OptionsValidationException>(() => factory.CreateClient());
-
-        // Assert
         exception.Message.ShouldContain(setting);
     }
 

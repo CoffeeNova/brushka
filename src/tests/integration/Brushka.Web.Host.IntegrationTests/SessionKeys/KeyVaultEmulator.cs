@@ -70,7 +70,7 @@ internal sealed class KeyVaultEmulator : IAsyncDisposable
     private static SecretClient CreateClient(HttpClient http, string token) =>
         new(
             http.BaseAddress,
-            new FixedCredential(token),
+            DelegatedTokenCredential.Create((_, _) => new AccessToken(token, DateTimeOffset.MaxValue)),
             // The emulator names a resource in its challenge that is not its own address.
             new SecretClientOptions
             {
@@ -95,23 +95,5 @@ internal sealed class KeyVaultEmulator : IAsyncDisposable
         names.AddIpAddress(IPAddress.Loopback);
         request.CertificateExtensions.Add(names.Build());
         return request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
-    }
-
-    private sealed class FixedCredential : TokenCredential
-    {
-        private readonly AccessToken _token;
-
-        public FixedCredential(string token)
-        {
-            _token = new AccessToken(token, DateTimeOffset.UtcNow.AddHours(1));
-        }
-
-        public override AccessToken GetToken(TokenRequestContext requestContext, CancellationToken cancellationToken) =>
-            _token;
-
-        public override ValueTask<AccessToken> GetTokenAsync(
-            TokenRequestContext requestContext,
-            CancellationToken cancellationToken
-        ) => ValueTask.FromResult(_token);
     }
 }

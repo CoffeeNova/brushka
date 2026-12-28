@@ -1,5 +1,4 @@
 using System.Security.Cryptography;
-using System.Xml.Linq;
 using Azure;
 using Azure.Core;
 using Azure.Security.KeyVault.Secrets;
@@ -41,11 +40,7 @@ public sealed class UnavailableVaultTests
 
         // Act and Assert
         Should.Throw<CryptographicException>(factory.StartServer);
-        var material = refused.SelectMany(key => XElement.Parse(key).Descendants("value")).ToList();
-        material.ShouldNotBeEmpty();
-        var texts = _logs.GetSnapshot().SelectMany(LogCapture.Texts).ToList();
-        foreach (var value in material)
-            texts.Where(text => text.Contains(value.Value, StringComparison.Ordinal)).ShouldBeEmpty();
+        LogCapture.AssertContainsNone(_logs.GetSnapshot(), refused.SelectMany(KeyXml.SecretValues));
     }
 
     private PanelHostFactory CreateFactory(SecretClient vault) =>
