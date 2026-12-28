@@ -1,4 +1,3 @@
-using System.Net;
 using System.Text.Json.Nodes;
 using Brushka.Host.IntegrationTests.Devices;
 using Brushka.Host.IntegrationTests.Families;
@@ -193,13 +192,12 @@ public sealed class SyncTests
         var pc = await CreatePc();
         var sibling = await AddSibling(pc.Child);
         var startedAt = DateTimeOffset.UtcNow.AddMinutes(-10);
-        using var mapping = await _host.Send(AccountApi.MapRequest(pc.Account, sibling.ChildId), pc.Child.Owner.Token);
+        await AccountApi.Map(_host, pc.Child.Owner, pc.Account, sibling.ChildId);
 
         // Act
         var state = await SyncApi.Sync(_host, pc.Token, SyncApi.Interval(startedAt: startedAt));
 
         // Assert
-        mapping.StatusCode.ShouldBe(HttpStatusCode.NoContent);
         state.RejectedIntervals.ShouldHaveSingleItem().Reason.ShouldBe("beforeMapping");
         var account = state.Accounts.ShouldHaveSingleItem();
         account.ChildId.ShouldBe(sibling.ChildId);
@@ -247,10 +245,7 @@ public sealed class SyncTests
     private async Task SavePolicy(SyncPc pc, int shared, int device)
     {
         var (owner, _, childId) = pc.Child;
-        var tag = await PolicyApi.ReadTag(_host, owner, childId);
-        var body = PolicyApi.Body(shared, (pc.Account.DeviceId, device));
-        using var response = await _host.Send(PolicyApi.Put(childId, tag, body), owner.Token);
-        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        await PolicyApi.Save(_host, owner, childId, PolicyApi.Body(shared, (pc.Account.DeviceId, device)));
     }
 
     private Task<IReadOnlyList<UsageInterval>> Intervals(PolicyChild child) =>

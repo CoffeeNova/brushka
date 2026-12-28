@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json.Nodes;
 using Brushka.Devices.Domain.Accounts;
 using Brushka.Host.IntegrationTests.Identity;
@@ -22,6 +23,12 @@ internal static class AccountApi
 
     public static Task<HttpResponseMessage> Report(TokenTestHost host, string token, params JsonNode?[] accounts) =>
         host.Send(ReportRequest(accounts), token);
+
+    public static async Task Map(TokenTestHost host, TestParent owner, DeviceAccount account, Guid? childId)
+    {
+        using var response = await host.Send(MapRequest(account, childId), owner.Token);
+        response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+    }
 
     public static HttpRequestMessage MapRequest(DeviceAccount account, Guid? childId) =>
         new(HttpMethod.Put, $"{AccountsPath(account.DeviceId)}/{account.Id}")

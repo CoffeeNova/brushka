@@ -1,0 +1,15 @@
+info:
+  name: Get status
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/children/{{childId}}/status"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+
+docs: |-
+  Reads today's usage and the time left for each PC of a child. Returns `200`, or `404` for an unknown child or a child of another family. `Add child` sets `childId`.

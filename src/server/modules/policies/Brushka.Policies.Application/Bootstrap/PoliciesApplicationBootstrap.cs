@@ -20,6 +20,7 @@ public static class PoliciesApplicationBootstrap
                 .AddScoped<IUnlinkedDeviceReset, ResetUnlinkedDeviceHandler>()
                 .AddScoped<ISavedPolicyCheck, SavedPolicyCheck>()
                 .AddScoped<IChildLimits, ChildLimitsReader>()
+                .AddScoped<IChildTimeLeft, ChildTimeLeftEvaluator>()
                 .AddIntegrationEventHandler<ChildAccountUnmapped, ResetUnlinkedDeviceHandler>()
                 .AddIntegrationEventHandler<ChildProfileRemoved, RemovePolicyHandler>();
     }

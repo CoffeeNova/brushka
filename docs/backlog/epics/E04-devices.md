@@ -118,3 +118,15 @@ Acceptance criteria:
 - Built-in and service accounts are excluded (unit test with fixture data).
 
 Notes (from E04-F02-S01): send nothing when the list could not be collected completely; one request at a time; cut names to 256 characters; repeat after `429` and `5xx`; send the full list periodically, not only on change, so a delayed older report cannot hide a new account for long; confirm the SID form of Microsoft Entra accounts on a real PC (`whoami /user`), because a different form makes the API refuse the whole list.
+
+### E04-F03-S01 Store the last sync time of a PC
+Milestone: M1 | Status: Todo | Depends on: E06-F06-S01
+
+The panel shows how old the numbers of a PC are. A PC that is off or offline sends nothing, so its usage and time left are those of its last sync.
+
+Acceptance criteria:
+- Every successful `POST /api/v1/devices/me/sync` stores the server time as the last sync time of the PC, also without intervals (test).
+- `GET /api/v1/families/{familyId}/devices` returns it for each PC, null before the first sync (test).
+- [Security and privacy](../../architecture/security-and-privacy.md) section 7 names the stored time.
+
+Notes: owner decision of 2026-12-28. Online state, renaming, and the current active child stay in later stories of E04-F03. The end of the last usage interval is no substitute: it does not tell "did not play" from "no connection".

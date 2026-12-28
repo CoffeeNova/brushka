@@ -34,6 +34,26 @@ public sealed class MappedAccountsTests
     }
 
     [Test]
+    public void IsSatisfiedBy_MatchesMappedAccountsOfChild_WhenAccountsDiffer()
+    {
+        // Arrange
+        var childId = Guid.NewGuid();
+        var mapped = MappedTo(childId, _familyId);
+        var removed = MappedTo(childId, _familyId);
+        removed.MarkRemoved(_now);
+        var unmapped = Account(_deviceId);
+        var otherChild = Mapped(_deviceId);
+        var otherFamily = MappedTo(childId, Guid.NewGuid());
+        var specification = new MappedAccountsOfChild(_familyId, childId);
+
+        // Act
+        var matching = new[] { mapped, removed, unmapped, otherChild, otherFamily }.Where(specification.IsSatisfiedBy);
+
+        // Assert
+        matching.ShouldBe([mapped, removed]);
+    }
+
+    [Test]
     public async Task Find_ReturnsNotFound_WhenDeviceRowIsMissing()
     {
         // Arrange
@@ -67,6 +87,13 @@ public sealed class MappedAccountsTests
     }
 
     private static CancellationToken Cancellation => TestContext.CurrentContext.CancellationToken;
+
+    private static DeviceAccount MappedTo(Guid childId, Guid familyId)
+    {
+        var account = DeviceAccount.Create(familyId, Guid.NewGuid(), new AccountReport(Sid, "Masha", false));
+        account.MapTo(childId, _now);
+        return account;
+    }
 
     private DeviceAccount Mapped(Guid deviceId)
     {

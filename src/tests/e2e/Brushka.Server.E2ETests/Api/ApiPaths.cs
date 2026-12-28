@@ -23,6 +23,8 @@ internal static class ApiPaths
 
     public static string Policy(Guid childId) => $"/api/v1/children/{childId}/policy";
 
+    public static string ChildStatus(Guid childId) => $"/api/v1/children/{childId}/status";
+
     public static string DeviceAccounts(Guid deviceId) => $"/api/v1/devices/{deviceId}/accounts";
 
     public static string DeviceAccount(Guid deviceId, Guid accountId) => $"{DeviceAccounts(deviceId)}/{accountId}";

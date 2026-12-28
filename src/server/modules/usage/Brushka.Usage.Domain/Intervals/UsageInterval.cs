@@ -4,6 +4,9 @@ namespace Brushka.Usage.Domain.Intervals;
 
 public sealed class UsageInterval : AggregateRoot, IFamilyOwned
 {
+    // A PC closes an interval after 5 minutes plus one step.
+    public const long MaxDurationMilliseconds = 15 * TimeSpan.MillisecondsPerMinute;
+
     private UsageInterval() { }
 
     public Guid FamilyId { get; private set; }
@@ -35,7 +38,7 @@ public sealed class UsageInterval : AggregateRoot, IFamilyOwned
         };
 
     // Days start at a whole millisecond, so the shares of the days add up exactly to the duration.
-    private static DateTimeOffset ToWholeMilliseconds(DateTimeOffset time)
+    internal static DateTimeOffset ToWholeMilliseconds(DateTimeOffset time)
     {
         var utc = time.ToUniversalTime();
         return utc.AddTicks(-(utc.Ticks % TimeSpan.TicksPerMillisecond));

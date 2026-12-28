@@ -1049,6 +1049,55 @@
           }
         }
       }
+    },
+    "/api/v1/children/{childId}/status": {
+      "get": {
+        "tags": [
+          "Children"
+        ],
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChildStatusResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1131,6 +1180,34 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "ChildStatusResponse": {
+        "required": [
+          "localDate",
+          "usedSeconds",
+          "devices"
+        ],
+        "type": "object",
+        "properties": {
+          "localDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "usedSeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "devices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviceStatusResponse"
+            }
           }
         }
       },
@@ -1272,6 +1349,51 @@
             "format": "date-time"
           }
         }
+      },
+      "DeviceStatusResponse": {
+        "required": [
+          "deviceId",
+          "usedSeconds",
+          "isUnlimited",
+          "secondsLeft",
+          "allowedNow",
+          "nextChangeAt"
+        ],
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "usedSeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "isUnlimited": {
+            "type": "boolean"
+          },
+          "secondsLeft": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "allowedNow": {
+            "type": "boolean"
+          },
+          "nextChangeAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "SecondsLeft is null exactly when IsUnlimited is true. NextChangeAt is the next time the values change without any use of the PC."
       },
       "FamilyChildResponse": {
         "required": [

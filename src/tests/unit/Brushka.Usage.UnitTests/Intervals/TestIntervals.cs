@@ -16,11 +16,18 @@ internal static class TestIntervals
         return UsageInterval.Create(device, account, Reported(startedAt, duration));
     }
 
-    public static UsageInterval Of(Guid familyId, Guid deviceId, Guid childId, Guid? intervalId = null)
+    public static UsageInterval Of(
+        Guid familyId,
+        Guid deviceId,
+        Guid childId,
+        Guid? intervalId = null,
+        DateTimeOffset? startedAt = null
+    )
     {
         var account = new UsageAccount(Guid.NewGuid(), Sid, childId, MappedSince: null);
         var device = new UsageDevice(familyId, deviceId, [account]);
-        var reported = new ReportedInterval(intervalId ?? Guid.NewGuid(), Sid, DateTimeOffset.UnixEpoch, 1000);
+        var start = startedAt ?? DateTimeOffset.UnixEpoch;
+        var reported = new ReportedInterval(intervalId ?? Guid.NewGuid(), Sid, start, 1000);
         return UsageInterval.Create(device, account, reported);
     }
 }

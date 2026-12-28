@@ -1,5 +1,6 @@
 using Brushka.BuildingBlocks.Api;
 using Brushka.Usage.Api.RateLimiting;
+using Brushka.Usage.Api.Status;
 using Brushka.Usage.Api.Sync;
 using Brushka.Usage.Application.Bootstrap;
 using Brushka.Usage.Infrastructure.Bootstrap;
@@ -24,7 +25,7 @@ public static class UsageModuleBootstrap
     {
         public IEndpointRouteBuilder MapUsageEndpoints()
         {
-            endpoints.MapGroup(ApiRoutes.V1).MapSyncEndpoints();
+            endpoints.MapGroup(ApiRoutes.V1).MapSyncEndpoints().MapChildStatusEndpoints();
             return endpoints;
         }
     }
