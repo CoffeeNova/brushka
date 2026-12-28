@@ -53,7 +53,7 @@ public sealed class TrustedProxyTests
         await GetApi(browser, Address);
 
         // Assert
-        host.Logs().SelectMany(LogCapture.Texts).Where(text => text.Contains(Address)).ShouldBeEmpty();
+        LogCapture.AssertContainsNone(host.Logs(), [Address]);
     }
 
     [TestCase("0.0.0.0/0")]

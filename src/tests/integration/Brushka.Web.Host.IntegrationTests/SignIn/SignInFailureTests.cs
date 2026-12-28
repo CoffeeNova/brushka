@@ -119,7 +119,7 @@ public sealed class SignInFailureTests
         // Assert
         await AssertFailed(response);
         OwnRecords(LogLevel.Warning).ShouldHaveSingleItem();
-        _host.Logs().SelectMany(LogCapture.Texts).Where(text => text.Contains("Anna Smith")).ShouldBeEmpty();
+        LogCapture.AssertContainsNone(_host.Logs(), ["Anna Smith"]);
     }
 
     private async Task AssertFailed(HttpResponseMessage response)
