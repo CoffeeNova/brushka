@@ -35,6 +35,7 @@ public sealed class SignInTests
         query["code_challenge_method"].ToString().ShouldBe("S256");
         query["code_challenge"].ToString().ShouldNotBeEmpty();
         query.ShouldNotContainKey("response_mode");
+        query.ShouldNotContainKey("prompt");
         query["redirect_uri"].ToString().ShouldBe("https://panel.test/signin-oidc");
         string[] scopes = ["openid", "profile", "email", "offline_access", PanelTestHost.AudienceScope];
         query["scope"].ToString().Split(' ').ShouldBe(scopes, ignoreOrder: true);

@@ -1,3 +1,4 @@
+using Brushka.Shared.Contracts.Panel;
 using Brushka.Web.Host.Configuration;
 using Brushka.Web.Host.Csrf;
 using Brushka.Web.Host.ErrorHandling;
@@ -153,7 +154,7 @@ internal static class WebHostBootstrap
 
     private static Task PreventAuthCaching(HttpContext context, RequestDelegate next)
     {
-        if (context.Request.Path.StartsWithSegments(AuthEndpoints.PathPrefix))
+        if (context.Request.Path.StartsWithSegments(AuthPaths.Prefix))
             context.Response.Headers.CacheControl = "no-store";
 
         return next(context);
