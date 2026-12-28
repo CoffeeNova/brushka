@@ -110,7 +110,6 @@ services:
         limits:
           memory: 256m
 
-  # Panel host with the web panel. Its session keys live in a volume, so a rebuild signs nobody out.
   web:
     build:
       context: ../..
