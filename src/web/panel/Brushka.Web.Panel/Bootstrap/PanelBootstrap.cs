@@ -1,4 +1,5 @@
 using Brushka.Web.Panel.Api;
+using Brushka.Web.Panel.CurrentFamily;
 using Brushka.Web.Panel.Session;
 
 namespace Brushka.Web.Panel.Bootstrap;
@@ -13,6 +14,7 @@ internal static class PanelBootstrap
         {
             services.AddApi(baseAddress);
             services.AddSession();
+            services.AddCurrentFamily();
             services.AddLocalization();
             return services;
         }
@@ -39,5 +41,8 @@ internal static class PanelBootstrap
             services.AddScoped<ISessionStarter, SessionStarter>();
             services.AddScoped<ISignInPages, SignInPages>();
         }
+
+        // In WebAssembly, one instance for the whole panel.
+        private void AddCurrentFamily() => services.AddScoped<IParentFamily, ParentFamily>();
     }
 }

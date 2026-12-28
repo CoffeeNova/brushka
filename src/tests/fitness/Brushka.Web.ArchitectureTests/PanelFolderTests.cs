@@ -27,7 +27,8 @@ public sealed class PanelFolderTests
             [
                 new("Bootstrap", [FolderRow.EveryFolder]),
                 new("Shell", ["Session", "Live", "Api", "Ui"]),
-                new(FolderRow.Features, ["Session", "Live", "Api", "Ui"]),
+                new(FolderRow.Features, ["CurrentFamily", "Session", "Live", "Api", "Ui"]),
+                new("CurrentFamily", ["Session", "Api"]),
                 new("Session", ["Api"]),
                 new("Live", ["Session", "Api"]),
                 new("Api", []),

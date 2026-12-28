@@ -66,6 +66,30 @@ public sealed class PlantedViolationTests
     }
 
     [Test]
+    public void Violations_ReportsUse_WhenCurrentFamilyUsesFeature()
+    {
+        // Act
+        var violations = FolderRules.Violations(_fixtures, PanelTable(BadPanel));
+
+        // Assert
+        violations.ShouldContain(
+            $"{BadPanel}.CurrentFamily.FamilyStore in CurrentFamily uses {Beta}.BetaService in Features.Beta"
+        );
+    }
+
+    [Test]
+    public void Violations_ReportsUse_WhenSessionUsesCurrentFamily()
+    {
+        // Act
+        var violations = FolderRules.Violations(_fixtures, PanelTable(BadPanel));
+
+        // Assert
+        violations.ShouldContain(
+            $"{BadPanel}.Session.Starter in Session uses {BadPanel}.CurrentFamily.FamilyStore in CurrentFamily"
+        );
+    }
+
+    [Test]
     public void Violations_ReportsType_WhenFolderIsUnknown()
     {
         // Act
