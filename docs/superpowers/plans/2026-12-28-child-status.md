@@ -177,8 +177,8 @@ public sealed record DeviceSeconds(Guid DeviceId, long Seconds);
 
 ```csharp
 public sealed record GetChildStatusQuery(Guid ChildId) : IQuery<GetChildStatusResult>;
-public sealed record FamilyDayUnknownError : IError;
-public union GetChildStatusResult(ChildStatusModel, NotFoundError, FamilyDayUnknownError);
+public sealed record UnknownTimeZoneOfFamilyError : IError;
+public union GetChildStatusResult(ChildStatusModel, NotFoundError, UnknownTimeZoneOfFamilyError);
 
 public sealed record ChildStatusModel(DateOnly LocalDate, long UsedSeconds, IReadOnlyList<DeviceStatusModel> Devices);
 public sealed record DeviceStatusModel(
@@ -203,7 +203,7 @@ internal sealed class UsageOfChildOnDay : Specification<UsageInterval, UsageSpan
   - `Handle_ReturnsLimited_WhenTimeIsUsedUp`: `SecondsLeft` 0 gives `IsUnlimited` false and `AllowedNow` false.
   - `Handle_ReturnsNoDevices_WhenChildHasNoPc`: empty list, `UsedSeconds` 0.
   - `Handle_ReturnsNotFound_WhenChildIsUnknown` and `Handle_ReturnsNotFound_WhenTimeZoneIsMissing`.
-  - `Handle_ReturnsErrorAndLogsFamily_WhenTimeZoneIsUnknown`: zone `Mars/Base`; `FamilyDayUnknownError`; exactly one log record, level Error, containing the family ID.
+  - `Handle_ReturnsErrorAndLogsFamily_WhenTimeZoneIsUnknown`: zone `Mars/Base`; `UnknownTimeZoneOfFamilyError`; exactly one log record, level Error, containing the family ID.
   - `Handle_ReturnsErrorAndLogsFamily_WhenPoliciesDoesNotKnowTimeZone`: `Evaluate` returns `UnknownFamilyTimeZoneError`; same assertions.
 - [ ] **Step 3: Run** the unit project. Expected: build fails, the types are missing.
 - [ ] **Step 4: Implement** in the order family, time zone, day, accounts, intervals, evaluation. `UsedSeconds` of the child is the sum of the rounded seconds of its PCs. Read `now` once.
@@ -246,7 +246,7 @@ public sealed record DeviceStatusResponse(
   - `GetStatus_ReturnsServerError_WhenTimeZoneIsUnknown`: set `families.families.time_zone` of the family to `Mars/Base` with SQL; `500` with a problem body, and one Error log of the handler's category with the family ID.
   - Access, as in `GetPolicyTests` (the unknown child is a unit test in Task 4): `..._ReturnsNotFound_WhenParentIsOfOtherFamily` (`AssertNotFoundForOtherFamilyParent`), `..._ReturnsUnauthorized_WhenCallerIsDevice`, `..._ReturnsUnauthorized_WhenNoToken`, `..._ReturnsForbidden_WhenParentHasNoAccount`.
 - [ ] **Step 2: Run** the fixture. Expected: build fails, `ChildStatusResponse` or the route is missing.
-- [ ] **Step 3: Implement** `GET /children/{childId:guid}/status` with `RequireAuthorization(UsageAccessPolicies.ParentAccount)`, tag `Children`, `ProducesAuthErrors()`, `Produces(404)`, and `ProducesProblem(500)`. Return type `Results<Ok<ChildStatusResponse>, NotFound, ProblemHttpResult>`; `FamilyDayUnknownError` becomes `TypedResults.Problem(statusCode: 500)`.
+- [ ] **Step 3: Implement** `GET /children/{childId:guid}/status` with `RequireAuthorization(UsageAccessPolicies.ParentAccount)`, tag `Children`, `ProducesAuthErrors()`, `Produces(404)`, and `ProducesProblem(500)`. Return type `Results<Ok<ChildStatusResponse>, NotFound, ProblemHttpResult>`; `UnknownTimeZoneOfFamilyError` becomes `TypedResults.Problem(statusCode: 500)`.
 - [ ] **Step 4: Run** the fixture, then `dotnet build server.slnf`, and check that the diff of the OpenAPI document only adds the endpoint and its two schemas.
 - [ ] **Step 5: Write the Bruno request** and its `docs` text: what it returns, that `secondsLeft` is null only with `isUnlimited: true`, `404` for an unknown or foreign child.
 

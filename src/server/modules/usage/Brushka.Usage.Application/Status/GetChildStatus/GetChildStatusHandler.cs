@@ -57,21 +57,34 @@ public sealed class GetChildStatusHandler : IQueryHandler<GetChildStatusQuery, G
 
         var used = await SumUsage(familyId, query.ChildId, day, cancellationToken);
         var usage = new ChildUsage(familyId, query.ChildId, now, timeZone, [.. used.Select(ChildStatusMapper.ToUsed)]);
+        return await Evaluate(usage, day.Date, used, cancellationToken);
+    }
+
+    private static ChildStatusModel ToModel(DateOnly date, IReadOnlyList<DeviceSeconds> used, ChildTimeLeft left)
+    {
+        var timeLeft = left.Devices.ToDictionary(device => device.DeviceId);
+        return new(
+            date,
+            used.Sum(device => device.Seconds),
+            [.. used.Select(device => ChildStatusMapper.ToModel(timeLeft[device.DeviceId], device.Seconds))]
+        );
+    }
+
+    private async Task<GetChildStatusResult> Evaluate(
+        ChildUsage usage,
+        DateOnly date,
+        IReadOnlyList<DeviceSeconds> used,
+        CancellationToken cancellationToken
+    )
+    {
         var result = await _timeLeft.Evaluate(usage, cancellationToken);
         return result switch
         {
-            ChildTimeLeft left => ToModel(day.Date, used, left),
-            UnknownFamilyTimeZoneError => UnknownDay(familyId),
+            ChildTimeLeft left => ToModel(date, used, left),
+            UnknownFamilyTimeZoneError => UnknownDay(usage.FamilyId),
             null => throw new UnreachableException(),
         };
     }
-
-    private static ChildStatusModel ToModel(DateOnly date, IReadOnlyList<DeviceSeconds> used, ChildTimeLeft left) =>
-        new(
-            date,
-            used.Sum(device => device.Seconds),
-            [.. left.Devices.Zip(used, (device, usage) => ChildStatusMapper.ToModel(device, usage.Seconds))]
-        );
 
     private async Task<IReadOnlyList<DeviceSeconds>> SumUsage(
         Guid familyId,
@@ -85,9 +98,9 @@ public sealed class GetChildStatusHandler : IQueryHandler<GetChildStatusQuery, G
         return DeviceDayUsage.Of([.. accounts.Select(ChildStatusMapper.ToCounted)], spans, day);
     }
 
-    private FamilyDayUnknownError UnknownDay(Guid familyId)
+    private UnknownTimeZoneOfFamilyError UnknownDay(Guid familyId)
     {
         _logger.LogError("Family {FamilyId} has an unknown time zone: no child status.", familyId);
-        return new FamilyDayUnknownError();
+        return new UnknownTimeZoneOfFamilyError();
     }
 }

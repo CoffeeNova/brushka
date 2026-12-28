@@ -6,6 +6,6 @@ namespace Brushka.Usage.Application.Status.GetChildStatus;
 
 public sealed record GetChildStatusQuery(Guid ChildId) : IQuery<GetChildStatusResult>;
 
-public sealed record FamilyDayUnknownError : IError;
+public sealed record UnknownTimeZoneOfFamilyError : IError;
 
-public union GetChildStatusResult(ChildStatusModel, NotFoundError, FamilyDayUnknownError);
+public union GetChildStatusResult(ChildStatusModel, NotFoundError, UnknownTimeZoneOfFamilyError);

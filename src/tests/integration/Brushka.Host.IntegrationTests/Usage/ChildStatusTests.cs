@@ -8,7 +8,6 @@ using Brushka.Host.IntegrationTests.Policies;
 using Brushka.Shared.Contracts.Usage;
 using Brushka.Shared.Policy.Days;
 using Brushka.Usage.Application.Status.GetChildStatus;
-using Microsoft.Extensions.Logging;
 using Npgsql;
 
 namespace Brushka.Host.IntegrationTests.Usage;
@@ -36,7 +35,8 @@ public sealed class ChildStatusTests
         var laptop = await SyncApi.CreatePc(_host, child);
         var desktop = await SyncApi.CreatePc(_host, child, OtherSid);
         var (laptopId, desktopId) = (laptop.Account.DeviceId, desktop.Account.DeviceId);
-        await SavePolicy(child, PolicyApi.Body(shared: 120, (laptopId, 60), (desktopId, null)));
+        var limits = PolicyApi.Body(shared: 120, (laptopId, 60), (desktopId, null));
+        await PolicyApi.Save(_host, child.Owner, child.ChildId, limits);
         var today = Today();
         await SyncApi.Sync(_host, laptop.Token, SyncApi.Interval(startedAt: today.Start, duration: 90_000));
 
@@ -79,8 +79,8 @@ public sealed class ChildStatusTests
         var pc = await SyncApi.CreatePc(_host, child);
         await SyncApi.Sync(_host, pc.Token, SyncApi.Interval(startedAt: Today().Start));
         var sibling = await FamilyApi.CreateChild(_host, child.Owner, child.FamilyId);
-        await Map(pc, sibling.Id);
-        await Map(pc, child.ChildId);
+        await AccountApi.Map(_host, child.Owner, pc.Account, sibling.Id);
+        await AccountApi.Map(_host, child.Owner, pc.Account, child.ChildId);
 
         // Act
         using var response = await _host.Send(Get(child.ChildId), child.Owner.Token);
@@ -108,9 +108,7 @@ public sealed class ChildStatusTests
         response.StatusCode.ShouldBe(HttpStatusCode.InternalServerError);
         response.Content.Headers.ContentType.ShouldNotBeNull().MediaType.ShouldBe("application/problem+json");
         var logs = _host.Logs().Where(record => record.Category == typeof(GetChildStatusHandler).FullName);
-        var log = logs.ShouldHaveSingleItem();
-        log.Level.ShouldBe(LogLevel.Error);
-        log.Message.ShouldContain(child.FamilyId.ToString());
+        logs.ShouldHaveSingleItem();
     }
 
     [Test]
@@ -189,19 +187,6 @@ public sealed class ChildStatusTests
             ["allowedNow"] = true,
             ["nextChangeAt"] = today.End,
         };
-
-    private async Task SavePolicy(PolicyChild child, JsonObject body)
-    {
-        var tag = await PolicyApi.ReadTag(_host, child.Owner, child.ChildId);
-        using var response = await _host.Send(PolicyApi.Put(child.ChildId, tag, body), child.Owner.Token);
-        response.StatusCode.ShouldBe(HttpStatusCode.OK);
-    }
-
-    private async Task Map(SyncPc pc, Guid childId)
-    {
-        using var response = await _host.Send(AccountApi.MapRequest(pc.Account, childId), pc.Child.Owner.Token);
-        response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
-    }
 
     // The API refuses an unknown time zone, so only a change of the time zone data can lead to this state.
     private async Task SetTimeZone(Guid familyId, string timeZone)

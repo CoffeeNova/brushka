@@ -1,0 +1,9 @@
+info:
+  name: Children
+  type: folder
+  seq: 8
+
+request:
+  auth:
+    type: bearer
+    token: "{{parentAccessToken}}"

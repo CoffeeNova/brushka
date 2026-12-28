@@ -48,15 +48,7 @@ public sealed class GetChildStatusHandlerTests
         Map(_laptopAccount, _desktopAccount);
         Store();
         Leave(null);
-        _handler = new GetChildStatusHandler(
-            _children,
-            _timeZones,
-            _accounts,
-            _intervals,
-            _timeLeft,
-            new FakeTimeProvider(_now),
-            _logger
-        );
+        _handler = CreateHandler();
     }
 
     [Test]
@@ -78,6 +70,24 @@ public sealed class GetChildStatusHandlerTests
             new DeviceStatusModel(_desktop, 0, 1800, true, _nextDay),
         ]);
         status.Devices.ShouldAllBe(device => !device.IsUnlimited);
+    }
+
+    [Test]
+    public async Task Handle_KeepsUsageWithItsPc_WhenTimeLeftComesInOtherOrder()
+    {
+        // Arrange
+        Store(LaptopSpan(1, 600));
+        _timeLeft
+            .Evaluate(Arg.Any<ChildUsage>(), Cancellation)
+            .Returns(new ChildTimeLeft([Unlimited(_desktop), Unlimited(_laptop)]));
+
+        // Act
+        var result = await Handle();
+
+        // Assert
+        var status = result.Value.ShouldBeOfType<ChildStatusModel>();
+        var used = status.Devices.Select(device => (device.DeviceId, device.UsedSeconds));
+        used.ShouldBe([(_laptop, 600L), (_desktop, 0L)]);
     }
 
     [Test]
@@ -193,9 +203,14 @@ public sealed class GetChildStatusHandlerTests
 
     private static CancellationToken Cancellation => TestContext.CurrentContext.CancellationToken;
 
+    private static DeviceTimeLeft Unlimited(Guid deviceId) => new(deviceId, null, true, _nextDay);
+
+    private GetChildStatusHandler CreateHandler() =>
+        new(_children, _timeZones, _accounts, _intervals, _timeLeft, new FakeTimeProvider(_now), _logger);
+
     private void AssertUnknownDay(GetChildStatusResult result)
     {
-        result.Value.ShouldBeOfType<FamilyDayUnknownError>();
+        result.Value.ShouldBeOfType<UnknownTimeZoneOfFamilyError>();
         var record = _logger.Collector.GetSnapshot().ShouldHaveSingleItem();
         record.Level.ShouldBe(LogLevel.Error);
         record.Message.ShouldContain(_familyId.ToString());
