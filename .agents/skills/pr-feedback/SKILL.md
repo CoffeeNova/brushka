@@ -56,9 +56,11 @@ Never weaken architecture tests, the inspection gate, or rule severities to make
 
 ## 4. Fix
 
-Apply the fixes. Add or update tests for security-sensitive changes, including negative and cross-family cases. Format changed C# files with CSharpier. Before finishing, run the checks that match the touched code from `AGENTS.md` (the affected test solution, the architecture tests, and the inspection gate `dotnet test --project tests/fitness/Brushka.QualityTests/Brushka.QualityTests.csproj` from `src/`) and read their output. Commit the fixes yourself: invoking this skill is the owner's request to commit. Use the commit message format from the user-level instructions (subject `<type>: <headline>`, past-tense bullets), one commit per logical fix or one for the whole round if the fixes are small. Do not push.
+Apply the fixes. Add or update tests for security-sensitive changes, including negative and cross-family cases. Format changed C# files with CSharpier. Before finishing, run the checks that match the touched code from `AGENTS.md` (the affected test solution, the architecture tests, and the inspection gate `dotnet test --project tests/fitness/Brushka.QualityTests/Brushka.QualityTests.csproj` from `src/`) and read their output. Commit the fixes yourself: invoking this skill is the owner's request to commit. Use the commit message format from the user-level instructions (subject `<type>: <headline>`, past-tense bullets), one commit per logical fix or one for the whole round if the fixes are small.
 
-## 5. Reply and resolve
+## 5. Push, reply, and resolve
+
+Push the new commits to the PR branch before you reply, because replies name commit SHAs: `git push origin <headRefName>`. Invoking this skill is the owner's request to push, with no further confirmation. If a check from step 4 fails and you cannot fix the cause, or the push is rejected, stop and tell the owner. Never force-push.
 
 Reply to every comment, in English, without em-dashes and without any `<!-- ai-review ... -->` marker (markers are for reviews and drive recurrence counts).
 
@@ -82,4 +84,4 @@ gh api graphql -f query='mutation($id:ID!){resolveReviewThread(input:{threadId:$
 
 ## 6. Report
 
-End with a table of every comment: `path:line`, outcome (fixed, argued, answered, asked), thread state (resolved, open), plus the checks you ran and their results, and the commits made (not pushed). Rule gaps from the review body are proposals for the owner: list them as pending and do not edit `.agents/` or ADRs unless the owner asks.
+End with a table of every comment: `path:line`, outcome (fixed, argued, answered, asked), thread state (resolved, open), plus the checks you ran and their results, and the commits pushed. Rule gaps from the review body are proposals for the owner: list them as pending and do not edit `.agents/` or ADRs unless the owner asks.
