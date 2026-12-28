@@ -14,7 +14,9 @@ internal enum TabKind
 // again; it has no way to list tabs.
 internal sealed class DevTools
 {
+    private const string NoAnswer = "Chrome on the device does not answer.";
     private static readonly TimeSpan ReadyTimeout = TimeSpan.FromSeconds(90);
+    private static readonly TimeSpan CallTimeout = TimeSpan.FromSeconds(30);
     private readonly int _port;
 
     public DevTools(int port) => _port = port;
@@ -30,7 +32,7 @@ internal sealed class DevTools
         while (!await http.IsReady(address, cancellationToken))
         {
             if (DateTimeOffset.UtcNow > deadline)
-                throw new ScriptFailure("Chrome on the device does not answer.");
+                throw new ScriptFailure(NoAnswer);
 
             await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
         }
@@ -39,7 +41,14 @@ internal sealed class DevTools
         return new Version(reply.Require("Asking Chrome for its version").Text("Browser").Split('/')[1]);
     }
 
-    public async Task<OwnTab> OpenTab(string url, TabKind kind, CancellationToken cancellationToken)
+    // Takes no token: after Ctrl+C the ID of the new tab still has to arrive, or nothing could close the tab.
+    public Task<OwnTab> OpenTab(string url, TabKind kind) =>
+        TimeLimit.Run(CallTimeout, NoAnswer, token => CreateTab(url, kind, token), CancellationToken.None);
+
+    public Task CloseTab(string targetId, string? contextId, CancellationToken cancellationToken) =>
+        TimeLimit.Run(CallTimeout, NoAnswer, token => RemoveTab(targetId, contextId, token), cancellationToken);
+
+    private async Task<OwnTab> CreateTab(string url, TabKind kind, CancellationToken cancellationToken)
     {
         using var socket = await Connect(cancellationToken);
         var parameters = new JsonObject { ["url"] = url };
@@ -55,16 +64,17 @@ internal sealed class DevTools
         return new OwnTab(Result(target).Text("targetId"), contextId);
     }
 
-    public async Task CloseTab(string targetId, string? contextId, CancellationToken cancellationToken)
+    private async Task<bool> RemoveTab(string targetId, string? contextId, CancellationToken cancellationToken)
     {
         using var socket = await Connect(cancellationToken);
         var target = new JsonObject { ["targetId"] = targetId };
         RequireGone(await Call(socket, "Target.closeTarget", target, cancellationToken));
         if (contextId is null)
-            return;
+            return true;
 
         var context = new JsonObject { ["browserContextId"] = contextId };
         RequireGone(await Call(socket, "Target.disposeBrowserContext", context, cancellationToken));
+        return true;
     }
 
     private async Task<ClientWebSocket> Connect(CancellationToken cancellationToken)

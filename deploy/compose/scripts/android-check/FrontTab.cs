@@ -1,0 +1,86 @@
+using System.Security.Cryptography;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+
+// Proves that the tab of the check is the one on the screen. The page itself cannot tell: the page tool makes it
+// believe that it is visible even while another tab covers it. So the page gets a random title, and Android has to
+// show a page with this title.
+internal sealed partial class FrontTab
+{
+    private const string LayoutFile = "/data/local/tmp/brushka-check.xml";
+    private const string Tapped = "tapped";
+    private readonly Adb _adb;
+    private readonly PageTool _tool;
+    private readonly int _pageId;
+    private readonly string _mark = $"brushka-check-{RandomNumberGenerator.GetHexString(16, lowercase: true)}";
+
+    public FrontTab(Adb adb, PageTool tool, int pageId)
+    {
+        _adb = adb;
+        _tool = tool;
+        _pageId = pageId;
+    }
+
+    // The device filters its answer, because another app or tab can be in front: only the marked page leaves it.
+    private static string ReadLayout => $"uiautomator dump {LayoutFile} > /dev/null 2>&1";
+
+    public async Task<PageArea> Locate(CancellationToken cancellationToken)
+    {
+        var command = $"{ReadLayout}; grep -oE '{NodePattern}' {LayoutFile}; rm -f {LayoutFile}";
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            await Mark(cancellationToken);
+            // Chrome describes its page only after the first request, so the first answer can lack it.
+            var node = await _adb.Shell(command, cancellationToken);
+            if (Bounds().Match(node) is { Success: true } match)
+                return PageArea.Parse(match);
+
+            await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
+        }
+
+        await Unmark(cancellationToken);
+        throw new ScriptFailure("The tab of the check is not in front on the device. Nothing was touched.");
+    }
+
+    // One command on the device looks again and touches, so that nobody can change the tab in between.
+    public async Task Tap(PageArea area, PixelPoint point, CancellationToken cancellationToken)
+    {
+        var bounds = $@"\[{area.Left},{area.Top}\]\[{area.Right},{area.Bottom}\]";
+        var command =
+            $"{ReadLayout}; if grep -qE '{NodePattern}bounds=\"{bounds}\"' {LayoutFile}; "
+            + $"then input tap {point.X} {point.Y} && echo {Tapped}; fi; rm -f {LayoutFile}";
+        var output = await _adb.Shell(command, cancellationToken);
+        if (output != Tapped)
+        {
+            await Unmark(cancellationToken);
+            throw new ScriptFailure("The screen changed before the touch. Nothing was touched. Try again.");
+        }
+    }
+
+    public Task Unmark(CancellationToken cancellationToken) =>
+        _tool.Evaluate(_pageId, "() => { window.brushkaCheckUnmark?.(); return true; }", cancellationToken);
+
+    private string NodePattern =>
+        $"<node[^>]*text=\"{_mark}\"[^>]*class=\"android.webkit.WebView\" package=\"{Adb.ChromePackage}\"[^>]*";
+
+    // The touch itself brings the title back, because after it the page can be another one.
+    private Task<JsonNode?> Mark(CancellationToken cancellationToken) =>
+        _tool.Evaluate(
+            _pageId,
+            $$"""
+            () => {
+              window.brushkaCheckUnmark?.();
+              const title = document.title;
+              const unmark = () => { if (document.title === '{{_mark}}') document.title = title; };
+              window.brushkaCheckUnmark = unmark;
+              window.addEventListener('pointerdown', unmark, { once: true, capture: true });
+              document.title = '{{_mark}}';
+              return true;
+            }
+            """,
+            cancellationToken
+        );
+
+    [GeneratedRegex("""bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]""")]
+    private static partial Regex Bounds();
+}

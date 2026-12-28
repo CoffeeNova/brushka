@@ -47,6 +47,7 @@ dotnet run ../deploy/compose/scripts/dev-test.cs -- parent
 | `screenshot <name>` | Emulator: the whole screen with the keyboard. Phone: the page only, because Android returns a black picture of an incognito tab |
 | `status` | What is installed, the running check, the keyboard |
 | `down` | Closes the tab, restores the rotation, removes the port forwards, and stops the emulator or disconnects the phone. Run it also after a failure; when it exits with 1, run it again |
+| `down --phone <address:port>` | The same when the address of the phone has changed since `up`. Refuses another phone |
 
 Exit codes: 0 success, 1 failure, 2 wrong usage. One check runs at a time on a PC.
 
@@ -62,15 +63,20 @@ Android 11 or later, Chrome 149 or later, phone and PC in the same home network.
 What the script does on the phone:
 
 - It opens one incognito tab, so your own session in the panel is not used, and closes only this tab. It stops and clears nothing else.
-- Chrome's debugging port, which the script uses, gives access to the whole browser. The script never reads, shows, or closes another tab, but while a check runs every program on the PC could.
-- `tap` works only while Chrome is in front and the tab of the check is visible.
+- Chrome's debugging port, which the script uses, gives access to the whole browser. The script never shows, changes, or closes another tab, but while a check runs every program on the PC could.
+- To find its own tab, the script gets the titles and addresses of open tabs of the panel and Zitadel. It does not print them.
+- `tap` and `visible` give the page a random title for a moment and ask Android whether a page with this title is on the screen. `tap` asks again in the same command that touches. When another app or tab is in front, nothing is touched.
 - `rotate` changes the rotation setting of the phone; `down` restores it.
 
 ## Troubleshooting
 
 - `up` says that the panel does not answer: start the panel host (step 2 above).
+- A build or the inspection gate fails with `MSB3027` or `MSB3021` (cannot copy a file): the running panel host keeps its files in use. Stop it first.
 - `The emulator did not start`: see the log file that the message names. `.scratch\android-check\sdk\emulator\emulator.exe -accel-check` says whether the Windows Hypervisor Platform works.
 - `Cannot connect to <address>`: the port of "Wireless debugging" has changed, or the phone is not paired.
+- The address of the phone changed during a check, for example after a restart: run `down --phone <new address:port>`.
+- `The page tool has stopped`: run `down`, then `up`.
+- `The tab of the check is not in front on the device`: another tab of Chrome covers it. Go back to the tab of the check, or run `down`, then `up`.
 - `Chrome is not in front on the device`: a dialog or another app covers it. On the emulator `screenshot` shows what.
 - Do not change the emulator to the graphics card of the PC (`hw.gpu.mode=host`): in a test it needed 168 seconds to start and then exited by itself.
 - The panel needs a browser with WebAssembly exception handling. Chrome 133 in the system image of Android 16 has none, so the panel does not start there.

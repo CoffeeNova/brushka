@@ -16,7 +16,7 @@ internal sealed class PageCommand
         "list_console_messages",
     ];
 
-    private static readonly string[] FixedOptions = ["--pageId", "--sessionId", "--serviceWorkerId"];
+    private static readonly string[] FixedOptions = ["--pageId", "--sessionId", "--serviceWorkerId", "--outputFormat"];
     private readonly CheckStore _store;
     private readonly PageTool _tool;
 
@@ -34,8 +34,8 @@ internal sealed class PageCommand
             return 2;
         }
 
-        var state = await _store.Require(cancellationToken);
-        var result = await _tool.Run(Arguments(invocation, state.OpenPage), cancellationToken);
+        using var check = await RunningCheck.Open(_store, _tool, cancellationToken);
+        var result = await _tool.Run(Arguments(invocation, check.State.OpenPage), cancellationToken);
         Console.Out.Write(result.Output);
         Console.Error.Write(result.Error);
         return result.ExitCode;

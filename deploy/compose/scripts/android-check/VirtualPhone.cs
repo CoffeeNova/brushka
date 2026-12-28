@@ -1,5 +1,3 @@
-using System.ComponentModel;
-using System.Diagnostics;
 using System.Globalization;
 
 internal sealed class VirtualPhone
@@ -44,6 +42,8 @@ internal sealed class VirtualPhone
 
     private string DataFolder => Path.Combine(_folder.AvdHome, $"{Name}.avd");
 
+    private string ProgramFolder => Path.GetDirectoryName(_folder.Emulator)!;
+
     public static string ImageFile(CheckFolder folder) => Path.Combine(folder.Sdk, Image, "system.img");
 
     public static string PointerFile(CheckFolder folder) => Path.Combine(folder.AvdHome, $"{Name}.ini");
@@ -62,12 +62,7 @@ internal sealed class VirtualPhone
         await File.WriteAllTextAsync(PointerFile(_folder), pointer, cancellationToken);
     }
 
-    public bool IsRunning()
-    {
-        var processes = Processes();
-        processes.ForEach(process => process.Dispose());
-        return processes.Count > 0;
-    }
+    public bool IsRunning() => OwnProcesses.Exist(ProgramFolder);
 
     public async Task<string> Start(CancellationToken cancellationToken)
     {
@@ -117,14 +112,7 @@ internal sealed class VirtualPhone
         while (IsRunning() && DateTimeOffset.UtcNow < deadline)
             await Task.Delay(TimeSpan.FromMilliseconds(500), cancellationToken);
 
-        foreach (var process in Processes())
-        {
-            using (process)
-            {
-                process.Kill();
-                await process.WaitForExitAsync(cancellationToken);
-            }
-        }
+        await OwnProcesses.Kill(ProgramFolder, cancellationToken);
     }
 
     private async Task<string?> FindSerial(CancellationToken cancellationToken)
@@ -138,33 +126,5 @@ internal sealed class VirtualPhone
         }
 
         return null;
-    }
-
-    // Only processes of this installation: the developer can run another emulator.
-    private List<Process> Processes()
-    {
-        var folder = Path.GetDirectoryName(_folder.Emulator)! + Path.DirectorySeparatorChar;
-        var (own, others) = Process
-            .GetProcesses()
-            .Aggregate((Own: new List<Process>(), Others: new List<Process>()), (lists, process) =>
-            {
-                (IsIn(folder, process) ? lists.Own : lists.Others).Add(process);
-                return lists;
-            });
-        others.ForEach(process => process.Dispose());
-        return own;
-    }
-
-    private static bool IsIn(string folder, Process process)
-    {
-        try
-        {
-            return process.MainModule?.FileName.StartsWith(folder, StringComparison.OrdinalIgnoreCase) == true;
-        }
-        // Belongs to the system or has just exited: not an emulator of this user.
-        catch (Exception exception) when (exception is Win32Exception or InvalidOperationException)
-        {
-            return false;
-        }
     }
 }

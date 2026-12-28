@@ -51,6 +51,8 @@ internal sealed class UpCommand
         await Adb.Connect(_folder, address, cancellationToken);
         var state = new CheckState { Serial = address, IsPhone = true };
         await _store.Save(state);
+        state.HardwareId = await new Adb(_folder, address).ReadHardwareId(cancellationToken);
+        await _store.Save(state);
         Report.Line("phone", "connected");
         return state;
     }
@@ -105,7 +107,7 @@ internal sealed class UpCommand
     {
         var marker = $"androidCheck={RandomNumberGenerator.GetHexString(8, lowercase: true)}";
         var kind = state.IsPhone ? TabKind.Isolated : TabKind.Normal;
-        var tab = await devTools.OpenTab($"{DevEnvironment.PanelHostUrl}/?{marker}", kind, cancellationToken);
+        var tab = await devTools.OpenTab($"{DevEnvironment.PanelHostUrl}/?{marker}", kind);
         state.TargetId = tab.TargetId;
         state.BrowserContextId = tab.ContextId;
         await _store.Save(state);

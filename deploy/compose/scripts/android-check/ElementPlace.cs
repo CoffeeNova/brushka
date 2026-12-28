@@ -1,7 +1,21 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 internal readonly record struct PixelPoint(int X, int Y);
+
+// The page below the toolbar of Chrome, in pixels of the screen.
+internal readonly record struct PageArea(int Left, int Top, int Right, int Bottom)
+{
+    public static PageArea Parse(Match match)
+    {
+        int[] values =
+        [
+            .. match.Groups.Values.Skip(1).Select(group => int.Parse(group.Value, CultureInfo.InvariantCulture)),
+        ];
+        return new PageArea(values[0], values[1], values[2], values[3]);
+    }
+}
 
 // In CSS pixels of the screen, relative to the part of the page that is visible now. The keyboard makes it smaller.
 internal sealed record ElementPlace(
@@ -14,11 +28,10 @@ internal sealed record ElementPlace(
     double PixelRatio
 )
 {
-    private const string Hidden = "hidden";
-
     // Rounding of the browser: an element at the edge can end a fraction of a pixel outside.
     private const double Tolerance = 1;
     private static readonly TimeSpan AppearTimeout = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan SettleTimeout = TimeSpan.FromSeconds(5);
 
     public bool IsWholeVisible =>
         Left >= -Tolerance
@@ -42,16 +55,34 @@ internal sealed record ElementPlace(
     )
     {
         var answer = await WaitForAnswer(tool, pageId, Script(selector), cancellationToken);
-        return answer switch
-        {
-            null => throw new ScriptFailure($"No element matches {selector}."),
-            JsonArray numbers => Read(numbers),
-            _ => throw new ScriptFailure("The tab of the check is not in front."),
-        };
+        return answer is JsonArray numbers ? Read(numbers) : throw new ScriptFailure($"No element matches {selector}.");
     }
 
-    public PixelPoint Middle(PixelPoint origin) =>
-        new(origin.X + (int)Math.Round(MiddleX * PixelRatio), origin.Y + (int)Math.Round(MiddleY * PixelRatio));
+    // While the keyboard opens, the page scrolls and shrinks: a place counts when two readings in a row agree.
+    public static async Task<ElementPlace> FindSettled(
+        PageTool tool,
+        int pageId,
+        string selector,
+        CancellationToken cancellationToken
+    )
+    {
+        var deadline = DateTimeOffset.UtcNow + SettleTimeout;
+        var previous = await Find(tool, pageId, selector, cancellationToken);
+        while (DateTimeOffset.UtcNow < deadline)
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(300), cancellationToken);
+            var current = await Find(tool, pageId, selector, cancellationToken);
+            if (current == previous)
+                return current;
+
+            previous = current;
+        }
+
+        throw new ScriptFailure($"{selector} does not stop moving. Nothing was touched.");
+    }
+
+    public PixelPoint Middle(PageArea area) =>
+        new(area.Left + (int)Math.Round(MiddleX * PixelRatio), area.Top + (int)Math.Round(MiddleY * PixelRatio));
 
     // After a touch the next page needs a moment, so a missing element is looked for again.
     private static async Task<JsonNode?> WaitForAnswer(
@@ -80,7 +111,6 @@ internal sealed record ElementPlace(
 
     private static string Script(string selector) => $$"""
         () => {
-          if (document.visibilityState !== 'visible') return '{{Hidden}}';
           const element = document.querySelector({{JsonValue.Create(selector).ToJsonString()}});
           if (!element) return null;
           const box = element.getBoundingClientRect();

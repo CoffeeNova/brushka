@@ -427,6 +427,7 @@ Notes:
 - Owner decisions of 2026-12-28: the npm package `chrome-devtools-mcp` works inside the page and a C# script does the Android part (rejected: an own client for the page, the Android CLI alone, Playwright); connecting to the whole browser of the owner's phone is allowed for development; the Android SDK is accepted as a tool for checks only ([ADR-0011](../../architecture/decisions/0011-license-agpl.md#build-only-tools)); test data goes into `brushka_test` through `dev-test.cs`; the agent signs in on the screen itself.
 - The two criteria about the script and about other tabs were reworded with the owner: the script gives commands, not a fixed scenario.
 - Not automated: the scripts in `deploy/` have no test project, and the emulator does not run in CI. The commands were checked by hand, with killed Chrome, emulator, and script.
+- Limit of the criterion about other tabs: to find its own tab, the script gets the titles and addresses of open tabs of the panel and Zitadel from the page tool. It does not print them. It never gets the content of these tabs, and a touch needs a proof from Android that the tab of the check is on the screen.
 - Guide with the measured sizes and times: [check the panel on Android](../../operations/android-check.md). Skill: `android-check`.
 - An iPhone simulator is not possible on Windows: it is part of Xcode. WebKit in Playwright covers the engine of Safari, real Safari is checked after the deployment to `dev`.
 

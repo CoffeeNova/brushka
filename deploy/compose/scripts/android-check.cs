@@ -18,13 +18,17 @@
 #:include android-check/DevTools.cs
 #:include android-check/DownCommand.cs
 #:include android-check/ElementPlace.cs
+#:include android-check/FrontTab.cs
 #:include android-check/InstallCommand.cs
+#:include android-check/OwnProcesses.cs
 #:include android-check/PageCommand.cs
 #:include android-check/PageTool.cs
 #:include android-check/RemoveCommand.cs
+#:include android-check/RunningCheck.cs
 #:include android-check/Screen.cs
 #:include android-check/ScreenCommands.cs
 #:include android-check/StatusCommand.cs
+#:include android-check/TimeLimit.cs
 #:include android-check/TouchCommands.cs
 #:include android-check/UpCommand.cs
 #:include android-check/VirtualPhone.cs
@@ -92,7 +96,7 @@ internal static class Script
                 cancellationToken
             ),
             StatusInvocation => await new StatusCommand(folder, store).Run(cancellationToken),
-            DownInvocation => await new DownCommand(folder, store).Run(cancellationToken),
+            DownInvocation down => await new DownCommand(folder, store).Run(down.Phone, cancellationToken),
             RemoveInvocation => await new RemoveCommand(folder, store).Run(cancellationToken),
         };
     }

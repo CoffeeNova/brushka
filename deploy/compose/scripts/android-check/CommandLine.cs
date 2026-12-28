@@ -18,7 +18,7 @@ internal sealed record ScreenshotInvocation(string Name) : Invocation;
 
 internal sealed record StatusInvocation : Invocation;
 
-internal sealed record DownInvocation : Invocation;
+internal sealed record DownInvocation(string? Phone) : Invocation;
 
 internal sealed record RemoveInvocation : Invocation;
 
@@ -48,6 +48,8 @@ internal static partial class CommandLine
           screenshot <name>          Save a picture: the whole screen of the emulator, the page of a phone.
           status                     Show what is installed and the running check.
           down                       Close and stop everything the up command started.
+          down --phone <address:port>
+                                     The same when the address of the phone has changed since the up command.
           remove                     Run down, then delete everything that install created.
         """;
 
@@ -65,7 +67,8 @@ internal static partial class CommandLine
             ["rotate", "landscape"] => new RotateInvocation(Orientation.Landscape),
             ["screenshot", var name] when FileName().IsMatch(name) => new ScreenshotInvocation(name),
             ["status"] => new StatusInvocation(),
-            ["down"] => new DownInvocation(),
+            ["down"] => new DownInvocation(Phone: null),
+            ["down", "--phone", var address] when Address().IsMatch(address) => new DownInvocation(address),
             ["remove"] => new RemoveInvocation(),
             _ => null,
         };

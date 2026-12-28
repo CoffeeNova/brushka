@@ -3,8 +3,10 @@ using System.Text.Json.Serialization;
 
 internal sealed class CheckState
 {
-    public required string Serial { get; init; }
+    // The address of a phone, which changes from time to time.
+    public required string Serial { get; set; }
     public required bool IsPhone { get; init; }
+    public string? HardwareId { get; set; }
     public int? DebugPort { get; set; }
     public string? BrowserContextId { get; set; }
     public string? TargetId { get; set; }

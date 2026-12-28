@@ -5,6 +5,7 @@ internal sealed class Adb
 {
     public const string ChromePackage = "com.android.chrome";
     private const string ChromeSocket = "localabstract:chrome_devtools_remote";
+    private static readonly TimeSpan CallTimeout = TimeSpan.FromMinutes(1);
     private readonly CheckFolder _folder;
     private readonly string _serial;
 
@@ -30,19 +31,25 @@ internal sealed class Adb
         ];
     }
 
-    // adb reports a failed connection in its text only; the exit code is 0.
+    // adb can keep trying after a refusal, and nothing would name the phone in a later cleanup.
     public static async Task Connect(CheckFolder folder, string address, CancellationToken cancellationToken)
     {
-        var output = await Execute(folder, ["connect", address], cancellationToken);
-        var devices = await OnlineDevices(folder, cancellationToken);
-        if (!output.Contains("connected to", StringComparison.Ordinal) || !devices.Contains(address))
-            throw new ScriptFailure(
-                $"Cannot connect to {address}. Take the current address from the main Wireless debugging screen."
-            );
+        try
+        {
+            await RequireConnection(folder, address, cancellationToken);
+        }
+        catch
+        {
+            await Command.Capture(new ProcessStartInfo(folder.Adb, ["disconnect", address]), CancellationToken.None);
+            throw;
+        }
     }
 
     public Task Disconnect(CancellationToken cancellationToken) =>
         Execute(_folder, ["disconnect", _serial], cancellationToken);
+
+    public Task<string> ReadHardwareId(CancellationToken cancellationToken) =>
+        Shell("getprop ro.serialno", cancellationToken);
 
     public async Task<bool> IsConnected(CancellationToken cancellationToken)
     {
@@ -93,13 +100,36 @@ internal sealed class Adb
         return output.Length > 0;
     }
 
+    // The exit code does not tell a failed connection in every version, so the list of devices decides.
+    private static async Task RequireConnection(CheckFolder folder, string address, CancellationToken cancellationToken)
+    {
+        await Capture(folder, ["connect", address], cancellationToken);
+        var devices = await OnlineDevices(folder, cancellationToken);
+        if (!devices.Contains(address))
+            throw new ScriptFailure(
+                $"Cannot connect to {address}. Take the current address from the main Wireless debugging screen."
+            );
+    }
+
+    private static Task<CommandResult> Capture(
+        CheckFolder folder,
+        string[] arguments,
+        CancellationToken cancellationToken
+    ) =>
+        TimeLimit.Run(
+            CallTimeout,
+            "The device does not answer.",
+            token => Command.Capture(new ProcessStartInfo(folder.Adb, arguments), token),
+            cancellationToken
+        );
+
     private static async Task<string> Execute(
         CheckFolder folder,
         string[] arguments,
         CancellationToken cancellationToken
     )
     {
-        var result = await Command.Capture(new ProcessStartInfo(folder.Adb, arguments), cancellationToken);
+        var result = await Capture(folder, arguments, cancellationToken);
         return result.ExitCode == 0
             ? result.Output
             : throw new ScriptFailure($"adb failed: {(result.Error + result.Output).Trim()}");

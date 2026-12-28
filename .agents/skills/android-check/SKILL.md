@@ -41,7 +41,7 @@ dotnet run $a -- tap '[data-testid=submit-button]'
 
 The proxy allows one password step in 10 seconds.
 
-Always at the end, also after a failure: `dotnet run $a -- down`, stop the panel host, `dotnet run $t -- down`.
+Always at the end, also after a failure: `dotnet run $a -- down` (for a phone whose address has changed `down --phone <address:port>`), stop the panel host, `dotnet run $t -- down`.
 
 ## 3. Check a screen
 

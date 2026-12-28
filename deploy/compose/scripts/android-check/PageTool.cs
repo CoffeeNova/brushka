@@ -31,13 +31,19 @@ internal sealed partial class PageTool
     public async Task Stop(CancellationToken cancellationToken) =>
         Require("stop", await Run(["stop"], cancellationToken));
 
-    // The list holds only tabs with an address of the panel or Zitadel. It is never printed, because on a phone one
-    // of them can be the owner's.
+    // Without its background process the tool would start a browser on the PC and work there.
+    public async Task RequireRunning(CancellationToken cancellationToken)
+    {
+        var result = await Run(["status"], cancellationToken);
+        if (!result.Output.Contains("daemon is running", StringComparison.Ordinal))
+            throw new ScriptFailure("The page tool has stopped. Run the down command, then the up command.");
+    }
+
     public async Task<int> FindPage(string marker, CancellationToken cancellationToken)
     {
         for (var attempt = 0; attempt < 15; attempt++)
         {
-            var result = await Run(["list_pages"], cancellationToken);
+            var result = await RunUnfiltered(["list_pages"], cancellationToken);
             var line = result
                 .Output.Split('\n')
                 .FirstOrDefault(line => line.Contains(marker, StringComparison.Ordinal));
@@ -61,8 +67,16 @@ internal sealed partial class PageTool
             : throw new ScriptFailure($"The page refused a script: {Text(result).Split('\n')[0].Trim()}");
     }
 
+    // Some commands answer with a list of all tabs that have an address of the panel or Zitadel. On a phone one of
+    // them can be the owner's, so the list never leaves this class.
+    public async Task<CommandResult> Run(IEnumerable<string> arguments, CancellationToken cancellationToken)
+    {
+        var result = await RunUnfiltered(arguments, cancellationToken);
+        return result with { Output = PageList().Replace(result.Output, string.Empty) };
+    }
+
     // Starts the script file and not its .cmd wrapper, which removes double quotes from arguments.
-    public Task<CommandResult> Run(IEnumerable<string> arguments, CancellationToken cancellationToken)
+    private Task<CommandResult> RunUnfiltered(IEnumerable<string> arguments, CancellationToken cancellationToken)
     {
         var entry = Path.Combine(_folder.Package, "out", "Default", "gen", "src", "bin", "chrome-devtools.js");
         var startInfo = new ProcessStartInfo(NodeTools.Find(NodeTools.Node), [entry, .. arguments])
@@ -83,6 +97,10 @@ internal sealed partial class PageTool
     }
 
     private static string Text(CommandResult result) => (result.Output + result.Error).Trim();
+
+    // Up to the next heading.
+    [GeneratedRegex(@"^## Pages\r?\n(?:(?!## ).*(?:\n|\z))*?(?=## |\z)", RegexOptions.Multiline)]
+    private static partial Regex PageList();
 
     [GeneratedRegex(@"^\s*(\d+):")]
     private static partial Regex PageNumber();

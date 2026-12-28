@@ -13,11 +13,14 @@ internal sealed class DownCommand
         _emulator = new VirtualPhone(folder);
     }
 
-    public async Task<int> Run(CancellationToken cancellationToken)
+    public async Task<int> Run(string? newAddress, CancellationToken cancellationToken)
     {
         using var locked = await _store.Lock(cancellationToken);
         if (await _store.Read(cancellationToken) is not { } state)
             return await StopLostEmulator(cancellationToken);
+
+        if (newAddress is not null)
+            await MoveTo(newAddress, state, cancellationToken);
 
         var cleaned = state.IsPhone
             ? await CleanPhone(state, cancellationToken)
@@ -30,6 +33,24 @@ internal sealed class DownCommand
 
         Console.Error.WriteLine("Not everything was cleaned up. Run the down command again.");
         return 1;
+    }
+
+    // The steps change settings and close a tab, so they must not reach another phone.
+    private async Task MoveTo(string address, CheckState state, CancellationToken cancellationToken)
+    {
+        if (!state.IsPhone)
+            throw new ScriptFailure("The check runs on the emulator. Run the down command without an address.");
+
+        await Adb.Connect(_folder, address, cancellationToken);
+        var adb = new Adb(_folder, address);
+        if (state.HardwareId is { } expected && await adb.ReadHardwareId(cancellationToken) != expected)
+        {
+            await adb.Disconnect(cancellationToken);
+            throw new ScriptFailure($"{address} is another phone than the one of the check. Nothing was changed.");
+        }
+
+        state.Serial = address;
+        await _store.Save(state);
     }
 
     // An up that was interrupted while the emulator started has no state yet.
@@ -66,7 +87,10 @@ internal sealed class DownCommand
         var stopped = await Step("page tool", StopPageTool, cancellationToken);
         if (!await Step("connection", token => Reconnect(state, adb, token), cancellationToken))
         {
-            Console.Error.WriteLine("The tab and the rotation setting of the phone were not restored.");
+            Console.Error.WriteLine(
+                "The tab and the rotation setting of the phone were not restored. If its address has changed, run "
+                    + "down --phone <address:port>."
+            );
             return false;
         }
 
