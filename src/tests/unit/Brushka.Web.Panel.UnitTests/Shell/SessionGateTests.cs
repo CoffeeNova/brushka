@@ -1,6 +1,7 @@
 using Brushka.Web.Panel.Session;
 using Bunit;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
 
 namespace Brushka.Web.Panel.UnitTests.Shell;
 
@@ -72,6 +73,21 @@ public sealed class SessionGateTests
     [Test]
     public void Render_StartsSession_WhenPanelOpens()
     {
+        // Act
+        _context.Open("/", new SessionStarting());
+
+        // Assert
+        _context.Starter.Received(1).Start(Arg.Any<CancellationToken>());
+    }
+
+    [Test]
+    public void Render_StartsSession_WhenPageLanguageCannotBeSet()
+    {
+        // Arrange
+        _context
+            .JSInterop.SetupVoid("document.documentElement.setAttribute", _ => true)
+            .SetException(new JSException("No document."));
+
         // Act
         _context.Open("/", new SessionStarting());
 

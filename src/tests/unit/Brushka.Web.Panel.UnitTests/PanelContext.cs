@@ -20,8 +20,6 @@ internal sealed class PanelContext : BunitContext
 
     public ISignInPages SignInPages { get; } = Substitute.For<ISignInPages>();
 
-    public ISessionState Session => Services.GetRequiredService<ISessionState>();
-
     public ISessionStatusWriter SessionWriter => Services.GetRequiredService<ISessionStatusWriter>();
 
     public BunitNavigationManager Navigation => Services.GetRequiredService<BunitNavigationManager>();

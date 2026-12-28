@@ -59,19 +59,29 @@ internal sealed class ApiClient : IApiClient
 
         if (!response.IsSuccessStatusCode)
         {
-            var problem = await Read<Problem>(response, path, cancellationToken);
+            var problem = await ReadProblem(response, path, cancellationToken);
             return new RequestRefusedError(response.StatusCode, problem?.Type);
         }
 
-        return await Read<T>(response, path, cancellationToken) is { } value
-            ? new ApiContent<T>(value)
-            : new ServiceUnavailableError();
+        var body = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+        return Parse<T>(body, path) is { } value ? new ApiContent<T>(value) : new ServiceUnavailableError();
+    }
+
+    private async Task<Problem?> ReadProblem(
+        HttpResponseMessage response,
+        string path,
+        CancellationToken cancellationToken
+    )
+    {
+        var body = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+
+        // The API refuses some requests without a body, for example with 404, so there is nothing to report.
+        return body.Length == 0 ? null : Parse<Problem>(body, path);
     }
 
     // Bytes, not text: a proxy's page can name a character set that .NET does not know.
-    private async Task<T?> Read<T>(HttpResponseMessage response, string path, CancellationToken cancellationToken)
+    private T? Parse<T>(byte[] body, string path)
     {
-        var body = await response.Content.ReadAsByteArrayAsync(cancellationToken);
         try
         {
             return JsonSerializer.Deserialize<T>(body, JsonSerializerOptions.Web);

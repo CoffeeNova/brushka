@@ -33,6 +33,6 @@ public sealed class PanelFolderTests
                 new("Api", []),
                 new("Ui", []) { ForbiddenNamespace = "Brushka.Shared.Contracts" },
             ],
-            [$"{root}.App", $"{root}._Imports", "Program", .. HostFolderTests.GeneratedLoggingTypes]
+            [$"{root}.App", $"{root}._Imports", "Program", .. GeneratedLoggingTypes.All]
         );
 }

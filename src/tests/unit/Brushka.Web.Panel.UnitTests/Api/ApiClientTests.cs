@@ -166,6 +166,22 @@ public sealed class ApiClientTests
         handler.Requests.ShouldHaveSingleItem();
     }
 
+    [TestCase(HttpStatusCode.NotFound)]
+    [TestCase(HttpStatusCode.TooManyRequests)]
+    public async Task Get_LogsNothing_WhenRefusalHasNoBody(HttpStatusCode status)
+    {
+        // Arrange
+        using var handler = ScriptedHandler.Answers(status);
+
+        // Act
+        var answer = await Get(handler);
+
+        // Assert
+        answer.Value.ShouldBe(new RequestRefusedError(status, null));
+        _logger.Collector.GetSnapshot().ShouldBeEmpty();
+        handler.Requests.ShouldHaveSingleItem();
+    }
+
     [Test]
     public async Task Get_Throws_WhenCallerCancels()
     {
