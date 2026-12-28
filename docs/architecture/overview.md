@@ -215,6 +215,8 @@ erDiagram
 
 Each PC of a child has its own daily limit per weekday (device limit), and a shared daily limit per weekday covers the sum of the child's time on all PCs; both are 0 to 1440 minutes or unlimited and default to unlimited. On a PC the child gets the smaller of the two remainders. Shared usage is the **sum of per-device time**: if a child uses two PCs at the same time, both count. Each PC enforces using its local usage plus per-device daily totals of the child's other PCs received from the server in the sync payload (totals, not intervals); small overruns caused by sync delay are accepted (eventual consistency). A grant targets one PC or all PCs: a grant for all PCs raises the shared limit and every device limit, a grant for one PC raises that PC's device limit and the shared limit, so that PC gets the full granted minutes. Grants never change an unlimited limit ([ADR-0027](decisions/0027-device-and-shared-daily-limits.md)).
 
+The panel reads the result from `GET /api/v1/children/{childId}/status`: today's usage and the time left for each PC of the child, computed on the server with the same policy engine. Until PCs receive the totals of the child's other PCs, it can show less time than a PC gives ([ADR-0027](decisions/0027-device-and-shared-daily-limits.md#update-2026-12-28-child-status)).
+
 Allowed time windows apply on every PC of the child; extra time grants apply as described above.
 
 ## 8. Key flows
