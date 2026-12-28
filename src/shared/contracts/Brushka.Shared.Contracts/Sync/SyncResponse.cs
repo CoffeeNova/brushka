@@ -2,9 +2,7 @@ using Brushka.Shared.Contracts.Policies;
 
 namespace Brushka.Shared.Contracts.Sync;
 
-/// <summary>
-/// The full state a PC enforces. Sent intervals not in RejectedIntervals are stored. Send neither kind again.
-/// </summary>
+/// <summary>Sent intervals not in RejectedIntervals are stored. Send neither kind again.</summary>
 public sealed record SyncResponse(
     DateTimeOffset ServerTime,
     string TimeZone,
@@ -13,7 +11,7 @@ public sealed record SyncResponse(
     IReadOnlyList<SyncRejectedInterval> RejectedIntervals
 )
 {
-    // The accounts identify people: they must never reach a log.
+    // Keeps SIDs out of logs.
     public override string ToString() => nameof(SyncResponse);
 }
 
@@ -23,9 +21,7 @@ public sealed record SyncAccount(string Sid, Guid ChildId, DateTimeOffset? Mappe
     public override string ToString() => nameof(SyncAccount);
 }
 
-/// <summary>
-/// PolicyVersion is 0 without a stored policy. DeviceLimits hold for the calling PC, SharedLimits across all PCs.
-/// </summary>
+/// <summary>PolicyVersion is 0 without a stored policy.</summary>
 public sealed record SyncChild(
     Guid ChildId,
     int PolicyVersion,
@@ -34,7 +30,7 @@ public sealed record SyncChild(
     IReadOnlyList<SyncGrant> Grants
 );
 
-/// <summary>Extra minutes for one family date. DeviceId is null when they hold on every PC.</summary>
+/// <summary>DeviceId is null when the minutes hold on every PC.</summary>
 public sealed record SyncGrant(DateOnly Date, int Minutes, Guid? DeviceId);
 
 // ADR-0010, sync on the server.

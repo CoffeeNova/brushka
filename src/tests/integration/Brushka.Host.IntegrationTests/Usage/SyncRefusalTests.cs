@@ -118,7 +118,7 @@ public sealed class SyncRefusalTests
     {
         // Arrange
         var pc = await CreatePc();
-        // Half an hour ago, so that no log line about the present has the same minute and second.
+        // In the past, so that no other log line has the same minute and second.
         var startedAt = DateTimeOffset.UtcNow.AddMinutes(-30);
         var accepted = SyncApi.Interval(startedAt: startedAt, duration: 654_321);
         var rejected = SyncApi.Interval(UnmappedSid, startedAt, duration: 654_321);

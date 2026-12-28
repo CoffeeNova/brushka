@@ -17,7 +17,7 @@ namespace Brushka.Usage.Api.Sync;
 
 internal static class SyncEndpoints
 {
-    // Fits the largest number of intervals with the SIDs of Windows user accounts (about 200 bytes each).
+    // Fits the largest number of intervals, about 200 bytes each.
     private const int BodyLimit = 131072;
 
     extension(RouteGroupBuilder group)

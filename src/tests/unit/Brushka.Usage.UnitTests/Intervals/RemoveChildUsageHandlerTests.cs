@@ -31,7 +31,7 @@ public sealed class RemoveChildUsageHandlerTests
         // Act
         await handler.Handle(removed, cancellationToken);
 
-        // Assert: usage committed between a read and the lock would stay behind.
+        // Assert
         Received.InOrder(() =>
         {
             usageLock.Acquire(removed.FamilyId, cancellationToken);

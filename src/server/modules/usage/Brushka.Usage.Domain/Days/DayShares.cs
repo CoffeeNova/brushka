@@ -5,7 +5,6 @@ namespace Brushka.Usage.Domain.Days;
 
 public static class DayShares
 {
-    /// <summary>Divides the interval among the family days it touches.</summary>
     public static DaySharesResult Of(UsageInterval interval, string timeZoneId)
     {
         ArgumentNullException.ThrowIfNull(interval);

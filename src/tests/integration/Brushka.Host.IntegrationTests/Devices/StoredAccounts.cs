@@ -36,7 +36,7 @@ internal static class StoredAccounts
         return await repository.List(new EveryAccountOfDevice(deviceId), Cancellation);
     }
 
-    // Turns the account into one that was mapped before the start of a mapping was recorded.
+    // As if mapped before MappedSince was recorded.
     public static async Task ForgetMappedSince(string connectionString, Guid accountId)
     {
         await using var dataSource = NpgsqlDataSource.Create(connectionString);

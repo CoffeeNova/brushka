@@ -222,7 +222,7 @@ public sealed class SyncTests
 
     private async Task<SyncPc> CreatePc() => await SyncApi.CreatePc(_host, await PolicyApi.CreateChild(_host));
 
-    // A second PC, of the other child, has the SID that the returned one does not have.
+    // Only the PC of the other child has the default SID.
     private async Task<SyncPc> CreatePcBesideOther(PolicyChild own, PolicyChild other)
     {
         var pc = await SyncApi.CreatePc(_host, own, OtherSid);

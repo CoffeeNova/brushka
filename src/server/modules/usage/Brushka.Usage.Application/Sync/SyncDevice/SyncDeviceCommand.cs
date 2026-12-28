@@ -7,7 +7,6 @@ namespace Brushka.Usage.Application.Sync.SyncDevice;
 
 public sealed record SyncDeviceCommand(IReadOnlyList<ReportedInterval> Intervals) : ICommand<SyncDeviceResult>
 {
-    // The SIDs and times of use must never reach a log.
     public override string ToString() => nameof(SyncDeviceCommand);
 }
 

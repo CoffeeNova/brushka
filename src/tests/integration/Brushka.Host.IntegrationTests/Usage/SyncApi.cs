@@ -18,7 +18,6 @@ internal static class SyncApi
     // Whole seconds, so that the time read back from PostgreSQL is equal.
     public static DateTimeOffset MappedSince { get; } = new(DateTime.UtcNow.Date.AddDays(-1), TimeSpan.Zero);
 
-    // A PC of the child's family with one account that is mapped to the child since MappedSince.
     public static async Task<SyncPc> CreatePc(TokenTestHost host, PolicyChild child, string sid = Sid)
     {
         var (deviceId, familyId, token) = await RegisteredDevices.Register(host, child.FamilyId);

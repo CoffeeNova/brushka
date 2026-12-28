@@ -101,7 +101,7 @@ public sealed class RemovedChildUsageTests
         return await sync;
     }
 
-    // One interval and one day for the child and for a new sibling, on the same PC. Returns the sibling.
+    // Returns the ID of a new sibling with the same usage.
     private async Task<Guid> StoreUsageOnOnePc(PolicyChild child)
     {
         var sibling = await FamilyApi.CreateChild(_host, child.Owner, child.FamilyId);

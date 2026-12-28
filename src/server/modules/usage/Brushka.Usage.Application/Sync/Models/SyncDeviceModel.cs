@@ -11,7 +11,6 @@ public sealed record SyncDeviceModel(
     IReadOnlyList<RejectedInterval> Rejected
 )
 {
-    // The accounts identify people: they must never reach a log.
     public override string ToString() => nameof(SyncDeviceModel);
 }
 

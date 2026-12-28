@@ -9,7 +9,6 @@ internal static class TestIntervals
     public static ReportedInterval Reported(DateTimeOffset startedAt, long duration) =>
         new(Guid.NewGuid(), Sid, startedAt, duration);
 
-    // An accepted interval of a new account and child.
     public static UsageInterval Create(DateTimeOffset startedAt, long duration)
     {
         var account = new UsageAccount(Guid.NewGuid(), Sid, Guid.NewGuid(), MappedSince: null);
@@ -17,7 +16,6 @@ internal static class TestIntervals
         return UsageInterval.Create(device, account, Reported(startedAt, duration));
     }
 
-    // An accepted interval of a new account, with the IDs that the specifications select by.
     public static UsageInterval Of(Guid familyId, Guid deviceId, Guid childId, Guid? intervalId = null)
     {
         var account = new UsageAccount(Guid.NewGuid(), Sid, childId, MappedSince: null);

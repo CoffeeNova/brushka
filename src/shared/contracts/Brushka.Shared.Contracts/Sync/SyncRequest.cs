@@ -7,12 +7,11 @@ public sealed record SyncRequest(
     [property: JsonRequired, Required, MaxLength(SyncFields.MaxIntervals)] IReadOnlyList<SyncInterval> Intervals
 )
 {
-    // The SIDs and times of use must never reach a log.
+    // Keeps SIDs and times of use out of logs.
     public override string ToString() => nameof(SyncRequest);
 }
 
-// Every field is required in the JSON: a silent default would count wrong usage. An empty SID passes, so that it is
-// rejected alone and does not refuse the whole batch.
+// A silent default would count wrong usage. An empty SID passes, so that it does not refuse the whole batch.
 public sealed record SyncInterval(
     [property: JsonRequired] Guid Id,
     [property: JsonRequired, Required(AllowEmptyStrings = true)] string Sid,

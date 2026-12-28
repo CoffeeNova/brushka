@@ -1801,7 +1801,7 @@
             }
           }
         },
-        "description": "PolicyVersion is 0 without a stored policy. DeviceLimits hold for the calling PC, SharedLimits across all PCs."
+        "description": "PolicyVersion is 0 without a stored policy."
       },
       "SyncGrant": {
         "required": [
@@ -1831,7 +1831,7 @@
             "format": "uuid"
           }
         },
-        "description": "Extra minutes for one family date. DeviceId is null when they hold on every PC."
+        "description": "DeviceId is null when the minutes hold on every PC."
       },
       "SyncInterval": {
         "required": [
@@ -1930,7 +1930,7 @@
             }
           }
         },
-        "description": "The full state a PC enforces. Sent intervals not in RejectedIntervals are stored. Send neither kind again."
+        "description": "Sent intervals not in RejectedIntervals are stored. Send neither kind again."
       },
       "WeekdayLimits": {
         "required": [

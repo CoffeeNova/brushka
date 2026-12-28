@@ -1,6 +1,5 @@
 namespace Brushka.Usage.Domain.Intervals;
 
-/// <summary>Decides which reported intervals count.</summary>
 public static class UsageIntake
 {
     // A PC closes an interval after 5 minutes plus one step.
@@ -8,10 +7,6 @@ public static class UsageIntake
     private static readonly TimeSpan _futureTolerance = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan _retention = TimeSpan.FromDays(90);
 
-    /// <param name="device">The reporting PC.</param>
-    /// <param name="reported">The intervals in the order sent; a repeated ID keeps the outcome of the first.</param>
-    /// <param name="storedIds">IDs among the reported ones that this PC already stored.</param>
-    /// <param name="now">Server time.</param>
     public static UsageDecision Decide(
         UsageDevice device,
         IReadOnlyList<ReportedInterval> reported,
@@ -54,7 +49,7 @@ public static class UsageIntake
         if (interval.StartedAt < account.MappedSince)
             return RejectionReason.BeforeMapping;
 
-        // Subtracted from the limit, not added to the start: a start near the largest date would overflow.
+        // Not added to the start: a start near the largest date would overflow.
         var latestStart = now + _futureTolerance - TimeSpan.FromMilliseconds(interval.DurationMilliseconds);
         if (interval.StartedAt > latestStart)
             return RejectionReason.InFuture;

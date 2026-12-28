@@ -21,7 +21,7 @@ internal static class StoredUsage
     public static Task<IReadOnlyList<DailyUsage>> Days(IServiceProvider services, Guid familyId, Guid childId) =>
         List(services, familyId, new EveryDayOfChild(childId));
 
-    // A PC with one account of the child, not stored: the usage tables have no foreign keys to other modules.
+    // Not stored: the usage tables have no foreign keys to other modules.
     public static UsageDevice Device(Guid familyId, Guid childId) =>
         new(
             familyId,
@@ -58,7 +58,7 @@ internal static class StoredUsage
         await scope.ServiceProvider.GetRequiredKeyedService<IUnitOfWork>(UsageModule.Key).SaveChanges(Cancellation);
     }
 
-    // The returned scope holds the lock of the family's usage until it is disposed, as a running sync does.
+    // Held until the returned scope is disposed.
     public static async Task<AsyncServiceScope> Lock(IServiceProvider services, Guid familyId)
     {
         var scope = FamilyScopes.CreateForParent(services, familyId);

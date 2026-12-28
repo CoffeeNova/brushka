@@ -45,7 +45,6 @@ internal static class DeviceAccountSteps
         reply.Require(HttpStatusCode.NoContent, "Mapping an account");
     }
 
-    // Reports one account as the full list of the PC and returns its ID.
     public static async Task<Guid> ReportOne(
         FamilyOwner owner,
         PairedPc paired,

@@ -12,10 +12,9 @@ public sealed class UsageInterval : AggregateRoot, IFamilyOwned
 
     public Guid DeviceAccountId { get; private set; }
 
-    // Stored, not looked up: the account can get another child or be deleted before its usage expires.
+    // Not looked up: the account can get another child before its usage expires.
     public Guid ChildId { get; private set; }
 
-    /// <summary>The ID the PC gave the interval, unique only within that PC.</summary>
     public Guid IntervalId { get; private set; }
 
     /// <summary>In UTC, in whole milliseconds.</summary>

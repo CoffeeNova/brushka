@@ -35,7 +35,7 @@ internal sealed class RemoveChildUsageHandler : IIntegrationEventHandler<ChildPr
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
         var (familyId, childId) = integrationEvent;
-        // Before the read: a running sync may still add usage of the child.
+        // ADR-0010, sync on the server.
         await _lock.Acquire(familyId, cancellationToken);
         var intervals = await _intervals.List(new IntervalsOfChild(familyId, childId), cancellationToken);
         var days = await _days.List(new DaysOfChild(familyId, childId), cancellationToken);

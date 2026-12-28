@@ -7,7 +7,6 @@ namespace Brushka.BuildingBlocks.Api.RateLimiting;
 
 public static class DeviceRateLimitPartition
 {
-    /// <summary>A fixed window of its own for each calling device.</summary>
     public static RateLimitPartition<Guid> Of(HttpContext context, int permitLimit, TimeSpan window)
     {
         ArgumentNullException.ThrowIfNull(context);

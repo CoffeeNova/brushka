@@ -8,8 +8,7 @@ public interface IChildProfiles
     Task<bool> Exists(Guid familyId, Guid childId, CancellationToken cancellationToken);
 
     /// <summary>
-    /// The IDs among the given ones that are children of the family. Empty for a family outside the caller's family
-    /// scope.
+    /// Empty for a family outside the caller's family scope.
     /// </summary>
     Task<IReadOnlyList<Guid>> ListExisting(
         Guid familyId,

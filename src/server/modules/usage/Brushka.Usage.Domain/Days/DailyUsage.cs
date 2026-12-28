@@ -15,12 +15,12 @@ public sealed class DailyUsage : AggregateRoot, IFamilyOwned
 
     public Guid ChildId { get; private set; }
 
-    /// <summary>Local date in the family time zone.</summary>
+    /// <summary>In the family time zone.</summary>
     public DateOnly Date { get; private set; }
 
     public long DurationMilliseconds { get; private set; }
 
-    /// <summary>An empty day of the account and child of the interval.</summary>
+    /// <summary>Does not add the duration of the interval.</summary>
     public static DailyUsage Create(UsageInterval interval, DateOnly date)
     {
         ArgumentNullException.ThrowIfNull(interval);

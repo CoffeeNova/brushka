@@ -72,7 +72,7 @@ public sealed class SyncTests : FamilyApiTest
         AssertOnlyAccount(state, otherChildId);
     }
 
-    // The start comes from the server, so a difference between its clock and ours does not matter.
+    // Takes server time: its clock can differ from ours.
     private static object Interval(DateTimeOffset startedAt) =>
         new
         {
