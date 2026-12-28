@@ -121,7 +121,8 @@ internal abstract class TokenTestHost : IAsyncDisposable
     protected static async Task<HostParts> Build(
         Action<IServiceCollection> configure,
         Action<IEndpointRouteBuilder> mapProbes,
-        IReadOnlyDictionary<string, string?>? settings = null
+        IReadOnlyDictionary<string, string?>? settings = null,
+        string environmentName = BrushkaFactory.DefaultEnvironment
     )
     {
         var database = await MigratedDatabase.Create();
@@ -136,7 +137,8 @@ internal abstract class TokenTestHost : IAsyncDisposable
                 services.Replace(ServiceDescriptor.Singleton<IMachineIdentities>(new FakeMachineIdentityProvider()));
                 configure(services);
             },
-            settings
+            settings,
+            environmentName
         );
         return new HostParts(database, issuer, factory);
     }
