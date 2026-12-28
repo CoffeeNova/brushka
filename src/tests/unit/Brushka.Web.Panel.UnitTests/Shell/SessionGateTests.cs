@@ -1,5 +1,6 @@
 using Brushka.Web.Panel.Session;
 using Bunit;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Brushka.Web.Panel.UnitTests.Shell;
 
@@ -113,14 +114,15 @@ public sealed class SessionGateTests
     public async Task Dispose_StopsListening_WhenGateIsRemoved()
     {
         // Arrange
-        var app = _context.Open("/", new SessionStarting());
-        var renders = app.RenderCount;
+        var session = Substitute.For<ISessionState>();
+        session.Status.Returns(new SessionStarting());
+        _context.Services.AddSingleton(session);
+        _context.Render<App>();
 
         // Act
         await _context.DisposeComponentsAsync();
-        _context.Session.Set(new SignedOut());
 
         // Assert
-        app.RenderCount.ShouldBe(renders);
+        session.Received(1).Changed -= Arg.Any<EventHandler>();
     }
 }
