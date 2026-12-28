@@ -2,8 +2,6 @@ namespace Brushka.Usage.Domain.Intervals;
 
 public static class UsageIntake
 {
-    // A PC closes an interval after 5 minutes plus one step.
-    private const long MaxDurationMilliseconds = 15 * TimeSpan.MillisecondsPerMinute;
     private static readonly TimeSpan _futureTolerance = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan _retention = TimeSpan.FromDays(90);
 
@@ -30,7 +28,7 @@ public static class UsageIntake
 
     private static IntervalOutcome Judge(UsageDevice device, ReportedInterval interval, DateTimeOffset now)
     {
-        if (interval.IntervalId == Guid.Empty || interval.DurationMilliseconds is < 1 or > MaxDurationMilliseconds)
+        if (!IsValid(interval))
             return new RejectedInterval(interval.IntervalId, RejectionReason.Invalid);
 
         var account = device.Accounts.FirstOrDefault(account =>
@@ -43,6 +41,10 @@ public static class UsageIntake
             ? new RejectedInterval(interval.IntervalId, reason)
             : UsageInterval.Create(device, account, interval);
     }
+
+    private static bool IsValid(ReportedInterval interval) =>
+        interval.IntervalId != Guid.Empty
+        && interval.DurationMilliseconds is >= 1 and <= UsageInterval.MaxDurationMilliseconds;
 
     private static RejectionReason? CheckTime(UsageAccount account, ReportedInterval interval, DateTimeOffset now)
     {
