@@ -82,6 +82,13 @@ Notes (from E09-F11-S01, contract in [ADR-0016](../../architecture/decisions/001
 - The host already sends `Content-Security-Policy: frame-ancestors 'none'`. Extend that header with the panel's policy instead of adding a second one.
 - The .NET SignalR client in the browser cannot set headers on a WebSocket; the host checks `Origin` there. Its negotiate request needs the CSRF header.
 
+Checked on 2026-12-28, with Playwright on Windows:
+- Chromium and WebKit (iPhone profile), 360 px or phone width and 1440 px, English and Russian, with scripted answers: every session state, the three sections, "Page not found", and the error bar. No sideways scrolling, no cut text, no console error from the panel. In Chromium every control is reachable with the keyboard and shows its focus.
+- Chromium with the real API and Zitadel v4.22.0: [`WEB-SIG-01` to `WEB-SIG-07`](../../operations/test-scenarios/e2e/web/sign-in.md), [`WEB-SHL-04` and `WEB-SHL-05`](../../operations/test-scenarios/e2e/web/shell.md). `prompt=create` opens the registration page and ends signed in at the panel, and the sign-out form passes the policy.
+- The image, on the same PC: the source link has the commit with `SOURCE_COMMIT` and leads to the repository without it, Russian texts work, and the first load took about 0.6 seconds. The welcome page also loads with the stricter policy that applies outside `Development`.
+- `dotnet watch` shows a changed component within a second, without a reload.
+- Not verified: sign-in in real Safari, until the deployment to `dev`. WebKit may [not keep `Secure` cookies on `http://localhost`](https://bugs.webkit.org/show_bug.cgi?id=281149).
+
 ### E09-F01-S02 Apply the design to the panel
 Milestone: M2 | Status: Todo | Depends on: E09-F01-S01, E09-F07-S01, E09-F06-S01, E09-F06-S02, E09-F03-S01, E07-F09-S02, E07-F09-S03
 
