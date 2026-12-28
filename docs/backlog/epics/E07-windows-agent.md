@@ -41,7 +41,7 @@ Acceptance criteria:
 - It lists every existing and planned MVP screen, window, menu, dialog, and email with content, actions, and states. Undecided behavior is marked as open.
 - It describes facts and situations, not the look. Logo, mascot, and visual style are the designer's.
 
-Notes (owner decisions of 2026-12-27): the design comes first, and the tokens of [theming.md](../../architecture/theming.md) are changed to fit it. Only one theme, the light one, is designed now; dark and child-friendly values and the screens for choosing a theme stay in the MVP (E10-F04, E07-F08, E09-F08) and are ordered from the designer separately. Terms for the logo, the mascot, and other artwork are in [ADR-0011](../../architecture/decisions/0011-license-agpl.md#artwork). A story that adds or changes a screen updates the brief until the design of that screen is delivered.
+Notes (owner decisions of 2026-12-27): the tokens of [theming.md](../../architecture/theming.md) are changed to fit it. Only one theme, the light one, is designed now; dark and child-friendly values and the screens for choosing a theme stay in the MVP (E10-F04, E07-F08, E09-F08) and are ordered from the designer separately. Owner decision of 2026-12-28: M1 screens do not wait for the design; they are built with the current styles and theme tokens, and E07-F09-S05 restyles them. Terms for the logo, the mascot, and other artwork are in [ADR-0011](../../architecture/decisions/0011-license-agpl.md#artwork). A story that adds or changes a screen updates the brief until the design of that screen is delivered.
 
 ### E07-F09-S02 Style and M1 screens in Figma
 Milestone: M1 | Status: Todo | Depends on: E07-F09-S01
@@ -78,8 +78,18 @@ Acceptance criteria:
 
 Notes: work of the designer, so the usual story size does not apply. Answer the open questions of the brief first. The stories of E07-F02, E07-F03, E07-F05, E07-F06, E09-F02 to E09-F09, E11-F02, E12-F01, and E12-F05 use this design; name the dependency when they are written.
 
+### E07-F09-S05 Apply the design to the pairing window and the overlay
+Milestone: M2 | Status: Todo | Depends on: E07-F09-S03, E07-F07-S01, E07-F04-S01
+
+The screens built before the design was ready get the approved look.
+
+Acceptance criteria:
+- The pairing window, the tray state of an unpaired PC, and the time-is-up overlay follow the approved design and use the shared control styles.
+- They hold the longest text of all supported languages and Windows display scaling from 100% to 200%, and every action works with the keyboard.
+- The behavior defined by E07-F07-S01 and E07-F04-S01 does not change; their tests pass.
+
 ### E07-F07-S01 Pairing UI
-Milestone: M1 | Status: Todo | Depends on: E07-F01-S01, E07-F09-S03
+Milestone: M1 | Status: Todo | Depends on: E07-F01-S01
 
 Acceptance criteria:
 - In an administrator session on an unpaired PC, the agent opens a window with the user code, the panel URL, and a QR code of the URL; it updates when the code is renewed and shows success when paired.
@@ -90,7 +100,7 @@ Acceptance criteria:
 Notes: the API does not yet tell the PC anything that identifies the family to a person. This story adds it.
 
 ### E07-F04-S01 Time-is-up overlay
-Milestone: M1 | Status: Todo | Depends on: E07-F01-S01, E07-F09-S03
+Milestone: M1 | Status: Todo | Depends on: E07-F01-S01
 
 Acceptance criteria:
 - On command from the service, a borderless, topmost, full-screen window covers every monitor, re-asserts focus when lost, and cannot be closed with Alt+F4 or Escape.
