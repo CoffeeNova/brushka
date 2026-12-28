@@ -36,7 +36,7 @@ internal sealed class ApiClient : IApiClient
             using var response = await _http.SendAsync(message, cancellationToken);
             return response.IsSuccessStatusCode
                 ? Accept(await readContent(response, cancellationToken), response)
-                : await Refuse<T>(response, request.Operation, cancellationToken);
+                : await TranslateFailure<T>(response, request.Operation, cancellationToken);
         }
         catch (HttpRequestException)
         {
@@ -65,7 +65,7 @@ internal sealed class ApiClient : IApiClient
             ? new ApiContent<T>(value) { ETag = response.Headers.ETag?.ToString() }
             : new ServiceUnavailableError();
 
-    private async Task<ApiAnswer<T>> Refuse<T>(
+    private async Task<ApiAnswer<T>> TranslateFailure<T>(
         HttpResponseMessage response,
         string operation,
         CancellationToken cancellationToken

@@ -11,4 +11,12 @@ internal sealed record ApiRequest
     public object? Content { get; init; }
 
     public string? IfMatch { get; init; }
+
+    public static ApiRequest Create(HttpMethod method, string path, string operation) =>
+        new()
+        {
+            Method = method,
+            Uri = new Uri(path, UriKind.Relative),
+            Operation = operation,
+        };
 }

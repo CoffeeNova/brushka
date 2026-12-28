@@ -73,7 +73,7 @@ In `integration/Brushka.Web.Host.IntegrationTests/` (only `SessionKeys/SessionKe
 - `Provider/FakeProvider`: an OpenID Connect provider with PKCE, one-time refresh tokens, revocation, and end session. `Failure`, `DiscoveryAvailable`, `HoldRenewals`, `AccessTokenLifetime`, and `TokenPadding` change its behavior; `Renewals`, `Revocations`, and `BackchannelCalls` record what the host sent.
 - `Forwarding/StubApi`: the API behind the host; records requests, `Respond` scripts the answer, `/hubs/echo` echoes a WebSocket message.
 - `Sessions/SessionTickets`: decrypts the browser's session cookie (`Read`, `Subject`, `Token`), names the key it is encrypted with (`KeyId`), or builds one from a ticket. `PanelBrowser.AssertSignedIn` asks the host for the parent.
-- `LogCapture` and `ProbeStartupFilter`: copies of the API host's helpers, because the web tests reference no server test code (ADR-0016). This `LogCapture` also has `AssertContainsNone(records, values)`: use it to assert that no secret reached the logs.
+- `LogCapture` and `ProbeStartupFilter`: copies of the API host's helpers, because the web tests reference no server test code (ADR-0016). This `LogCapture` also has `AssertContainsNone(records, values)`: use it to assert that no secret reached the logs. `Brushka.Web.Panel.UnitTests` compiles `LogCapture` as a linked file.
 
 In `unit/Brushka.Web.Host.UnitTests/`: `Sessions/TokenStoreFixture` (a `SessionTokenStore` with a substituted provider and a clock) and `Provider/ScriptedProvider` (`ProviderTokenClient` over a scripted HTTP handler, with signed ID tokens and `IdTokenDefect`).
 

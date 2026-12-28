@@ -163,13 +163,26 @@ public sealed class ParentFamilyTests
     }
 
     [Test]
+    public async Task Get_Throws_WhenCallerCancels()
+    {
+        // Arrange
+        RequestList().Returns(NewPendingList().Task);
+        using var cancellation = new CancellationTokenSource();
+        var left = _parentFamily.Get(cancellation.Token);
+
+        // Act and Assert
+        await cancellation.CancelAsync();
+        await Should.ThrowAsync<OperationCanceledException>(() => left);
+    }
+
+    [Test]
     public async Task Get_AnswersOthers_WhenOneCallerCancels()
     {
         // Arrange
         var list = NewPendingList();
         RequestList().Returns(list.Task);
         using var cancellation = new CancellationTokenSource();
-        var left = _parentFamily.Get(cancellation.Token);
+        _ = _parentFamily.Get(cancellation.Token);
         var waiting = Get();
 
         // Act
@@ -179,7 +192,6 @@ public sealed class ParentFamilyTests
 
         // Assert
         result.Value.ShouldBe(_family);
-        await Should.ThrowAsync<OperationCanceledException>(() => left);
         await _api.Received(1)
             .Send<IReadOnlyList<FamilySummaryResponse>>(
                 Arg.Any<ApiRequest>(),

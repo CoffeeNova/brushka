@@ -50,19 +50,7 @@ internal sealed class SessionStarter : ISessionStarter
         };
     }
 
-    private static ApiRequest UserRequest() =>
-        new()
-        {
-            Method = HttpMethod.Get,
-            Uri = new Uri(AuthPaths.User, UriKind.Relative),
-            Operation = "session.user",
-        };
+    private static ApiRequest UserRequest() => ApiRequest.Create(HttpMethod.Get, AuthPaths.User, "session.user");
 
-    private static ApiRequest AccountRequest() =>
-        new()
-        {
-            Method = HttpMethod.Post,
-            Uri = new Uri(ParentsPath, UriKind.Relative),
-            Operation = "parents.register",
-        };
+    private static ApiRequest AccountRequest() => ApiRequest.Create(HttpMethod.Post, ParentsPath, "parents.register");
 }

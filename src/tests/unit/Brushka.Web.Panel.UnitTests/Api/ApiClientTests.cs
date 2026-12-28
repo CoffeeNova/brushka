@@ -1,4 +1,5 @@
 using System.Net;
+using Brushka.Web.Host.IntegrationTests;
 using Brushka.Web.Panel.Api;
 using Brushka.Web.Panel.Bootstrap;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,6 +14,9 @@ public sealed class ApiClientTests
     private const string HtmlPage = "<html><body>Welcome to the hotel</body></html>";
     private const string ProblemJson = "application/problem+json";
     private const string AttemptsLeft = """{"status":503,"remainingAttempts":2}""";
+    private const string Unavailable = "503";
+    private const string NoConnection = "no connection";
+    private const string Timeout = "timeout";
 
     private ISessionLossListener _listener;
     private FakeLogger<ApiClient> _logger;
@@ -137,10 +141,10 @@ public sealed class ApiClientTests
     }
 
     [Test]
-    public async Task Send_LogsNoAddress_WhenRequestSucceeds()
+    public async Task Send_LogsNoAddress_WhenContentIsUnreadable()
     {
         // Arrange
-        using var handler = ScriptedHandler.Answers(HttpStatusCode.OK, """{"name":"Anna"}""");
+        using var handler = ScriptedHandler.Answers(HttpStatusCode.OK, HtmlPage, "text/html");
         await using var services = NewServices(handler);
         var client = services.GetRequiredService<IApiClient>();
         var request = NewRequest(HttpMethod.Get, "/api/v1/families/11111111-1111-1111-1111-111111111111?code=secret");
@@ -149,8 +153,7 @@ public sealed class ApiClientTests
         await client.Send<Person>(request, CancellationToken.None);
 
         // Assert
-        var logs = services.GetFakeLogCollector().GetSnapshot().Select(TextOf).ToList();
-        logs.ShouldNotContain(text => text.Contains("11111111") || text.Contains("secret"));
+        LogCapture.AssertContainsNone(services.GetFakeLogCollector().GetSnapshot(), ["11111111", "secret"]);
     }
 
     [Test]
@@ -396,13 +399,13 @@ public sealed class ApiClientTests
     [Test]
     public async Task Send_SendsOnce_WhenServiceFails(
         [Values("POST", "PUT", "DELETE")] string method,
-        [Values("503", "no connection", "timeout")] string failure
+        [Values(Unavailable, NoConnection, Timeout)] string failure
     )
     {
         // Arrange
         using var handler = Failing(failure);
         using var http = NewHttpClient(handler);
-        http.Timeout = failure == "timeout" ? TimeSpan.FromMilliseconds(50) : http.Timeout;
+        http.Timeout = failure == Timeout ? TimeSpan.FromMilliseconds(50) : http.Timeout;
 
         // Act
         var answer = await NewClient(http).Send(NewRequest(new HttpMethod(method)), CancellationToken.None);
@@ -559,7 +562,7 @@ public sealed class ApiClientTests
     public async Task Send_SendsOnce_WhenClientComesFromServices()
     {
         // Arrange
-        using var handler = Failing("503");
+        using var handler = Failing(Unavailable);
         await using var services = NewServices(handler);
         var client = services.GetRequiredService<IApiClient>();
 
@@ -585,12 +588,7 @@ public sealed class ApiClientTests
     }
 
     private static ApiRequest NewRequest(HttpMethod method, string address = Path) =>
-        new()
-        {
-            Method = method,
-            Uri = new Uri(address, UriKind.Relative),
-            Operation = "test.read",
-        };
+        ApiRequest.Create(method, address, "test.read");
 
     private static ScriptedHandler Refusing(string problem) =>
         ScriptedHandler.Answers(HttpStatusCode.BadRequest, problem, ProblemJson);
@@ -598,13 +596,11 @@ public sealed class ApiClientTests
     private static ScriptedHandler Failing(string failure) =>
         failure switch
         {
-            "503" => ScriptedHandler.Answers(HttpStatusCode.ServiceUnavailable),
-            "timeout" => ScriptedHandler.Hangs(),
-            _ => ScriptedHandler.Throws(new HttpRequestException("No connection.")),
+            Unavailable => ScriptedHandler.Answers(HttpStatusCode.ServiceUnavailable),
+            NoConnection => ScriptedHandler.Throws(new HttpRequestException("No connection.")),
+            Timeout => ScriptedHandler.Hangs(),
+            _ => throw new ArgumentOutOfRangeException(nameof(failure), failure, "Unknown failure."),
         };
-
-    private static string TextOf(FakeLogRecord record) =>
-        string.Join(' ', [record.Message, .. (record.StructuredState ?? []).Select(state => state.Value)]);
 
     private ApiClient NewClient(HttpClient http) => new(http, _listener, _logger);
 

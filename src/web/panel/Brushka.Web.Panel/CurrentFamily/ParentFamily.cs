@@ -47,7 +47,7 @@ internal sealed class ParentFamily : IParentFamily
 
     private async Task<ParentFamilyResult> LoadFirstFamily(CancellationToken cancellationToken)
     {
-        var request = CreateRequest(FamiliesPath, "families.list");
+        var request = ApiRequest.Create(HttpMethod.Get, FamiliesPath, "families.list");
         var answer = await _api.Send<IReadOnlyList<FamilySummaryResponse>>(request, cancellationToken);
         return answer switch
         {
@@ -65,7 +65,7 @@ internal sealed class ParentFamily : IParentFamily
     // The family can disappear after the list was read. The next try starts from the list again.
     private async Task<ParentFamilyResult> LoadFamily(Guid familyId, CancellationToken cancellationToken)
     {
-        var request = CreateRequest($"{FamiliesPath}/{familyId}", "families.get");
+        var request = ApiRequest.Create(HttpMethod.Get, $"{FamiliesPath}/{familyId}", "families.get");
         var answer = await _api.Send<FamilyResponse>(request, cancellationToken);
         return answer switch
         {
@@ -75,12 +75,4 @@ internal sealed class ParentFamily : IParentFamily
             null => throw new UnreachableException(),
         };
     }
-
-    private static ApiRequest CreateRequest(string address, string operation) =>
-        new()
-        {
-            Method = HttpMethod.Get,
-            Uri = new Uri(address, UriKind.Relative),
-            Operation = operation,
-        };
 }

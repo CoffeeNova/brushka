@@ -42,7 +42,6 @@ internal static class PanelBootstrap
             services.AddScoped<ISignInPages, SignInPages>();
         }
 
-        // In WebAssembly, one instance for the whole panel.
-        private void AddCurrentFamily() => services.AddScoped<IParentFamily, ParentFamily>();
+        private void AddCurrentFamily() => services.AddSingleton<IParentFamily, ParentFamily>();
     }
 }
