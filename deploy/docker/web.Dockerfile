@@ -9,10 +9,12 @@ COPY src/.editorconfig src/global.json src/nuget.config src/Directory.Build.prop
 COPY src/web/ src/web/
 COPY src/shared/ src/shared/
 WORKDIR /source/src
+# The commit that the built assemblies name. .git is not in the build context.
+ARG SOURCE_COMMIT=
 # No -a: the output has no native files, so one build serves every architecture.
 RUN --mount=type=cache,target=/root/.nuget/packages \
     dotnet publish web/host/Brushka.Web.Host/Brushka.Web.Host.csproj \
-    -c Release --no-self-contained -p:UseAppHost=false -o /app
+    -c Release --no-self-contained -p:UseAppHost=false -p:SourceRevisionId=$SOURCE_COMMIT -o /app
 RUN mkdir /session-keys
 
 # mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled-extra

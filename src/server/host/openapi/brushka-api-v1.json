@@ -5,6 +5,25 @@
     "version": "v1"
   },
   "paths": {
+    "/api/v1/version": {
+      "get": {
+        "tags": [
+          "Version"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/parents/me": {
       "get": {
         "tags": [
@@ -1932,6 +1951,20 @@
         },
         "description": "Sent intervals not in RejectedIntervals are stored. Send neither kind again."
       },
+      "VersionResponse": {
+        "required": [
+          "commit"
+        ],
+        "type": "object",
+        "properties": {
+          "commit": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "WeekdayLimits": {
         "required": [
           "monday",
@@ -2040,6 +2073,9 @@
     },
     {
       "name": "Policies"
+    },
+    {
+      "name": "Version"
     }
   ]
 }

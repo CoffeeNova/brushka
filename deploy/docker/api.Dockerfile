@@ -12,11 +12,13 @@ COPY src/server/ src/server/
 COPY src/shared/ src/shared/
 # The .NET workspace is src/ (ADR-0021): global.json is found from the working directory.
 WORKDIR /source/src
+# The commit that the built assemblies name. .git is not in the build context.
+ARG SOURCE_COMMIT=
 # Cross-publish on the build platform for the target architecture, so arm64 needs no emulation.
 # OpenAPI generation runs the built app, which fails for a foreign architecture; the image does not need the document.
 RUN --mount=type=cache,target=/root/.nuget/packages \
     dotnet publish server/host/Brushka.Host/Brushka.Host.csproj \
-    -c Release -a $TARGETARCH --no-self-contained -p:UseAppHost=false -p:OpenApiGenerateDocuments=false -o /app
+    -c Release -a $TARGETARCH --no-self-contained -p:UseAppHost=false -p:OpenApiGenerateDocuments=false -p:SourceRevisionId=$SOURCE_COMMIT -o /app
 
 # mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled-extra
 # Chiseled: no shell, no package manager. The -extra variant adds ICU and tzdata, which the host needs
