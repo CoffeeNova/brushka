@@ -26,7 +26,7 @@ settings:
   encodeUrl: true
 
 docs: |-
-  Creates a family and makes the caller its Owner. `name` is 1 to 60 characters after trim; `timeZone` is an IANA time zone ID, at most 64 characters.
+  Creates a family and makes the caller its Owner. `name` is 1 to 60 characters after trim, without control, invisible formatting, or line separator characters; `timeZone` is an IANA time zone ID, at most 64 characters.
 
   - 201: created; `Location` is `/api/v1/families/{id}`, body is a `FamilyResponse` with one member (role `"Owner"`, the caller's login and email) and an empty `children` array.
   - 400: invalid `name` or `timeZone`.

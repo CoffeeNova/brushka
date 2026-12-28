@@ -1,5 +1,6 @@
 using Brushka.BuildingBlocks.Contracts.Errors;
 using Brushka.BuildingBlocks.Domain;
+using Brushka.BuildingBlocks.Domain.Text;
 
 namespace Brushka.Families.Domain.Families;
 
@@ -31,7 +32,7 @@ public sealed class Family : AggregateRoot, IFamilyRoot, IAuditable
     public static FamilyCreateResult Create(string name, string timeZone, Guid ownerParentId)
     {
         var trimmed = name.Trim();
-        if (trimmed.Length is 0 or > NameMaxLength)
+        if (trimmed.Length is 0 or > NameMaxLength || InvisibleNameCharacters.AreIn(trimmed))
             return InvalidName();
         if (!FamilyTimeZone.TryNormalize(timeZone, out var canonicalTimeZone))
             return InvalidTimeZone();
@@ -43,7 +44,9 @@ public sealed class Family : AggregateRoot, IFamilyRoot, IAuditable
     }
 
     private static ValidationError InvalidName() =>
-        new([$"The family name must have 1 to {NameMaxLength} characters."]);
+        new([
+            $"The family name must have 1 to {NameMaxLength} characters and no control, invisible formatting, or line separator characters.",
+        ]);
 
     private static ValidationError InvalidTimeZone() => new(["The time zone must be an IANA time zone ID."]);
 }

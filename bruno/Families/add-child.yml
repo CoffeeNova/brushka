@@ -26,4 +26,4 @@ settings:
   encodeUrl: true
 
 docs: |-
-  Creates a child profile in the current family. On `201`, sets `childId` from the response. `avatar` is optional and accepts 1 to 32 ASCII lowercase letters, digits, or hyphens. An invalid profile returns `400`; an unknown or foreign family returns `404`.
+  Creates a child profile in the current family. On `201`, sets `childId` from the response. `displayName` is 1 to 40 characters after trim, without control, invisible formatting, or line separator characters. `avatar` is optional and accepts 1 to 32 ASCII lowercase letters, digits, or hyphens. An invalid profile returns `400`; an unknown or foreign family returns `404`.

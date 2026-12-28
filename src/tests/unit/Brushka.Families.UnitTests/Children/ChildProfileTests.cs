@@ -37,6 +37,28 @@ public sealed class ChildProfileTests
         result.Value.ShouldBeOfType<ValidationError>();
     }
 
+    [TestCase("A\u0000B")]
+    [TestCase("A\nB")]
+    [TestCase("A\u202EB")]
+    public void Create_ReturnsValidationError_WhenNameHasInvisibleCharacter(string name)
+    {
+        // Act
+        var result = ChildProfile.Create(Guid.NewGuid(), name, null);
+
+        // Assert
+        result.Value.ShouldBeOfType<ValidationError>();
+    }
+
+    [Test]
+    public void Create_TrimsName_WhenNameEndsWithLineBreak()
+    {
+        // Act
+        var result = ChildProfile.Create(Guid.NewGuid(), "Anna\n", null);
+
+        // Assert
+        result.Value.ShouldBeOfType<ChildProfile>().DisplayName.ShouldBe("Anna");
+    }
+
     [TestCase("A", TestName = "Create_AcceptsName_WhenNameHasOneCharacter")]
     [TestCase("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", TestName = "Create_AcceptsName_WhenNameHas40Characters")]
     public void Create_AcceptsName_WhenNameHasValidLength(string name)

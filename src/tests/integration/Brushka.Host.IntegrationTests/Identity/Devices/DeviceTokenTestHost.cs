@@ -16,8 +16,10 @@ internal sealed class DeviceTokenTestHost : TokenTestHost
     private DeviceTokenTestHost(HostParts parts)
         : base(parts) { }
 
-    public static async Task<DeviceTokenTestHost> Create(Action<IServiceCollection>? configure = null) =>
-        new(await Build(services => configure?.Invoke(services), MapProbes));
+    public static async Task<DeviceTokenTestHost> Create(
+        Action<IServiceCollection>? configure = null,
+        string environmentName = BrushkaFactory.DefaultEnvironment
+    ) => new(await Build(services => configure?.Invoke(services), MapProbes, environmentName: environmentName));
 
     public void ShouldNotLogAny(IEnumerable<string> values)
     {

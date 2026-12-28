@@ -54,7 +54,7 @@ Acceptance criteria:
 Milestone: M1 | Status: Done | Depends on: E03-F01-S01
 
 Acceptance criteria:
-- Owners and Admins add, read, update, and remove child profiles. Fields: a display name (1 to 40 characters after trimming) and an optional, format-restricted avatar key defined by clients. `GET /api/v1/families/{familyId}` includes each child's profile.
+- Owners and Admins add, read, update, and remove child profiles. Fields: a display name (1 to 40 characters after trimming, without control, invisible formatting, or line separator characters) and an optional, format-restricted avatar key defined by clients. `GET /api/v1/families/{familyId}` includes each child's profile.
 - Removing a child hard deletes the profile and publishes `ChildProfileRemoved` after commit. Device unmapping and usage deletion belong to E04-F02-S01 and E06-F06-S01.
 - Cross-family tests cover all endpoints, including mismatched family and child IDs. Child display names and avatar keys do not appear in logs.
 

@@ -82,6 +82,7 @@ public sealed class FamilyEndpointsTests
     [TestCase("")]
     [TestCase("   ")]
     [TestCase("012345678901234567890123456789012345678901234567890123456789X")]
+    [TestCase("A\u0000B")]
     public async Task PostFamilies_ReturnsBadRequest_WhenNameIsInvalid(string name)
     {
         // Arrange

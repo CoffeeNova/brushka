@@ -108,6 +108,8 @@ internal static class HostBootstrap
             services.AddLocalization();
             services.AddProblemDetails();
             services.AddExceptionHandler<UnhandledExceptionHandler>();
+            // Development defaults to true, which would turn an unreadable request body into a logged 500.
+            services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
             services.AddBrushkaOpenApi();
             services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", tags: [ReadyTag]);
             return services;

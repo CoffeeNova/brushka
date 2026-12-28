@@ -105,6 +105,7 @@ public sealed class ChildEndpointsTests
     [TestCase("")]
     [TestCase("   ")]
     [TestCase("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")]
+    [TestCase("A\u0000B")]
     public async Task PostChildren_ReturnsBadRequest_WhenNameIsInvalid(string name)
     {
         // Arrange
@@ -326,15 +327,16 @@ public sealed class ChildEndpointsTests
         stored.Avatar.ShouldBeNull();
     }
 
-    [Test]
-    public async Task PutChild_ReturnsBadRequest_WhenNameIsInvalid()
+    [TestCase("")]
+    [TestCase("A\u0000B")]
+    public async Task PutChild_ReturnsBadRequest_WhenNameIsInvalid(string name)
     {
         // Arrange
         var (owner, familyId) = await CreateFamily();
         var child = await CreateChild(owner, familyId);
 
         // Act
-        using var response = await _host.Send(PutChild(familyId, child.Id, string.Empty, "owl"), owner.Token);
+        using var response = await _host.Send(PutChild(familyId, child.Id, name, "owl"), owner.Token);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
