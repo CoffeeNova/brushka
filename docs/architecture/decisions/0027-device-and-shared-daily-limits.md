@@ -35,3 +35,20 @@ The first domain model gave each child one daily limit per weekday and a per-chi
 - Status for the panel is per PC of the child (E05-F02-S02).
 - Grants store their target PC or "all PCs".
 - Shared limit usage across PCs stays eventually consistent, as before ([ADR-0010](0010-offline-first-sync.md)): small overruns caused by sync delay are accepted.
+
+## Update 2026-12-28: child status
+
+`GET /api/v1/children/{childId}/status` tells the panel, for each PC of a child, today's usage, the time left, whether use is allowed now, and when that changes by itself. The panel computes nothing ([ADR-0017](0017-independent-web-panel.md)).
+
+- The Usage module owns the endpoint and sums today's usage per PC. The Policies module says what it means: it runs the shared policy engine for each PC behind the contract `IChildTimeLeft`. A new rule (time windows, grants, lock now) is added only there.
+- Today's usage is the part of the stored intervals that falls into the family day, for the accounts currently mapped to the child and only since that mapping. The stored daily totals are not used, because they also hold time from before a mapping back to the same child, which the PC does not count ([ADR-0010](0010-offline-first-sync.md)).
+- Usage on a PC that is no longer linked to the child does not count, not even for the shared limit.
+- The time of all accounts of the child on one PC is summed and then rounded down to seconds, in the child's favour.
+- An unknown time zone of the family gives `500` and an error in the log instead of made-up numbers. It blocks nothing on a PC.
+- Known limit until PCs get the totals of the child's other PCs (E05-F04): the server counts all PCs for the shared limit and a PC counts only itself, so with two or more PCs and a shared limit the panel can show less time than the PC gives.
+
+| Approach | Trade-off | Outcome |
+|---|---|---|
+| A. Endpoint in Usage, which asks Policies through its contract | Rules stay in one module, at the price of one more contract interface | Chosen |
+| B. Everything in Usage, which reads the limits from Policies | Limits are converted to the wire shape and back, and every new rule passes through the contract | Rejected |
+| C. Endpoint in Policies, next to the policy endpoints | Usage already depends on Policies, so the two modules would depend on each other | Rejected |

@@ -32,11 +32,11 @@ public sealed class UnlinkedDeviceTests
         var (owner, familyId, childId) = await CreateChild();
         var device = await RegisteredDevices.Register(_host, familyId);
         var account = await ReportAndMap(owner, familyId, childId, device.DeviceId, device.Token);
-        await SaveLimits(owner, childId, device.DeviceId);
-        await Map(owner, account, childId: null);
+        await PolicyApi.Save(_host, owner, childId, PolicyApi.Body(120, (device.DeviceId, 60)));
+        await AccountApi.Map(_host, owner, account, childId: null);
 
         // Act
-        await Map(owner, account, childId);
+        await AccountApi.Map(_host, owner, account, childId);
 
         // Assert
         var policy = await ReadPolicy(owner, childId);
@@ -54,7 +54,7 @@ public sealed class UnlinkedDeviceTests
         var (owner, familyId, childId) = await CreateChild();
         var device = await RegisteredDevices.Register(_host, familyId);
         await ReportAndMap(owner, familyId, childId, device.DeviceId, device.Token);
-        await SaveLimits(owner, childId, device.DeviceId);
+        await PolicyApi.Save(_host, owner, childId, PolicyApi.Body(120, (device.DeviceId, 60)));
 
         // Act
         using var response = await AccountApi.Report(_host, device.Token, AccountApi.Account("S-1-5-21-1-2-3-1002"));
@@ -80,22 +80,8 @@ public sealed class UnlinkedDeviceTests
         report.StatusCode.ShouldBe(HttpStatusCode.NoContent);
         var accounts = await StoredAccounts.List(_host.Factory.Services, familyId, deviceId);
         var account = accounts.ShouldHaveSingleItem();
-        await Map(owner, account, childId);
+        await AccountApi.Map(_host, owner, account, childId);
         return account;
-    }
-
-    private async Task Map(TestParent owner, DeviceAccount account, Guid? childId)
-    {
-        using var response = await _host.Send(AccountApi.MapRequest(account, childId), owner.Token);
-        response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
-    }
-
-    private async Task SaveLimits(TestParent owner, Guid childId, Guid deviceId)
-    {
-        var tag = await PolicyApi.ReadTag(_host, owner, childId);
-        var request = PolicyApi.Put(childId, tag, PolicyApi.Body(120, (deviceId, 60)));
-        using var saved = await _host.Send(request, owner.Token);
-        saved.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
     private async Task<JsonObject> ReadPolicy(TestParent owner, Guid childId)

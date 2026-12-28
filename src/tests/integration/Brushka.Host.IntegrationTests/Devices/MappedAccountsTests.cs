@@ -55,6 +55,34 @@ public sealed class MappedAccountsTests
         result.Value.ShouldBeOfType<NotFoundError>();
     }
 
+    [Test]
+    public async Task ListOfChild_ReturnsStoredMapping_WhenAccountIsMapped()
+    {
+        // Arrange
+        var childId = Guid.NewGuid();
+        var account = await SaveMapped(childId);
+
+        // Act
+        var result = await ListOfChild(account.FamilyId, account.FamilyId, childId);
+
+        // Assert
+        result.ShouldBe([new ChildAccount(account.Id, account.DeviceId, _mappedSince)]);
+    }
+
+    [Test]
+    public async Task ListOfChild_ReturnsNothing_WhenChildIsOfOtherFamily()
+    {
+        // Arrange
+        var childId = Guid.NewGuid();
+        var account = await SaveMapped(childId);
+
+        // Act
+        var result = await ListOfChild(Guid.NewGuid(), account.FamilyId, childId);
+
+        // Assert
+        result.ShouldBeEmpty();
+    }
+
     private static CancellationToken Cancellation => TestContext.CurrentContext.CancellationToken;
 
     private IServiceProvider Services => _factory.ShouldNotBeNull().Services;
@@ -73,5 +101,12 @@ public sealed class MappedAccountsTests
         await using var scope = FamilyScopes.CreateForParent(Services, familyId);
         var accounts = scope.ServiceProvider.GetRequiredService<IMappedAccounts>();
         return await accounts.Find(deviceId, Cancellation);
+    }
+
+    private async Task<IReadOnlyList<ChildAccount>> ListOfChild(Guid callerFamilyId, Guid familyId, Guid childId)
+    {
+        await using var scope = FamilyScopes.CreateForParent(Services, callerFamilyId);
+        var accounts = scope.ServiceProvider.GetRequiredService<IMappedAccounts>();
+        return await accounts.ListOfChild(familyId, childId, Cancellation);
     }
 }

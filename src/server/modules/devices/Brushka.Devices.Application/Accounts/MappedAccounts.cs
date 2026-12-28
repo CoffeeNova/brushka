@@ -26,4 +26,10 @@ internal sealed class MappedAccounts : IMappedAccounts
         var accounts = await _accounts.List(new MappedAccountsOfDevice(deviceId), cancellationToken);
         return new MappedAccountsModel(device.FamilyId, accounts);
     }
+
+    public Task<IReadOnlyList<ChildAccount>> ListOfChild(
+        Guid familyId,
+        Guid childId,
+        CancellationToken cancellationToken
+    ) => _accounts.List(new MappedAccountsOfChild(familyId, childId), cancellationToken);
 }

@@ -54,6 +54,13 @@ internal static class PolicyApi
         return response.Headers.ETag.ShouldNotBeNull().Tag;
     }
 
+    public static async Task Save(TokenTestHost host, TestParent owner, Guid childId, JsonObject body)
+    {
+        var tag = await ReadTag(host, owner, childId);
+        using var response = await host.Send(Put(childId, tag, body), owner.Token);
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
     public static JsonObject Weekdays(int? everyDay) =>
         new(_weekdays.Select(day => KeyValuePair.Create(day, (JsonNode?)everyDay)));
 

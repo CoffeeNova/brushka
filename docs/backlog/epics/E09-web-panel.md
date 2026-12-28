@@ -125,7 +125,7 @@ Notes (from E04-F01-S02):
 - The API has no per-network limit for preview and confirm because it sees the panel host's address. Once the panel host forwards the client address through a trusted proxy, bring the per-network limit back (see E01-F05).
 
 ### E09-F06-S02 Device list and account mapping
-Milestone: M1 | Status: Todo | Depends on: E09-F06-S01, E04-F02-S01
+Milestone: M1 | Status: Todo | Depends on: E09-F06-S01, E04-F02-S01, E04-F03-S01
 
 Acceptance criteria:
 - Device list with name and last sync time; device page lists Windows accounts with a child selector or "Not managed".
@@ -134,10 +134,10 @@ Acceptance criteria:
 Notes: use `GET /api/v1/families/{familyId}/devices`, `GET /api/v1/devices/{deviceId}/accounts`, and `PUT /api/v1/devices/{deviceId}/accounts/{accountId}` (E04-F02-S01). `childId: null` unmaps, and the property is required. Show a placeholder when `displayName` is `null`.
 
 ### E09-F03-S01 Daily limit editor
-Milestone: M1 | Status: Todo | Depends on: E09-F07-S01, E05-F02-S01, E05-F02-S02
+Milestone: M1 | Status: Todo | Depends on: E09-F07-S01, E05-F02-S01, E05-F02-S02, E04-F03-S01
 
 Acceptance criteria:
 - Per child: a limit per weekday (hours and minutes, or unlimited), "same every day" shortcut, save with validation messages.
 - Shows today's usage and time left as returned by the child status endpoint; the panel computes nothing itself ([ADR-0017](../../architecture/decisions/0017-independent-web-panel.md)).
 
-Notes: `PUT /api/v1/children/{id}/policy` needs the `ETag` of the last read in `If-Match` (E05-F02-S01). On `412`, load the policy again and tell the parent that the data changed.
+Notes: `PUT /api/v1/children/{id}/policy` needs the `ETag` of the last read in `If-Match` (E05-F02-S01). On `412`, load the policy again and tell the parent that the data changed. Show when each PC synced last (E04-F03-S01), because the numbers of the child status are from then. "Unlimited" comes from `isUnlimited`. With several PCs, also show the child's total `usedSeconds`.

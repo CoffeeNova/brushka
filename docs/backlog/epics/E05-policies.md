@@ -15,6 +15,10 @@ Architecture: [overview](../../architecture/overview.md) sections 6.5, 7, 8.2 to
 | E05-F07 | Lock now | Parent locks a child's PCs immediately until a chosen time | MVP | Should | E05-F02 |
 | E05-F08 | Policy presets | Quick presets (school day, weekend, holidays) | MVP | Could | E05-F03 |
 
+Notes:
+- E05-F04 needs a test that the PC and the server give the same result for a child with two PCs.
+- E05-F03, E05-F05, and E05-F07 add their rule to the evaluation in Policies (`IChildTimeLeft`), not to Usage ([ADR-0027](../../architecture/decisions/0027-device-and-shared-daily-limits.md#update-2026-12-28-child-status)).
+
 ## Stories
 
 ### E05-F01-S01 Policy engine: daily limit
@@ -48,12 +52,16 @@ Notes:
 - Known limits, all on the strict side: an account that stays removed from a PC and is deleted ends the link without an event, so its hidden limit applies again if the PC is linked before the next save; a save checks after its commit that the child and its PCs are still there, so only a process that stops, a database error, or repeated conflicts between the two can leave a limit for an unlinked PC, or the policy of a child removed during that save; when the reset for an unlinked PC fails and the parent links the PC again before the retry, the PC keeps its old limit.
 
 ### E05-F02-S02 Child status for the panel
-Milestone: M1 | Status: Todo | Depends on: E05-F02-S01, E06-F06-S01
+Milestone: M1 | Status: Done | Depends on: E05-F02-S01, E06-F06-S01
 
 The panel shows what the PC enforces without running the policy engine itself ([ADR-0017](../../architecture/decisions/0017-independent-web-panel.md)).
 
 Acceptance criteria:
-- `GET /api/v1/children/{id}/status` for Owners and Admins returns, for each PC of the child: local date, today's usage in seconds, seconds left (or unlimited), allowed now, instant of the next change. Values come from the shared policy engine on the server with the stored usage, grants, and family time zone.
+- `GET /api/v1/children/{id}/status` for Owners and Admins returns `localDate` and `usedSeconds` for the child, and `usedSeconds`, `isUnlimited`, `secondsLeft`, `allowedNow`, and `nextChangeAt` for each of its PCs. Values come from the shared policy engine on the server with the stored usage and the family time zone; grants follow with E05-F05.
+- The shared limit counts the usage of all PCs of the child.
 - Same results as the engine for the same inputs (test); cross-family test.
 
-Notes from E06-F06-S01: sum today's usage of a PC from the intervals that start at or after `mappedSince` of the account, not from the daily total. The total also holds time from before a mapping back to the same child, which the PC does not count. Stored starts are cut to whole milliseconds, so cut `mappedSince` the same way before comparing.
+Notes:
+- Design and what counts as today's usage: [ADR-0027](../../architecture/decisions/0027-device-and-shared-daily-limits.md#update-2026-12-28-child-status).
+- Known limit until E05-F04: a PC counts only its own usage for the shared limit, so with two or more PCs the status can show less time than the PC gives.
+- The age of the numbers is not part of the response. The last sync time of a PC comes with E04-F03-S01.
