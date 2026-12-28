@@ -39,15 +39,6 @@
   <data name="SignOutIncomplete" xml:space="preserve">
     <value>Вы вышли из Brushka, но страница входа может вас помнить. На чужом устройстве войдите и выйдите ещё раз.</value>
   </data>
-  <data name="UnavailableTitle" xml:space="preserve">
-    <value>Сервис недоступен</value>
-  </data>
-  <data name="UnavailableText" xml:space="preserve">
-    <value>Компьютеры продолжают соблюдать правила. Проверьте подключение и попробуйте ещё раз.</value>
-  </data>
-  <data name="TryAgain" xml:space="preserve">
-    <value>Попробовать ещё раз</value>
-  </data>
   <data name="NotFoundTitle" xml:space="preserve">
     <value>Страница не найдена</value>
   </data>
