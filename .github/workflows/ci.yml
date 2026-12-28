@@ -53,6 +53,9 @@ jobs:
       - name: Architecture tests
         run: dotnet test --project tests/fitness/Brushka.ArchitectureTests/Brushka.ArchitectureTests.csproj --no-build
 
+      - name: Web architecture tests
+        run: dotnet test --project tests/fitness/Brushka.Web.ArchitectureTests/Brushka.Web.ArchitectureTests.csproj --no-build
+
   linux-integration:
     name: Linux integration
     runs-on: ubuntu-latest

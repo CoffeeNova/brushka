@@ -1,0 +1,14 @@
+@using Microsoft.AspNetCore.Components
+@using Brushka.Web.ArchitectureTests.Fixtures.BadPanel.Features.Beta
+
+@foreach (var name in Names)
+{
+    <CascadingValue Value="name">
+        <BetaCard @key="name" />
+    </CascadingValue>
+}
+
+@code {
+    [Parameter]
+    public IReadOnlyList<string> Names { get; set; } = [];
+}

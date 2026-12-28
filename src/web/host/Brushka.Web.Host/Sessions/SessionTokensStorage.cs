@@ -37,5 +37,7 @@ internal static class SessionTokensStorage
             )
                 ? new SessionTokens(accessToken, refreshToken, idToken, expiresAt)
                 : null;
+
+        public string? ReadAccessToken() => properties.ReadTokens()?.AccessToken;
     }
 }

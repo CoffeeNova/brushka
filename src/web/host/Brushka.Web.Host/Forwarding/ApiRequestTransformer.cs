@@ -53,7 +53,7 @@ internal sealed class ApiRequestTransformer : HttpTransformer
     private static async Task<string> ReadAccessToken(HttpContext context)
     {
         var result = await context.AuthenticateAsync(PanelSchemes.Cookie);
-        return result.Properties?.ReadTokens()?.AccessToken
+        return result.Properties?.ReadAccessToken()
             ?? throw new InvalidOperationException("A request without a session must not reach the API.");
     }
 }

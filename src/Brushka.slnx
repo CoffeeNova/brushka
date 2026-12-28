@@ -81,6 +81,7 @@
   <Folder Name="/tests/fitness/">
     <Project Path="tests/fitness/Brushka.ArchitectureTests/Brushka.ArchitectureTests.csproj" />
     <Project Path="tests/fitness/Brushka.QualityTests/Brushka.QualityTests.csproj" />
+    <Project Path="tests/fitness/Brushka.Web.ArchitectureTests/Brushka.Web.ArchitectureTests.csproj" />
   </Folder>
   <Folder Name="/tests/integration/">
     <Project Path="tests/integration/Brushka.BuildingBlocks.IntegrationTests/Brushka.BuildingBlocks.IntegrationTests.csproj" />
