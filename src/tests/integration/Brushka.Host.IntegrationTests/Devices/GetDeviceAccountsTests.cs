@@ -26,7 +26,7 @@ public sealed class GetDeviceAccountsTests
         var zoe = StoredAccounts.Create(device, "S-1-5-21-1-2-3-1002", "PrivateName 816", isAdmin: true);
         var anna = StoredAccounts.Create(device, "S-1-5-21-1-2-3-1003", "PrivateName 815");
         var removed = StoredAccounts.Create(device, "S-1-5-21-1-2-3-1004", "Bob");
-        anna.MapTo(childId);
+        anna.MapTo(childId, DateTimeOffset.UtcNow);
         removed.MarkRemoved(DateTimeOffset.UtcNow);
         await StoredAccounts.Save(_host.Factory.Services, unnamed, zoe, anna, removed);
         _host.ClearLogs();

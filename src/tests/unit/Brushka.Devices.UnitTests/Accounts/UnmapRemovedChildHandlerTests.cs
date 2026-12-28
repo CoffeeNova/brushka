@@ -37,7 +37,7 @@ public sealed class UnmapRemovedChildHandlerTests
             Guid.NewGuid(),
             new AccountReport("S-1-5-21-1-2-3-1001", "Masha", false)
         );
-        account.MapTo(_event.ChildId);
+        account.MapTo(_event.ChildId, DateTimeOffset.UtcNow);
         Mapped([account]);
         OnDevices([account.DeviceId]);
 

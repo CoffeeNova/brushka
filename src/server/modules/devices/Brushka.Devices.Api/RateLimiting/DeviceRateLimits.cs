@@ -1,6 +1,5 @@
 using System.Threading.RateLimiting;
 using Brushka.BuildingBlocks.Api.RateLimiting;
-using Brushka.BuildingBlocks.Application.Callers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -47,10 +46,7 @@ internal static class DeviceRateLimits
     }
 
     private static RateLimitPartition<Guid> DeviceReportPartition(HttpContext context) =>
-        RateLimitPartition.GetFixedWindowLimiter(
-            context.RequestServices.GetRequiredService<ICallerContext>().RequiredDeviceId,
-            _ => FixedWindow.Of(6, TimeSpan.FromMinutes(1))
-        );
+        DeviceRateLimitPartition.Of(context, 6, TimeSpan.FromMinutes(1));
 
     private static RateLimitPartition<string> NetworkPartition(HttpContext context, int permitLimit, TimeSpan window) =>
         RateLimitPartition.GetFixedWindowLimiter(ClientNetwork.Of(context.Connection.RemoteIpAddress), _ =>

@@ -1,4 +1,5 @@
 using System.Threading.RateLimiting;
+using Brushka.BuildingBlocks.Api.RateLimiting;
 using Microsoft.Extensions.Logging;
 
 namespace Brushka.Devices.Api.RateLimiting;

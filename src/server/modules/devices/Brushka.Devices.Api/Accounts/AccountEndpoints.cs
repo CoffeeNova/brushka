@@ -85,9 +85,7 @@ internal static class AccountEndpoints
         CancellationToken cancellationToken
     )
     {
-        // The JSON reader accepts a null item, and built-in validation skips it.
-        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract : a JSON array can hold null
-        if (request.Accounts.Any(account => account is null))
+        if (ValidationProblems.HasNullItem(request.Accounts))
             return NullAccount();
 
         var command = new ReportAccountsCommand([.. request.Accounts.Select(ToReport)]);

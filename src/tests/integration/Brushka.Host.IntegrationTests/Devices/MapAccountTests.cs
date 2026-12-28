@@ -244,7 +244,7 @@ public sealed class MapAccountTests
         var device = await RegisteredDevices.CreateAndSave(_host.Factory.Services, familyId);
         var account = StoredAccounts.Create(device, Sid, Name);
         if (childId is { } mapped)
-            account.MapTo(mapped);
+            account.MapTo(mapped, DateTimeOffset.UtcNow);
         await StoredAccounts.Save(_host.Factory.Services, account);
         return account;
     }

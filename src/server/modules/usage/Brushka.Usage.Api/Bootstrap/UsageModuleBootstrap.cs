@@ -1,5 +1,9 @@
+using Brushka.BuildingBlocks.Api;
+using Brushka.Usage.Api.RateLimiting;
+using Brushka.Usage.Api.Sync;
 using Brushka.Usage.Application.Bootstrap;
 using Brushka.Usage.Infrastructure.Bootstrap;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,11 +16,16 @@ public static class UsageModuleBootstrap
 {
     extension(IServiceCollection services)
     {
-        public IServiceCollection AddUsageModule() => services.AddUsageApplication().AddUsageInfrastructure();
+        public IServiceCollection AddUsageModule() =>
+            services.AddValidation().AddUsageApplication().AddUsageInfrastructure().AddUsageRateLimits();
     }
 
     extension(IEndpointRouteBuilder endpoints)
     {
-        public IEndpointRouteBuilder MapUsageEndpoints() => endpoints;
+        public IEndpointRouteBuilder MapUsageEndpoints()
+        {
+            endpoints.MapGroup(ApiRoutes.V1).MapSyncEndpoints();
+            return endpoints;
+        }
     }
 }

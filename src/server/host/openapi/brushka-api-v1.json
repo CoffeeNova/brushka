@@ -998,6 +998,57 @@
           }
         }
       }
+    },
+    "/api/v1/devices/me/sync": {
+      "post": {
+        "tags": [
+          "Devices"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "413": {
+            "description": "Payload Too Large"
+          },
+          "429": {
+            "description": "Too Many Requests"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1689,6 +1740,197 @@
             "type": "string"
           }
         }
+      },
+      "SyncAccount": {
+        "required": [
+          "sid",
+          "childId",
+          "mappedSince"
+        ],
+        "type": "object",
+        "properties": {
+          "sid": {
+            "type": "string"
+          },
+          "childId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mappedSince": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "MappedSince is null when usage of any time counts for the child."
+      },
+      "SyncChild": {
+        "required": [
+          "childId",
+          "policyVersion",
+          "deviceLimits",
+          "sharedLimits",
+          "grants"
+        ],
+        "type": "object",
+        "properties": {
+          "childId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "policyVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "deviceLimits": {
+            "$ref": "#/components/schemas/WeekdayLimits"
+          },
+          "sharedLimits": {
+            "$ref": "#/components/schemas/WeekdayLimits"
+          },
+          "grants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncGrant"
+            }
+          }
+        },
+        "description": "PolicyVersion is 0 without a stored policy."
+      },
+      "SyncGrant": {
+        "required": [
+          "date",
+          "minutes",
+          "deviceId"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "minutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "deviceId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        },
+        "description": "DeviceId is null when the minutes hold on every PC."
+      },
+      "SyncInterval": {
+        "required": [
+          "id",
+          "sid",
+          "startedAt",
+          "durationMilliseconds"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sid": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "durationMilliseconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "SyncRejectedInterval": {
+        "required": [
+          "id",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "SyncRequest": {
+        "required": [
+          "intervals"
+        ],
+        "type": "object",
+        "properties": {
+          "intervals": {
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncInterval"
+            }
+          }
+        }
+      },
+      "SyncResponse": {
+        "required": [
+          "serverTime",
+          "timeZone",
+          "accounts",
+          "children",
+          "rejectedIntervals"
+        ],
+        "type": "object",
+        "properties": {
+          "serverTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncAccount"
+            }
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncChild"
+            }
+          },
+          "rejectedIntervals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncRejectedInterval"
+            }
+          }
+        },
+        "description": "Sent intervals not in RejectedIntervals are stored. Send neither kind again."
       },
       "WeekdayLimits": {
         "required": [

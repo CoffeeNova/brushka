@@ -1,6 +1,6 @@
 ---
 name: implement-story
-description: Use when the owner asks to implement a backlog story of this repository from its committed spec and plan, by story ID (for example E06-F01-S01).
+description: Use when the owner asks to implement a backlog story of this repository from its committed spec and plan, by story ID (for example E06-F01-S01). When the work is complete it pushes the branch and opens the PR.
 disable-model-invocation: true
 ---
 
@@ -46,9 +46,21 @@ Implement the plan task by task with the superpowers executing-plans skill. If t
 
 Run the definition of done from `AGENTS.md` and `.agents/workflow.md` from `src/` (build, tests, architecture tests, CSharpier, inspection gate) and read the output yourself. Also update, where the change calls for it: docs, the OpenAPI document plus `bruno/`, e2e scenarios, `.agents/rules/tests.md` for new reusable test helpers, and the story status in the backlog. Report failures as they are.
 
-## 5. Commit
+## 5. Commit, push, open the PR
 
-Invoking this skill is the owner's request to commit on the story branch. Commit per plan task or per logical change, in the commit format of the user-level instructions. Do not push the story branch or open its PR on your own: do both only when the owner asks for it, with the PR title from step 6. Never touch other PRs, other remote branches, or tags. Without that request, the only pushes are the messages of `story-comm.sh`.
+Invoking this skill is the owner's request to commit on the story branch. Commit per plan task or per logical change, in the commit format of the user-level instructions. Never touch other PRs, other remote branches, or tags.
+
+When the definition of done passes and the reviews are handled, push the story branch and open its PR. Invoking this skill is the owner's request to do both, with no further confirmation:
+
+```
+git push -u origin <story branch>
+gh pr create --base main --head <story branch> --title "<story-id>: <headline>" --body-file <file>
+```
+
+- The title follows the PR title rule in step 6. The body says what changed and why in past-tense bullets, and names what the reviewer should look at, including checks that could not be run (for example e2e scenarios without the dev stack). It does not mention the spec or plan.
+- If the branch already has an open PR (`gh pr list --head <story branch>`), push and update nothing else.
+- If a check fails and you cannot fix the cause, or a blocking question is open, do not push: stop and tell the owner.
+- If the push is rejected, stop and tell the owner. Never force-push, and never merge the PR.
 
 Invoking this skill is also the owner's standing permission to run `story-comm.sh send` and `wait` whenever this skill calls for them, including the pushes to `comm/<story-id>` they make. Do not ask the owner before sending a message or starting to listen; the owner carries nothing and approves nothing on the channel.
 
@@ -61,12 +73,12 @@ Do not send `done` to the designer: the designer session is idle for more than a
 - Verification commands and their results.
 - Deviations from the plan, and assumptions sent on the channel that the designer has not confirmed yet.
 - Open questions and follow-ups.
-- Branch and commit list.
+- PR link, branch, and commit list. If you did not push, say so first, with the reason.
 - One line: `Designer notification skipped, run bash .agents/scripts/story-comm.sh send <story-id> developer done to send`.
 
-Next steps for the owner: push and open the PR unless you already did, then `review-loop <PR>` in a new session.
+Next step for the owner: `review-loop <PR>` in a new session.
 
-PR title: `<story-id>: <headline>`, with the uppercase story ID in place of the Conventional Commits type, for example `E09-F11-S01: Add the panel host with sign-in through the identity provider`. This applies to whoever opens the PR, including you when the owner asks you to, and overrides the user-level commit format for PR titles only. Include the suggested title in the report.
+PR title: `<story-id>: <headline>`, with the uppercase story ID in place of the Conventional Commits type, for example `E09-F11-S01: Add the panel host with sign-in through the identity provider`. This applies to whoever opens the PR, and overrides the user-level commit format for PR titles only.
 
 ## Message format
 

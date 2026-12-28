@@ -1,15 +1,13 @@
 using System.Net;
 using Brushka.Server.E2ETests.Api;
 using Brushka.Server.E2ETests.Api.Models;
-using Brushka.Server.E2ETests.Parents;
 using static Brushka.Server.E2ETests.Scenarios.DeviceAccountSteps;
+using static Brushka.Server.E2ETests.Scenarios.PolicySteps;
 
 namespace Brushka.Server.E2ETests.Scenarios;
 
 public sealed class PolicyTests : TwoFamiliesApiTest
 {
-    private const string Monday = "monday";
-
     [Test]
     public async Task SRV_POL_01_GetPolicy_ReturnsUnlimited_WhenNothingIsStored()
     {
@@ -35,7 +33,7 @@ public sealed class PolicyTests : TwoFamiliesApiTest
         // Arrange
         var cancellationToken = TestContext.CurrentContext.CancellationToken;
         var childId = await NewChild(cancellationToken);
-        var tag = await ReadTag(childId, cancellationToken);
+        var tag = await ReadTag(Owner.Parent, childId, cancellationToken);
 
         // Act
         var reply = await Save(Owner.Parent, childId, tag, Body(120), cancellationToken);
@@ -54,7 +52,7 @@ public sealed class PolicyTests : TwoFamiliesApiTest
         // Arrange
         var cancellationToken = TestContext.CurrentContext.CancellationToken;
         var childId = await NewChild(cancellationToken);
-        var stale = await ReadTag(childId, cancellationToken);
+        var stale = await ReadTag(Owner.Parent, childId, cancellationToken);
         var first = await Save(Owner.Parent, childId, stale, Body(120), cancellationToken);
         first.Require(HttpStatusCode.OK, "Saving a policy");
 
@@ -74,10 +72,10 @@ public sealed class PolicyTests : TwoFamiliesApiTest
         var cancellationToken = TestContext.CurrentContext.CancellationToken;
         var childId = await NewChild(cancellationToken);
         var paired = await Pair(Owner, "Laptop", cancellationToken);
-        var accountId = await ReportOneAccount(paired, cancellationToken);
-        await MapRequired(paired, accountId, childId, cancellationToken);
+        var accountId = await ReportOne(Owner, paired, "S-1-5-21-1-2-3-1001", cancellationToken);
+        await MapRequired(Owner, paired, accountId, childId, cancellationToken);
         await LimitDevice(childId, paired.DeviceId, cancellationToken);
-        await MapRequired(paired, accountId, null, cancellationToken);
+        await MapRequired(Owner, paired, accountId, null, cancellationToken);
 
         // Act
         var reply = await Map(Owner, paired, accountId, childId, cancellationToken);
@@ -109,7 +107,7 @@ public sealed class PolicyTests : TwoFamiliesApiTest
         // Arrange
         var cancellationToken = TestContext.CurrentContext.CancellationToken;
         var childId = await NewChild(cancellationToken);
-        var tag = await ReadTag(childId, cancellationToken);
+        var tag = await ReadTag(Owner.Parent, childId, cancellationToken);
 
         // Act
         var reply = await Save(OtherOwner.Parent, childId, tag, Body(10), cancellationToken);
@@ -118,64 +116,13 @@ public sealed class PolicyTests : TwoFamiliesApiTest
         reply.Status.ShouldBe(HttpStatusCode.NotFound);
     }
 
-    private static Dictionary<string, int?> Weekdays(int? everyDay) =>
-        new[] { Monday, "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday" }.ToDictionary(
-            day => day,
-            _ => everyDay
-        );
-
-    private static object Body(int shared, params (Guid DeviceId, int EveryDay)[] devices) =>
-        new
-        {
-            shared = Weekdays(shared),
-            devices = devices.Select(device => new { deviceId = device.DeviceId, limits = Weekdays(device.EveryDay) }),
-        };
-
     private Task<Guid> NewChild(CancellationToken cancellationToken) =>
         FamilySetup.AddChild(Api, Owner, "Anna", cancellationToken);
 
-    private async Task<string> ReadTag(Guid childId, CancellationToken cancellationToken)
-    {
-        var reply = await Get(Owner.Parent, ApiPaths.Policy(childId), cancellationToken);
-        return reply.Require(HttpStatusCode.OK, "Reading a policy").ETag
-            ?? throw new InvalidOperationException("The policy has no ETag.");
-    }
-
-    private static async Task<ApiReply> Save(
-        ParentSession parent,
-        Guid childId,
-        string tag,
-        object body,
-        CancellationToken cancellationToken
-    )
-    {
-        var request = new ApiRequest(HttpMethod.Put, ApiPaths.Policy(childId))
-        {
-            AccessToken = await parent.AccessToken(cancellationToken),
-            IfMatch = tag,
-            Body = body,
-        };
-        return await Api.Send(request, cancellationToken);
-    }
-
     private async Task LimitDevice(Guid childId, Guid deviceId, CancellationToken cancellationToken)
     {
-        var tag = await ReadTag(childId, cancellationToken);
+        var tag = await ReadTag(Owner.Parent, childId, cancellationToken);
         var reply = await Save(Owner.Parent, childId, tag, Body(120, (deviceId, 60)), cancellationToken);
         reply.Require(HttpStatusCode.OK, "Saving a device limit");
-    }
-
-    private async Task<Guid> ReportOneAccount(PairedPc paired, CancellationToken cancellationToken)
-    {
-        var reply = await Report(paired, [Account("S-1-5-21-1-2-3-1001", "Masha")], cancellationToken);
-        reply.Require(HttpStatusCode.NoContent, "Reporting accounts");
-        var accounts = await List(Owner, paired, cancellationToken);
-        return accounts.Single().Id;
-    }
-
-    private async Task MapRequired(PairedPc paired, Guid accountId, Guid? childId, CancellationToken cancellationToken)
-    {
-        var reply = await Map(Owner, paired, accountId, childId, cancellationToken);
-        reply.Require(HttpStatusCode.NoContent, "Mapping an account");
     }
 }

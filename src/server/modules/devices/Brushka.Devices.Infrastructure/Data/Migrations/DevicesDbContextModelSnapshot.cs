@@ -16,7 +16,7 @@ partial class DevicesDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225123601_AddOutbox";
+    public override string LastMigrationId => "20261227153932_AddAccountMappedSince";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -89,6 +89,10 @@ partial class DevicesDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsAdmin")
                     .HasColumnType("boolean")
                     .HasColumnName("is_admin");
+
+                b.Property<DateTimeOffset?>("MappedSince")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("mapped_since");
 
                 b.Property<DateTimeOffset?>("RemovedAt")
                     .HasColumnType("timestamp with time zone")
