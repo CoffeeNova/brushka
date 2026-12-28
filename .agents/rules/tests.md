@@ -83,6 +83,7 @@ In `unit/Brushka.Web.Panel.UnitTests/`:
 
 - `PanelContext`: a bUnit context with the panel's real services and a substituted `Starter` and `SignInPages`. `Open(address, status)` renders the whole panel at an address in a session state; `SessionWriter` changes the state, `Navigation` shows the address. A fixture that checks texts sets `[SetUICulture("en")]`.
 - `Api/ScriptedHandler`: scripted HTTP handler for tests of `Api` (`Answers`, optionally with an `ETag`, `Throws`, `Hangs`) that records `Requests` and their `Bodies`. Tests of a feature replace its client and `IParentFamily` instead.
+- `Api/ApiRequests.Matching(method, address, operation)`: the NSubstitute argument matcher for a request to a substituted `IApiClient`.
 - `Texts/TextFileTests` finds every text file and every `Text["Key"]` by itself, so a new folder needs no change there.
 
 ## E2E tests (`e2e/Brushka.Server.E2ETests/`)

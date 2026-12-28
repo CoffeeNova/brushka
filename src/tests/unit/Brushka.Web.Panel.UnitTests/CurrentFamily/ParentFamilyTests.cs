@@ -2,6 +2,7 @@ using System.Net;
 using Brushka.Shared.Contracts.Families;
 using Brushka.Web.Panel.Api;
 using Brushka.Web.Panel.CurrentFamily;
+using Brushka.Web.Panel.UnitTests.Api;
 
 namespace Brushka.Web.Panel.UnitTests.CurrentFamily;
 
@@ -295,32 +296,34 @@ public sealed class ParentFamilyTests
 
     private Task<ApiAnswer<IReadOnlyList<FamilySummaryResponse>>> RequestList() =>
         _api.Send<IReadOnlyList<FamilySummaryResponse>>(
-            Request("/api/v1/families", "families.list"),
+            ApiRequests.Matching(HttpMethod.Get, "/api/v1/families", "families.list"),
             Arg.Any<CancellationToken>()
         );
 
     private Task<ApiAnswer<FamilyResponse>> RequestFamily() =>
         _api.Send<FamilyResponse>(
-            Request($"/api/v1/families/{_familyId}", "families.get"),
+            ApiRequests.Matching(HttpMethod.Get, $"/api/v1/families/{_familyId}", "families.get"),
             Arg.Any<CancellationToken>()
         );
 
     private void FailOnce(string request, string failure)
     {
-        if (request == ListRequest)
-            RequestList().Returns(Failed<IReadOnlyList<FamilySummaryResponse>>(failure), ListOf(_familyId));
-        else
-            RequestFamily().Returns(Failed<FamilyResponse>(failure), Content(_family));
+        switch (request)
+        {
+            case ListRequest:
+                RequestList().Returns(Failed<IReadOnlyList<FamilySummaryResponse>>(failure), ListOf(_familyId));
+                break;
+            case FamilyRequest:
+                RequestFamily().Returns(Failed<FamilyResponse>(failure), Content(_family));
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(request), request, "Unknown request.");
+        }
     }
 
     private async Task AssertLoads(int count) =>
         await _api.Received(count)
             .Send<IReadOnlyList<FamilySummaryResponse>>(Arg.Any<ApiRequest>(), Arg.Any<CancellationToken>());
-
-    private static ApiRequest Request(string address, string operation) =>
-        Arg.Is<ApiRequest>(request =>
-            request.Method == HttpMethod.Get && request.Uri.OriginalString == address && request.Operation == operation
-        );
 
     private static ApiAnswer<T> Failed<T>(string failure) =>
         failure switch
@@ -328,7 +331,8 @@ public sealed class ParentFamilyTests
             LostSession => new SessionLostError(),
             Forbidden => new RequestRefusedError(HttpStatusCode.Forbidden, null),
             NotFound => new RequestRefusedError(HttpStatusCode.NotFound, null),
-            _ => new ServiceUnavailableError(),
+            Unavailable => new ServiceUnavailableError(),
+            _ => throw new ArgumentOutOfRangeException(nameof(failure), failure, "Unknown failure."),
         };
 
     private static TaskCompletionSource<ApiAnswer<IReadOnlyList<FamilySummaryResponse>>> NewPendingList() => new();
