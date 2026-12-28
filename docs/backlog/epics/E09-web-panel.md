@@ -89,6 +89,7 @@ Checked on 2026-12-28, with Playwright on Windows:
 - `dotnet watch` shows a changed component within a second, without a reload.
 - Chrome 155 on the owner's phone (Android 14) with the published image: creating an account, the three sections, landscape, sign-out, and sign-in work, without sideways scrolling or console errors. The first load took 4 to 5 seconds, a load with a filled cache about 3.5 seconds, both through the debugging connection over Wi-Fi. The owner confirmed the panel on the phone. How to repeat it: [server development](../../operations/server-development.md#check-the-panel-on-an-android-phone).
 - Follow-up: measure the load time on a phone after the deployment to `dev`.
+- Follow-up: `Api` reports a successful answer without a body as "unavailable". The first screen that calls an endpoint with `204` adds a request without content to `IApiClient`.
 - Not verified: sign-in in real Safari, until the deployment to `dev`. WebKit may [not keep `Secure` cookies on `http://localhost`](https://bugs.webkit.org/show_bug.cgi?id=281149).
 
 ### E09-F01-S02 Apply the design to the panel

@@ -175,9 +175,7 @@ Chrome on the phone opens the panel of your PC at `http://localhost:5090`, so no
 
 1. Install `adb`: `winget install --id Google.PlatformTools -e`, then open a new terminal.
 2. Start the dev stack with the profile `web` ([Dev environment](#dev-environment)). The published image shows real load times better than `dotnet run`.
-3. On the phone, turn on the developer options and connect in one of two ways:
-   - USB: turn on "USB debugging", connect the cable, and allow the PC on the phone.
-   - Wi-Fi (Android 11 or later, same home network): turn on "Wireless debugging" and tap "Pair device with pairing code". Run `adb pair <address:port>` with the address from the pairing window and enter the code, then `adb connect <address:port>` with the address from the main "Wireless debugging" screen. The two ports differ.
+3. Connect over Wi-Fi (Android 11 or later, phone and PC in the same home network). On the phone, turn on the developer options and "Wireless debugging", and tap "Pair device with pairing code". Run `adb pair <address:port>` with the address from the pairing window and enter the code, then `adb connect <address:port>` with the address from the main "Wireless debugging" screen. The two ports differ.
 4. `adb devices` shows the phone as `device`. Forward the ports of the panel, Zitadel, and Mailpit:
 
 ```
@@ -189,11 +187,7 @@ adb reverse tcp:8025 tcp:8025
 5. Open `http://localhost:5090` in Chrome on the phone. Use a made-up address for "Create account"; the emailed code is at `http://localhost:8025`.
 6. At the end sign out, run `adb reverse --remove-all` and `adb disconnect`, and turn debugging off on the phone.
 
-When the phone is not in the list:
-
-- Windows does not show the phone at all: use another cable, because many only charge, or another port.
-- Windows shows it, but `adb` does not: check that "USB debugging" is still on. On a Samsung phone also check "Auto Blocker" in "Security and privacy".
-- The Samsung driver fails to start (`CM_PROB_FAILED_START` in the Device Manager): use Wi-Fi.
+Use a USB cable only when Wi-Fi is not possible: turn on "USB debugging", connect the cable, and allow the PC on the phone. In the check above the Samsung USB driver did not start (`CM_PROB_FAILED_START` in the Device Manager), and Wi-Fi worked at once.
 
 A script can drive the page through Chrome's [remote debugging](https://developer.chrome.com/docs/devtools/remote-debugging) after `adb forward tcp:9222 localabstract:chrome_devtools_remote`:
 

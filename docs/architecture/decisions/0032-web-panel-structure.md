@@ -68,7 +68,7 @@ Component tests use [bUnit](https://www.nuget.org/packages/bunit) (MIT, has a `n
 
 ### Enforcement
 
-Folder borders are not project borders, so the compiler does not check them. Architecture tests in `src/tests/fitness/Brushka.Web.ArchitectureTests` do, for the panel's folders above and for the host's folders ([ADR-0016](0016-web-panel-bff.md), Host structure). They read the compiled assemblies, so they also see a component that is used only in markup. A folder that is not in the table fails them, so a new folder needs a change of this ADR.
+Folder borders are not project borders, so the compiler does not check them. Architecture tests in `src/tests/fitness/Brushka.Web.ArchitectureTests` do, for the panel's folders above and for the host's folders ([ADR-0016](0016-web-panel-bff.md), Host structure). They read the compiled assemblies, so they also see a component that is used only in markup. They do not see a constant or a `nameof` of another folder, because the compiler replaces both with their value; review checks these. A folder that is not in the table fails them, so a new folder needs a change of this ADR.
 
 ## Alternatives
 

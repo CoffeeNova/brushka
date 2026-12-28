@@ -419,10 +419,14 @@ Acceptance criteria:
 - A guide in `docs/operations/` installs the command line tools, the emulator, and one system image with Chrome on Windows 11, and removes them again.
 - An agent starts the emulator, opens the panel of the dev stack at `http://localhost:5090`, signs in with a test account, types into a field with the on-screen keyboard open, takes a screenshot, and stops the emulator, all without the owner.
 - The emulator and the dev stack run at the same time on the development PC; the memory and disk space they need are recorded.
+- A committed script drives the panel in Chrome on Android, the same one for the emulator and a real phone: it opens a tab of its own, signs in with a test account, visits the sections, turns the screen, takes screenshots, and cleans up, also after a failure.
+- A skill in `.agents/skills/` tells an agent when and how to run the script. A real phone is connected over Wi-Fi ("Wireless debugging"), not by cable (owner decision of 2026-12-28).
+- The script and the skill never list, read, or close other tabs of the phone.
 
 Notes:
 - The emulator needs the Windows Hypervisor Platform, which is off on the development PC (checked on 2026-12-28). Turning it on takes administrator rights and a restart, so the owner does it.
 - The license terms of the Android SDK are checked against the rules for build-only tools in [ADR-0011](../../architecture/decisions/0011-license-agpl.md) first.
+- What worked and what did not in the first check on a real phone is in [server development](../../operations/server-development.md#check-the-panel-on-an-android-phone). A draft of the script is on the development PC in the git-ignored folder `.scratch/e01-f03-s10/` of the main checkout.
 - An iPhone simulator is not possible on Windows: it is part of Xcode. WebKit in Playwright covers the engine of Safari, real Safari is checked after the deployment to `dev`.
 
 ### E01-F04-S01 Pull request build
