@@ -67,7 +67,7 @@ Owner decision of 2026-12-27, for the product design (E07-F09):
 - [`build/license-overrides.json`](../../../build/license-overrides.json) holds exceptions: packages whose license the tool cannot read (no SPDX expression and no readable license file). Each entry pins the exact version, states the license verified by a person, and gives the reason. An upgrade fails the check until the license is verified again. Packages that ship a license file are classified from the file text and need no entry.
 - The tool reads only package references (direct and transitive), not the .NET local tools in `.config/dotnet-tools.json`. The license of a new tool is checked by hand when it is added; a tool outside the allowlist goes into Build-only tools below.
 - Runtime packs that the SDK fetches as `PackageDownload` are not checked either. Today this is `Microsoft.NETCore.App.Runtime.Mono.browser-wasm` of the web panel, part of the .NET runtime (MIT, see Core stack above). Self-contained publishing of the Windows client may add more .NET runtime packs. Any other `PackageDownload` is checked by hand when added.
-- npm packages are added to the check with the first `package.json`.
+- npm packages are added to the check with the first `package.json`. Tools that a script fetches from npm without one are checked by hand when added or upgraded: `chrome-devtools-mcp` 1.17.0 (BSD-3-Clause, verified 2026-12-28 from the package), pinned in `deploy/compose/scripts/android-check/InstallCommand.cs`; never shipped.
 - CI tools fetched outside NuGet are checked by hand when added or upgraded. Today this is [oasdiff](https://github.com/oasdiff/oasdiff) 1.41.0 (Apache-2.0, `LICENSE` at the tag), downloaded as a release binary pinned by SHA-256 in `.github/workflows/api-contract.yml` for the API contract check (E01-F04-S07, [ADR-0017](0017-independent-web-panel.md)); never shipped.
 
 ## Build-only tools
@@ -77,6 +77,7 @@ Tools under a license outside the allowlist, used only to build or check the cod
 | Tool | License | Reason |
 |---|---|---|
 | `JetBrains.ReSharper.GlobalTools` | Proprietary ([ReSharper Command Line Tools license](https://jetbrains.com/resharper/buy/command_line_license.html)) | Code inspection gate, run in tests and CI only; fetched from NuGet, never committed or shipped ([ADR-0015](0015-code-inspection.md)) |
+| Android SDK: Android CLI, emulator, platform tools, and the system image with Chrome | Proprietary ([terms](https://developer.android.com/studio/terms)) | Checks of the web panel in Chrome on Android ([guide](../../operations/android-check.md)), only on development machines; each developer accepts the terms at installation; never committed, shipped, or used in CI (owner decision of 2026-12-28) |
 
 WiX (MS-RL, see below) joins this table with the installer story.
 

@@ -118,8 +118,13 @@ internal sealed class VirtualPhone
             await Task.Delay(TimeSpan.FromMilliseconds(500), cancellationToken);
 
         foreach (var process in Processes())
+        {
             using (process)
+            {
                 process.Kill();
+                await process.WaitForExitAsync(cancellationToken);
+            }
+        }
     }
 
     private async Task<string?> FindSerial(CancellationToken cancellationToken)
