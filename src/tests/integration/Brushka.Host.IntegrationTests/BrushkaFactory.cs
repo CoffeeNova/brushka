@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace Brushka.Host.IntegrationTests;
 
@@ -62,6 +63,21 @@ public sealed class BrushkaFactory : WebApplicationFactory<Program>
 
         if (_configureServices is not null)
             builder.ConfigureTestServices(_configureServices);
+    }
+
+    // The application runs on its own thread. Without the gate, a failed start can dispose the host before the
+    // base class resolves a service from it, and the test gets ObjectDisposedException instead of the original error.
+    protected override IHost CreateHost(IHostBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        var gate = new StartGate();
+        builder.ConfigureServices(services => services.AddSingleton<IHostLifetime>(gate));
+        var host = builder.Build();
+        // Returns when it has resolved that service and waits for the application to start or fail.
+        var start = host.StartAsync();
+        gate.Open();
+        start.GetAwaiter().GetResult();
+        return host;
     }
 
     private void ConfigureEnvironment(IWebHostBuilder builder)
