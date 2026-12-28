@@ -1,14 +1,17 @@
 namespace Brushka.Web.Host.PanelFiles;
 
+// ADR-0016, Content Security Policy.
 internal static class ContentSecurityPolicy
 {
-    // dotnet watch talks to the open page through a local port of its own.
     private const string DevelopmentConnections = " http://localhost:* ws://localhost:*";
 
-    public static string Create(string authority, bool isDevelopment)
+    public static string Create(string authority) => Build(authority, string.Empty);
+
+    public static string CreateForDevelopment(string authority) => Build(authority, DevelopmentConnections);
+
+    private static string Build(string authority, string localConnections)
     {
         var provider = new Uri(authority).GetLeftPart(UriPartial.Authority);
-        var localConnections = isDevelopment ? DevelopmentConnections : string.Empty;
         string[] directives =
         [
             "default-src 'self'",
@@ -16,7 +19,6 @@ internal static class ContentSecurityPolicy
             "style-src 'self'",
             "img-src 'self'",
             $"connect-src 'self'{localConnections}",
-            // The sign-out form is redirected to the provider.
             $"form-action 'self' {provider}",
             "base-uri 'self'",
             "object-src 'none'",

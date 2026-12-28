@@ -22,12 +22,14 @@ internal sealed class PanelContext : BunitContext
 
     public ISessionState Session => Services.GetRequiredService<ISessionState>();
 
+    public ISessionStatusWriter SessionWriter => Services.GetRequiredService<ISessionStatusWriter>();
+
     public BunitNavigationManager Navigation => Services.GetRequiredService<BunitNavigationManager>();
 
     public IRenderedComponent<App> Open(string address, SessionStatus status)
     {
         Navigation.NavigateTo(address);
-        Session.Set(status);
+        SessionWriter.Set(status);
         return Render<App>();
     }
 }

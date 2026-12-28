@@ -7,11 +7,13 @@ internal sealed class ApiClient : IApiClient
 {
     private readonly HttpClient _http;
     private readonly ISessionLossListener _sessionLoss;
+    private readonly ILogger<ApiClient> _logger;
 
-    public ApiClient(HttpClient http, ISessionLossListener sessionLoss)
+    public ApiClient(HttpClient http, ISessionLossListener sessionLoss, ILogger<ApiClient> logger)
     {
         _http = http;
         _sessionLoss = sessionLoss;
+        _logger = logger;
     }
 
     public Task<ApiAnswer<T>> Get<T>(string path, CancellationToken cancellationToken) =>
@@ -26,7 +28,7 @@ internal sealed class ApiClient : IApiClient
         try
         {
             using var response = await _http.SendAsync(request, cancellationToken);
-            return await Translate<T>(response, cancellationToken);
+            return await Translate<T>(response, path, cancellationToken);
         }
         catch (HttpRequestException)
         {
@@ -40,7 +42,11 @@ internal sealed class ApiClient : IApiClient
         }
     }
 
-    private async Task<ApiAnswer<T>> Translate<T>(HttpResponseMessage response, CancellationToken cancellationToken)
+    private async Task<ApiAnswer<T>> Translate<T>(
+        HttpResponseMessage response,
+        string path,
+        CancellationToken cancellationToken
+    )
     {
         if (response.StatusCode == HttpStatusCode.Unauthorized)
         {
@@ -53,29 +59,34 @@ internal sealed class ApiClient : IApiClient
 
         if (!response.IsSuccessStatusCode)
         {
-            var problem = await Read<Problem>(response, cancellationToken);
+            var problem = await Read<Problem>(response, path, cancellationToken);
             return new RequestRefusedError(response.StatusCode, problem?.Type);
         }
 
-        return await Read<T>(response, cancellationToken) is { } value
+        return await Read<T>(response, path, cancellationToken) is { } value
             ? new ApiContent<T>(value)
             : new ServiceUnavailableError();
     }
 
     // Bytes, not text: a proxy's page can name a character set that .NET does not know.
-    private static async Task<T?> Read<T>(HttpResponseMessage response, CancellationToken cancellationToken)
+    private async Task<T?> Read<T>(HttpResponseMessage response, string path, CancellationToken cancellationToken)
     {
         var body = await response.Content.ReadAsByteArrayAsync(cancellationToken);
         try
         {
             return JsonSerializer.Deserialize<T>(body, JsonSerializerOptions.Web);
         }
-        catch (JsonException)
+        catch (JsonException exception)
         {
             // Not an answer of the API, for example the page of a hotel network. The caller reports it as an error.
+            LogUnreadableAnswer(path, exception.Path);
             return default;
         }
     }
+
+    // Neither the body nor the query string: both can hold personal data.
+    private void LogUnreadableAnswer(string path, string? field) =>
+        _logger.LogWarning("The answer of {RequestPath} is unreadable at {JsonPath}.", path.Split('?', 2)[0], field);
 
     private sealed record Problem(string? Type);
 }

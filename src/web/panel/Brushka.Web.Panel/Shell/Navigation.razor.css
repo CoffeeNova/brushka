@@ -4,7 +4,7 @@ nav {
     z-index: 1;
     display: flex;
     padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    border-top: 1px solid var(--color-outline);
+    border-top: var(--border-thin) solid var(--color-outline);
     background: var(--color-surface);
 }
 
@@ -16,7 +16,7 @@ nav ::deep a {
     min-width: 0;
     min-height: var(--space-7);
     padding: var(--space-2);
-    border-top: 4px solid transparent;
+    border-top: var(--border-thick) solid transparent;
     color: var(--color-on-surface-variant);
     font-size: var(--font-label-size);
     font-weight: var(--font-label-weight);
@@ -32,7 +32,7 @@ nav ::deep a[aria-current="page"] {
 
 /* Inside the bar: the edge of the window would cut off an outer outline. */
 nav ::deep a:focus-visible {
-    outline-offset: -4px;
+    outline-offset: calc(-1 * var(--border-thick));
 }
 
 @media (min-width: 768px) {
@@ -43,7 +43,7 @@ nav ::deep a:focus-visible {
         width: calc(var(--space-7) * 4);
         padding: var(--space-4) 0;
         border-top: 0;
-        border-right: 1px solid var(--color-outline);
+        border-right: var(--border-thin) solid var(--color-outline);
     }
 
     nav ::deep a {
@@ -51,7 +51,7 @@ nav ::deep a:focus-visible {
         justify-content: flex-start;
         padding: var(--space-2) var(--space-5);
         border-top: 0;
-        border-left: 4px solid transparent;
+        border-left: var(--border-thick) solid transparent;
         font-size: var(--font-body-size);
     }
 }

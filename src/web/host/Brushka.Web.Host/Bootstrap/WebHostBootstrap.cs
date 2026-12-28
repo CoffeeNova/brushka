@@ -132,7 +132,9 @@ internal static class WebHostBootstrap
         private void UseSecurityHeaders()
         {
             var authority = app.Services.GetRequiredService<IOptions<OidcOptions>>().Value.Authority;
-            var policy = ContentSecurityPolicy.Create(authority, app.Environment.IsDevelopment());
+            var policy = app.Environment.IsDevelopment()
+                ? ContentSecurityPolicy.CreateForDevelopment(authority)
+                : ContentSecurityPolicy.Create(authority);
             app.Use((context, next) => AddSecurityHeaders(policy, context, next));
         }
 

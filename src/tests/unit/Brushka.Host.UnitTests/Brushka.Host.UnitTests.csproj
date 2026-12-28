@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\server\host\Brushka.Host\Brushka.Host.csproj" />
+  </ItemGroup>
+</Project>

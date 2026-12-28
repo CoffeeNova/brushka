@@ -1,6 +1,6 @@
 using Brushka.Host.Builds;
 
-namespace Brushka.Host.IntegrationTests.Builds;
+namespace Brushka.Host.UnitTests.Builds;
 
 public sealed class BuildCommitTests
 {

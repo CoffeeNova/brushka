@@ -32,6 +32,7 @@ internal static class PanelBootstrap
         private void AddSession()
         {
             services.AddSingleton<ISessionState, SessionState>();
+            services.AddSingleton(provider => (ISessionStatusWriter)provider.GetRequiredService<ISessionState>());
             services.AddSingleton(provider => (ISessionLossListener)provider.GetRequiredService<ISessionState>());
             services.AddScoped<ISessionStarter, SessionStarter>();
             services.AddScoped<ISignInPages, SignInPages>();

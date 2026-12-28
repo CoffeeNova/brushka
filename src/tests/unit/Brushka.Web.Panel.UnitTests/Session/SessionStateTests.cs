@@ -70,7 +70,7 @@ public sealed class SessionStateTests
         // Arrange
         using var services = new ServiceCollection().AddPanel("https://panel.test/").BuildServiceProvider();
         var state = services.GetRequiredService<ISessionState>();
-        state.Set(new SignedIn("Anna"));
+        services.GetRequiredService<ISessionStatusWriter>().Set(new SignedIn("Anna"));
 
         // Act
         services.GetRequiredService<ISessionLossListener>().SessionLost();

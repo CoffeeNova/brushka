@@ -29,6 +29,8 @@ How themes are defined and turned into CSS for the web panel and Avalonia resour
 | Color | `color.background`, `color.on-background`, `color.surface`, `color.on-surface`, `color.surface-variant`, `color.on-surface-variant`, `color.accent`, `color.on-accent`, `color.success`, `color.on-success`, `color.warning`, `color.on-warning`, `color.danger`, `color.on-danger`, `color.outline`, `color.focus`, `color.scrim` | Color |
 | Space | `space.1` to `space.7` | Dimension |
 | Radius | `radius.sm`, `radius.md`, `radius.lg`, `radius.full` | Radius |
+| Border | `border.thin`, `border.thick` | Dimension |
+| Focus | `focus.width`, `focus.offset` | Dimension |
 | Font family | `font.family.base` | FontFamily |
 | Font roles | `font.<role>.size`, `font.<role>.weight`, `font.<role>.line-height` for roles `body`, `label`, `title`, `display` | Dimension, FontWeight, Dimension |
 | Elevation | `elevation.1`, `elevation.2` | Shadow |

@@ -88,26 +88,14 @@ public sealed class SessionGateTests
 
         // Act
         foreach (var status in _statuses.Values)
-            _context.Session.Set(status);
-        _context.Session.Set(new SessionEnded());
+            _context.SessionWriter.Set(status);
+        _context.SessionWriter.Set(new SessionEnded());
 
         // Assert
         app.Find("main").TextContent.ShouldContain("Your session has ended");
         _context.Navigation.History.Count.ShouldBe(visited);
         _context.Navigation.Uri.ShouldEndWith(Address);
         _context.SignInPages.ReceivedCalls().ShouldBeEmpty();
-    }
-
-    [Test]
-    [SetUICulture("ru-KZ")]
-    public void Render_SetsPageLanguage_WhenBrowserIsRussian()
-    {
-        // Act
-        _context.Open("/", new SessionStarting());
-
-        // Assert
-        var call = _context.JSInterop.Invocations["document.documentElement.setAttribute"].ShouldHaveSingleItem();
-        call.Arguments.ShouldBe(["lang", "ru"]);
     }
 
     [Test]

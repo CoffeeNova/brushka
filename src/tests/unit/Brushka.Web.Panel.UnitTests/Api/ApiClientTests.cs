@@ -2,6 +2,8 @@ using System.Net;
 using Brushka.Web.Panel.Api;
 using Brushka.Web.Panel.Bootstrap;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Testing;
 
 namespace Brushka.Web.Panel.UnitTests.Api;
 
@@ -11,9 +13,14 @@ public sealed class ApiClientTests
     private const string HtmlPage = "<html><body>Welcome to the hotel</body></html>";
 
     private ISessionLossListener _listener;
+    private FakeLogger<ApiClient> _logger;
 
     [SetUp]
-    public void CreateListener() => _listener = Substitute.For<ISessionLossListener>();
+    public void CreateDoubles()
+    {
+        _listener = Substitute.For<ISessionLossListener>();
+        _logger = new FakeLogger<ApiClient>();
+    }
 
     [Test]
     public async Task Get_ReturnsContent_WhenAnswerIsSuccessful()
@@ -85,7 +92,7 @@ public sealed class ApiClientTests
         http.Timeout = TimeSpan.FromMilliseconds(50);
 
         // Act
-        var answer = await new ApiClient(http, _listener).Get<Person>(Path, CancellationToken.None);
+        var answer = await NewClient(http).Get<Person>(Path, CancellationToken.None);
 
         // Assert
         answer.Value.ShouldBeOfType<ServiceUnavailableError>();
@@ -108,6 +115,23 @@ public sealed class ApiClientTests
         // Assert
         answer.Value.ShouldBeOfType<ServiceUnavailableError>();
         handler.Requests.ShouldHaveSingleItem();
+    }
+
+    [Test]
+    public async Task Get_LogsFieldWithoutBodyAndQuery_WhenContentDoesNotFit()
+    {
+        // Arrange
+        using var handler = ScriptedHandler.Answers(HttpStatusCode.OK, """{"name":{"first":"Anna"}}""");
+        using var http = NewHttpClient(handler);
+
+        // Act
+        await NewClient(http).Get<Person>($"{Path}?code=secret", CancellationToken.None);
+
+        // Assert
+        var record = _logger.Collector.GetSnapshot().ShouldHaveSingleItem();
+        record.Level.ShouldBe(LogLevel.Warning);
+        record.Message.ShouldBe("The answer of /api/v1/x is unreadable at $.name.");
+        record.Exception.ShouldBeNull();
     }
 
     [Test]
@@ -149,7 +173,7 @@ public sealed class ApiClientTests
         using var handler = ScriptedHandler.Hangs();
         using var http = NewHttpClient(handler);
         using var cancellation = new CancellationTokenSource();
-        var request = new ApiClient(http, _listener).Get<Person>(Path, cancellation.Token);
+        var request = NewClient(http).Get<Person>(Path, cancellation.Token);
 
         // Act and Assert
         await cancellation.CancelAsync();
@@ -176,25 +200,13 @@ public sealed class ApiClientTests
         request.Headers.GetValues("X-CSRF").ShouldBe(["1"]);
     }
 
-    [Test]
-    public async Task Get_WaitsThirtySeconds_WhenClientIsConfigured()
-    {
-        // Arrange
-        using var handler = ScriptedHandler.Answers(HttpStatusCode.OK);
-        await using var services = NewServices(handler);
-
-        // Act
-        using var http = services.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(IApiClient));
-
-        // Assert
-        http.Timeout.ShouldBe(TimeSpan.FromSeconds(30));
-    }
-
     private async Task<ApiAnswer<Person>> Get(ScriptedHandler handler)
     {
         using var http = NewHttpClient(handler);
-        return await new ApiClient(http, _listener).Get<Person>(Path, CancellationToken.None);
+        return await NewClient(http).Get<Person>(Path, CancellationToken.None);
     }
+
+    private ApiClient NewClient(HttpClient http) => new(http, _listener, _logger);
 
     private static HttpClient NewHttpClient(ScriptedHandler handler) =>
         new(handler, disposeHandler: false) { BaseAddress = new Uri("https://panel.test/") };

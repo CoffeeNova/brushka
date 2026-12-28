@@ -1,4 +1,4 @@
-// Blazor shows the error bar only for errors after its own files have loaded.
+// ADR-0032, Lost session and unavailable service.
 const errorBar = document.getElementById('blazor-error-ui');
 const showError = () => {
     errorBar.style.display = 'block';
@@ -11,8 +11,7 @@ for (const link of errorBar.querySelectorAll('.reload')) {
     });
 }
 
-// Not Blazor.start().catch(): when dotnet.js cannot be loaded, that promise never settles, and only an inner one of
-// Blazor is rejected.
+// Not Blazor.start().catch(): that promise can stay pending (ADR-0032).
 window.addEventListener('unhandledrejection', showError);
 
 if (typeof Blazor === 'undefined') {

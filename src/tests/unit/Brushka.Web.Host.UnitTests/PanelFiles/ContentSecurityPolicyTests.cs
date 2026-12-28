@@ -8,7 +8,7 @@ public sealed class ContentSecurityPolicyTests
     public void Create_ReturnsPolicy_WhenHostIsDeployed()
     {
         // Act
-        var policy = ContentSecurityPolicy.Create("https://id.example/tenant", isDevelopment: false);
+        var policy = ContentSecurityPolicy.Create("https://id.example/tenant");
 
         // Assert
         policy.ShouldBe(
@@ -22,21 +22,21 @@ public sealed class ContentSecurityPolicyTests
     public void Create_KeepsPort_WhenAuthorityHasOne()
     {
         // Act
-        var policy = ContentSecurityPolicy.Create("http://localhost:8080", isDevelopment: false);
+        var policy = ContentSecurityPolicy.Create("http://localhost:8080");
 
         // Assert
         policy.Split("; ").ShouldContain("form-action 'self' http://localhost:8080");
     }
 
     [Test]
-    public void Create_AllowsLocalConnections_WhenEnvironmentIsDevelopment()
+    public void CreateForDevelopment_AllowsLocalConnections_WhenComparedWithDeployed()
     {
         // Arrange
         const string Authority = "https://id.example";
-        var deployed = ContentSecurityPolicy.Create(Authority, isDevelopment: false).Split("; ");
+        var deployed = ContentSecurityPolicy.Create(Authority).Split("; ");
 
         // Act
-        var policy = ContentSecurityPolicy.Create(Authority, isDevelopment: true).Split("; ");
+        var policy = ContentSecurityPolicy.CreateForDevelopment(Authority).Split("; ");
 
         // Assert
         policy.Except(deployed).ShouldBe(["connect-src 'self' http://localhost:* ws://localhost:*"]);

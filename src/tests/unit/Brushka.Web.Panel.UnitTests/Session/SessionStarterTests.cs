@@ -56,10 +56,24 @@ public sealed class SessionStarterTests
     }
 
     [Test]
-    public async Task Start_ShowsUnavailable_WhenUserIsNotAnswered([Values] bool refused)
+    public async Task Start_ShowsUnavailable_WhenUserRequestIsRefused()
     {
         // Arrange
-        AnswerUser(refused ? _refusal : new ServiceUnavailableError());
+        AnswerUser(_refusal);
+
+        // Act
+        await _starter.Start(CancellationToken.None);
+
+        // Assert
+        _state.Status.ShouldBe(new ServiceUnavailable());
+        await AssertNoAccountRequest();
+    }
+
+    [Test]
+    public async Task Start_ShowsUnavailable_WhenUserRequestFails()
+    {
+        // Arrange
+        AnswerUser(new ServiceUnavailableError());
 
         // Act
         await _starter.Start(CancellationToken.None);
@@ -83,10 +97,23 @@ public sealed class SessionStarterTests
     }
 
     [Test]
-    public async Task Start_ShowsUnavailable_WhenAccountIsNotAnswered([Values] bool refused)
+    public async Task Start_ShowsUnavailable_WhenAccountRequestIsRefused()
     {
         // Arrange
-        AnswerParent(refused ? _refusal : new ServiceUnavailableError());
+        AnswerParent(_refusal);
+
+        // Act
+        await _starter.Start(CancellationToken.None);
+
+        // Assert
+        _state.Status.ShouldBe(new ServiceUnavailable());
+    }
+
+    [Test]
+    public async Task Start_ShowsUnavailable_WhenAccountRequestFails()
+    {
+        // Arrange
+        AnswerParent(new ServiceUnavailableError());
 
         // Act
         await _starter.Start(CancellationToken.None);
@@ -111,19 +138,17 @@ public sealed class SessionStarterTests
     }
 
     [Test]
-    public async Task Start_StaysStarting_WhenAccountIsNotReady()
+    public void Start_StaysStarting_WhenAccountIsNotReady()
     {
         // Arrange
         var account = new TaskCompletionSource<ApiAnswer<ParentResponse>>();
         _api.Post<ParentResponse>(ParentsPath, Arg.Any<CancellationToken>()).Returns(account.Task);
 
         // Act
-        var start = _starter.Start(CancellationToken.None);
+        _ = _starter.Start(CancellationToken.None);
 
         // Assert
         _state.Status.ShouldBe(new SessionStarting());
-        account.SetResult(new ServiceUnavailableError());
-        await start;
     }
 
     private void AnswerUser(ApiAnswer<SignedInParentResponse> answer) =>

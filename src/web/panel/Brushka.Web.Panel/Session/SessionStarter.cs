@@ -10,9 +10,9 @@ internal sealed class SessionStarter : ISessionStarter
     private const string ParentsPath = "/api/v1/parents";
 
     private readonly IApiClient _api;
-    private readonly ISessionState _state;
+    private readonly ISessionStatusWriter _state;
 
-    public SessionStarter(IApiClient api, ISessionState state)
+    public SessionStarter(IApiClient api, ISessionStatusWriter state)
     {
         _api = api;
         _state = state;

@@ -2,7 +2,7 @@ using Brushka.Web.Panel.Api;
 
 namespace Brushka.Web.Panel.Session;
 
-internal sealed class SessionState : ISessionState, ISessionLossListener
+internal sealed class SessionState : ISessionState, ISessionStatusWriter, ISessionLossListener
 {
     public event EventHandler? Changed;
 

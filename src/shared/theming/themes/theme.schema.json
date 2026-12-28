@@ -43,6 +43,10 @@
         "radius.md",
         "radius.lg",
         "radius.full",
+        "border.thin",
+        "border.thick",
+        "focus.width",
+        "focus.offset",
         "font.family.base",
         "font.body.size",
         "font.body.weight",
@@ -142,6 +146,18 @@
           "$ref": "#/$defs/dimension"
         },
         "radius.full": {
+          "$ref": "#/$defs/dimension"
+        },
+        "border.thin": {
+          "$ref": "#/$defs/dimension"
+        },
+        "border.thick": {
+          "$ref": "#/$defs/dimension"
+        },
+        "focus.width": {
+          "$ref": "#/$defs/dimension"
+        },
+        "focus.offset": {
           "$ref": "#/$defs/dimension"
         },
         "font.family.base": {

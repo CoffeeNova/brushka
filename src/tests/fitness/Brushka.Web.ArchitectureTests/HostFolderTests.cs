@@ -8,7 +8,7 @@ public sealed class HostFolderTests
     private const string Host = "Brushka.Web.Host";
 
     // The types that stbychkov.AutoLoggerMessage emits (ADR-0014, Enforcement).
-    private static readonly string[] _generatedLoggingTypes =
+    internal static readonly string[] GeneratedLoggingTypes =
     [
         "Microsoft.Extensions.Logging.AutoLoggerMessage.AutoLoggerMessage",
         "Microsoft.Extensions.Logging.AutoLoggerMessage.LoggerInterceptors",
@@ -44,6 +44,6 @@ public sealed class HostFolderTests
                 new("Configuration", []),
                 new("ErrorHandling", []),
             ],
-            ["Program", .. _generatedLoggingTypes]
+            ["Program", .. GeneratedLoggingTypes]
         );
 }

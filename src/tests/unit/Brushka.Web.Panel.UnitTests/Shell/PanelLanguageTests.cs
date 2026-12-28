@@ -1,6 +1,5 @@
 using System.Globalization;
 using Brushka.Web.Panel.Session;
-using Brushka.Web.Panel.Shell;
 using Bunit;
 
 namespace Brushka.Web.Panel.UnitTests.Shell;
@@ -12,13 +11,18 @@ public sealed class PanelLanguageTests
     [TestCase("en-GB", "en")]
     [TestCase("fr", "en")]
     [TestCase("", "en")]
-    public void Of_ReturnsLanguageOfTexts_WhenCultureIsGiven(string culture, string expected)
+    public async Task Render_SetsPageLanguage_WhenCultureIsSet(string culture, string expected)
     {
+        // Arrange
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+        await using var context = new PanelContext();
+
         // Act
-        var language = PanelLanguage.Of(CultureInfo.GetCultureInfo(culture));
+        context.Open("/", new SessionStarting());
 
         // Assert
-        language.ShouldBe(expected);
+        var call = context.JSInterop.Invocations["document.documentElement.setAttribute"].ShouldHaveSingleItem();
+        call.Arguments.ShouldBe(["lang", expected]);
     }
 
     [TestCase("ru", "Войти")]

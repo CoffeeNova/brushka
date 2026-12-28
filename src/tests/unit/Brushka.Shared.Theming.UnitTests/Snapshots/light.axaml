@@ -52,6 +52,14 @@
   <CornerRadius x:Key="RadiusMd">8</CornerRadius>
   <CornerRadius x:Key="RadiusLg">16</CornerRadius>
   <CornerRadius x:Key="RadiusFull">9999</CornerRadius>
+  <x:Double x:Key="BorderThin">1</x:Double>
+  <Thickness x:Key="BorderThinThickness">1</Thickness>
+  <x:Double x:Key="BorderThick">4</x:Double>
+  <Thickness x:Key="BorderThickThickness">4</Thickness>
+  <x:Double x:Key="FocusWidth">3</x:Double>
+  <Thickness x:Key="FocusWidthThickness">3</Thickness>
+  <x:Double x:Key="FocusOffset">2</x:Double>
+  <Thickness x:Key="FocusOffsetThickness">2</Thickness>
   <FontFamily x:Key="FontFamilyBase">Segoe UI, Roboto, Helvetica Neue, Arial</FontFamily>
   <x:Double x:Key="FontBodySize">16</x:Double>
   <Thickness x:Key="FontBodySizeThickness">16</Thickness>

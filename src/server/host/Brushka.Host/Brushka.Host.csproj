@@ -64,5 +64,6 @@
   <Import Project="..\..\..\shared\theming\Brushka.Shared.Theming\build\Brushka.Shared.Theming.targets" />
   <ItemGroup>
     <InternalsVisibleTo Include="Brushka.Host.IntegrationTests" />
+    <InternalsVisibleTo Include="Brushka.Host.UnitTests" />
   </ItemGroup>
 </Project>

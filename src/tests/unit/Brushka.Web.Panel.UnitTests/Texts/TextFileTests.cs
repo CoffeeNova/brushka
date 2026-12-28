@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using Brushka.Shared.Theming.UnitTests;
 
 namespace Brushka.Web.Panel.UnitTests.Texts;
 
@@ -7,14 +8,16 @@ public sealed partial class TextFileTests
 {
     private const string EnglishFiles = "*Text.resx";
 
-    private static readonly string _panel = Path.Combine(SourceFolder(), "web", "panel", "Brushka.Web.Panel");
+    private static readonly string _panel = SourcePaths.Combine("web/panel/Brushka.Web.Panel");
 
     [Test]
-    public void RussianFiles_MatchEnglish_WhenTextsAreCompared()
+    public async Task RussianFiles_MatchEnglish_WhenTextsAreCompared()
     {
         // Act
         var files = Files(EnglishFiles);
-        var problems = files.SelectMany(Differences).ToList();
+        List<string> problems = [];
+        foreach (var file in files)
+            problems.AddRange(await Differences(file));
 
         // Assert
         files.ShouldNotBeEmpty();
@@ -25,19 +28,20 @@ public sealed partial class TextFileTests
     public async Task UsedKeys_ExistInTheirFolder_WhenCodeIsScanned()
     {
         // Act
+        var keys = await KeysByFolder();
         List<TextUse> uses = [];
         foreach (var file in Files("*.razor").Concat(Files("*.cs")))
             uses.AddRange(await FindUses(file));
 
         // Assert
         uses.ShouldNotBeEmpty();
-        uses.Where(use => !IsDefined(use)).ShouldBeEmpty();
+        uses.Where(use => !IsDefined(use, keys)).ShouldBeEmpty();
     }
 
-    private static IEnumerable<string> Differences(string englishFile)
+    private static async Task<IEnumerable<string>> Differences(string englishFile)
     {
-        var english = Texts(englishFile);
-        var russian = Texts(Path.ChangeExtension(englishFile, ".ru.resx"));
+        var english = await Texts(englishFile);
+        var russian = await Texts(Path.ChangeExtension(englishFile, ".ru.resx"));
         var name = Path.GetFileName(englishFile);
         return english
             .Keys.Union(russian.Keys)
@@ -53,11 +57,20 @@ public sealed partial class TextFileTests
     private static IEnumerable<string> Placeholders(string text) =>
         Placeholder().Matches(text).Select(match => match.Value).Distinct().Order(StringComparer.Ordinal);
 
-    private static bool IsDefined(TextUse use) =>
-        use.Key is not null
-        && Directory
-            .EnumerateFiles(Path.GetDirectoryName(use.File)!, EnglishFiles)
-            .Any(file => Texts(file).ContainsKey(use.Key));
+    private static async Task<ILookup<string, string>> KeysByFolder()
+    {
+        List<(string Folder, string Key)> keys = [];
+        foreach (var file in Files(EnglishFiles))
+        {
+            var texts = await Texts(file);
+            keys.AddRange(texts.Keys.Select(key => (Path.GetDirectoryName(file)!, key)));
+        }
+
+        return keys.ToLookup(entry => entry.Folder, entry => entry.Key);
+    }
+
+    private static bool IsDefined(TextUse use, ILookup<string, string> keys) =>
+        use.Key is not null && keys[Path.GetDirectoryName(use.File)!].Contains(use.Key);
 
     private static async Task<IEnumerable<TextUse>> FindUses(string file)
     {
@@ -68,11 +81,14 @@ public sealed partial class TextFileTests
     // Null when the key is not a literal: the test cannot check it.
     private static string? KeyOf(Match match) => match.Groups["key"].Success ? match.Groups["key"].Value : null;
 
-    private static Dictionary<string, string> Texts(string file) =>
-        XDocument
-            .Load(file)
+    private static async Task<Dictionary<string, string>> Texts(string file)
+    {
+        await using var stream = File.OpenRead(file);
+        var document = await XDocument.LoadAsync(stream, LoadOptions.None, CancellationToken.None);
+        return document
             .Root!.Elements("data")
             .ToDictionary(data => data.Attribute("name")!.Value, data => data.Element("value")!.Value);
+    }
 
     private static List<string> Files(string pattern) =>
         [
@@ -80,15 +96,6 @@ public sealed partial class TextFileTests
                 .EnumerateFiles(_panel, pattern, SearchOption.AllDirectories)
                 .Where(file => !BuildOutput().IsMatch(file)),
         ];
-
-    private static string SourceFolder()
-    {
-        var folder = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
-        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "Brushka.slnx")))
-            folder = folder.Parent;
-
-        return folder.ShouldNotBeNull().FullName;
-    }
 
     [GeneratedRegex("""\bText\[(?:"(?<key>[^"{]+)"\s*[\],])?""")]
     private static partial Regex Use();
