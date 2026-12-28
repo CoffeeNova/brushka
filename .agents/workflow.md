@@ -23,6 +23,7 @@
 - The code inspection gate passes: `dotnet test --project tests/fitness/Brushka.QualityTests/Brushka.QualityTests.csproj`, run from `src/` (one to two minutes, [ADR-0015](../docs/architecture/decisions/0015-code-inspection.md)). Fix findings; do not suppress them except with `// ReSharper disable once <Rule> : <reason>`, and never weaken the test or `.editorconfig` severities to get green.
 - Docs updated when behavior, configuration, API, data, or architecture changed (overview, ADR, security, cost model, runbooks).
 - A story that adds or changes a user flow writes or updates its e2e scenarios in `docs/operations/test-scenarios/e2e/` (server and panel separately, format in its README); once the matching E15 harness exists, it also automates them.
+- A defect found by hand gets an automated test with its fix. Only a case that cannot reasonably be automated goes into a manual checklist, with the reason ([manual regression](../docs/operations/test-scenarios/manual-regression.md)).
 - Story status updated in the backlog file.
 
 ## Documentation duties
