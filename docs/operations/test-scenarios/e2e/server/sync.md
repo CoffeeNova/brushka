@@ -32,7 +32,7 @@ Steps:
 - When the PC sends the same request again
 - Then the response is `200 OK` with an empty `rejectedIntervals`
 
-Observation: HTTP responses from the API. That the interval counts once is checked by integration tests, because no endpoint returns usage before E05-F02-S02.
+Observation: HTTP responses from the API. That the interval counts once is checked by [SRV-CST-02](child-status.md).
 
 ### SRV-SYN-03 Usage from before a new mapping counts for nobody
 
