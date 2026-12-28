@@ -34,6 +34,25 @@ internal static class LocalHttp
 
     extension(HttpClient http)
     {
+        public async Task<bool> IsReady(Uri address, CancellationToken cancellationToken)
+        {
+            try
+            {
+                using var response = await http.GetAsync(address, cancellationToken);
+                return response.IsSuccessStatusCode;
+            }
+            // Not listening yet.
+            catch (HttpRequestException)
+            {
+                return false;
+            }
+            // The client's own timeout, not Ctrl+C.
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                return false;
+            }
+        }
+
         public async Task<JsonReply> Send(
             HttpMethod method,
             string path,

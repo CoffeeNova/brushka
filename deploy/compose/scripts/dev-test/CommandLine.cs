@@ -35,7 +35,8 @@ internal static class CommandLine
 
           up                         Start the stack, the database brushka_test, and the API of this checkout.
                                      Run it again to rebuild and restart the API; the data stays.
-          parent [--no-family]       Create a verified parent with an account and a family.
+          parent [--no-family]       Create a verified parent with an account and a family, and print
+                                     the email and password for the panel.
           fake-device [--parent <n>] Pair a simulated PC with the family of a parent.
           fake-device --start-only   Only start a pairing and print its code.
           fake-device --finish <n>   Get the token of a PC whose pairing was confirmed.

@@ -214,7 +214,7 @@ dotnet run ../deploy/compose/scripts/dev-test.cs -- <command>
 | Command | What it does |
 |---|---|
 | `up` | Starts what is missing of the dev stack, creates `brushka_test`, builds the API from the current checkout, applies the migrations, and starts the API on `http://localhost:5080`. Run it again to rebuild and restart the API; the data stays |
-| `parent [--no-family]` | Creates a parent with a verified email, an account, and a family, without a browser or an email |
+| `parent [--no-family]` | Creates a parent with a verified email, an account, and a family, without a browser or an email, and prints the email and password for signing in to the panel |
 | `fake-device [--parent <n>]` | Pairs a simulated PC with the family of a parent. To the server a PC is a key and a device record; no Windows runs |
 | `fake-device --start-only` | Only starts a pairing and prints its ID and the code that a PC would show. The parent who confirms it decides the family |
 | `fake-device --finish <n>` | Gets the token of a PC whose pairing was confirmed |

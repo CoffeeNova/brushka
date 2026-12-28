@@ -18,7 +18,7 @@ internal sealed class DownCommand
             return await RemoveLostRun(cancellationToken);
 
         var removed = await Remove(state, cancellationToken);
-        if (removed && await Step("state", () => DeleteState(locked), cancellationToken))
+        if (removed && await CleanupStep.Run("state", () => DeleteState(locked), cancellationToken))
             return 0;
 
         Console.Error.WriteLine("Not everything was removed. The state is kept: run the down command again.");
@@ -28,34 +28,23 @@ internal sealed class DownCommand
     // The database holds the subjects of the paired PCs, so it stays until their users are gone.
     private async Task<bool> Remove(TestState state, CancellationToken cancellationToken)
     {
-        var stopped = await Step("API", () => StopApi(state, cancellationToken), cancellationToken);
-        var provided = await Step("stack", () => _stack.EnsureProvider(cancellationToken), cancellationToken);
+        var stopped = await CleanupStep.Run("API", () => StopApi(state, cancellationToken), cancellationToken);
+        var provided = await CleanupStep.Run(
+            "stack",
+            () => _stack.EnsureProvider(cancellationToken),
+            cancellationToken
+        );
         var dropped =
             stopped
             && provided
-            && await Step("users", () => RemoveUsers(state, cancellationToken), cancellationToken)
-            && await Step(DatabaseItem, () => DropDatabase(cancellationToken), cancellationToken);
-        var restored = await Step(
+            && await CleanupStep.Run("users", () => RemoveUsers(state, cancellationToken), cancellationToken)
+            && await CleanupStep.Run(DatabaseItem, () => DropDatabase(cancellationToken), cancellationToken);
+        var restored = await CleanupStep.Run(
             "services",
             () => StopServices(state.ServicesRunningBefore, cancellationToken),
             cancellationToken
         );
         return restored && dropped;
-    }
-
-    private static async Task<bool> Step(string item, Func<Task> action, CancellationToken cancellationToken)
-    {
-        try
-        {
-            await action();
-            return true;
-        }
-        // The next steps still run, and the state is kept for another try.
-        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
-        {
-            Console.Error.WriteLine($"{item}: failed: {exception.Message}");
-            return false;
-        }
     }
 
     private static async Task StopApi(TestState state, CancellationToken cancellationToken)
@@ -132,9 +121,13 @@ internal sealed class DownCommand
 
         var runningBefore = await _stack.RunningServices(cancellationToken);
         var removed =
-            await Step("stack", () => _stack.EnsureProvider(cancellationToken), cancellationToken)
-            && await Step("users", () => DeleteDeviceUsers(devices, cancellationToken), cancellationToken);
-        var restored = await Step("services", () => StopServices(runningBefore, cancellationToken), cancellationToken);
+            await CleanupStep.Run("stack", () => _stack.EnsureProvider(cancellationToken), cancellationToken)
+            && await CleanupStep.Run("users", () => DeleteDeviceUsers(devices, cancellationToken), cancellationToken);
+        var restored = await CleanupStep.Run(
+            "services",
+            () => StopServices(runningBefore, cancellationToken),
+            cancellationToken
+        );
         return (removed, restored);
     }
 

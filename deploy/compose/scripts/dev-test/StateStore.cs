@@ -2,8 +2,7 @@ using System.Text.Json;
 
 internal sealed class StateStore
 {
-    private static readonly TimeSpan LockTimeout = TimeSpan.FromSeconds(60);
-    private static readonly TimeSpan LockRetryDelay = TimeSpan.FromMilliseconds(200);
+    private const string Busy = "Another dev-test command is still working. Try again when it has finished.";
     private readonly string _lockPath;
 
     public StateStore(Checkout checkout)
@@ -20,18 +19,8 @@ internal sealed class StateStore
 
     public async Task<LockedState> Lock(CancellationToken cancellationToken)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(_lockPath)!);
-        var deadline = DateTimeOffset.UtcNow + LockTimeout;
-        while (true)
-        {
-            if (TryOpenLock() is { } lockFile)
-                return await LockedState.Open(Folder, lockFile, cancellationToken);
-
-            if (DateTimeOffset.UtcNow > deadline)
-                throw new ScriptFailure("Another dev-test command is still working. Try again when it has finished.");
-
-            await Task.Delay(LockRetryDelay, cancellationToken);
-        }
+        var lockFile = await FileLock.Acquire(_lockPath, Busy, cancellationToken);
+        return await LockedState.Open(Folder, lockFile, cancellationToken);
     }
 
     public async Task<TestState> Read(CancellationToken cancellationToken)
@@ -58,19 +47,6 @@ internal sealed class StateStore
             },
             cancellationToken
         );
-
-    private FileStream? TryOpenLock()
-    {
-        try
-        {
-            return new FileStream(_lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-        }
-        // Another command holds the file; the caller tries again until its deadline.
-        catch (IOException) when (File.Exists(_lockPath))
-        {
-            return null;
-        }
-    }
 }
 
 internal sealed class LockedState : IDisposable

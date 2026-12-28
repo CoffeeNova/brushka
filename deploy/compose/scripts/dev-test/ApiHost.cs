@@ -97,13 +97,7 @@ internal sealed class ApiHost
     public async Task<ApiProcess> Start(CancellationToken cancellationToken)
     {
         var startInfo = await HostStartInfo(_checkout, ApiProfile, [], cancellationToken);
-        using var log = File.OpenHandle(_store.LogPath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
-        startInfo.StartDetached = true;
-        // Otherwise the API keeps the output pipe of the script open, and a caller that reads it waits forever.
-        startInfo.InheritedHandles = [];
-        startInfo.StandardOutputHandle = log;
-        startInfo.StandardErrorHandle = log;
-        using var process = Process.Start(startInfo) ?? throw new ScriptFailure("The API did not start.");
+        using var process = DetachedProcess.Start(startInfo, _store.LogPath);
         return new ApiProcess(process.Id, process.StartTime);
     }
 
@@ -113,7 +107,7 @@ internal sealed class ApiHost
         var deadline = DateTimeOffset.UtcNow + ReadyTimeout;
         while (DateTimeOffset.UtcNow < deadline && IsRunning(process))
         {
-            if (await IsReady(http, cancellationToken))
+            if (await http.IsReady(new Uri($"{ApiUrl}/health/ready"), cancellationToken))
                 return;
 
             await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
@@ -121,25 +115,6 @@ internal sealed class ApiHost
 
         var log = await ReadLog(cancellationToken);
         throw new ScriptFailure($"The API is not ready. Last lines of {_store.LogPath}:\n{Tail(log)}");
-    }
-
-    private static async Task<bool> IsReady(HttpClient http, CancellationToken cancellationToken)
-    {
-        try
-        {
-            using var response = await http.GetAsync(new Uri($"{ApiUrl}/health/ready"), cancellationToken);
-            return response.IsSuccessStatusCode;
-        }
-        // Not listening yet; the caller asks again until its deadline.
-        catch (HttpRequestException)
-        {
-            return false;
-        }
-        // The client's own timeout, not Ctrl+C.
-        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
-        {
-            return false;
-        }
     }
 
     private static string ProjectFolder(Checkout checkout) =>

@@ -9,8 +9,8 @@ internal sealed class ParentCommand
     // Saves after every step, so that down also removes a parent whose creation stopped halfway.
     public async Task<int> Run(ParentInvocation invocation, CancellationToken cancellationToken)
     {
-        var (number, userId) = await CreateUser(cancellationToken);
-        var tokens = await ParentSignIn.SignIn(userId, cancellationToken);
+        var (number, login) = await CreateUser(cancellationToken);
+        var tokens = await ParentSignIn.SignIn(login.UserId, cancellationToken);
         await Save(number, parent => parent.Keep(tokens), cancellationToken);
 
         using var api = new ApiClient(tokens.AccessToken);
@@ -18,6 +18,7 @@ internal sealed class ParentCommand
         var parentId = account.Text("parentId");
         await Save(number, parent => parent.ParentId = parentId, cancellationToken);
         Report.Line($"parent {number}", parentId);
+        Report.Line("sign-in", $"{login.Email} / {login.Password}");
 
         if (invocation.WithFamily)
             await CreateFamily(api, number, cancellationToken);
@@ -25,15 +26,15 @@ internal sealed class ParentCommand
     }
 
     // Under the lock: a down that runs at the same time either sees the user or prevents it.
-    private Task<(int Number, string UserId)> CreateUser(CancellationToken cancellationToken) =>
+    private Task<(int Number, TestLogin Login)> CreateUser(CancellationToken cancellationToken) =>
         _store.Update(
             async state =>
             {
                 ApiHost.RequireRunning(state);
                 var number = state.Parents.Count + 1;
-                var userId = await ZitadelUsers.Create(number, cancellationToken);
-                state.Parents.Add(new TestParent { UserId = userId });
-                return (number, userId);
+                var login = await ZitadelUsers.Create(number, cancellationToken);
+                state.Parents.Add(new TestParent { UserId = login.UserId });
+                return (number, login);
             },
             cancellationToken
         );
