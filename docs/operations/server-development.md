@@ -128,7 +128,7 @@ The panel host (`Brushka.Web.Host`) serves the web panel, signs parents in, and 
 dotnet run --project web/host/Brushka.Web.Host
 ```
 
-Open [http://localhost:5090](http://localhost:5090). To sign in, open [http://localhost:5090/auth/login](http://localhost:5090/auth/login). Always use `localhost`, not `127.0.0.1`: the redirect addresses are registered for it.
+Open [http://localhost:5090](http://localhost:5090) and press "Sign in" or "Create account"; the emailed code is in [Mailpit](#read-emails-in-mailpit). Always use `localhost`, not `127.0.0.1`: the redirect addresses are registered for it.
 
 The host reads environment variables, and User Secrets (`brushka-web-host`) in `Development`. It checks all values at startup and names the wrong key:
 

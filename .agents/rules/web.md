@@ -9,9 +9,9 @@ globs:
 
 - Blazor WebAssembly, responsive (phone first). DTOs from `src/shared/contracts`.
 - Independent of the backend (ADR-0017): no domain logic, never reference `Brushka.Shared.Policy` or server projects; show values the API computes. Needs a new API field? Add it additively to `/api/v1` and update the committed OpenAPI document.
-- Panel structure ([ADR-0032](../../docs/architecture/decisions/0032-web-panel-structure.md)): folders `Bootstrap`, `Shell`, `Session`, `Api`, `Live`, `Ui`, `Features/<Feature>`. A screen, its components, client, and texts go into its feature folder. Never add `Pages/`, `Components/`, or `Services/`.
+- Panel structure ([ADR-0032](../../docs/architecture/decisions/0032-web-panel-structure.md)): folders `Bootstrap`, `Shell`, `Session`, `Api`, `Live`, `Ui`, `Features/<Feature>`. A screen, its components, client, and texts go into its feature folder. Never add `Pages/`, `Components/`, or `Services/`. `Brushka.Web.ArchitectureTests` checks the folder tables of the panel and the host; when it fails, fix the code.
 - A feature never uses another feature; link by address. `Ui` never uses `Api`, `Features`, or `Brushka.Shared.Contracts`.
-- Components never use `HttpClient`: call the feature's typed client, which returns expected failures as a `union`. Only `Session` starts a sign-in (`401`). Never retry a request automatically.
+- Components never use `HttpClient`: call the feature's typed client, which returns expected failures as a `union`. Never handle `401` in a feature: `Session` shows the welcome page, and only its buttons start a sign-in. Never redirect to a sign-in or retry a request automatically.
 - No Mediator, Fluxor, or project per feature in the panel.
 - UI uses theme tokens (CSS custom properties) only, no literal colors or sizes. Theme switch must work without reload.
 - Auth: backend for frontend (ADR-0016). The panel host (`Brushka.Web.Host`) holds all tokens in its encrypted HttpOnly cookie; the SPA never sees a token and calls `/auth`, `/api`, `/hubs` on its own origin with the header `X-CSRF: 1`. Never store tokens in browser storage.
@@ -21,5 +21,6 @@ globs:
 - Run the panel only through `Brushka.Web.Host`; it has no launch profile of its own.
 - No token, code, cookie, name, email, or `sub` in the host's logs. A new component that logs addresses or tokens gets a limit in `WebHostBootstrap`.
 - No inline scripts (CSP). No third-party analytics or trackers.
-- All strings through resource files (English and Russian).
+- All strings through resource files (English and Russian): one marker class per folder, for example `FamilyText` with `FamilyText.resx` and `FamilyText.ru.resx`. Inject `IStringLocalizer<FamilyText>` always under the name `Text`; a test finds the keys by it.
+- In `@code` use a private static property instead of a private `static readonly` field (ADR-0015).
 - Live updates via SignalR nudges, then re-fetch through REST.

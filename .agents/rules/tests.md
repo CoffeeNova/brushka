@@ -77,6 +77,14 @@ In `integration/Brushka.Web.Host.IntegrationTests/` (only `SessionKeys/SessionKe
 
 In `unit/Brushka.Web.Host.UnitTests/`: `Sessions/TokenStoreFixture` (a `SessionTokenStore` with a substituted provider and a clock) and `Provider/ScriptedProvider` (`ProviderTokenClient` over a scripted HTTP handler, with signed ID tokens and `IdTokenDefect`).
 
+## Panel tests
+
+In `unit/Brushka.Web.Panel.UnitTests/`:
+
+- `PanelContext`: a bUnit context with the panel's real services and a substituted `Starter` and `SignInPages`. `Open(address, status)` renders the whole panel at an address in a session state; `Session` changes the state, `Navigation` shows the address. A fixture that checks texts sets `[SetUICulture("en")]`.
+- `Api/ScriptedHandler`: scripted HTTP handler for tests of `Api` (`Answers`, `Throws`, `Hangs`) that records requests. Tests of a feature replace its client instead.
+- `Texts/TextFileTests` finds every text file and every `Text["Key"]` by itself, so a new folder needs no change there.
+
 ## E2E tests (`e2e/Brushka.Server.E2ETests/`)
 
 - `E2EStack`: shared HTTP, browser, settings, OIDC, Mailpit, API client, and pacing setup; `Require` skips a test without `E2E_RUN=true` or without a stack, or fails it when `GITHUB_ACTIONS` is `true` (decided by `StackRequirement`).

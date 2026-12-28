@@ -13,7 +13,7 @@ The owner's house style. Applies together with `csharp.md` (language features); 
 
 - Model an expected failure (not found, invalid input, conflict, forbidden, expired) as a return value. Never throw and catch exceptions for it. Do not use `OneOf` or other result libraries: use `union`.
 - Shared error records live in `Brushka.BuildingBlocks.Contracts`, namespace `Brushka.BuildingBlocks.Contracts.Errors` (`src/server/building-blocks`), so module `Contracts` interfaces can return them: `NotFoundError`, `ValidationError(IReadOnlyList<string> Errors)`, `ConflictError`, `ForbiddenError`. Add operation-specific errors as `sealed record` next to the operation. Every error type implements the `IError` marker interface and ends with `Error`, which also avoids clashes with `Microsoft.AspNetCore.Http.HttpResults.NotFound` and `Conflict`.
-- Exception: error records of the panel host (`Brushka.Web.Host`) do not implement `IError`, because the host references no server project (ADR-0013, ADR-0016). They still end with `Error` and are listed in a union.
+- Exception: error records of the panel host (`Brushka.Web.Host`) and the web panel (`Brushka.Web.Panel`) do not implement `IError`, because they reference no server project (ADR-0013, ADR-0016). They still end with `Error` and are listed in a union.
 - One `union` per operation, listing exactly the success type and the errors it can return. The union has the same accessibility as the interface that returns it:
   ```csharp
   public union PairDeviceResult(DeviceModel, NotFoundError, CodeExpiredError, FamilyFullError);

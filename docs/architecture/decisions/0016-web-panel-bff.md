@@ -25,6 +25,7 @@ The sections below were decided with the owner on 2026-12-23 (E09-F11-S01).
 | Request | CSRF check | Answers |
 |---|---|---|
 | `GET /auth/login?returnUrl=<local path>` | none | `302` to the provider. After sign-in `302` to `returnUrl`; a missing or non-local value becomes `/`. Any failure (provider unreachable, refused, cancelled, broken state) ends at `/?signIn=failed` |
+| `GET /auth/register?returnUrl=<local path>` | none | Like `/auth/login`, but the provider shows its registration page (`prompt=create`) |
 | `GET /auth/user` | header | `200 { "name": "Anna" }`, `name` is `null` when the provider sends none; `401` without a session |
 | `POST /auth/logout` (form post) | `Origin` | `302` to the provider's end-session address, which returns to `/`. Without a session: `302` to `/`. Provider unreachable: `302` to `/?signOut=incomplete` |
 | `/api/{**}`, `/hubs/{**}` | header; `Origin` for WebSocket | The API's answer; `401` without a session; `502` when the API is unreachable |
@@ -39,21 +40,33 @@ The sections below were decided with the owner on 2026-12-23 (E09-F11-S01).
 - `/auth/*` answers carry `Cache-Control: no-store`.
 - The health endpoints need no session and return only the status word. The API and the provider are not part of `/health/ready`: their outage must not take the panel's own error page away.
 - Every endpoint of the host declares its CSRF check. A request that reaches an endpoint without a declaration answers `403`, and a test fails for such an endpoint.
-- Every answer carries `X-Content-Type-Options: nosniff` and `Content-Security-Policy: frame-ancestors 'none'`. HTTPS answers outside loopback also carry `Strict-Transport-Security`. The panel's full Content Security Policy depends on its markup and is added with the panel (E09-F01-S01).
+- Every answer carries `X-Content-Type-Options: nosniff` and the [Content Security Policy](#content-security-policy). HTTPS answers outside loopback also carry `Strict-Transport-Security`.
 
 Why some requests do not use the header:
 
-- `GET /auth/login` is a browser navigation, which cannot send a header. Another site can only start a sign-in, not plant its own session.
+- `GET /auth/login` and `GET /auth/register` are browser navigations, which cannot send a header. Another site can only start a sign-in, not plant its own session.
 - The [browser's WebSocket API](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/WebSocket) cannot send custom headers, but the browser always sends `Origin`.
 - Sign-out is a plain form post, because its redirect address contains the ID token (`id_token_hint`), and no token may reach scripts. The browser follows the redirect itself. A call that returns the address would expose the ID token.
 
 Redirect addresses are built from `Panel:Origin`, never from the `Host` header.
+
+### Content Security Policy
+
+```
+default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self' <origin of Oidc:Authority>; base-uri 'self'; object-src 'none'; frame-ancestors 'none'
+```
+
+- [`wasm-unsafe-eval`](https://learn.microsoft.com/en-us/aspnet/core/blazor/security/content-security-policy?view=aspnetcore-11.0) is required by Blazor WebAssembly. It does not allow JavaScript `eval`.
+- `form-action` names the provider, because the sign-out form is redirected there.
+- In `Development` only, `connect-src` also allows `http://localhost:*` and `ws://localhost:*` for `dotnet watch`.
+- There is no `Referrer-Policy` header. The browser's default sends only the origin to other sites, and `no-referrer` would turn the `Origin` of the sign-out form into `null`, which the host refuses.
 
 ## Session
 
 - Cookie `__Host-Http-brushka` (long ones are split by ASP.NET Core, the parts get a suffix), `Path=/`, no `Domain`, persistent for 14 days. A cookie that ends with the browser would protect little: the provider keeps its own session, so a new sign-in may not ask for a password.
 - It holds the parent's subject, first name, a random session ID created at sign-in, and the three tokens with their expiry. Everything else the provider sends is dropped before the cookie is written.
 - Scopes: `openid profile email offline_access` plus the configured audience scope (`Oidc:AudienceScope`). `offline_access` brings the refresh token; a sign-in without one fails, because the session would end after 15 minutes. `email` is for the API, which reads it from userinfo with the same access token.
+- The provider ends a session after a limit of its own, also with daily use: by default 90 days after the sign-in in Zitadel v4.22.0 (`RefreshTokenExpiration`, [2160 hours](https://github.com/zitadel/zitadel/blob/v4.22.0/cmd/defaults.yaml)). The owner keeps it (2026-12-28): a sign-in every three months is acceptable, and a stolen session cannot live forever. That a renewal does not extend this limit was not tested.
 - ASP.NET Core sliding expiration is off: it would rewrite the cookie from a late request and put an old refresh token over the new one. A token renewal restarts the 14 days instead.
 - There is no default authentication scheme. Only endpoints with the session policy read the cookie, so a request for a file never starts a renewal.
 
@@ -126,16 +139,16 @@ One project with a folder per capability, not the layer projects of [ADR-0014](0
 | `Bootstrap` | Registration and the request pipeline | every folder |
 | `SignIn` | `/auth` endpoints and sign-in events | `Sessions`, `Provider`, `Csrf`, `Configuration` |
 | `Forwarding` | `/api` and `/hubs` | `Sessions`, `Csrf`, `Configuration`, `ErrorHandling` |
-| `PanelFiles` | The panel's files | `Csrf` |
+| `PanelFiles` | The panel's files and the Content Security Policy | `Csrf`, `Configuration` |
 | `Sessions` | The cookie session and when its tokens are renewed | `Provider`, `ErrorHandling` |
 | `Provider` | Calls to the identity provider and their answers | `Configuration` |
 | `SessionKeys` | Storage of the session keys, the checks that they are usable, and the second decryption attempt | `Configuration` |
 | `Csrf` | The CSRF check | `Configuration`, `ErrorHandling` |
 | `Configuration`, `ErrorHandling` | Options, scheme names, problem details | nothing |
 
-Dependencies go only in the direction of the table, never in a circle. This is checked in review.
+Dependencies go only in the direction of the table, never in a circle. The tests in `src/tests/fitness/Brushka.Web.ArchitectureTests` check it, and a folder that is not in the table fails them.
 
-What the host and the panel must both know (the answer of `/auth/user`, the CSRF header, the query values after a failed sign-in or sign-out) is in `Brushka.Shared.Contracts.Panel`. It is not part of the API's OpenAPI document: a UI in another language takes these values from the [HTTP contract](#http-contract).
+What the host and the panel must both know (the paths under `/auth`, the answer of `/auth/user`, the CSRF header, the query values after a failed sign-in or sign-out) is in `Brushka.Shared.Contracts.Panel`. It is not part of the API's OpenAPI document: a UI in another language takes these values from the [HTTP contract](#http-contract).
 
 ## Panel files
 

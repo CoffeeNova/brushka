@@ -2,14 +2,14 @@
 
 A parent signs in at the identity provider through the panel host and uses the API without the browser's scripts seeing a token ([ADR-0016](../../../../architecture/decisions/0016-web-panel-bff.md)). Source story: [E09-F11-S01](../../../../backlog/epics/E09-web-panel.md). Format: [catalog README](../README.md). Setup: the dev compose, the bootstrap, the API, and the panel host ([local development](../../../server-development.md#run-the-panel-host)).
 
-The panel has no sign-in or sign-out button until E09-F01-S01. Until then open the addresses below directly, and send requests from the browser's developer console on a page of the panel, for example `await fetch('/auth/user', { headers: { 'X-CSRF': '1' } })`.
+Send the requests below from the browser's developer console on a page of the panel, for example `await fetch('/auth/user', { headers: { 'X-CSRF': '1' } })`.
 
 Each scenario uses a verified parent with the first name `E2E`. Wait at least 10 seconds between two password steps from the same machine: the proxy in front of the provider allows one per 10 seconds per client IP.
 
 ### WEB-SIG-01 Sign in and call the API through the host
 
 Status: Planned: E15-F03-S01
-Source: E09-F11-S01
+Source: E09-F11-S01, E09-F01-S01
 
 Preconditions:
 - The browser has no session at the panel or the provider.
@@ -17,8 +17,10 @@ Preconditions:
 Steps:
 - When the browser requests `GET /auth/user` with the header `X-CSRF: 1`
 - Then the answer is `401`
-- When the browser opens `/auth/login?returnUrl=%2Ffamily%2Fchildren` and the parent signs in with email and password
-- Then the browser is at `/family/children` of the panel
+- When the browser opens `/devices`
+- Then the panel shows the welcome page, and the address is still `/devices`
+- When the parent presses "Sign in" and signs in with email and password
+- Then the browser is at `/devices` of the panel, which shows the Devices section and the name `E2E`
 - And `GET /auth/user` with the header answers `200` with exactly `{"name":"E2E"}`
 - And `POST /api/v1/parents` with the header answers with a success status
 - And `document.cookie`, the local storage, and the session storage hold no token
@@ -67,12 +69,64 @@ Preconditions:
 - The browser was not restarted after the sign-in: the provider keeps its account list in a cookie that ends with the browser session, and without it the username page appears instead of the list.
 
 Steps:
-- When a page of the panel submits an empty form with the method `post` to `/auth/logout`
-- Then the browser ends at `/` of the panel
+- When the parent presses "Sign out"
+- Then the browser ends at `/` of the panel and shows the welcome page without a message
 - And it has no cookie whose name starts with `__Host-Http-brushka`
 - And `GET /auth/user` with the header answers `401`
-- When the browser opens `/auth/login`
+- When the parent presses "Sign in"
 - Then the provider shows its account list instead of returning to the panel
 - And choosing the account opens the password page, as in `SRV-SIG-06`
 
 Observation: the browser's address, cookie list, and the provider's pages.
+
+### WEB-SIG-05 Create an account
+
+Status: Planned: E15-F03-S01
+Source: E09-F01-S01
+
+Preconditions:
+- The browser has no session at the panel or the provider.
+- The email address has no account.
+
+Steps:
+- When the browser opens `/rules` and the parent presses "Create account"
+- Then the provider shows its registration page
+- When the parent registers with the first name `E2E` and a password, and enters the emailed code
+- Then the browser is at `/rules` of the panel, which shows the Rules section and the name `E2E`
+
+Observation: the browser's address and page. The code comes from the mail catcher.
+
+### WEB-SIG-06 A sign-in that does not finish
+
+Status: Planned: E15-F03-S01
+Source: E09-F01-S01
+
+Preconditions:
+- The browser has no session at the panel or the provider.
+
+Steps:
+- When the browser opens `/`, the parent presses "Sign in", and goes back with the browser's back button on the provider's page
+- Then the panel shows the welcome page without a message
+- When the provider sends the browser back without a sign-in (open `/signin-oidc?error=access_denied`)
+- Then the browser is at `/?signIn=failed`, and the welcome page says that the sign-in did not work
+- When the parent presses "Sign in" and signs in
+- Then the browser is at `/family`, and the message is gone
+
+Observation: the browser's address and page.
+
+### WEB-SIG-07 The session ends while the panel is open
+
+Status: Planned: E15-F03-S01
+Source: E09-F01-S01
+
+Preconditions:
+- The parent is signed in (`WEB-SIG-01`).
+
+Steps:
+- When the panel is loaded at `/devices` and `POST /api/v1/parents` answers `401`
+- Then the panel shows the welcome page with the message that the session has ended
+- And the address is still `/devices`, and the browser did not go to the provider
+- When the parent presses "Sign in" and signs in again
+- Then the browser is at `/devices`, which shows the Devices section
+
+Observation: the browser's address and page. The test answers the one request itself, because the sections send no requests of their own yet; from E09-F07-S01 on, delete the session cookie and use a screen instead.

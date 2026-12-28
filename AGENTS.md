@@ -29,7 +29,7 @@ Brushka (product name and code name, [ADR-0033](docs/architecture/decisions/0033
 - Never commit secrets, keys, connection strings, or personal data. Never log personal data. Assume everything in the repository is read by the public, including children looking for bypasses: security must never depend on secrecy of the code.
 - Do not collect new kinds of data about children without updating `docs/architecture/security-and-privacy.md` and getting owner approval.
 - Architecture changes require a new or updated ADR.
-- Do not change or weaken the architecture tests in `src/tests/fitness/Brushka.ArchitectureTests/` without a new or updated ADR. When one fails, fix the code.
+- Do not change or weaken the architecture tests in `src/tests/fitness/Brushka.ArchitectureTests/` and `src/tests/fitness/Brushka.Web.ArchitectureTests/` without a new or updated ADR. When one fails, fix the code.
 - Before finishing any story that touches code, run the inspection gate `dotnet test --project tests/fitness/Brushka.QualityTests/Brushka.QualityTests.csproj` from `src/` ([ADR-0015](docs/architecture/decisions/0015-code-inspection.md)). It must report no warnings or errors. Do not weaken it or its rule severities without an ADR.
 - Do not commit unless the owner asks or you work in a dedicated worktree.
 
@@ -79,6 +79,7 @@ dotnet test --solution linux.slnf
 dotnet test --solution windows.slnf    # Windows only
 dotnet test --project tests/e2e/Brushka.Server.E2ETests/Brushka.Server.E2ETests.csproj -e E2E_RUN=true    # needs the dev stack for itself, see local development
 dotnet test --project tests/fitness/Brushka.ArchitectureTests/Brushka.ArchitectureTests.csproj
+dotnet test --project tests/fitness/Brushka.Web.ArchitectureTests/Brushka.Web.ArchitectureTests.csproj    # folder borders of the panel and its host
 dotnet test --project tests/fitness/Brushka.QualityTests/Brushka.QualityTests.csproj    # inspection gate, one to two minutes
 ```
 
