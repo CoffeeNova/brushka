@@ -25,7 +25,7 @@ public sealed class ApiClientTests
         var answer = await Get(handler);
 
         // Assert
-        answer.Value.ShouldBe(new ApiContent<Person>(new Person("Anna")));
+        answer.Value.ShouldBeOfType<ApiContent<Person>>().Value.Name.ShouldBe("Anna");
         handler.Requests.ShouldHaveSingleItem();
     }
 

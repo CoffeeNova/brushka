@@ -22,14 +22,12 @@
     <div class="content">
         <main>@ChildContent</main>
         <footer>
-            <a href="@_source" rel="noreferrer">@Text["SourceCode"]</a>
+            <a href="@Source" rel="noreferrer">@Text["SourceCode"]</a>
         </footer>
     </div>
 </div>
 
 @code {
-    private static readonly Uri _source = SourceLink.OfPanel();
-
     [Parameter]
     public bool IsSignedIn { get; set; }
 
@@ -38,4 +36,6 @@
 
     [Parameter, EditorRequired]
     public required RenderFragment ChildContent { get; set; }
+
+    private static Uri Source { get; } = SourceLink.OfPanel();
 }
