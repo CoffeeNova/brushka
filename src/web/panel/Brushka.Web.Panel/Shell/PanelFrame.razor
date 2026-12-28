@@ -14,7 +14,7 @@
         </form>
     }
 </header>
-<div class="body">
+<div class="body @(IsSignedIn ? "with-navigation" : null)">
     @if (IsSignedIn)
     {
         <Navigation />
