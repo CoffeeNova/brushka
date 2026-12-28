@@ -17,15 +17,17 @@ One project with vertical slices. A screen, its components, its API client, and 
 | Folder | Contents | Uses |
 |---|---|---|
 | `Bootstrap` | Registration of services | every folder |
-| `Shell` | The frame with navigation, sign-out, and footer; the welcome, "Service not available", and "Page not found" pages; the choice of the language | `Session`, `Live`, `Api`, `Ui` |
-| `Features/<Feature>` | Screens, their components, the feature's API client and texts. First features: `Family`, `Devices`, `Rules` | `Session`, `Live`, `Api`, `Ui` |
+| `Shell` | The frame with navigation, sign-out, and footer; the welcome, "Service not available", and "Page not found" pages; the choice of the language | `Session`, `Live`, `Api`, `Addresses`, `Ui` |
+| `Features/<Feature>` | Screens, their components, the feature's API client and texts. First features: `Family`, `Devices`, `Rules` | `CurrentFamily`, `Session`, `Live`, `Api`, `Addresses`, `Ui` |
+| `CurrentFamily` | The family of the signed-in parent with its children, shared by all features | `Session`, `Api` |
 | `Session` | The state of the session, the signed-in parent, start of a sign-in | `Api` |
 | `Live` | The SignalR connection and its nudges | `Session`, `Api` |
 | `Api` | HTTP setup, the CSRF header, translation of failed answers into errors | nothing |
+| `Addresses` | The addresses of the screens | nothing |
 | `Ui` | Components without knowledge of the product: buttons, fields, dialogs, error messages | nothing |
 
 - Dependencies go only in the direction of the table, never in a circle.
-- A feature never uses another feature. It links to another feature's screen by address, not through a type. A component that two features need moves to `Ui` when it knows nothing about the product; otherwise each feature keeps its own.
+- A feature never uses another feature. It links to another feature's screen by an address from `Addresses`, not through a type. A component that two features need moves to `Ui` when it knows nothing about the product; otherwise each feature keeps its own.
 - `Ui` does not use `Brushka.Shared.Contracts`. Its components take plain values as parameters, so an API change never reaches them.
 - `App.razor`, `Program.cs`, and `_Imports.razor` stay in the project root and may use every folder.
 
@@ -33,11 +35,13 @@ One project with vertical slices. A screen, its components, its API client, and 
 
 - A screen (a component with a route) loads its data through the feature's typed client, for example `IFamilyClient`. Components never use `HttpClient`. Child components get values as parameters and report through `EventCallback`.
 - State lives in the screen. State that several screens of one feature need is a service of that feature.
+- The only state that features share is the parent's family, in `CurrentFamily` (owner decision of 2026-12-28): almost every request needs the family's ID, and devices and rules need its children. It is loaded when a screen first asks for it. A feature that changes the family tells `CurrentFamily` to load it again and never edits the shared copy.
 - A client returns expected failures as a `union` ([ADR-0013](0013-expected-errors-as-unions.md)). It returns the DTOs of `Brushka.Shared.Contracts` as they are; a feature adds its own model only when a form needs another shape.
 
 ### Texts
 
 - Texts are read with `IStringLocalizer<T>`, the documented way for Blazor. Each folder with texts has one marker class and its files, for example `ShellText`, `ShellText.resx`, and `ShellText.ru.resx`. The localizer in a component is always called `Text`: a test finds the used keys by this name, because the compiler does not check them.
+- `Ui` has texts only for messages that are the same in every feature, such as an unavailable service. All other texts reach its components as parameters.
 - The texts are Russian when the browser's first language is Russian, otherwise English. Dates and numbers follow the browser's culture. A new language needs only new `.resx` files.
 - Exception: the error bar in `index.html` has both languages at once, because .NET may not run when it is shown.
 
@@ -58,8 +62,8 @@ At every start the panel asks `GET /auth/user` and then sends `POST /api/v1/pare
 
 ### Lost session and unavailable service
 
-- `401` is handled in one place. `Api` reports it through an interface that it declares and `Session` implements. A feature never handles it.
-- `503` becomes an error value that the screen shows with a component from `Ui`. It never starts a sign-in, and `Api` never repeats a request on its own: some requests, such as confirming a pairing, use up an attempt.
+- `401` is handled in one place. `Api` reports it through an interface that it declares and `Session` implements. A feature never handles it. The error value still reaches the feature, because the union lists it: the feature's client and `CurrentFamily` pass it on, and the screen shows nothing for it, because the welcome page has already replaced the screen (owner decision of 2026-12-28).
+- `503` becomes an error value that the screen shows with a component from `Ui`. It keeps the extension members of the problem details, because a refused pairing says there how many attempts remain. It never starts a sign-in, and `Api` never repeats a request on its own: some requests, such as confirming a pairing, use up an attempt.
 - An unhandled error shows the error bar of `index.html`. Blazor shows it by itself only after its own files have loaded, so `wwwroot/js/start.js` starts Blazor and shows the bar when that fails. It listens for unhandled rejections, because the promise of `Blazor.start()` stays pending when `dotnet.js` cannot be loaded (observed on 2026-12-28 with SDK 11.0.101).
 
 ### Tests
@@ -76,6 +80,8 @@ Folder borders are not project borders, so the compiler does not check them. Arc
 - One project per feature: the compiler checks the borders, but three small features do not pay for the extra projects. Moving a feature folder into its own project later is mechanical, because features do not use each other.
 - Folders by kind (`Pages/`, `Components/`, `Services/`), as in the template: no rules to learn, but one change touches every folder and nothing separates the features.
 - Fluxor or another central store: useful when many screens change the same state. Here the API holds the state, and live updates only tell a screen to load it again.
+- The family as part of `Session`: one folder less, but it mixes the sign-in with family data, and every change of the family would touch the code that decides whether a parent is signed in.
+- Every feature loads the family itself: no shared state, but the same requests and the same "no family yet" case in each feature.
 - Mediator in the panel: another step between a screen and its client, without a second caller or shared pipeline that needs it.
 
 ## Consequences

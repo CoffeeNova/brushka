@@ -21,7 +21,7 @@ E03-F03 automates the waiting scenario `SRV-PAIR-11` ([catalog](../../operations
 ## Stories
 
 ### E03-F01-S01 Create a family
-Milestone: M1 | Status: In progress | Depends on: E02-F05-S06, E03-F01-S02, E02-F01-S08
+Milestone: M1 | Status: Done | Depends on: E02-F05-S06, E03-F01-S02, E02-F01-S08
 
 Acceptance criteria:
 - A verified parent creates a family with a name (1 to 60 characters) and an IANA time zone; the creator becomes Owner.
