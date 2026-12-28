@@ -40,7 +40,7 @@ Shared test code that already exists. Extend it instead of writing a parallel co
 
 ## Host integration tests (`integration/Brushka.Host.IntegrationTests/`)
 
-- `BrushkaFactory`: the running API host; takes a connection string and an `Action<IServiceCollection>` for test services.
+- `BrushkaFactory`: the running API host; takes a connection string and an `Action<IServiceCollection>` for test services. Its `StartGate` holds the application until the factory watches the start, so a failed start always throws its original exception.
 - `PostgresFixture` (one container per run), `Migrations/MigratedDatabase` (a fresh database with every module's migrations), `Migrations/DatabaseInspector` (creates databases, reads migration state; `WaitUntilBlocked(connectionString, count, cancellationToken)` waits until that many backends of the database wait for a lock), `Migrations/HostProcess` (runs the built host as a process).
 - `CleanupJobs.Run(services, name)`: runs one registered `ICleanupJob` in a scope of its own.
 - `LogCapture`: text of a `FakeLogRecord` (message, values, exception, scopes) and its category check. Use it for every "no personal data in logs" assertion.
