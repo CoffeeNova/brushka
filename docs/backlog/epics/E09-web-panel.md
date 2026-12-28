@@ -89,7 +89,7 @@ Checked on 2026-12-28, with Playwright on Windows:
 - `dotnet watch` shows a changed component within a second, without a reload.
 - Chrome 155 on the owner's phone (Android 14) with the published image: creating an account, the three sections, landscape, sign-out, and sign-in work, without sideways scrolling or console errors. The first load took 4 to 5 seconds, a load with a filled cache about 3.5 seconds, both through the debugging connection over Wi-Fi. The owner confirmed the panel on the phone. How to repeat it: [server development](../../operations/server-development.md#check-the-panel-on-an-android-phone).
 - Follow-up: measure the load time on a phone after the deployment to `dev`.
-- Follow-up: `Api` reports a successful answer without a body as "unavailable". The first screen that calls an endpoint with `204` adds a request without content to `IApiClient`.
+- Follow-up: `Api` reports a successful answer without a body as "unavailable". E09-F01-S03 changes this.
 - Not verified: sign-in in real Safari, until the deployment to `dev`. WebKit may [not keep `Secure` cookies on `http://localhost`](https://bugs.webkit.org/show_bug.cgi?id=281149).
 
 ### E09-F01-S02 Apply the design to the panel
@@ -103,15 +103,38 @@ Acceptance criteria:
 - Logo, browser icon, and loading screen are in place.
 - The sign-in pages of the identity provider have the approved logo, colors, and font through its branding settings ([ADR-0024](../../architecture/decisions/0024-external-identity-provider.md)).
 
+### E09-F01-S03 Common base for the panel's screens
+Milestone: M1 | Status: Todo | Depends on: E09-F01-S01, E03-F02-S01
+
+The family, devices, and rules screens can be built side by side: they share the API client, the parent's family, the addresses, and the message for an unavailable service instead of each building its own.
+
+Acceptance criteria:
+- `IApiClient` sends `GET`, `POST`, `PUT`, and `DELETE`, with or without a JSON body. A successful answer without a body (`204`) is a success, not "unavailable".
+- An answer carries its `ETag`, and a `PUT` can send it back in `If-Match`. A `412` reaches the caller as a refusal with its status.
+- The field errors of a `400` reach the caller by field name.
+- A `503` with problem details keeps their extension members, so that a screen can read `remainingAttempts`. Every other `5xx`, a lost connection, and a timeout stay "unavailable" without details.
+- Tests over the scripted handler cover each point above, and show that a `PUT`, `POST`, or `DELETE` is never repeated and that no body or query string is logged.
+- The folder `CurrentFamily` gives every feature the parent's family: ID, name, time zone, and children. It loads the family when a screen first asks for it, shares one load between parallel callers, and loads again when a feature reports a change. Tests cover the outcomes "family", "no family yet", and "unavailable", that a failed load can be tried again, and that a lost session is passed on as such and not as "unavailable".
+- The folder `Addresses` holds the address of every screen. The routes of the screens, the navigation, and the start page use it, and `PanelSections` is gone.
+- `Ui` has one message for an unavailable service with its own texts (English and Russian). The page "Service not available" uses it, and its texts are gone from `ShellText`.
+- The folder table in `Brushka.Web.ArchitectureTests` matches [ADR-0032](../../architecture/decisions/0032-web-panel-structure.md). Planted violations are reported for `CurrentFamily` using a feature and for `Session` using `CurrentFamily`. `.agents/rules/web.md` has the new folders and says that a screen shows nothing for a lost session.
+
+Notes:
+- Nothing changes for the parent: the sections still show their placeholders. The first screens that use the base are E09-F07-S01 and E09-F06-S01.
+- The API needs no change: `GET /api/v1/families`, then `GET /api/v1/families/{familyId}`, which includes the children. In the MVP a parent has at most one family (E03-F01-S01), but the list can hold more later, so only `CurrentFamily` picks one.
+- `@page` takes only a literal. A route from a constant is written as `@attribute [Route(...)]`.
+- The two users of the new answers: `PUT /api/v1/children/{childId}/policy` needs `If-Match` (E09-F03-S01), and `POST /api/v1/devices/pairings` answers `503` with `remainingAttempts` (E09-F06-S01).
+- Out of scope: creating or changing a family (E09-F07-S01), live updates (E11-F01), and a choice between several families.
+
 ### E09-F07-S01 Family setup screens
-Milestone: M1 | Status: Todo | Depends on: E09-F01-S01, E03-F02-S01, E01-F03-S10
+Milestone: M1 | Status: Todo | Depends on: E09-F01-S01, E09-F01-S03, E03-F02-S01, E01-F03-S10
 
 Acceptance criteria:
 - A parent without a family is guided to create one (name, time zone preselected from the browser).
 - Children list with add, rename, avatar choice, remove (with confirmation).
 
 ### E09-F06-S01 Add a device
-Milestone: M1 | Status: Todo | Depends on: E09-F01-S01, E04-F01-S02
+Milestone: M1 | Status: Todo | Depends on: E09-F01-S01, E09-F01-S03, E04-F01-S02
 
 Acceptance criteria:
 - "Add PC" page: short install instructions, user code entry (accepts lowercase and spaces), device name; success shows the new device.
