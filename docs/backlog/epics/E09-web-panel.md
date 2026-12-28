@@ -126,6 +126,8 @@ Notes:
 - The two users of the new answers: `PUT /api/v1/children/{childId}/policy` needs `If-Match` (E09-F03-S01), and `POST /api/v1/devices/pairings` answers `503` with `remainingAttempts` (E09-F06-S01).
 - Out of scope: creating or changing a family (E09-F07-S01), live updates (E11-F01), and a choice between several families.
 - Accepted limit (owner decision of 2026-12-28): a change of the family made in another browser or by the other parent is visible only after a page load. E11-F01 changes this.
+- Checked on 2026-12-28 in headless Chromium with the published (trimmed) panel, the API, and Zitadel v4.22.0: creating an account sends `POST /api/v1/parents` with success, and the three sections and "Page not found" open by link and by address. "Service not available" and "Try again" were checked with a scripted `503` of `/auth/user`, not with a stopped API.
+- Not verified: a JSON body sent by the published panel, because no screen sends one yet. Trimming can break JSON that is written by reflection, and unit tests do not show it. E09-F07-S01 is the first story that can check it.
 
 ### E09-F07-S01 Family setup screens
 Milestone: M1 | Status: Todo | Depends on: E09-F01-S01, E09-F01-S03, E03-F02-S01, E01-F03-S10
