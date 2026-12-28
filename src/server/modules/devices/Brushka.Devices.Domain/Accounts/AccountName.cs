@@ -1,6 +1,6 @@
 using System.Buffers;
 using System.Text;
-using Brushka.Devices.Domain.Text;
+using Brushka.BuildingBlocks.Domain.Text;
 
 namespace Brushka.Devices.Domain.Accounts;
 
