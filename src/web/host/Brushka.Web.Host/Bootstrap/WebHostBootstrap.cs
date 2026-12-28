@@ -111,7 +111,7 @@ internal static class WebHostBootstrap
             app.UseMiddleware<PanelOriginMiddleware>();
             // After the panel's origin is set: it decides whether the request counts as HTTPS.
             app.UseHsts();
-            app.Use(AddSecurityHeaders);
+            app.UseSecurityHeaders();
             app.Use(PreventAuthCaching);
             app.UseRouting();
             app.UseMiddleware<CsrfMiddleware>();
@@ -129,6 +129,13 @@ internal static class WebHostBootstrap
             return app;
         }
 
+        private void UseSecurityHeaders()
+        {
+            var authority = app.Services.GetRequiredService<IOptions<OidcOptions>>().Value.Authority;
+            var policy = ContentSecurityPolicy.Create(authority, app.Environment.IsDevelopment());
+            app.Use((context, next) => AddSecurityHeaders(policy, context, next));
+        }
+
         private void MapHealthEndpoints()
         {
             app.MapHealthChecks("/health/live", new() { Predicate = _ => false }).RequireCsrf(CsrfCheck.None);
@@ -138,7 +145,7 @@ internal static class WebHostBootstrap
     }
 
     // Set when the answer starts, because the exception handler clears the headers of a failed request.
-    private static Task AddSecurityHeaders(HttpContext context, RequestDelegate next)
+    private static Task AddSecurityHeaders(string policy, HttpContext context, RequestDelegate next)
     {
         // UseHsts has set it already, or left it out.
         var transportSecurity = context.Response.Headers.StrictTransportSecurity;
@@ -146,7 +153,7 @@ internal static class WebHostBootstrap
         {
             context.Response.Headers.StrictTransportSecurity = transportSecurity;
             context.Response.Headers.XContentTypeOptions = "nosniff";
-            context.Response.Headers.ContentSecurityPolicy = "frame-ancestors 'none'";
+            context.Response.Headers.ContentSecurityPolicy = policy;
             return Task.CompletedTask;
         });
         return next(context);

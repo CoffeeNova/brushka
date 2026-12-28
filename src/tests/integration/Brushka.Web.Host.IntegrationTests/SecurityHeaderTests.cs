@@ -35,6 +35,6 @@ public sealed class SecurityHeaderTests
         var policy = response.Headers.TryGetValues(HeaderNames.ContentSecurityPolicy, out var values)
             ? values
             : response.Content.Headers.GetValues(HeaderNames.ContentSecurityPolicy);
-        policy.ShouldBe(["frame-ancestors 'none'"]);
+        policy.ShouldBe([PanelHostFactory.ContentSecurityPolicy]);
     }
 }

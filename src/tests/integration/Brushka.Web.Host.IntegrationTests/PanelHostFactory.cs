@@ -14,6 +14,10 @@ namespace Brushka.Web.Host.IntegrationTests;
 internal sealed class PanelHostFactory : WebApplicationFactory<Program>
 {
     public const string PanelOrigin = "https://panel.test";
+    public const string ContentSecurityPolicy =
+        "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; "
+        + "connect-src 'self'; form-action 'self' https://issuer.test; base-uri 'self'; object-src 'none'; "
+        + "frame-ancestors 'none'";
 
     // WebApplicationFactory defaults to Development, where the host reads the developer's user secrets (ADR-0019).
     private const string EnvironmentName = "Testing";
