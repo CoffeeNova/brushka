@@ -1,0 +1,52 @@
+using System.Diagnostics;
+using Brushka.Shared.Contracts.Identity.Parents;
+using Brushka.Shared.Contracts.Panel;
+using Brushka.Web.Panel.Api;
+
+namespace Brushka.Web.Panel.Session;
+
+internal sealed class SessionStarter : ISessionStarter
+{
+    private const string ParentsPath = "/api/v1/parents";
+
+    private readonly IApiClient _api;
+    private readonly ISessionState _state;
+
+    public SessionStarter(IApiClient api, ISessionState state)
+    {
+        _api = api;
+        _state = state;
+    }
+
+    public async Task Start(CancellationToken cancellationToken)
+    {
+        _state.Set(new SessionStarting());
+        var status = await FindSession(cancellationToken);
+        _state.Set(status);
+    }
+
+    private async Task<SessionStatus> FindSession(CancellationToken cancellationToken)
+    {
+        var user = await _api.Get<SignedInParentResponse>(AuthPaths.User, cancellationToken);
+        return user switch
+        {
+            ApiContent<SignedInParentResponse> parent => await PrepareAccount(parent.Value.Name, cancellationToken),
+            SessionLostError => new SignedOut(),
+            ServiceUnavailableError or RequestRefusedError => new ServiceUnavailable(),
+            null => throw new UnreachableException(),
+        };
+    }
+
+    // Other API calls need the account, so nobody is signed in before it exists.
+    private async Task<SessionStatus> PrepareAccount(string? name, CancellationToken cancellationToken)
+    {
+        var account = await _api.Post<ParentResponse>(ParentsPath, cancellationToken);
+        return account switch
+        {
+            ApiContent<ParentResponse> => new SignedIn(name),
+            SessionLostError => new SessionEnded(),
+            ServiceUnavailableError or RequestRefusedError => new ServiceUnavailable(),
+            null => throw new UnreachableException(),
+        };
+    }
+}

@@ -1,4 +1,5 @@
 using Brushka.Web.Panel.Api;
+using Brushka.Web.Panel.Session;
 
 namespace Brushka.Web.Panel.Bootstrap;
 
@@ -11,6 +12,7 @@ internal static class PanelBootstrap
         public IServiceCollection AddPanel(string baseAddress)
         {
             services.AddApi(baseAddress);
+            services.AddSession();
             return services;
         }
 
@@ -24,6 +26,14 @@ internal static class PanelBootstrap
                     client.Timeout = _requestTimeout;
                 })
                 .AddHttpMessageHandler<CsrfHandler>();
+        }
+
+        private void AddSession()
+        {
+            services.AddSingleton<ISessionState, SessionState>();
+            services.AddSingleton(provider => (ISessionLossListener)provider.GetRequiredService<ISessionState>());
+            services.AddScoped<ISessionStarter, SessionStarter>();
+            services.AddScoped<ISignInPages, SignInPages>();
         }
     }
 }
