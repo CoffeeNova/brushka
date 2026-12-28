@@ -26,12 +26,13 @@ public sealed class PanelFolderTests
             root,
             [
                 new("Bootstrap", [FolderRow.EveryFolder]),
-                new("Shell", ["Session", "Live", "Api", "Ui"]),
-                new(FolderRow.Features, ["CurrentFamily", "Session", "Live", "Api", "Ui"]),
+                new("Shell", ["Session", "Live", "Api", "Addresses", "Ui"]),
+                new(FolderRow.Features, ["CurrentFamily", "Session", "Live", "Api", "Addresses", "Ui"]),
                 new("CurrentFamily", ["Session", "Api"]),
                 new("Session", ["Api"]),
                 new("Live", ["Session", "Api"]),
                 new("Api", []),
+                new("Addresses", []),
                 new("Ui", []) { ForbiddenNamespace = "Brushka.Shared.Contracts" },
             ],
             [$"{root}.App", $"{root}._Imports", "Program", .. GeneratedLoggingTypes.All]

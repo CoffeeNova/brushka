@@ -1,8 +1,9 @@
-@page "/not-found"
+@using Brushka.Web.Panel.Addresses
+@attribute [Route(ScreenAddresses.NotFound)]
 @inject IStringLocalizer<ShellText> Text
 
 <PageTitle>@Text["NotFoundTitle"]</PageTitle>
 
 <h1>@Text["NotFoundTitle"]</h1>
 <p>@Text["NotFoundText"]</p>
-<a class="action" href="/">@Text["GoToStart"]</a>
+<a class="action" href="@ScreenAddresses.Start">@Text["GoToStart"]</a>

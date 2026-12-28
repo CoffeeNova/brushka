@@ -1,3 +1,4 @@
+using Brushka.Web.ArchitectureTests.Fixtures.GoodPanel.Addresses;
 using Brushka.Web.ArchitectureTests.Fixtures.GoodPanel.Api;
 using Brushka.Web.ArchitectureTests.Fixtures.GoodPanel.CurrentFamily;
 using Brushka.Web.ArchitectureTests.Fixtures.GoodPanel.Ui;
@@ -13,4 +14,6 @@ public sealed class AlphaScreen
     public required Client Client { get; init; }
 
     public required Family Family { get; init; }
+
+    public required Address Link { get; init; }
 }
