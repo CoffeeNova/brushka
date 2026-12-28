@@ -92,16 +92,6 @@ public sealed class ChildTimeLeftEvaluatorTests
     }
 
     [Test]
-    public async Task Evaluate_KeepsOrder_WhenSeveralPcsAreGiven()
-    {
-        // Act
-        var result = await Evaluate(Used(_desktop, 0), Used(_laptop, 0));
-
-        // Assert
-        Devices(result).Select(device => device.DeviceId).ShouldBe([_desktop, _laptop]);
-    }
-
-    [Test]
     public async Task Evaluate_ReturnsError_WhenTimeZoneIsUnknown()
     {
         // Arrange

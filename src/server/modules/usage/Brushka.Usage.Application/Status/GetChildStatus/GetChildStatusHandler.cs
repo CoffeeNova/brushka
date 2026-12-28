@@ -53,7 +53,7 @@ public sealed class GetChildStatusHandler : IQueryHandler<GetChildStatusQuery, G
 
         var now = _clock.GetUtcNow();
         if (FamilyCalendar.Day(now, timeZone) is not FamilyDay day)
-            return UnknownDay(familyId);
+            return ReportUnknownTimeZone(familyId);
 
         var used = await SumUsage(familyId, query.ChildId, day, cancellationToken);
         var usage = new ChildUsage(familyId, query.ChildId, now, timeZone, [.. used.Select(ChildStatusMapper.ToUsed)]);
@@ -81,7 +81,7 @@ public sealed class GetChildStatusHandler : IQueryHandler<GetChildStatusQuery, G
         return result switch
         {
             ChildTimeLeft left => ToModel(date, used, left),
-            UnknownFamilyTimeZoneError => UnknownDay(usage.FamilyId),
+            UnknownFamilyTimeZoneError => ReportUnknownTimeZone(usage.FamilyId),
             null => throw new UnreachableException(),
         };
     }
@@ -98,7 +98,7 @@ public sealed class GetChildStatusHandler : IQueryHandler<GetChildStatusQuery, G
         return DeviceDayUsage.Of([.. accounts.Select(ChildStatusMapper.ToCounted)], spans, day);
     }
 
-    private UnknownTimeZoneOfFamilyError UnknownDay(Guid familyId)
+    private UnknownTimeZoneOfFamilyError ReportUnknownTimeZone(Guid familyId)
     {
         _logger.LogError("Family {FamilyId} has an unknown time zone: no child status.", familyId);
         return new UnknownTimeZoneOfFamilyError();

@@ -185,7 +185,7 @@ public sealed class GetChildStatusHandlerTests
         var result = await Handle();
 
         // Assert
-        AssertUnknownDay(result);
+        AssertUnknownTimeZone(result);
     }
 
     [Test]
@@ -198,7 +198,7 @@ public sealed class GetChildStatusHandlerTests
         var result = await Handle();
 
         // Assert
-        AssertUnknownDay(result);
+        AssertUnknownTimeZone(result);
     }
 
     private static CancellationToken Cancellation => TestContext.CurrentContext.CancellationToken;
@@ -208,7 +208,7 @@ public sealed class GetChildStatusHandlerTests
     private GetChildStatusHandler CreateHandler() =>
         new(_children, _timeZones, _accounts, _intervals, _timeLeft, new FakeTimeProvider(_now), _logger);
 
-    private void AssertUnknownDay(GetChildStatusResult result)
+    private void AssertUnknownTimeZone(GetChildStatusResult result)
     {
         result.Value.ShouldBeOfType<UnknownTimeZoneOfFamilyError>();
         var record = _logger.Collector.GetSnapshot().ShouldHaveSingleItem();
