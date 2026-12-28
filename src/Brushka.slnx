@@ -81,6 +81,7 @@
   <Folder Name="/tests/fitness/">
     <Project Path="tests/fitness/Brushka.ArchitectureTests/Brushka.ArchitectureTests.csproj" />
     <Project Path="tests/fitness/Brushka.QualityTests/Brushka.QualityTests.csproj" />
+    <Project Path="tests/fitness/Brushka.Web.ArchitectureTests/Brushka.Web.ArchitectureTests.csproj" />
   </Folder>
   <Folder Name="/tests/integration/">
     <Project Path="tests/integration/Brushka.BuildingBlocks.IntegrationTests/Brushka.BuildingBlocks.IntegrationTests.csproj" />
@@ -100,6 +101,7 @@
     <Project Path="tests/unit/Brushka.BuildingBlocks.UnitTests/Brushka.BuildingBlocks.UnitTests.csproj" />
     <Project Path="tests/unit/Brushka.Devices.UnitTests/Brushka.Devices.UnitTests.csproj" />
     <Project Path="tests/unit/Brushka.Families.UnitTests/Brushka.Families.UnitTests.csproj" />
+    <Project Path="tests/unit/Brushka.Host.UnitTests/Brushka.Host.UnitTests.csproj" />
     <Project Path="tests/unit/Brushka.Identity.UnitTests/Brushka.Identity.UnitTests.csproj" />
     <Project Path="tests/unit/Brushka.Notifications.UnitTests/Brushka.Notifications.UnitTests.csproj" />
     <Project Path="tests/unit/Brushka.Policies.UnitTests/Brushka.Policies.UnitTests.csproj" />

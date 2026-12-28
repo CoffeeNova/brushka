@@ -1,0 +1,41 @@
+@using Brushka.Shared.Contracts.Panel
+@inject IStringLocalizer<ShellText> Text
+
+<header>
+    <span class="product">Brushka</span>
+    @if (IsSignedIn)
+    {
+        @if (!string.IsNullOrEmpty(ParentName))
+        {
+            <span class="parent-name">@ParentName</span>
+        }
+        <form method="post" action="@AuthPaths.Logout">
+            <button type="submit">@Text["SignOut"]</button>
+        </form>
+    }
+</header>
+<div class="body @(IsSignedIn ? "with-navigation" : null)">
+    @if (IsSignedIn)
+    {
+        <Navigation />
+    }
+    <div class="content">
+        <main>@ChildContent</main>
+        <footer>
+            <a href="@Source" rel="noreferrer">@Text["SourceCode"]</a>
+        </footer>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public bool IsSignedIn { get; set; }
+
+    [Parameter]
+    public string? ParentName { get; set; }
+
+    [Parameter, EditorRequired]
+    public required RenderFragment ChildContent { get; set; }
+
+    private static Uri Source { get; } = SourceLink.OfPanel();
+}

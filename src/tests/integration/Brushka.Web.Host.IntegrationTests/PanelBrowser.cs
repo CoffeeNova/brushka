@@ -45,11 +45,9 @@ internal sealed class PanelBrowser : IDisposable
         return response;
     }
 
-    public async Task<string> StartSignIn(string returnUrl = "/")
-    {
-        using var login = await Navigate($"/auth/login?returnUrl={Uri.EscapeDataString(returnUrl)}");
-        return await FollowToProvider(login);
-    }
+    public Task<string> StartSignIn(string returnUrl = "/") => StartAt("/auth/login", returnUrl);
+
+    public Task<string> StartRegistration(string returnUrl = "/") => StartAt("/auth/register", returnUrl);
 
     public async Task<HttpResponseMessage> SignIn(string returnUrl = "/")
     {
@@ -98,6 +96,12 @@ internal sealed class PanelBrowser : IDisposable
     public Uri SocketAddress(string path) => new UriBuilder(ToHost(path)) { Scheme = Uri.UriSchemeWs }.Uri;
 
     public void Dispose() => _client.Dispose();
+
+    private async Task<string> StartAt(string path, string returnUrl)
+    {
+        using var redirect = await Navigate($"{path}?returnUrl={Uri.EscapeDataString(returnUrl)}");
+        return await FollowToProvider(redirect);
+    }
 
     // The panel's public origin does not resolve in tests; the host listens on a loopback port.
     private Uri ToHost(string address) =>

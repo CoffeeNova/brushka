@@ -1,16 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Brushka</title>
     <base href="/" />
+    <link rel="stylesheet" href="themes/light.css" />
+    <link rel="stylesheet" href="css/panel.css" />
+    <link rel="stylesheet" href="Brushka.Web.Panel.styles.css" />
 </head>
 
 <body>
-    <div id="app">Loading...</div>
-    <script src="_framework/blazor.webassembly.js"></script>
+    <div id="app">
+        <p class="starting">Brushka</p>
+    </div>
+    <!-- Both languages: ADR-0032, Texts. -->
+    <div id="blazor-error-ui" role="alert">
+        <p lang="en">Something went wrong. <a class="reload" href="/">Reload the page</a></p>
+        <p lang="ru">Что-то пошло не так. <a class="reload" href="/">Обновить страницу</a></p>
+    </div>
+    <script src="_framework/blazor.webassembly.js" autostart="false"></script>
+    <script src="js/start.js"></script>
 </body>
 
 </html>

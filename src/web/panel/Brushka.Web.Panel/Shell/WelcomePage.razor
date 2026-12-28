@@ -1,0 +1,36 @@
+@using Brushka.Shared.Contracts.Panel
+@using Brushka.Web.Panel.Session
+@inject ISignInPages SignInPages
+@inject IStringLocalizer<ShellText> Text
+
+<PageTitle>Brushka</PageTitle>
+
+<h1>@Text["WelcomeTitle"]</h1>
+@if (HasSessionEnded)
+{
+    <p class="message" role="status">@Text["SessionEnded"]</p>
+}
+else if (SignInResult == SignInQuery.Failed)
+{
+    <p class="message" role="alert">@Text["SignInFailed"]</p>
+}
+else if (SignOutResult == SignOutQuery.Incomplete)
+{
+    <p class="message" role="alert">@Text["SignOutIncomplete"]</p>
+}
+<p>@Text["WelcomeText"]</p>
+<div class="actions">
+    <button type="button" class="primary" @onclick="SignInPages.OpenSignIn">@Text["SignIn"]</button>
+    <button type="button" @onclick="SignInPages.OpenRegistration">@Text["CreateAccount"]</button>
+</div>
+
+@code {
+    [Parameter]
+    public bool HasSessionEnded { get; set; }
+
+    [SupplyParameterFromQuery(Name = SignInQuery.Name)]
+    private string? SignInResult { get; set; }
+
+    [SupplyParameterFromQuery(Name = SignOutQuery.Name)]
+    private string? SignOutResult { get; set; }
+}

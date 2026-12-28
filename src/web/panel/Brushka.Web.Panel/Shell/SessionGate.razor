@@ -1,0 +1,68 @@
+@using Brushka.Web.Panel.Session
+@using Microsoft.JSInterop
+@implements IDisposable
+@inject ISessionState Session
+@inject ISessionStarter Starter
+@inject IJSRuntime Browser
+@inject IStringLocalizer<ShellText> Text
+@inject ILogger<SessionGate> Log
+
+<PanelFrame IsSignedIn="@(Session.Status is SignedIn)" ParentName="@((Session.Status as SignedIn)?.Name)">
+    @CurrentPage()
+</PanelFrame>
+
+@code {
+    private readonly CancellationTokenSource _lifetime = new();
+
+    [Parameter, EditorRequired]
+    public required RenderFragment ChildContent { get; set; }
+
+    public void Dispose()
+    {
+        Session.Changed -= Refresh;
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Session.Changed += Refresh;
+        await SetPageLanguage();
+        await Starter.Start(_lifetime.Token);
+    }
+
+    private async Task SetPageLanguage()
+    {
+        var language = Text["Language"].Value;
+        try
+        {
+            await Browser.InvokeVoidAsync("document.documentElement.setAttribute", _lifetime.Token, "lang", language);
+        }
+        catch (JSException exception)
+        {
+            // The texts are right without the attribute, so the panel starts anyway.
+            LogLanguageNotSet(exception, language);
+        }
+    }
+
+    private void LogLanguageNotSet(JSException exception, string language) =>
+        Log.LogWarning(exception, "The page language {Language} is not set.", language);
+
+    private RenderFragment CurrentPage() =>
+        Session.Status switch
+        {
+            SessionStarting => Loading,
+            SignedOut => @<WelcomePage />,
+            SessionEnded => @<WelcomePage HasSessionEnded="true" />,
+            ServiceUnavailable => @<UnavailablePage />,
+            SignedIn => ChildContent,
+        };
+
+    private RenderFragment Loading =>
+        @<div role="status">
+            <PageTitle>Brushka</PageTitle>
+            <h1>@Text["Starting"]</h1>
+        </div>;
+
+    private void Refresh(object? sender, EventArgs e) => _ = InvokeAsync(StateHasChanged);
+}

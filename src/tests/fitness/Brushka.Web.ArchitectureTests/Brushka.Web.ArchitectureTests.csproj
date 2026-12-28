@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\shared\contracts\Brushka.Shared.Contracts\Brushka.Shared.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\web\host\Brushka.Web.Host\Brushka.Web.Host.csproj" />
+    <ProjectReference Include="..\..\..\web\panel\Brushka.Web.Panel\Brushka.Web.Panel.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="TngTech.ArchUnitNET" />
+  </ItemGroup>
+</Project>

@@ -3,6 +3,7 @@ using Brushka.BuildingBlocks.Application.Behaviors;
 using Brushka.BuildingBlocks.Infrastructure.Bootstrap;
 using Brushka.Devices.Api.Bootstrap;
 using Brushka.Families.Api.Bootstrap;
+using Brushka.Host.Builds;
 using Brushka.Host.Configuration;
 using Brushka.Host.ErrorHandling;
 using Brushka.Host.Health;
@@ -145,6 +146,7 @@ internal static class HostBootstrap
         {
             app.MapHealthChecks("/health/live", new() { Predicate = _ => false });
             app.MapHealthChecks("/health/ready", new() { Predicate = check => check.Tags.Contains(ReadyTag) });
+            app.MapVersionEndpoint();
             app.MapIdentityEndpoints();
             app.MapFamiliesEndpoints();
             app.MapDevicesEndpoints();

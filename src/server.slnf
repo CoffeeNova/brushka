@@ -62,6 +62,7 @@
       "tests/unit/Brushka.BuildingBlocks.UnitTests/Brushka.BuildingBlocks.UnitTests.csproj",
       "tests/unit/Brushka.Devices.UnitTests/Brushka.Devices.UnitTests.csproj",
       "tests/unit/Brushka.Families.UnitTests/Brushka.Families.UnitTests.csproj",
+      "tests/unit/Brushka.Host.UnitTests/Brushka.Host.UnitTests.csproj",
       "tests/unit/Brushka.Identity.UnitTests/Brushka.Identity.UnitTests.csproj",
       "tests/unit/Brushka.Notifications.UnitTests/Brushka.Notifications.UnitTests.csproj",
       "tests/unit/Brushka.Policies.UnitTests/Brushka.Policies.UnitTests.csproj",

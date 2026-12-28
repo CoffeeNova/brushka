@@ -58,10 +58,11 @@ Notes:
 - Not verified: a real Key Vault and the ingress of Container Apps (E01-F05).
 
 ### E09-F01-S01 Panel shell and sign-in
-Milestone: M1 | Status: Todo | Depends on: E09-F11-S01, E10-F01-S01
+Milestone: M1 | Status: Done | Depends on: E09-F11-S01, E10-F01-S01
 
 Acceptance criteria:
 - Blazor WebAssembly app served by the panel host; sign-in and sign-out through its `/auth` endpoints; no token in browser storage or JavaScript-readable memory; API calls send the CSRF header.
+- A visitor without a session sees a page with "Sign in" and "Create account"; the panel never redirects to the sign-in by itself. "Create account" opens the registration of the identity provider through `GET /auth/register` of the panel host (owner decision of 2026-12-28).
 - Responsive layout usable at 360 px width; navigation: Family, Devices, Rules.
 - All strings from resource files (English, Russian); language follows the browser.
 - CSP without `unsafe-inline` for scripts.
@@ -71,6 +72,7 @@ Acceptance criteria:
 - `401` and `503` are handled as in ADR-0032: only `Session` starts a sign-in, and a test shows that `503` starts none.
 - Component tests with bUnit cover the shell and the messages for a failed sign-in and an incomplete sign-out.
 - Architecture tests check the folder dependencies of the panel (ADR-0032) and of the host ([ADR-0016](../../architecture/decisions/0016-web-panel-bff.md), Host structure). A planted violation is reported for each, including a component used in the markup of another feature. ADR-0014 (Enforcement) and ADR-0016 are updated.
+- The panel is checked by the developer agent in Chromium and WebKit at 360 px and 1440 px in both languages, and in Chrome on the owner's Android phone; the owner confirms the phone check (owner decision of 2026-12-28).
 
 Notes (from E09-F11-S01, contract in [ADR-0016](../../architecture/decisions/0016-web-panel-bff.md)):
 - Show a message for `/?signIn=failed` and for `/?signOut=incomplete` (the parent may still be signed in at the provider). On `503` show an error and do not start a sign-in.
@@ -79,6 +81,16 @@ Notes (from E09-F11-S01, contract in [ADR-0016](../../architecture/decisions/001
 - The CSP needs the provider's origin in `form-action`, because the sign-out form is redirected there. Do not use `Referrer-Policy: no-referrer`: it would turn the `Origin` of the form post into `null`, and the host would refuse the sign-out. Verify both.
 - The host already sends `Content-Security-Policy: frame-ancestors 'none'`. Extend that header with the panel's policy instead of adding a second one.
 - The .NET SignalR client in the browser cannot set headers on a WebSocket; the host checks `Origin` there. Its negotiate request needs the CSRF header.
+
+Checked on 2026-12-28, with Playwright on Windows:
+- Chromium and WebKit (iPhone profile), 360 px or phone width and 1440 px, English and Russian, with scripted answers: every session state, the three sections, "Page not found", and the error bar. No sideways scrolling, no cut text, no console error from the panel. In Chromium every control is reachable with the keyboard and shows its focus.
+- Chromium with the real API and Zitadel v4.22.0: [`WEB-SIG-01` to `WEB-SIG-07`](../../operations/test-scenarios/e2e/web/sign-in.md), [`WEB-SHL-04` and `WEB-SHL-05`](../../operations/test-scenarios/e2e/web/shell.md). `prompt=create` opens the registration page and ends signed in at the panel, and the sign-out form passes the policy.
+- The image, on the same PC: the source link has the commit with `SOURCE_COMMIT` and leads to the repository without it, Russian texts work, and the first load took about 0.6 seconds. The welcome page also loads with the stricter policy that applies outside `Development`.
+- `dotnet watch` shows a changed component within a second, without a reload.
+- Chrome 155 on the owner's phone (Android 14) with the published image: creating an account, the three sections, landscape, sign-out, and sign-in work, without sideways scrolling or console errors. The first load took 4 to 5 seconds, a load with a filled cache about 3.5 seconds, both through the debugging connection over Wi-Fi. The owner confirmed the panel on the phone. How to repeat it: [server development](../../operations/server-development.md#check-the-panel-on-an-android-phone).
+- Follow-up: measure the load time on a phone after the deployment to `dev`.
+- Follow-up: `Api` reports a successful answer without a body as "unavailable". The first screen that calls an endpoint with `204` adds a request without content to `IApiClient`.
+- Not verified: sign-in in real Safari, until the deployment to `dev`. WebKit may [not keep `Secure` cookies on `http://localhost`](https://bugs.webkit.org/show_bug.cgi?id=281149).
 
 ### E09-F01-S02 Apply the design to the panel
 Milestone: M2 | Status: Todo | Depends on: E09-F01-S01, E09-F07-S01, E09-F06-S01, E09-F06-S02, E09-F03-S01, E07-F09-S02, E07-F09-S03
@@ -92,7 +104,7 @@ Acceptance criteria:
 - The sign-in pages of the identity provider have the approved logo, colors, and font through its branding settings ([ADR-0024](../../architecture/decisions/0024-external-identity-provider.md)).
 
 ### E09-F07-S01 Family setup screens
-Milestone: M1 | Status: Todo | Depends on: E09-F01-S01, E03-F02-S01
+Milestone: M1 | Status: Todo | Depends on: E09-F01-S01, E03-F02-S01, E01-F03-S10
 
 Acceptance criteria:
 - A parent without a family is guided to create one (name, time zone preselected from the browser).

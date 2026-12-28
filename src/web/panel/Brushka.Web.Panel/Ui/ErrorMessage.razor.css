@@ -1,0 +1,13 @@
+.error {
+    padding: var(--space-4);
+    border: var(--border-thin) solid var(--color-outline);
+    border-left: var(--border-thick) solid var(--color-danger);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-on-surface);
+}
+
+.title {
+    margin-bottom: var(--space-2);
+    font-weight: var(--font-title-weight);
+}

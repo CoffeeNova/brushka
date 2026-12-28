@@ -12,6 +12,7 @@ What a person or an agent checks by hand before a release, because no automated 
 | Start, stop, and restart of the Windows service | All cases of the [service host checklist](windows-service-host.md) | Windows test VM |
 | Web panel | Every scenario in [e2e/web](e2e/web/) whose status is not `Automated` or `Retired`. [E15-F03](../../backlog/epics/E15-e2e-scenarios.md) automates them | Browser, with the [panel host](../server-development.md#run-the-panel-host) |
 | Look of the web panel | Every screen changed since the last release: layout and texts, in every language and theme the panel offers | Browser |
+| Web panel in Safari | On an iPhone against `dev`: sign in, open each section, reload, and sign out. By hand, because real Safari runs only on Apple devices, and WebKit on `http://localhost` [may not keep `Secure` cookies](https://bugs.webkit.org/show_bug.cgi?id=281149). Not checked yet: it waits for the deployment to `dev` ([E09-F01-S01](../../backlog/epics/E09-web-panel.md)) | Safari on an iPhone |
 | Server | Nothing by hand. The last [nightly e2e run](../server-development.md#nightly-run) of the released commit is green; if there is none, start the workflow by hand | GitHub Actions |
 
 ## What belongs here

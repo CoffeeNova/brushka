@@ -17,9 +17,9 @@ One project with vertical slices. A screen, its components, its API client, and 
 | Folder | Contents | Uses |
 |---|---|---|
 | `Bootstrap` | Registration of services | every folder |
-| `Shell` | Layout, navigation, footer, "Not found" page | `Session`, `Live`, `Api`, `Ui` |
+| `Shell` | The frame with navigation, sign-out, and footer; the welcome, "Service not available", and "Page not found" pages; the choice of the language | `Session`, `Live`, `Api`, `Ui` |
 | `Features/<Feature>` | Screens, their components, the feature's API client and texts. First features: `Family`, `Devices`, `Rules` | `Session`, `Live`, `Api`, `Ui` |
-| `Session` | The signed-in parent, start of a sign-in, sign-out | `Api` |
+| `Session` | The state of the session, the signed-in parent, start of a sign-in | `Api` |
 | `Live` | The SignalR connection and its nudges | `Session`, `Api` |
 | `Api` | HTTP setup, the CSRF header, translation of failed answers into errors | nothing |
 | `Ui` | Components without knowledge of the product: buttons, fields, dialogs, error messages | nothing |
@@ -35,10 +35,32 @@ One project with vertical slices. A screen, its components, its API client, and 
 - State lives in the screen. State that several screens of one feature need is a service of that feature.
 - A client returns expected failures as a `union` ([ADR-0013](0013-expected-errors-as-unions.md)). It returns the DTOs of `Brushka.Shared.Contracts` as they are; a feature adds its own model only when a form needs another shape.
 
+### Texts
+
+- Texts are read with `IStringLocalizer<T>`, the documented way for Blazor. Each folder with texts has one marker class and its files, for example `ShellText`, `ShellText.resx`, and `ShellText.ru.resx`. The localizer in a component is always called `Text`: a test finds the used keys by this name, because the compiler does not check them.
+- The texts are Russian when the browser's first language is Russian, otherwise English. Dates and numbers follow the browser's culture. A new language needs only new `.resx` files.
+- Exception: the error bar in `index.html` has both languages at once, because .NET may not run when it is shown.
+
+### Session states
+
+At every start the panel asks `GET /auth/user` and then sends `POST /api/v1/parents`, which creates the account after the first sign-in and refreshes email and login. No screen is shown before both succeeded.
+
+| State | Cause | The parent sees |
+|---|---|---|
+| Starting | No answer yet | A loading text |
+| Signed out | `401` of `/auth/user` at the start | Welcome page |
+| Session ended | `401` on any later request, `POST /api/v1/parents` at the start included | Welcome page with a message |
+| Unavailable | At the start: `5xx`, no connection, timeout, or an unexpected answer | "Service not available" with "Try again" |
+| Signed in | Both calls succeeded | The requested page |
+
+- The panel never leaves the page by itself. The parent starts a sign-in with a button of the welcome page, and `Session` alone performs it. A redirect would hide the message after a failed sign-in and send the parent back to the sign-in after a sign-out (owner decision of 2026-12-28).
+- The welcome page replaces the content of every address and keeps the address, so the sign-in returns to it.
+
 ### Lost session and unavailable service
 
-- `401` is handled in one place. `Api` reports it through an interface that it declares and `Session` implements, and `Session` alone starts a sign-in. A feature never does.
+- `401` is handled in one place. `Api` reports it through an interface that it declares and `Session` implements. A feature never handles it.
 - `503` becomes an error value that the screen shows with a component from `Ui`. It never starts a sign-in, and `Api` never repeats a request on its own: some requests, such as confirming a pairing, use up an attempt.
+- An unhandled error shows the error bar of `index.html`. Blazor shows it by itself only after its own files have loaded, so `wwwroot/js/start.js` starts Blazor and shows the bar when that fails. It listens for unhandled rejections, because the promise of `Blazor.start()` stays pending when `dotnet.js` cannot be loaded (observed on 2026-12-28 with SDK 11.0.101).
 
 ### Tests
 
@@ -46,7 +68,7 @@ Component tests use [bUnit](https://www.nuget.org/packages/bunit) (MIT, has a `n
 
 ### Enforcement
 
-Folder borders are not project borders, so the compiler does not check them. Architecture tests do, for the panel's folders above and for the host's folders ([ADR-0016](0016-web-panel-bff.md), Host structure). E09-F01-S01 adds them. Until then the borders are checked in review.
+Folder borders are not project borders, so the compiler does not check them. Architecture tests in `src/tests/fitness/Brushka.Web.ArchitectureTests` do, for the panel's folders above and for the host's folders ([ADR-0016](0016-web-panel-bff.md), Host structure). They read the compiled assemblies, so they also see a component that is used only in markup. They do not see a constant or a `nameof` of another folder, because the compiler replaces both with their value; review checks these. A folder that is not in the table fails them, so a new folder needs a change of this ADR. The tables of the panel and the host exempt the logging code that `stbychkov.AutoLoggerMessage` emits, by the same three full names as the server tests ([ADR-0014](0014-clean-architecture-modules.md), Enforcement).
 
 ## Alternatives
 
@@ -61,4 +83,4 @@ Folder borders are not project borders, so the compiler does not check them. Arc
 - Several features can be built in parallel with few merge conflicts.
 - Similar components can exist in two features. That is accepted until they are clearly the same.
 - `Ui` can move to a Razor class library when a mobile parent app needs it.
-- `Pages/` and `Layout/` are removed by E09-F01-S01.
+- The template folders `Pages/` and `Layout/` are gone.

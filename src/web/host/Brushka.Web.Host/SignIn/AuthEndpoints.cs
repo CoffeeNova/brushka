@@ -5,33 +5,56 @@ using Brushka.Web.Host.Csrf;
 using Brushka.Web.Host.Provider;
 using Brushka.Web.Host.Sessions;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Brushka.Web.Host.SignIn;
 
 internal static class AuthEndpoints
 {
-    public const string PathPrefix = "/auth";
+    private const string RegistrationPrompt = "create";
 
     extension(IEndpointRouteBuilder endpoints)
     {
         public void MapAuthEndpoints()
         {
-            var auth = endpoints.MapGroup(PathPrefix);
+            endpoints.MapGet(AuthPaths.Login, SignIn).RequireCsrf(CsrfCheck.None);
+            endpoints.MapGet(AuthPaths.Register, Register).RequireCsrf(CsrfCheck.None);
+            endpoints
+                .MapGet(AuthPaths.User, GetUser)
+                .RequireCsrf(CsrfCheck.Header)
+                .RequireAuthorization(SessionPolicy.Name);
 
-            auth.MapGet("/login", SignIn).RequireCsrf(CsrfCheck.None);
-            auth.MapGet("/user", GetUser).RequireCsrf(CsrfCheck.Header).RequireAuthorization(SessionPolicy.Name);
-
-            auth.MapPost("/logout", SignOutEndpoint.SignOut)
+            endpoints
+                .MapPost(AuthPaths.Logout, SignOutEndpoint.SignOut)
                 .RequireCsrf(CsrfCheck.Origin)
                 .WithMetadata(new WithoutRenewalMetadata());
 
-            auth.Map("/{**rest}", () => TypedResults.Problem(statusCode: StatusCodes.Status404NotFound))
+            endpoints
+                .Map($"{AuthPaths.Prefix}/{{**rest}}", () =>
+                    TypedResults.Problem(statusCode: StatusCodes.Status404NotFound)
+                )
                 .RequireCsrf(CsrfCheck.Header);
         }
     }
 
-    private static async Task SignIn(
+    private static Task SignIn(
+        [FromQuery(Name = AuthPaths.ReturnUrl)] string? returnUrl,
+        HttpContext context,
+        IProviderDiscovery discovery,
+        CancellationToken cancellationToken
+    ) => OpenProvider(prompt: null, returnUrl, context, discovery, cancellationToken);
+
+    private static Task Register(
+        [FromQuery(Name = AuthPaths.ReturnUrl)] string? returnUrl,
+        HttpContext context,
+        IProviderDiscovery discovery,
+        CancellationToken cancellationToken
+    ) => OpenProvider(RegistrationPrompt, returnUrl, context, discovery, cancellationToken);
+
+    private static async Task OpenProvider(
+        string? prompt,
         string? returnUrl,
         HttpContext context,
         IProviderDiscovery discovery,
@@ -44,7 +67,11 @@ internal static class AuthEndpoints
             return;
         }
 
-        var properties = new AuthenticationProperties { RedirectUri = ReturnAddress.Normalize(returnUrl) };
+        var properties = new OpenIdConnectChallengeProperties
+        {
+            Prompt = prompt,
+            RedirectUri = ReturnAddress.Normalize(returnUrl),
+        };
         await context.ChallengeAsync(PanelSchemes.OpenIdConnect, properties);
     }
 

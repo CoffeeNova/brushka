@@ -28,6 +28,10 @@
     --radius-md: 8px;
     --radius-lg: 16px;
     --radius-full: 9999px;
+    --border-thin: 1px;
+    --border-thick: 4px;
+    --focus-width: 3px;
+    --focus-offset: 2px;
     --font-family-base: "Segoe UI", "Roboto", "Helvetica Neue", "Arial", sans-serif;
     --font-body-size: 16px;
     --font-body-weight: 400;

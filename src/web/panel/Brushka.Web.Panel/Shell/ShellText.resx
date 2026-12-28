@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Language" xml:space="preserve">
+    <value>en</value>
+  </data>
+  <data name="Starting" xml:space="preserve">
+    <value>Loading</value>
+  </data>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Welcome to Brushka</value>
+  </data>
+  <data name="WelcomeText" xml:space="preserve">
+    <value>Brushka helps you agree on screen time with your children. Set the limits for the PCs of your family from any device.</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="CreateAccount" xml:space="preserve">
+    <value>Create account</value>
+  </data>
+  <data name="SessionEnded" xml:space="preserve">
+    <value>Your session has ended, sign in again.</value>
+  </data>
+  <data name="SignInFailed" xml:space="preserve">
+    <value>The sign-in did not work. Try again.</value>
+  </data>
+  <data name="SignOutIncomplete" xml:space="preserve">
+    <value>You are signed out here, but the sign-in page may still remember you. On a shared device, sign in and sign out once more.</value>
+  </data>
+  <data name="UnavailableTitle" xml:space="preserve">
+    <value>Service not available</value>
+  </data>
+  <data name="UnavailableText" xml:space="preserve">
+    <value>The PCs keep following the rules. Check your connection and try again.</value>
+  </data>
+  <data name="TryAgain" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="NotFoundTitle" xml:space="preserve">
+    <value>Page not found</value>
+  </data>
+  <data name="NotFoundText" xml:space="preserve">
+    <value>Check the address, or go to the start page.</value>
+  </data>
+  <data name="GoToStart" xml:space="preserve">
+    <value>Go to the start page</value>
+  </data>
+  <data name="Sections" xml:space="preserve">
+    <value>Sections</value>
+  </data>
+  <data name="Family" xml:space="preserve">
+    <value>Family</value>
+  </data>
+  <data name="Devices" xml:space="preserve">
+    <value>Devices</value>
+  </data>
+  <data name="Rules" xml:space="preserve">
+    <value>Rules</value>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>Sign out</value>
+  </data>
+  <data name="SourceCode" xml:space="preserve">
+    <value>Source code</value>
+  </data>
+</root>

@@ -1,3 +1,4 @@
+using Brushka.Shared.Contracts.Panel;
 using Brushka.Web.Host.Configuration;
 using Brushka.Web.Host.Csrf;
 using Brushka.Web.Host.ErrorHandling;
@@ -110,7 +111,7 @@ internal static class WebHostBootstrap
             app.UseMiddleware<PanelOriginMiddleware>();
             // After the panel's origin is set: it decides whether the request counts as HTTPS.
             app.UseHsts();
-            app.Use(AddSecurityHeaders);
+            app.UseSecurityHeaders();
             app.Use(PreventAuthCaching);
             app.UseRouting();
             app.UseMiddleware<CsrfMiddleware>();
@@ -128,6 +129,15 @@ internal static class WebHostBootstrap
             return app;
         }
 
+        private void UseSecurityHeaders()
+        {
+            var authority = app.Services.GetRequiredService<IOptions<OidcOptions>>().Value.Authority;
+            var policy = app.Environment.IsDevelopment()
+                ? ContentSecurityPolicy.CreateForDevelopment(authority)
+                : ContentSecurityPolicy.Create(authority);
+            app.Use((context, next) => AddSecurityHeaders(policy, context, next));
+        }
+
         private void MapHealthEndpoints()
         {
             app.MapHealthChecks("/health/live", new() { Predicate = _ => false }).RequireCsrf(CsrfCheck.None);
@@ -137,7 +147,7 @@ internal static class WebHostBootstrap
     }
 
     // Set when the answer starts, because the exception handler clears the headers of a failed request.
-    private static Task AddSecurityHeaders(HttpContext context, RequestDelegate next)
+    private static Task AddSecurityHeaders(string policy, HttpContext context, RequestDelegate next)
     {
         // UseHsts has set it already, or left it out.
         var transportSecurity = context.Response.Headers.StrictTransportSecurity;
@@ -145,7 +155,7 @@ internal static class WebHostBootstrap
         {
             context.Response.Headers.StrictTransportSecurity = transportSecurity;
             context.Response.Headers.XContentTypeOptions = "nosniff";
-            context.Response.Headers.ContentSecurityPolicy = "frame-ancestors 'none'";
+            context.Response.Headers.ContentSecurityPolicy = policy;
             return Task.CompletedTask;
         });
         return next(context);
@@ -153,7 +163,7 @@ internal static class WebHostBootstrap
 
     private static Task PreventAuthCaching(HttpContext context, RequestDelegate next)
     {
-        if (context.Request.Path.StartsWithSegments(AuthEndpoints.PathPrefix))
+        if (context.Request.Path.StartsWithSegments(AuthPaths.Prefix))
             context.Response.Headers.CacheControl = "no-store";
 
         return next(context);

@@ -16,6 +16,7 @@ internal static class EndpointAuthorization
     [
         "/health/live",
         "/health/ready",
+        "/api/v1/version",
         "/api/v1/devices/pairing-requests",
         "/api/v1/devices/pairing-requests/{pairingId:guid}",
     ];

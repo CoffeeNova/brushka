@@ -1,0 +1,57 @@
+nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1;
+    display: flex;
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    border-top: var(--border-thin) solid var(--color-outline);
+    background: var(--color-surface);
+}
+
+nav ::deep a {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: var(--space-7);
+    padding: var(--space-2);
+    border-top: var(--border-thick) solid transparent;
+    color: var(--color-on-surface-variant);
+    font-size: var(--font-label-size);
+    font-weight: var(--font-label-weight);
+    line-height: var(--font-label-line-height);
+    text-decoration: none;
+}
+
+nav ::deep a[aria-current="page"] {
+    border-color: var(--color-accent);
+    color: var(--color-on-surface);
+    font-weight: var(--font-title-weight);
+}
+
+/* Inside the bar: the edge of the window would cut off an outer outline. */
+nav ::deep a:focus-visible {
+    outline-offset: calc(-1 * var(--border-thick));
+}
+
+@media (min-width: 768px) {
+    nav {
+        position: static;
+        flex-direction: column;
+        flex-shrink: 0;
+        width: calc(var(--space-7) * 4);
+        padding: var(--space-4) 0;
+        border-top: 0;
+        border-right: var(--border-thin) solid var(--color-outline);
+    }
+
+    nav ::deep a {
+        flex: none;
+        justify-content: flex-start;
+        padding: var(--space-2) var(--space-5);
+        border-top: 0;
+        border-left: var(--border-thick) solid transparent;
+        font-size: var(--font-body-size);
+    }
+}

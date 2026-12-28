@@ -1,0 +1,22 @@
+<div class="error" role="alert">
+    <p class="title">@Title</p>
+    <p>@Description</p>
+    @if (RetryLabel is not null)
+    {
+        <button type="button" @onclick="OnRetry">@RetryLabel</button>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Title { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string Description { get; set; }
+
+    [Parameter]
+    public string? RetryLabel { get; set; }
+
+    [Parameter]
+    public EventCallback OnRetry { get; set; }
+}

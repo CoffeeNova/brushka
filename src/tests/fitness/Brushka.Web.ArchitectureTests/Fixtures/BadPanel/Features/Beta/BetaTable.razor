@@ -1,0 +1,8 @@
+@typeparam TItem
+
+<p>@Items.Count</p>
+
+@code {
+    [Parameter]
+    public IReadOnlyList<TItem> Items { get; set; } = [];
+}

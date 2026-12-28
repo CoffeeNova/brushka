@@ -2,4 +2,11 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\web\panel\Brushka.Web.Panel\Brushka.Web.Panel.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Brushka.Shared.Theming.UnitTests\SourcePaths.cs" Link="SourcePaths.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="bunit" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.Testing" />
+  </ItemGroup>
 </Project>
