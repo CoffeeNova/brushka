@@ -13,7 +13,7 @@ The owner's house style. Applies together with `csharp.md` (language features); 
 
 - Model an expected failure (not found, invalid input, conflict, forbidden, expired) as a return value. Never throw and catch exceptions for it. Do not use `OneOf` or other result libraries: use `union`.
 - Shared error records live in `Brushka.BuildingBlocks.Contracts`, namespace `Brushka.BuildingBlocks.Contracts.Errors` (`src/server/building-blocks`), so module `Contracts` interfaces can return them: `NotFoundError`, `ValidationError(IReadOnlyList<string> Errors)`, `ConflictError`, `ForbiddenError`. Add operation-specific errors as `sealed record` next to the operation. Every error type implements the `IError` marker interface and ends with `Error`, which also avoids clashes with `Microsoft.AspNetCore.Http.HttpResults.NotFound` and `Conflict`.
-- Exception: error records of the panel host (`Brushka.Web.Host`) and the web panel (`Brushka.Web.Panel`) do not implement `IError`, because they reference no server project (ADR-0013, ADR-0016). They still end with `Error` and are listed in a union.
+- Exception: error records of the panel host (`Brushka.Web.Host`) and the web panel (`Brushka.Web.Panel`) do not implement `IError`, because they reference no server project (ADR-0013, ADR-0016). The same holds for error records of the Windows client, the agent included (ADR-0014, Windows client). They still end with `Error` and are listed in a union.
 - One `union` per operation, listing exactly the success type and the errors it can return. The union has the same accessibility as the interface that returns it:
   ```csharp
   public union PairDeviceResult(DeviceModel, NotFoundError, CodeExpiredError, FamilyFullError);
@@ -56,10 +56,10 @@ The owner's house style. Applies together with `csharp.md` (language features); 
 
 - Data (DTOs, models, errors, events): `record`, positional when short.
 - A property that must be set on creation, with a `set` or `init` as visible as its type, is `required`. Never give it a placeholder default (`= string.Empty`, `= null!`, `= default!`): the compiler then cannot report a missing value. A meaningful default (`Port = 1025`) stays a default. The rule does not apply when the setter is less visible than the type: `required` does not compile there (CS9032). Configuration binding and reflection ignore `required`, so options still validate the value at startup.
-- Services: explicit `private readonly` fields assigned in a constructor. Do not use primary constructors for services or other classes with dependencies.
-- Member order: constants, then every field (`static readonly` included), constructors, public members, private members (private properties included), nested types. This also applies to test classes.
+- Services: explicit `private readonly` fields assigned in a constructor. Do not use primary constructors for services or other classes with dependencies. A constructor that assigns a field has a block body, never `=>`.
+- Member order: constants, `static readonly` fields, instance fields, constructors, public members, private members (private properties included), nested types. This also applies to test classes.
 - In this order, "public" means every member that is not `private`: `internal`, `protected`, explicit interface implementations, finalizers, and `extension` blocks too, in any order among themselves. Events without accessors (`public event EventHandler? Changed;`) are fields. The members inside an `extension` block follow the same order.
-- The architecture test `MemberOrderViolations` checks the order in `.cs` files (ADR-0014, Enforcement); check `@code` blocks in `.razor` files yourself. Never mark the groups with comments or `#region` (owner decision).
+- The architecture test `MemberOrderViolations` checks the order in `.cs` files (ADR-0014, Enforcement); check `@code` blocks in `.razor` files yourself. It does not check that `static readonly` fields stand before instance fields: check that in review. Never mark the groups with comments or `#region` (owner decision).
 - Before moving a field with an initializer above a property, check that the initializer does not read that property: initializers run in source order, so it would read `null`.
 - P/Invoke declarations are private members: place them after the other private methods and before nested types, native structs included.
 
@@ -103,6 +103,7 @@ The owner's house style. Applies together with `csharp.md` (language features); 
 ## Naming
 
 - Private fields `_camelCase`; constants PascalCase.
+- A `TimeProvider` field (also of a subclass such as `FakeTimeProvider`) is `_time`, a `DbContext` field `_context`, an `IServiceScopeFactory` field `_scopes`. The constructor parameter has the same name without the underscore.
 - DTO suffixes: `Model` (service layer), `Request` and `Response` (API).
 - No `Async` suffix on methods returning `Task` or `ValueTask` (`GetCustomers`, not `GetCustomersAsync`). Keep the suffix only when overriding or implementing a framework member that has it (`ExecuteAsync`).
 - `CancellationToken cancellationToken` is the last parameter of every asynchronous method and is passed to every call that accepts it.
@@ -121,6 +122,7 @@ The owner's house style. Applies together with `csharp.md` (language features); 
 ## Logging
 
 - Structured templates with named placeholders: `_logger.LogError(ex, "{OperationName} operation failed.", nameof(PairDevice));`. Never interpolate values into the message. Never log personal data.
+- A log message ends with a period, except when a stack trace is its last value.
 - Call the `ILogger` extension methods (`LogInformation`, `LogError`, ...) directly. Do not hand-write `[LoggerMessage]` partial methods, and do not make a class `partial` for logging (owner decision).
 - Every project that logs references `stbychkov.AutoLoggerMessage` with `PrivateAssets="analyzers;build;compile;contentfiles;native"`, never `all`: the package also contains a DLL that the generated code can need at run time, and `dotnet publish` leaves out packages with `all`. At compile time it turns each call into a `LoggerMessage` method through interceptors (no allocation when the level is off) and fails the build when placeholders and arguments do not match (SYSLIB1014). A missing reference shows up as CA1848 / CA1873 errors; add the reference, never suppress those rules. More than six arguments or generic arguments fall back to the plain call. Generated event IDs and names contain the call's line number, so do not filter logs by `EventId`. The generated types sit in foreign namespaces; the architecture tests exempt exactly them (ADR-0014, Enforcement).
 - Exit if the generator breaks on a .NET upgrade or is abandoned: remove the package, then set CA1848 to `none` and CA1873 to `suggestion` in `.editorconfig` and drop the architecture test exemption (with an ADR-0014 update); call sites stay unchanged.
