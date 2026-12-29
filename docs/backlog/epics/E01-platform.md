@@ -287,45 +287,25 @@ Notes:
 ### E01-F01-S14 One code style across the server, the Windows client, the panel host, and the panel
 Milestone: M1 | Status: Todo | Depends on: E09-F01-S03
 
-The four parts of the product solve the same tasks in slightly different ways, because the rules leave some choices open. The code should read as if one person wrote it. The code stays separate in each part ([ADR-0014](../../architecture/decisions/0014-clean-architecture-modules.md), [ADR-0016](../../architecture/decisions/0016-web-panel-bff.md), [ADR-0029](../../architecture/decisions/0029-windows-client-server-connection.md)); only its shape becomes the same. The first goal is to add no bugs: except for the three changes of part 2, the behavior stays the same.
+The four parts of the product name the same things in slightly different ways, because the rules leave some choices open. The rules get these choices, and the existing code follows them once. The code stays separate in each part ([ADR-0014](../../architecture/decisions/0014-clean-architecture-modules.md), [ADR-0016](../../architecture/decisions/0016-web-panel-bff.md), [ADR-0029](../../architecture/decisions/0029-windows-client-server-connection.md)). The behavior does not change, except for the final period of some log messages.
 
-Acceptance criteria for every part:
-- Each part is its own pull request, merged before the next one starts. A pull request holds either changes without an effect on behavior or changes of behavior, never both, and renames and moves have their own commits.
-- Code that changes shape has tests of its current behavior before the change. If one is missing, it is added first and passes on the old code. Existing tests change only in names that were renamed, never in what they expect.
-- Not changed: configuration keys and defaults, log levels and placeholder names, operation names, the order of service registrations and middleware, `brushka-api-v1.json`, the agent channel messages, and the database models (no pending changes, no new migration).
-- The definition of done passes on Windows for the whole solution, not only for the touched part.
-
-Part 1, rules and their check:
+Acceptance criteria:
 - `csharp-style.md` has these conventions: a `TimeProvider` field is `_time`, a `DbContext` field `_context`, an `IServiceScopeFactory` field `_scopes`; a constructor that assigns a field has a block body; a log message ends with a period, except when a stack trace is its last value; `static readonly` fields stand before instance fields. It also says that error records of the Windows client do not implement `IError`.
-- Architecture tests check these conventions except the one on `IError`, with fixtures that break each of them on purpose, and the ADR-0014 Enforcement section lists them. Existing violations are fixed.
+- Existing violations are fixed, in test projects too.
 - `UnknownTimeZoneOfFamilyError` is renamed to `UnknownFamilyTimeZoneError`, like the error of Policies.
-
-Part 2, differences in behavior, each with a test that fails before the change:
-- The panel reads and writes JSON through a source-generated `JsonSerializerContext`, as the server does, and a type missing from it fails the build. The JSON is the same as before. A request with a JSON body and its answer are checked in the published (trimmed) panel.
-- The panel host refuses a query, a fragment, or user information in `Oidc:Authority`, as the API does for `IdentityProvider:Authority`. The local and compose values stay valid.
-- The panel host does not use the default `HttpClient` logging for its calls to the identity provider. No token, code, or address with a query reaches the log (test), and its own records of failures stay.
-
-Part 3, API clients:
-- The result of `Send` is `ApiResponse` in the Windows client and `ApiResponse<T>` in the panel. `ApiContent` means the body of a request only, as on the server.
-- Failures in unions of the Windows client end with `Error` ([ADR-0013](../../architecture/decisions/0013-expected-errors-as-unions.md)): `ApiUnavailableError`, `ServerUnreachableError`, `RedirectionGuardUnavailableError`.
-- `ApiReplied` carries an `HttpStatusCode`. The logged status stays a number (test).
-- ADR-0029 and ADR-0032 use the new names. The server still throws `ExternalApiException`, and the clients still return unions.
-
-Part 4, startup code:
-- The API host has the shape of the panel host: one table of log limits, one method for the pipeline, and `AddBrushkaHost` split by feature. A test proves the log limits for every configured provider.
-- Options are validated through one helper in each part of the product, and messages name a setting the same way (`Section:Key`).
-- `ServerOptions` and `IdentityProviderOptions` use `init`.
-- Bootstrap methods keep to the size limit of `csharp-style.md`.
-- EF configurations are in `Data/` in every project.
+- The result of `Send` is `ApiResponse` in the Windows client and `ApiResponse<T>` in the panel, and its success case is `ApiReplied` and `ApiReplied<T>`. `ApiContent` means the body of a request only, as on the server.
+- Failures in unions of the Windows client end with `Error` ([ADR-0013](../../architecture/decisions/0013-expected-errors-as-unions.md)): `ApiUnavailableError`, `ServerUnreachableError`, `RedirectionGuardUnavailableError`, and `ServiceUnavailableError` of the agent.
+- `ApiReplied` of the Windows client carries an `HttpStatusCode`. The logged status stays a number (test).
+- Existing tests change only in names, never in what they expect. The one exception is the type of the status in `ApiReplied`, with the same value.
+- Not changed: configuration keys and defaults, log levels and placeholder names, operation names, the order of service registrations and middleware, `brushka-api-v1.json`, the agent channel messages, and the database models (no pending changes, no new migration).
 
 Notes:
-- Owner decision of 2026-12-29: the names of part 1 and the four parts, found in a comparison of the four code bases. No shared library.
-- Do it before E09-F07-S01 and E04-F01-S03: they add the first JSON bodies to the panel and to the Windows `ApiClient`, and every later caller makes the renames larger.
-- `SessionOptions` keeps `set`: the console mode of the service changes `RefreshInterval` in code.
-- The order of registrations matters in places where the code does not show it: `LocalDatabaseMigration` is the first hosted service, the refresh interval of the console mode is set before the configuration is bound, and the last `IHostLifetime` wins. Compare the order before and after a split.
+- Owner decision of 2026-12-29: the story was cut down from four parts. No architecture tests for these conventions: the violations were few and harmless, so the tests would cost more than they save. Review checks the conventions.
+- Dropped in the same decision: splitting the startup code of the API host and other long bootstrap methods, one helper for options validation, and moving EF configurations. This changes working code whose registration order has few tests, for little gain.
+- Moved: source-generated JSON of the panel to E09-F07-S01, the checks of the panel host to E09-F11-S03.
+- Where a union is declared stays open: both places (own file, next to its command or interface) are fine.
 - `ServiceUnavailableError` of the panel keeps its name: it also stands for a `503` answer with details, so it is not the same as `ApiUnavailableError`.
-- To decide in design: the new name of the panel's `ApiContent<T>` (proposal: `ApiReplied<T>`, as in the Windows client), and where a union is declared (own file, or next to its command or interface). No file moves for the second one before the decision.
-- Out of scope: the copies that ADR-0016 allows, the HTTP test doubles, and `.razor` files.
+- Do it before E04-F01-S03 and E09-F07-S01: they add callers of the API clients, which makes the renames larger.
 
 ### E01-F02-S01 Hosting cost and sizing spike
 Milestone: M3 | Status: Todo | Depends on: E01-F05 (dev environment), E01-F06 (deploy to dev), E11-F01, E06-F06-S01, E09-F11-S02
