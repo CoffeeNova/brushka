@@ -65,19 +65,29 @@ internal sealed class DownCommand
         return await Step("emulator", StopEmulator, cancellationToken) ? 0 : 1;
     }
 
-    // The tab and the rotation need no step of their own: Chrome is cleared and nobody else uses the emulator.
     private async Task<bool> CleanEmulator(CheckState state, CancellationToken cancellationToken)
     {
-        var adb = new Adb(_folder, state.Serial);
-        var results = new List<bool> { await Step("page tool", StopPageTool, cancellationToken) };
-        if (_emulator.IsRunning() && await adb.IsConnected(cancellationToken))
-        {
-            results.Add(await Step("rotation", token => RestoreRotation(state, adb, token), cancellationToken));
-            results.Add(await Step("ports", token => RemovePorts(state, adb, token), cancellationToken));
-            results.Add(await Step("Chrome", token => ClearChrome(adb, token), cancellationToken));
-        }
+        var stopped = await Step("page tool", StopPageTool, cancellationToken);
+        var cleaned = !_emulator.IsRunning() || await CleanRunningEmulator(state, cancellationToken);
+        return await Step("emulator", StopEmulator, cancellationToken) && stopped && cleaned;
+    }
 
-        results.Add(await Step("emulator", StopEmulator, cancellationToken));
+    // The tab needs no step of its own: Chrome is cleared.
+    private async Task<bool> CleanRunningEmulator(CheckState state, CancellationToken cancellationToken)
+    {
+        var adb = new Adb(_folder, state.Serial);
+        var connected = false;
+        if (!await Step("connection", async token => connected = await adb.IsConnected(token), cancellationToken))
+            return false;
+        if (!connected)
+            return true;
+
+        List<bool> results =
+        [
+            await Step("rotation", token => RestoreRotation(state, adb, token), cancellationToken),
+            await Step("ports", token => RemovePorts(state, adb, token), cancellationToken),
+            await Step("Chrome", token => ClearChrome(adb, token), cancellationToken),
+        ];
         return results.TrueForAll(succeeded => succeeded);
     }
 
@@ -87,22 +97,30 @@ internal sealed class DownCommand
         var stopped = await Step("page tool", StopPageTool, cancellationToken);
         if (!await Step("connection", token => Reconnect(state, adb, token), cancellationToken))
         {
-            Console.Error.WriteLine(
-                "The tab and the rotation setting of the phone were not restored. If its address has changed, run "
-                    + "down --phone <address:port>."
-            );
+            ReportUnreachablePhone();
             return false;
         }
 
+        var restored = await RestorePhone(state, adb, cancellationToken);
+        return stopped && restored && await Step("phone", token => Disconnect(adb, token), cancellationToken);
+    }
+
+    private static void ReportUnreachablePhone() =>
+        Console.Error.WriteLine(
+            "The tab and the rotation setting of the phone were not restored. If its address has changed, run "
+                + "down --phone <address:port>. If the phone is gone for good, see Troubleshooting in "
+                + "docs/operations/android-check.md."
+        );
+
+    private static async Task<bool> RestorePhone(CheckState state, Adb adb, CancellationToken cancellationToken)
+    {
         List<bool> results =
         [
-            stopped,
             await Step("tab", token => CloseTab(state, adb, token), cancellationToken),
             await Step("rotation", token => RestoreRotation(state, adb, token), cancellationToken),
             await Step("ports", token => RemovePorts(state, adb, token), cancellationToken),
         ];
-        return results.TrueForAll(succeeded => succeeded)
-            && await Step("phone", token => Disconnect(adb, token), cancellationToken);
+        return results.TrueForAll(succeeded => succeeded);
     }
 
     private static Task<bool> Step(
@@ -156,7 +174,7 @@ internal sealed class DownCommand
 
     private static async Task RemovePorts(CheckState state, Adb adb, CancellationToken cancellationToken)
     {
-        foreach (var port in UpCommand.Ports)
+        foreach (var port in CheckPorts.All)
             await adb.RemoveReverse(port, cancellationToken);
         if (state.DebugPort is { } debugPort)
             await adb.RemoveForward(debugPort, cancellationToken);

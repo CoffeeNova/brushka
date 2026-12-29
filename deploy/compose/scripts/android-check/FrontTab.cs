@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
@@ -14,10 +13,11 @@ internal sealed partial class FrontTab
     private const string ElementId = "brushka-check-mark";
     private const string PageNode = $"<node[^>]*class=\"android.webkit.WebView\" package=\"{Adb.ChromePackage}\"[^>]*";
 
+    private static readonly TimeSpan LocateTimeout = TimeSpan.FromSeconds(30);
     private readonly Adb _adb;
     private readonly PageTool _tool;
     private readonly int _pageId;
-    private readonly string _mark = $"brushka-check-{RandomNumberGenerator.GetHexString(16, lowercase: true)}";
+    private readonly string _mark = CheckMark.New();
 
     public FrontTab(Adb adb, PageTool tool, int pageId)
     {
@@ -32,18 +32,15 @@ internal sealed partial class FrontTab
             $"grep -oE '{PageNode}' {LayoutFile}",
             otherwise: $"grep -qE '{PasswordOffer}' {LayoutFile} && input keyevent BACK && echo {OfferClosed}"
         );
-        for (var attempt = 0; attempt < 5; attempt++)
-        {
-            await Mark(cancellationToken);
-            // Chrome describes its page only after the first request, so the first answer can lack it.
-            var node = await _adb.Shell(command, cancellationToken);
-            if (Bounds().Match(node) is { Success: true } match)
-                return PageArea.Parse(match);
-            if (node == OfferClosed)
-                Console.Error.WriteLine("Chrome offered a password saved on the device. The offer was closed.");
-
-            await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
-        }
+        PageArea? area = null;
+        var found = await Poll.Until(
+            LocateTimeout,
+            TimeSpan.FromSeconds(1),
+            async token => (area = await TryLocate(command, token)) is not null,
+            cancellationToken
+        );
+        if (found)
+            return area!.Value;
 
         await Unmark(cancellationToken);
         throw new ScriptFailure("The tab of the check is not in front on the device. Nothing was touched.");
@@ -75,7 +72,7 @@ internal sealed partial class FrontTab
     // Chrome covers the page with an offer to sign in with a saved account of the owner. Only an offer for the
     // addresses of the panel and Zitadel is closed: another one belongs to another tab.
     private static string PasswordOffer =>
-        $"<node[^>]*text=\"[^\"]*localhost:({string.Join('|', UpCommand.Ports)})[^0-9][^>]*:id/touch_to_fill_sheet_subtitle\"";
+        $"<node[^>]*text=\"[^\"]*localhost:({string.Join('|', CheckPorts.All)})[^0-9][^>]*:id/touch_to_fill_sheet_subtitle\"";
 
     // The device decides, because another app or tab can be in front: nothing about it leaves the device. With two
     // pages on the screen it is not clear which one has the mark.
@@ -83,6 +80,19 @@ internal sealed partial class FrontTab
         $"uiautomator dump {LayoutFile} > /dev/null 2>&1; "
         + $"if grep -q '=\"{_mark}\"' {LayoutFile} && [ $(grep -oE '{PageNode}' {LayoutFile} | wc -l) -eq 1 ]; "
         + $"then {action}; else {otherwise}; fi; rm -f {LayoutFile}";
+
+    private async Task<PageArea?> TryLocate(string command, CancellationToken cancellationToken)
+    {
+        await Mark(cancellationToken);
+        // Chrome describes its page only after the first request, so the first answer can lack it.
+        var node = await _adb.Shell(command, cancellationToken);
+        if (Bounds().Match(node) is { Success: true } match)
+            return PageArea.Parse(match);
+        if (node == OfferClosed)
+            Console.Error.WriteLine("Chrome offered a password saved on the device. The offer was closed.");
+
+        return null;
+    }
 
     // Android leaves out what is outside the visible part, which the keyboard moves and makes smaller. The touch
     // removes the element by itself, because after it the page can be another one.

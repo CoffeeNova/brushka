@@ -9,6 +9,7 @@ internal sealed partial class PageTool
 {
     // Keeps the background process apart from one that the developer uses.
     private const string SessionId = "b12a5cec";
+    private static readonly TimeSpan FindTimeout = TimeSpan.FromSeconds(30);
     private readonly CheckFolder _folder;
 
     public PageTool(CheckFolder folder) => _folder = folder;
@@ -41,15 +42,14 @@ internal sealed partial class PageTool
 
     public async Task<int> FindPage(string marker, CancellationToken cancellationToken)
     {
-        for (var attempt = 0; attempt < 15; attempt++)
-        {
-            if (await TryFindPage(marker, cancellationToken) is { } pageId)
-                return pageId;
-
-            await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
-        }
-
-        throw new ScriptFailure("The page tool does not see the opened tab.");
+        int? pageId = null;
+        await Poll.Until(
+            FindTimeout,
+            TimeSpan.FromSeconds(1),
+            async token => (pageId = await TryFindPage(marker, token)) is not null,
+            cancellationToken
+        );
+        return pageId ?? throw new ScriptFailure("The page tool does not see the opened tab.");
     }
 
     public async Task<int?> TryFindPage(string marker, CancellationToken cancellationToken)
@@ -67,6 +67,9 @@ internal sealed partial class PageTool
 
     public async Task Navigate(int pageId, string url, CancellationToken cancellationToken) =>
         Require("navigate_page", await Run(["navigate_page", $"{pageId}", "--url", url], cancellationToken));
+
+    public async Task Capture(int pageId, string file, CancellationToken cancellationToken) =>
+        Require("take_screenshot", await Run(["take_screenshot", $"{pageId}", "--filePath", file], cancellationToken));
 
     public async Task<JsonNode?> Evaluate(int pageId, string function, CancellationToken cancellationToken)
     {

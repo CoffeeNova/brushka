@@ -7,8 +7,10 @@
 #:include shared/DetachedProcess.cs
 #:include shared/DevEnvironment.cs
 #:include shared/FileLock.cs
+#:include shared/JsonFile.cs
 #:include shared/LocalHttp.cs
 #:include shared/NodeTools.cs
+#:include shared/Poll.cs
 #:include shared/Report.cs
 #:include shared/Repository.cs
 #:include shared/ScriptFailure.cs

@@ -7,6 +7,10 @@ internal sealed class InstallCommand
     private const string LicenseUrl = "https://developer.android.com/studio/terms";
     private const string AndroidCliUrl = "https://dl.google.com/android/cli/1.1.17205650/windows_x86_64/android.exe";
     private const string AndroidCliSha256 = "e269c90f03f14750050ee2d9f9d84e7caf1b3f86aea1b9f009c8099ea73d5d17";
+
+    // A newer version can change what the script reads from adb and the emulator.
+    private const string PlatformToolsVersion = "37.0.3";
+    private const string EmulatorVersion = "37.3.10";
     private const string PackageName = "chrome-devtools-mcp";
     private const string PackageVersion = "1.17.0";
 
@@ -28,8 +32,12 @@ internal sealed class InstallCommand
 
         using var locked = await _store.Lock(cancellationToken);
         await Step("Android CLI", HasAndroidCli(), () => DownloadAndroidCli(cancellationToken));
-        await Step("platform tools", File.Exists(_folder.Adb), () => InstallSdk("platform-tools", cancellationToken));
-        await Step("emulator", File.Exists(_folder.Emulator), () => InstallSdk("emulator", cancellationToken));
+        var platformTools = await HasRevision("platform-tools", PlatformToolsVersion, cancellationToken);
+        await Step("platform tools", platformTools, () =>
+            InstallSdk($"platform-tools@{PlatformToolsVersion}", cancellationToken)
+        );
+        var emulator = await HasRevision("emulator", EmulatorVersion, cancellationToken);
+        await Step("emulator", emulator, () => InstallSdk($"emulator@{EmulatorVersion}", cancellationToken));
         var image = VirtualPhone.ImageFile(_folder);
         await Step("system image", File.Exists(image), () => InstallSdk(VirtualPhone.Image, cancellationToken));
         var phone = new VirtualPhone(_folder);
@@ -63,10 +71,23 @@ internal sealed class InstallCommand
         File.Move(temporary, _folder.AndroidCli, overwrite: true);
     }
 
+    private async Task<bool> HasRevision(string package, string revision, CancellationToken cancellationToken)
+    {
+        var path = Path.Combine(_folder.Sdk, package, "source.properties");
+        if (!File.Exists(path))
+            return false;
+
+        var lines = await File.ReadAllLinesAsync(path, cancellationToken);
+        return lines.Contains($"Pkg.Revision={revision}");
+    }
+
     // Several gigabytes, so the progress of the tool goes to the console.
     private async Task InstallSdk(string package, CancellationToken cancellationToken)
     {
-        var exitCode = await Command.Attach(_folder.StartAndroidCli("sdk", "install", package), cancellationToken);
+        var exitCode = await Command.Attach(
+            _folder.StartAndroidCli("sdk", "install", "--force", package),
+            cancellationToken
+        );
         if (exitCode != 0)
             throw new ScriptFailure($"Installing {package} failed with {exitCode}.");
     }

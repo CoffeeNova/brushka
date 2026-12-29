@@ -21,7 +21,7 @@ internal sealed class TouchCommands
         {
             await tab.Unmark(cancellationToken);
             var keyboard = await DescribeKeyboard(adb, cancellationToken);
-            throw new ScriptFailure($"{selector} is not in the visible part of the page ({keyboard}).");
+            throw new ScriptFailure($"{selector} {Refusal(place.State)} ({keyboard}). Nothing was touched.");
         }
 
         var point = place.Middle(area);
@@ -56,6 +56,14 @@ internal sealed class TouchCommands
         var area = await tab.Locate(cancellationToken);
         return (await ElementPlace.FindSettled(_tool, state.OpenPage, selector, cancellationToken), area);
     }
+
+    private static string Refusal(ElementState state) =>
+        state switch
+        {
+            ElementState.Hidden => "is hidden",
+            ElementState.Covered => "is covered by another element",
+            _ => "is not in the visible part of the page",
+        };
 
     private static string Describe(ElementPlace place)
     {

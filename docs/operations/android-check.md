@@ -15,7 +15,7 @@ dotnet run ../deploy/compose/scripts/android-check.cs -- <command>
 3. Read the [terms of the Android SDK](https://developer.android.com/studio/terms). They cover the emulator, the platform tools, and the system image.
 4. Run `install --accept-android-sdk-license`. It downloads about 3 GB in three to four minutes. Run it again to add what is missing.
 
-Everything goes into `.scratch/android-check/` of the main checkout and serves all worktrees. `remove` deletes it again. It keeps `%USERPROFILE%\.android\adbkey`, the key a paired phone knows this PC by.
+The versions of all tools are fixed in the script, and `install` replaces another version. Everything goes into `.scratch/android-check/` of the main checkout and serves all worktrees. `remove` deletes it again. It keeps `%USERPROFILE%\.android\adbkey`, the key a paired phone knows this PC by.
 
 | Need | Emulator beside the dev stack |
 |---|---|
@@ -41,8 +41,8 @@ dotnet run ../deploy/compose/scripts/dev-test.cs -- parent
 | `up` | Starts the emulator without a window and opens the panel in a new tab |
 | `up --phone <address:port>` | The same on a paired phone, in an incognito tab |
 | `page <command> [arguments]` | Works inside the tab: `take_snapshot`, `click`, `fill`, `type_text`, `press_key`, `navigate_page`, `evaluate_script`, `take_screenshot`, `list_console_messages`. The script adds the page ID. These are commands of [chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) |
-| `tap <css selector>` | Touches the middle of an element. Waits up to 10 seconds for the element. Fails when the keyboard covers it or it is outside the screen |
-| `visible <css selector>` | Prints `yes`, `partly`, or `no`, and whether the keyboard is open. Exit code 0 only for `yes` |
+| `tap <css selector>` | Touches the middle of an element. Waits up to 10 seconds for the element. Fails when it is hidden, when the keyboard or another element covers its middle, or when it is outside the screen |
+| `visible <css selector>` | Prints `yes`, `partly`, or `no`, and whether the keyboard is open. A hidden element, or one with another element over its middle, is `no`. Exit code 0 only for `yes` |
 | `rotate portrait`, `rotate landscape` | Turns the screen |
 | `screenshot <name>` | Emulator: the whole screen with the keyboard. Phone: the page only, because Android returns a black picture of an incognito tab. The picture is a little higher than the visible page, so an empty strip at the bottom is not a defect |
 | `status` | What is installed, the running check, the keyboard |
@@ -78,6 +78,7 @@ What the script does on the phone:
 - `The emulator did not start`: see the log file that the message names. `.scratch\android-check\sdk\emulator\emulator.exe -accel-check` says whether the Windows Hypervisor Platform works.
 - The panel on a phone loads for a minute or shows "Something went wrong": check the connection with `ping` to the phone. Lost packets mean bad Wi-Fi; 5 GHz near the router helped.
 - `Cannot connect to <address>`: the port of "Wireless debugging" has changed, or the phone is not paired.
+- The phone of a check cannot be reached any more (switched off for good, given away, debugging no longer possible): delete `.scratch/android-check/state.json` in the main checkout, then `up` works again. The phone keeps the incognito tab and the rotation setting of the check: close and set them by hand.
 - The address of the phone changed during a check, for example after a restart: run `down --phone <new address:port>`.
 - `The page tool has stopped`: run `down`, then `up`.
 - `The tab of the check is not in front on the device`: another tab of Chrome covers it. Go back to the tab of the check, or run `down`, then `up`.

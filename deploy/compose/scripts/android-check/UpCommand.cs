@@ -15,9 +15,6 @@ internal sealed class UpCommand
         _tool = new PageTool(folder);
     }
 
-    public static IReadOnlyList<int> Ports { get; } =
-    [new Uri(DevEnvironment.PanelHostUrl).Port, new Uri(DevEnvironment.ZitadelUrl).Port];
-
     // Saves after every step that starts something, so that down finds it after a failure.
     public async Task<int> Run(UpInvocation invocation, CancellationToken cancellationToken)
     {
@@ -88,7 +85,7 @@ internal sealed class UpCommand
     private async Task<DevTools> OpenChrome(CheckState state, CancellationToken cancellationToken)
     {
         var adb = new Adb(_folder, state.Serial);
-        foreach (var port in Ports)
+        foreach (var port in CheckPorts.All)
             await adb.Reverse(port, cancellationToken);
 
         await adb.StartChrome(cancellationToken);

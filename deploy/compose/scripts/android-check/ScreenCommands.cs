@@ -37,8 +37,9 @@ internal sealed class ScreenCommands
         var state = check.State;
         Directory.CreateDirectory(_folder.Screenshots);
         var file = Path.Combine(_folder.Screenshots, $"{name}.png");
+        // Android returns a black picture of an incognito tab, so on a phone only the page is captured.
         if (state.IsPhone)
-            await CapturePage(state.OpenPage, file, cancellationToken);
+            await _tool.Capture(state.OpenPage, file, cancellationToken);
         else
             await new Screen(new Adb(_folder, state.Serial)).Capture(file, cancellationToken);
 
@@ -49,24 +50,17 @@ internal sealed class ScreenCommands
     // The size of the screen and not of the page: the open keyboard makes the page wider than high.
     private async Task WaitForPage(int pageId, Orientation orientation, CancellationToken cancellationToken)
     {
-        var deadline = DateTimeOffset.UtcNow + TurnTimeout;
-        while (DateTimeOffset.UtcNow < deadline)
-        {
-            var isWide = await _tool.Evaluate(pageId, "() => screen.width > screen.height", cancellationToken);
-            if (isWide?.GetValue<bool>() == (orientation == Orientation.Landscape))
-                return;
-
-            await Task.Delay(TimeSpan.FromMilliseconds(500), cancellationToken);
-        }
-
-        throw new ScriptFailure("The page did not turn with the screen.");
-    }
-
-    // Android returns a black picture of an incognito tab, so on a phone only the page is captured.
-    private async Task CapturePage(int pageId, string file, CancellationToken cancellationToken)
-    {
-        var result = await _tool.Run(["take_screenshot", $"{pageId}", "--filePath", file], cancellationToken);
-        if (result.ExitCode != 0)
-            throw new ScriptFailure($"The page was not captured: {(result.Output + result.Error).Trim()}");
+        var turned = await Poll.Until(
+            TurnTimeout,
+            TimeSpan.FromMilliseconds(500),
+            async token =>
+            {
+                var isWide = await _tool.Evaluate(pageId, "() => screen.width > screen.height", token);
+                return isWide?.GetValue<bool>() == (orientation == Orientation.Landscape);
+            },
+            cancellationToken
+        );
+        if (!turned)
+            throw new ScriptFailure("The page did not turn with the screen.");
     }
 }

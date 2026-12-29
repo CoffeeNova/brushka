@@ -28,14 +28,9 @@ internal sealed class DevTools
         using var http = LocalHttp.Create($"http://127.0.0.1:{_port}");
         http.Timeout = TimeSpan.FromSeconds(5);
         var address = new Uri("/json/version", UriKind.Relative);
-        var deadline = DateTimeOffset.UtcNow + ReadyTimeout;
-        while (!await http.IsReady(address, cancellationToken))
-        {
-            if (DateTimeOffset.UtcNow > deadline)
-                throw new ScriptFailure(NoAnswer);
-
-            await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
-        }
+        var second = TimeSpan.FromSeconds(1);
+        if (!await Poll.Until(ReadyTimeout, second, token => http.IsReady(address, token), cancellationToken))
+            throw new ScriptFailure(NoAnswer);
 
         var reply = await http.Send(HttpMethod.Get, address.OriginalString, null, cancellationToken);
         return new Version(reply.Require("Asking Chrome for its version").Text("Browser").Split('/')[1]);
@@ -58,26 +53,26 @@ internal sealed class DevTools
         string? contextId = null;
         if (kind == TabKind.Isolated)
         {
-            var context = await Call(socket, "Target.createBrowserContext", [], cancellationToken);
+            var context = await Call(socket, Request("Target.createBrowserContext", []), cancellationToken);
             contextId = Result(context).Text("browserContextId");
             parameters["browserContextId"] = contextId;
         }
 
-        var target = await Call(socket, "Target.createTarget", parameters, cancellationToken);
+        var target = await Call(socket, Request("Target.createTarget", parameters), cancellationToken);
         return new OwnTab(Result(target).Text("targetId"), contextId);
     }
 
-    private async Task<bool> RemoveTab(string targetId, string? contextId, CancellationToken cancellationToken)
+    private async Task RemoveTab(string targetId, string? contextId, CancellationToken cancellationToken)
     {
         using var socket = await Connect(cancellationToken);
         var target = new JsonObject { ["targetId"] = targetId };
-        RequireGone(await Call(socket, "Target.closeTarget", target, cancellationToken));
+        RequireGone(await Call(socket, Request("Target.closeTarget", target), cancellationToken));
         if (contextId is null)
-            return true;
+            return;
 
         var context = new JsonObject { ["browserContextId"] = contextId };
-        RequireGone(await Call(socket, "Target.disposeBrowserContext", context, cancellationToken));
-        return true;
+        var dispose = Request("Target.disposeBrowserContext", context);
+        RequireGone(await Call(socket, dispose, cancellationToken));
     }
 
     // The session ends with the connection.
@@ -85,9 +80,11 @@ internal sealed class DevTools
     {
         using var socket = await Connect(cancellationToken);
         var target = new JsonObject { ["targetId"] = targetId, ["flatten"] = true };
-        var session = Result(await Call(socket, "Target.attachToTarget", target, cancellationToken));
+        var attach = Request("Target.attachToTarget", target);
+        var session = Result(await Call(socket, attach, cancellationToken));
         var script = new JsonObject { ["expression"] = $"({function})()" };
-        return Result(await Call(socket, "Runtime.evaluate", script, cancellationToken, session.Text("sessionId")));
+        var evaluate = Request("Runtime.evaluate", script, session.Text("sessionId"));
+        return Result(await Call(socket, evaluate, cancellationToken));
     }
 
     private async Task<ClientWebSocket> Connect(CancellationToken cancellationToken)
@@ -105,24 +102,27 @@ internal sealed class DevTools
         }
     }
 
-    private static async Task<JsonObject> Call(
-        ClientWebSocket socket,
-        string method,
-        JsonObject parameters,
-        CancellationToken cancellationToken,
-        string? sessionId = null
-    )
+    private static JsonObject Request(string method, JsonObject parameters, string? sessionId = null)
     {
-        var id = Random.Shared.Next(1, int.MaxValue);
         var request = new JsonObject
         {
-            ["id"] = id,
+            ["id"] = Random.Shared.Next(1, int.MaxValue),
             ["method"] = method,
             ["params"] = parameters,
         };
         if (sessionId is not null)
             request["sessionId"] = sessionId;
 
+        return request;
+    }
+
+    private static async Task<JsonObject> Call(
+        ClientWebSocket socket,
+        JsonObject request,
+        CancellationToken cancellationToken
+    )
+    {
+        var id = request["id"]!.GetValue<int>();
         var bytes = Encoding.UTF8.GetBytes(request.ToJsonString());
         await socket.SendAsync(bytes, WebSocketMessageType.Text, endOfMessage: true, cancellationToken);
         while (true)

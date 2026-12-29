@@ -4,14 +4,18 @@ internal sealed class Screen
     private const string UserRotation = "user_rotation";
     private const string PictureFile = "/data/local/tmp/brushka-check.png";
     private const string NoValue = "null";
+    private const string InFront = "front";
+    private static readonly TimeSpan RotationTimeout = TimeSpan.FromSeconds(20);
     private readonly Adb _adb;
 
     public Screen(Adb adb) => _adb = adb;
 
     public async Task RequireChromeInFront(CancellationToken cancellationToken)
     {
-        var focus = await _adb.Shell("dumpsys window | grep mCurrentFocus || true", cancellationToken);
-        if (!focus.Contains($"{Adb.ChromePackage}/", StringComparison.Ordinal))
+        // The device decides, so that the name of another app never leaves it.
+        var command =
+            $"dumpsys window | grep mCurrentFocus | grep -qF '{Adb.ChromePackage}/' && echo {InFront} || true";
+        if (await _adb.Shell(command, cancellationToken) != InFront)
             throw new ScriptFailure("Chrome is not in front on the device.");
     }
 
@@ -30,16 +34,14 @@ internal sealed class Screen
     // Android sometimes ignores the first change, so the values are read back.
     public async Task SetRotation(ScreenRotation rotation, CancellationToken cancellationToken)
     {
-        for (var attempt = 0; attempt < 5; attempt++)
-        {
-            await WriteSetting(AutomaticRotation, rotation.Automatic, cancellationToken);
-            await WriteSetting(UserRotation, rotation.User, cancellationToken);
-            await Task.Delay(TimeSpan.FromMilliseconds(500), cancellationToken);
-            if (await ReadRotation(cancellationToken) == rotation)
-                return;
-        }
-
-        throw new ScriptFailure("The device does not keep the rotation setting.");
+        var kept = await Poll.Until(
+            RotationTimeout,
+            TimeSpan.Zero,
+            token => TrySetRotation(rotation, token),
+            cancellationToken
+        );
+        if (!kept)
+            throw new ScriptFailure("The device does not keep the rotation setting.");
     }
 
     public async Task Capture(string file, CancellationToken cancellationToken)
@@ -47,6 +49,14 @@ internal sealed class Screen
         await _adb.Shell($"screencap -p {PictureFile}", cancellationToken);
         await _adb.Run(["pull", PictureFile, file], cancellationToken);
         await _adb.Shell($"rm -f {PictureFile}", cancellationToken);
+    }
+
+    private async Task<bool> TrySetRotation(ScreenRotation rotation, CancellationToken cancellationToken)
+    {
+        await WriteSetting(AutomaticRotation, rotation.Automatic, cancellationToken);
+        await WriteSetting(UserRotation, rotation.User, cancellationToken);
+        await Task.Delay(TimeSpan.FromMilliseconds(500), cancellationToken);
+        return await ReadRotation(cancellationToken) == rotation;
     }
 
     private Task<string> ReadSetting(string name, CancellationToken cancellationToken) =>

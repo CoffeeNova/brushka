@@ -6,13 +6,17 @@
 #:include shared/DetachedProcess.cs
 #:include shared/DevEnvironment.cs
 #:include shared/FileLock.cs
+#:include shared/JsonFile.cs
 #:include shared/LocalHttp.cs
 #:include shared/NodeTools.cs
+#:include shared/Poll.cs
 #:include shared/Report.cs
 #:include shared/Repository.cs
 #:include shared/ScriptFailure.cs
 #:include android-check/Adb.cs
 #:include android-check/CheckFolder.cs
+#:include android-check/CheckMark.cs
+#:include android-check/CheckPorts.cs
 #:include android-check/CheckState.cs
 #:include android-check/CommandLine.cs
 #:include android-check/DevTools.cs

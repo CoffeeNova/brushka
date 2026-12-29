@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 internal sealed class StateStore
 {
     private const string Busy = "Another dev-test command is still working. Try again when it has finished.";
@@ -82,14 +80,10 @@ internal sealed class LockedState : IDisposable
         }
     }
 
-    // Takes no token: whatever was created must reach the file, also after Ctrl+C.
     public async Task Save(TestState state)
     {
         CreateFolder();
-        var temporary = Path.Combine(_folder, "state.json.tmp");
-        var json = JsonSerializer.Serialize(state, TestStateJson.Default.TestState);
-        await File.WriteAllTextAsync(temporary, json, CancellationToken.None);
-        File.Move(temporary, StatePath, overwrite: true);
+        await JsonFile.Save(StatePath, state, TestStateJson.Default.TestState);
         State = state;
     }
 
@@ -118,12 +112,6 @@ internal sealed class LockedState : IDisposable
             );
     }
 
-    private async Task Load(CancellationToken cancellationToken)
-    {
-        if (!File.Exists(StatePath))
-            return;
-
-        var json = await File.ReadAllTextAsync(StatePath, cancellationToken);
-        State = JsonSerializer.Deserialize(json, TestStateJson.Default.TestState);
-    }
+    private async Task Load(CancellationToken cancellationToken) =>
+        State = await JsonFile.Read(StatePath, TestStateJson.Default.TestState, cancellationToken);
 }

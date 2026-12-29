@@ -2,6 +2,7 @@
 internal sealed class RunningCheck : IDisposable
 {
     private const string LostTab = "The tab of the check is lost. Run the down command, then the up command.";
+    private static readonly TimeSpan FindTimeout = TimeSpan.FromSeconds(30);
     private readonly FileStream _lockFile;
 
     private RunningCheck(FileStream lockFile, CheckState state)
@@ -23,14 +24,7 @@ internal sealed class RunningCheck : IDisposable
         try
         {
             var state = await store.Require(cancellationToken);
-            await tool.RequireRunning(cancellationToken);
-            await RestoreConnection(folder, state, cancellationToken);
-            if (!await tool.HasPage(state.OpenPage, cancellationToken))
-            {
-                state.PageId = await FindPageAgain(state, tool, cancellationToken);
-                await store.Save(state);
-            }
-
+            await Restore(folder, store, tool, state, cancellationToken);
             return new RunningCheck(lockFile, state);
         }
         catch
@@ -38,6 +32,25 @@ internal sealed class RunningCheck : IDisposable
             await lockFile.DisposeAsync();
             throw;
         }
+    }
+
+    public void Dispose() => _lockFile.Dispose();
+
+    private static async Task Restore(
+        CheckFolder folder,
+        CheckStore store,
+        PageTool tool,
+        CheckState state,
+        CancellationToken cancellationToken
+    )
+    {
+        await tool.RequireRunning(cancellationToken);
+        await RestoreConnection(folder, state, cancellationToken);
+        if (await tool.HasPage(state.OpenPage, cancellationToken))
+            return;
+
+        state.PageId = await FindPageAgain(state, tool, cancellationToken);
+        await store.Save(state);
     }
 
     // A phone in Wi-Fi drops the connection from time to time. adb comes back by itself, but without the ports. The
@@ -54,7 +67,7 @@ internal sealed class RunningCheck : IDisposable
         if (state.DebugPort is not { } debugPort || await adb.HasForward(debugPort, cancellationToken))
             return;
 
-        foreach (var port in UpCommand.Ports)
+        foreach (var port in CheckPorts.All)
             await adb.Reverse(port, cancellationToken);
         await adb.ForwardToChrome(debugPort, cancellationToken);
         Console.Error.WriteLine(
@@ -70,19 +83,27 @@ internal sealed class RunningCheck : IDisposable
 
         var devTools = new DevTools(port);
         var mark = new TitleMark();
-        for (var attempt = 0; attempt < 5; attempt++)
-        {
-            await devTools.RunScript(targetId, mark.SetScript, cancellationToken);
-            var pageId = await tool.TryFindPage(mark.Text, cancellationToken);
-            await devTools.RunScript(targetId, TitleMark.RemoveScript, cancellationToken);
-            if (pageId is not null)
-                return pageId.Value;
-
-            await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
-        }
-
-        throw new ScriptFailure(LostTab);
+        int? pageId = null;
+        await Poll.Until(
+            FindTimeout,
+            TimeSpan.FromSeconds(1),
+            async token => (pageId = await TryFindPage(devTools, targetId, mark, tool, token)) is not null,
+            cancellationToken
+        );
+        return pageId ?? throw new ScriptFailure(LostTab);
     }
 
-    public void Dispose() => _lockFile.Dispose();
+    private static async Task<int?> TryFindPage(
+        DevTools devTools,
+        string targetId,
+        TitleMark mark,
+        PageTool tool,
+        CancellationToken cancellationToken
+    )
+    {
+        await devTools.RunScript(targetId, mark.SetScript, cancellationToken);
+        var pageId = await tool.TryFindPage(mark.Text, cancellationToken);
+        await devTools.RunScript(targetId, TitleMark.RemoveScript, cancellationToken);
+        return pageId;
+    }
 }

@@ -4,8 +4,11 @@ internal sealed class VirtualPhone
 {
     public const string Name = "brushka";
 
+    private const string Target = "android-37.2";
+    private const string Tag = "google_apis_playstore";
+
     // The panel needs WebAssembly exception handling, which Chrome 133 of the Android 16 image does not have.
-    public const string Image = "system-images/android-37.2/google_apis_playstore/x86_64";
+    public const string Image = $"system-images/{Target}/{Tag}/x86_64";
 
     // Software graphics: with the graphics card of the PC the emulator started slowly and then exited by itself.
     // 4 GB: with 2 GB Android kills the page processes of Chrome.
@@ -27,8 +30,8 @@ internal sealed class VirtualPhone
         hw.mainKeys=no
         hw.ramSize=4096
         image.sysdir.1={Image}/
-        tag.id=google_apis_playstore
-        target=android-37.2
+        tag.id={Tag}
+        target={Target}
         vm.heapSize=228
         """;
 
@@ -57,7 +60,7 @@ internal sealed class VirtualPhone
             avd.ini.encoding=UTF-8
             path={DataFolder}
             path.rel=avd/{Name}.avd
-            target=android-37.2
+            target={Target}
             """;
         await File.WriteAllTextAsync(PointerFile(_folder), pointer, cancellationToken);
     }
@@ -69,11 +72,10 @@ internal sealed class VirtualPhone
         var startInfo = _folder.StartAndroidCli("emulator", "start", "--headless", Name);
         var log = Path.Combine(_folder.Root, "emulator-start.log");
         using var process = DetachedProcess.Start(startInfo, log);
-        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        limit.CancelAfter(StartTimeout);
         try
         {
-            await process.WaitForExitAsync(limit.Token);
+            var failure = $"The emulator did not start. See {log}.";
+            await TimeLimit.Run(StartTimeout, failure, process.WaitForExitAsync, cancellationToken);
         }
         finally
         {
@@ -89,30 +91,36 @@ internal sealed class VirtualPhone
     // Right after a cold start Android is busy for minutes, and Chrome does not answer in time.
     public static async Task WaitUntilSettled(Adb adb, CancellationToken cancellationToken)
     {
-        var deadline = DateTimeOffset.UtcNow + SettleTimeout;
-        while (DateTimeOffset.UtcNow < deadline)
-        {
-            var load = await adb.Shell("cat /proc/loadavg", cancellationToken);
-            if (double.Parse(load.Split(' ')[0], CultureInfo.InvariantCulture) < SettledLoad)
-                return;
+        var delay = TimeSpan.FromSeconds(3);
+        if (!await Poll.Until(SettleTimeout, delay, token => IsSettled(adb, token), cancellationToken))
+            Console.WriteLine("The emulator is still busy. The check can be slow.");
+    }
 
-            await Task.Delay(TimeSpan.FromSeconds(3), cancellationToken);
-        }
+    // A broken adb must not keep the emulator running, so its processes are ended also when the orderly stop fails.
+    public async Task Stop(CancellationToken cancellationToken)
+    {
+        await CleanupStep.Run("orderly stop", () => StopOrderly(cancellationToken), cancellationToken);
+        await OwnProcesses.Kill(ProgramFolder, cancellationToken);
+    }
 
-        Console.WriteLine("The emulator is still busy. The check can be slow.");
+    private static async Task<bool> IsSettled(Adb adb, CancellationToken cancellationToken)
+    {
+        var load = await adb.Shell("cat /proc/loadavg", cancellationToken);
+        return double.Parse(load.Split(' ')[0], CultureInfo.InvariantCulture) < SettledLoad;
     }
 
     // The stop saves the state of the emulator, which makes the next start fast.
-    public async Task Stop(CancellationToken cancellationToken)
+    private async Task StopOrderly(CancellationToken cancellationToken)
     {
         if (await FindSerial(cancellationToken) is not null)
             await Command.Capture(_folder.StartAndroidCli("emulator", "stop", Name), cancellationToken);
 
-        var deadline = DateTimeOffset.UtcNow + StopTimeout;
-        while (IsRunning() && DateTimeOffset.UtcNow < deadline)
-            await Task.Delay(TimeSpan.FromMilliseconds(500), cancellationToken);
-
-        await OwnProcesses.Kill(ProgramFolder, cancellationToken);
+        await Poll.Until(
+            StopTimeout,
+            TimeSpan.FromMilliseconds(500),
+            _ => Task.FromResult(!IsRunning()),
+            cancellationToken
+        );
     }
 
     private async Task<string?> FindSerial(CancellationToken cancellationToken)

@@ -6,17 +6,8 @@ internal static class FileLock
     public static async Task<FileStream> Acquire(string path, string busyMessage, CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        var deadline = DateTimeOffset.UtcNow + Timeout;
-        while (true)
-        {
-            if (TryOpen(path) is { } lockFile)
-                return lockFile;
-
-            if (DateTimeOffset.UtcNow > deadline)
-                throw new ScriptFailure(busyMessage);
-
-            await Task.Delay(RetryDelay, cancellationToken);
-        }
+        return await Poll.For(Timeout, RetryDelay, _ => Task.FromResult(TryOpen(path)), cancellationToken)
+            ?? throw new ScriptFailure(busyMessage);
     }
 
     private static FileStream? TryOpen(string path)

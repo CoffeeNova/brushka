@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.Json.Serialization;
 
 internal sealed class CheckState
@@ -30,26 +29,13 @@ internal sealed class CheckStore
     public Task<FileStream> Lock(CancellationToken cancellationToken) =>
         FileLock.Acquire(_folder.LockPath, Busy, cancellationToken);
 
-    public async Task<CheckState?> Read(CancellationToken cancellationToken)
-    {
-        if (!File.Exists(_folder.StatePath))
-            return null;
-
-        var json = await File.ReadAllTextAsync(_folder.StatePath, cancellationToken);
-        return JsonSerializer.Deserialize(json, CheckStateJson.Default.CheckState);
-    }
+    public Task<CheckState?> Read(CancellationToken cancellationToken) =>
+        JsonFile.Read(_folder.StatePath, CheckStateJson.Default.CheckState, cancellationToken);
 
     public async Task<CheckState> Require(CancellationToken cancellationToken) =>
         await Read(cancellationToken) ?? throw new ScriptFailure("No check is running. Start one with the up command.");
 
-    // Takes no token: whatever was started must reach the file, also after Ctrl+C.
-    public async Task Save(CheckState state)
-    {
-        var temporary = $"{_folder.StatePath}.tmp";
-        var json = JsonSerializer.Serialize(state, CheckStateJson.Default.CheckState);
-        await File.WriteAllTextAsync(temporary, json, CancellationToken.None);
-        File.Move(temporary, _folder.StatePath, overwrite: true);
-    }
+    public Task Save(CheckState state) => JsonFile.Save(_folder.StatePath, state, CheckStateJson.Default.CheckState);
 
     public void Delete() => File.Delete(_folder.StatePath);
 }

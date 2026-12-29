@@ -104,14 +104,16 @@ internal sealed class ApiHost
     public async Task WaitUntilReady(ApiProcess process, CancellationToken cancellationToken)
     {
         using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
-        var deadline = DateTimeOffset.UtcNow + ReadyTimeout;
-        while (DateTimeOffset.UtcNow < deadline && IsRunning(process))
-        {
-            if (await http.IsReady(new Uri($"{ApiUrl}/health/ready"), cancellationToken))
-                return;
-
-            await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
-        }
+        var ready = false;
+        var address = new Uri($"{ApiUrl}/health/ready");
+        await Poll.Until(
+            ReadyTimeout,
+            TimeSpan.FromSeconds(1),
+            async token => (ready = IsRunning(process) && await http.IsReady(address, token)) || !IsRunning(process),
+            cancellationToken
+        );
+        if (ready)
+            return;
 
         var log = await ReadLog(cancellationToken);
         throw new ScriptFailure($"The API is not ready. Last lines of {_store.LogPath}:\n{Tail(log)}");

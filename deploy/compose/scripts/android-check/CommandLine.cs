@@ -42,7 +42,7 @@ internal static partial class CommandLine
           up --phone <address:port>  Do the same on a paired phone, in an incognito tab.
           page <command> [arguments] Run a command of the page tool on that tab, without a page ID.
           tap <css selector>         Touch an element. Waits up to 10 seconds for it, and fails when it is
-                                     covered or outside the screen.
+                                     hidden, covered, or outside the screen.
           visible <css selector>     Say whether an element is completely visible.
           rotate portrait|landscape  Turn the screen.
           screenshot <name>          Save a picture: the whole screen of the emulator, the page of a phone.
