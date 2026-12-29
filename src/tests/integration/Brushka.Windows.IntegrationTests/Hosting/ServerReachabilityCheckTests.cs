@@ -49,6 +49,25 @@ public class ServerReachabilityCheckTests
     }
 
     [Test]
+    public async Task ExecuteAsync_LogsStatusAsNumber_WhenServerAnswersWithUnexpectedStatus()
+    {
+        // Arrange
+        var reachability = Substitute.For<IServerReachability>();
+        reachability
+            .Check(Arg.Any<CancellationToken>())
+            .Returns(new ServerUnreachable(ServerUnreachableReason.UnexpectedStatus, 503));
+        var logger = new FakeLogger<ServerReachabilityCheck>();
+        using var sut = new ServerReachabilityCheck(reachability, logger);
+
+        // Act
+        await RunToCompletion(sut, Token);
+
+        // Assert
+        var record = logger.Collector.GetSnapshot().ShouldHaveSingleItem();
+        record.StructuredState!.ShouldContain(pair => pair.Key == "StatusCode" && pair.Value == "503");
+    }
+
+    [Test]
     public async Task ExecuteAsync_LogsNothing_WhenStoppedDuringCheck()
     {
         // Arrange
