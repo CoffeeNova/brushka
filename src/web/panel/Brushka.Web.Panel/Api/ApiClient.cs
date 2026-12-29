@@ -18,13 +18,13 @@ internal sealed class ApiClient : IApiClient
         _logger = logger;
     }
 
-    public Task<ApiAnswer<NoContent>> Send(ApiRequest request, CancellationToken cancellationToken) =>
+    public Task<ApiResponse<NoContent>> Send(ApiRequest request, CancellationToken cancellationToken) =>
         Send(request, (_, _) => Task.FromResult<NoContent?>(new NoContent()), cancellationToken);
 
-    public Task<ApiAnswer<T>> Send<T>(ApiRequest request, CancellationToken cancellationToken) =>
+    public Task<ApiResponse<T>> Send<T>(ApiRequest request, CancellationToken cancellationToken) =>
         Send(request, (response, token) => Read<T>(response, request.Operation, token), cancellationToken);
 
-    private async Task<ApiAnswer<T>> Send<T>(
+    private async Task<ApiResponse<T>> Send<T>(
         ApiRequest request,
         Func<HttpResponseMessage, CancellationToken, Task<T?>> readContent,
         CancellationToken cancellationToken
@@ -60,12 +60,12 @@ internal sealed class ApiClient : IApiClient
         return message;
     }
 
-    private static ApiAnswer<T> Accept<T>(T? content, HttpResponseMessage response) =>
+    private static ApiResponse<T> Accept<T>(T? content, HttpResponseMessage response) =>
         content is { } value
-            ? new ApiContent<T>(value) { ETag = response.Headers.ETag?.ToString() }
+            ? new ApiReplied<T>(value) { ETag = response.Headers.ETag?.ToString() }
             : new ServiceUnavailableError();
 
-    private async Task<ApiAnswer<T>> TranslateFailure<T>(
+    private async Task<ApiResponse<T>> TranslateFailure<T>(
         HttpResponseMessage response,
         string operation,
         CancellationToken cancellationToken

@@ -51,11 +51,11 @@ internal sealed class ParentFamily : IParentFamily
         var answer = await _api.Send<IReadOnlyList<FamilySummaryResponse>>(request, cancellationToken);
         return answer switch
         {
-            ApiContent<IReadOnlyList<FamilySummaryResponse>> { Value: [var first, ..] } => await LoadFamily(
+            ApiReplied<IReadOnlyList<FamilySummaryResponse>> { Value: [var first, ..] } => await LoadFamily(
                 first.Id,
                 cancellationToken
             ),
-            ApiContent<IReadOnlyList<FamilySummaryResponse>> => new NoFamilyYet(),
+            ApiReplied<IReadOnlyList<FamilySummaryResponse>> => new NoFamilyYet(),
             SessionLostError lost => lost,
             ServiceUnavailableError or RequestRefusedError => new ServiceUnavailableError(),
             null => throw new UnreachableException(),
@@ -69,7 +69,7 @@ internal sealed class ParentFamily : IParentFamily
         var answer = await _api.Send<FamilyResponse>(request, cancellationToken);
         return answer switch
         {
-            ApiContent<FamilyResponse> family => family.Value,
+            ApiReplied<FamilyResponse> family => family.Value,
             SessionLostError lost => lost,
             ServiceUnavailableError or RequestRefusedError => new ServiceUnavailableError(),
             null => throw new UnreachableException(),

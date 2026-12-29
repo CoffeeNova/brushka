@@ -30,7 +30,7 @@ internal sealed class SessionStarter : ISessionStarter
         var user = await _api.Send<SignedInParentResponse>(UserRequest(), cancellationToken);
         return user switch
         {
-            ApiContent<SignedInParentResponse> parent => await PrepareAccount(parent.Value.Name, cancellationToken),
+            ApiReplied<SignedInParentResponse> parent => await PrepareAccount(parent.Value.Name, cancellationToken),
             SessionLostError => new SignedOut(),
             ServiceUnavailableError or RequestRefusedError => new ServiceUnavailable(),
             null => throw new UnreachableException(),
@@ -43,7 +43,7 @@ internal sealed class SessionStarter : ISessionStarter
         var account = await _api.Send<ParentResponse>(AccountRequest(), cancellationToken);
         return account switch
         {
-            ApiContent<ParentResponse> => new SignedIn(name),
+            ApiReplied<ParentResponse> => new SignedIn(name),
             SessionLostError => new SessionEnded(),
             ServiceUnavailableError or RequestRefusedError => new ServiceUnavailable(),
             null => throw new UnreachableException(),
