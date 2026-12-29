@@ -4,6 +4,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\Brushka.Shared.Theming.UnitTests\SourcePaths.cs" Link="SourcePaths.cs" />
+    <Compile Include="..\..\integration\Brushka.Web.Host.IntegrationTests\LogCapture.cs" Link="LogCapture.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="bunit" />

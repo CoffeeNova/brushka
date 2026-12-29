@@ -35,7 +35,11 @@ One project with vertical slices. A screen, its components, its API client, and 
 
 - A screen (a component with a route) loads its data through the feature's typed client, for example `IFamilyClient`. Components never use `HttpClient`. Child components get values as parameters and report through `EventCallback`.
 - State lives in the screen. State that several screens of one feature need is a service of that feature.
-- The only state that features share is the parent's family, in `CurrentFamily` (owner decision of 2026-12-28): almost every request needs the family's ID, and devices and rules need its children. It is loaded when a screen first asks for it. A feature that changes the family tells `CurrentFamily` to load it again and never edits the shared copy.
+- The only state that features share is the parent's family, in `CurrentFamily` (owner decision of 2026-12-28): almost every request needs the family's ID, and devices and rules need its children. It is loaded when a screen first asks for it. A feature that changes the family tells `CurrentFamily` to load it again and never edits the shared copy. It also does so when its request ended as unavailable or was cancelled, because the API may have applied the change.
+- `CurrentFamily` never keeps a failure, so the next screen that asks loads again. A load that started before a reported change may still answer the callers that already wait for it. No later caller gets the old family, even when the new load fails.
+- Accepted limit (owner decision of 2026-12-28): a change made in another browser or by the other parent is visible only after a page load, until live updates exist.
+- `Api` has one method that takes an `ApiRequest`, the shape of the server and the Windows client ([ADR-0025](0025-outbound-http-api-client.md), [ADR-0029](0029-windows-client-server-connection.md); owner decision of 2026-12-28). The code is not shared, because the panel references no server or Windows project. The log names the operation of a request, never its address, body, or `ETag`, so no ID of a family or child reaches it.
+- A refusal carries the field errors of a `400`. The API reports errors of its domain validation under an empty name; a screen shows them next to the form.
 - A client returns expected failures as a `union` ([ADR-0013](0013-expected-errors-as-unions.md)). It returns the DTOs of `Brushka.Shared.Contracts` as they are; a feature adds its own model only when a form needs another shape.
 
 ### Texts
@@ -63,7 +67,7 @@ At every start the panel asks `GET /auth/user` and then sends `POST /api/v1/pare
 ### Lost session and unavailable service
 
 - `401` is handled in one place. `Api` reports it through an interface that it declares and `Session` implements. A feature never handles it. The error value still reaches the feature, because the union lists it: the feature's client and `CurrentFamily` pass it on, and the screen shows nothing for it, because the welcome page has already replaced the screen (owner decision of 2026-12-28).
-- `503` becomes an error value that the screen shows with a component from `Ui`. It keeps the extension members of the problem details, because a refused pairing says there how many attempts remain. It never starts a sign-in, and `Api` never repeats a request on its own: some requests, such as confirming a pairing, use up an attempt.
+- `503` becomes an error value that the screen shows with a component from `Ui`. It keeps the extension members of the problem details, because a refused pairing says there how many attempts remain. The members can be missing, because the panel host also answers `503`, so a screen must work without them. It never starts a sign-in, and `Api` never repeats a request on its own: some requests, such as confirming a pairing, use up an attempt.
 - An unhandled error shows the error bar of `index.html`. Blazor shows it by itself only after its own files have loaded, so `wwwroot/js/start.js` starts Blazor and shows the bar when that fails. It listens for unhandled rejections, because the promise of `Blazor.start()` stays pending when `dotnet.js` cannot be loaded (observed on 2026-12-28 with SDK 11.0.101).
 
 ### Tests
@@ -82,6 +86,8 @@ Folder borders are not project borders, so the compiler does not check them. Arc
 - Fluxor or another central store: useful when many screens change the same state. Here the API holds the state, and live updates only tell a screen to load it again.
 - The family as part of `Session`: one folder less, but it mixes the sign-in with family data, and every change of the family would touch the code that decides whether a parent is signed in.
 - Every feature loads the family itself: no shared state, but the same requests and the same "no family yet" case in each feature.
+- Loading the family each time a screen opens: changes made elsewhere appear sooner, but every screen waits for two more requests, and live updates will replace it.
+- One method per verb in `IApiClient` (`Get`, `Post`, `Put`, `Delete`): shorter calls, but another shape than the other two clients, and overloads for the body and `If-Match`.
 - Mediator in the panel: another step between a screen and its client, without a second caller or shared pipeline that needs it.
 
 ## Consequences

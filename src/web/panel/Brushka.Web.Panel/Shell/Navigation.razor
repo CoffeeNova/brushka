@@ -1,7 +1,8 @@
+@using Brushka.Web.Panel.Addresses
 @inject IStringLocalizer<ShellText> Text
 
 <nav aria-label="@Text["Sections"]">
-    <NavLink href="@PanelSections.Family">@Text["Family"]</NavLink>
-    <NavLink href="@PanelSections.Devices">@Text["Devices"]</NavLink>
-    <NavLink href="@PanelSections.Rules">@Text["Rules"]</NavLink>
+    <NavLink href="@ScreenAddresses.Family">@Text["Family"]</NavLink>
+    <NavLink href="@ScreenAddresses.Devices">@Text["Devices"]</NavLink>
+    <NavLink href="@ScreenAddresses.Rules">@Text["Rules"]</NavLink>
 </nav>

@@ -9,9 +9,12 @@ globs:
 
 - Blazor WebAssembly, responsive (phone first). DTOs from `src/shared/contracts`.
 - Independent of the backend (ADR-0017): no domain logic, never reference `Brushka.Shared.Policy` or server projects; show values the API computes. Needs a new API field? Add it additively to `/api/v1` and update the committed OpenAPI document.
-- Panel structure ([ADR-0032](../../docs/architecture/decisions/0032-web-panel-structure.md)): folders `Bootstrap`, `Shell`, `Session`, `Api`, `Live`, `Ui`, `Features/<Feature>`. A screen, its components, client, and texts go into its feature folder. Never add `Pages/`, `Components/`, or `Services/`. `Brushka.Web.ArchitectureTests` checks the folder tables of the panel and the host; when it fails, fix the code.
+- Panel structure ([ADR-0032](../../docs/architecture/decisions/0032-web-panel-structure.md)): folders `Bootstrap`, `Shell`, `Session`, `CurrentFamily`, `Api`, `Addresses`, `Live`, `Ui`, `Features/<Feature>`. A screen, its components, client, and texts go into its feature folder. Never add `Pages/`, `Components/`, or `Services/`. `Brushka.Web.ArchitectureTests` checks the folder tables of the panel and the host; when it fails, fix the code.
 - A feature never uses another feature; link by address. `Ui` never uses `Api`, `Features`, or `Brushka.Shared.Contracts`.
 - Components never use `HttpClient`: call the feature's typed client, which returns expected failures as a `union`. Never handle `401` in a feature: `Session` shows the welcome page, and only its buttons start a sign-in. Never redirect to a sign-in or retry a request automatically.
+- Addresses of screens come from `ScreenAddresses`, routes too: `@attribute [Route(ScreenAddresses.Family)]`, never `@page`.
+- The parent's family and its children come from `IParentFamily`, never from a request of the feature. Call `ReportChange` after every request that changes the family and succeeded, ended as `ServiceUnavailableError`, or was cancelled: the API may have applied it.
+- Errors on a screen: nothing for `SessionLostError`; `ServiceUnavailableMessage` for `ServiceUnavailableError`, whose `Extensions` can be empty; `FieldErrors` with an empty name next to the form.
 - No Mediator, Fluxor, or project per feature in the panel.
 - UI uses theme tokens (CSS custom properties) only, no literal colors or sizes. Theme switch must work without reload.
 - Auth: backend for frontend (ADR-0016). The panel host (`Brushka.Web.Host`) holds all tokens in its encrypted HttpOnly cookie; the SPA never sees a token and calls `/auth`, `/api`, `/hubs` on its own origin with the header `X-CSRF: 1`. Never store tokens in browser storage.

@@ -5,6 +5,8 @@ namespace Brushka.Web.Panel.Api;
 
 internal sealed class ApiClient : IApiClient
 {
+    private const string IfMatchHeader = "If-Match";
+
     private readonly HttpClient _http;
     private readonly ISessionLossListener _sessionLoss;
     private readonly ILogger<ApiClient> _logger;
@@ -16,19 +18,25 @@ internal sealed class ApiClient : IApiClient
         _logger = logger;
     }
 
-    public Task<ApiAnswer<T>> Get<T>(string path, CancellationToken cancellationToken) =>
-        Send<T>(HttpMethod.Get, path, cancellationToken);
+    public Task<ApiAnswer<NoContent>> Send(ApiRequest request, CancellationToken cancellationToken) =>
+        Send(request, (_, _) => Task.FromResult<NoContent?>(new NoContent()), cancellationToken);
 
-    public Task<ApiAnswer<T>> Post<T>(string path, CancellationToken cancellationToken) =>
-        Send<T>(HttpMethod.Post, path, cancellationToken);
+    public Task<ApiAnswer<T>> Send<T>(ApiRequest request, CancellationToken cancellationToken) =>
+        Send(request, (response, token) => Read<T>(response, request.Operation, token), cancellationToken);
 
-    private async Task<ApiAnswer<T>> Send<T>(HttpMethod method, string path, CancellationToken cancellationToken)
+    private async Task<ApiAnswer<T>> Send<T>(
+        ApiRequest request,
+        Func<HttpResponseMessage, CancellationToken, Task<T?>> readContent,
+        CancellationToken cancellationToken
+    )
     {
-        using var request = new HttpRequestMessage(method, new Uri(path, UriKind.Relative));
+        using var message = CreateMessage(request);
         try
         {
-            using var response = await _http.SendAsync(request, cancellationToken);
-            return await Translate<T>(response, path, cancellationToken);
+            using var response = await _http.SendAsync(message, cancellationToken);
+            return response.IsSuccessStatusCode
+                ? Accept(await readContent(response, cancellationToken), response)
+                : await TranslateFailure<T>(response, request.Operation, cancellationToken);
         }
         catch (HttpRequestException)
         {
@@ -42,9 +50,24 @@ internal sealed class ApiClient : IApiClient
         }
     }
 
-    private async Task<ApiAnswer<T>> Translate<T>(
+    private static HttpRequestMessage CreateMessage(ApiRequest request)
+    {
+        var message = new HttpRequestMessage(request.Method, request.Uri);
+        if (request.Content is { } content)
+            message.Content = JsonContent.Create(content, content.GetType(), options: JsonSerializerOptions.Web);
+        if (request.IfMatch is { } tag)
+            message.Headers.TryAddWithoutValidation(IfMatchHeader, tag);
+        return message;
+    }
+
+    private static ApiAnswer<T> Accept<T>(T? content, HttpResponseMessage response) =>
+        content is { } value
+            ? new ApiContent<T>(value) { ETag = response.Headers.ETag?.ToString() }
+            : new ServiceUnavailableError();
+
+    private async Task<ApiAnswer<T>> TranslateFailure<T>(
         HttpResponseMessage response,
-        string path,
+        string operation,
         CancellationToken cancellationToken
     )
     {
@@ -54,33 +77,36 @@ internal sealed class ApiClient : IApiClient
             return new SessionLostError();
         }
 
-        if (response.StatusCode >= HttpStatusCode.InternalServerError)
+        // Only a 503 has details for the caller; other failures can hold a proxy's page.
+        if (response.StatusCode is >= HttpStatusCode.InternalServerError and not HttpStatusCode.ServiceUnavailable)
             return new ServiceUnavailableError();
 
-        if (!response.IsSuccessStatusCode)
-        {
-            var problem = await ReadProblem(response, path, cancellationToken);
-            return new RequestRefusedError(response.StatusCode, problem?.Type);
-        }
-
-        var body = await response.Content.ReadAsByteArrayAsync(cancellationToken);
-        return Parse<T>(body, path) is { } value ? new ApiContent<T>(value) : new ServiceUnavailableError();
+        var problem = await ReadProblem(response, operation, cancellationToken);
+        return response.StatusCode == HttpStatusCode.ServiceUnavailable
+            ? new ServiceUnavailableError { Extensions = problem.Extensions }
+            : new RequestRefusedError(response.StatusCode, problem.Type) { FieldErrors = problem.FieldErrors };
     }
 
-    private async Task<Problem?> ReadProblem(
+    private async Task<Problem> ReadProblem(
         HttpResponseMessage response,
-        string path,
+        string operation,
         CancellationToken cancellationToken
     )
     {
         var body = await response.Content.ReadAsByteArrayAsync(cancellationToken);
 
         // The API refuses some requests without a body, for example with 404, so there is nothing to report.
-        return body.Length == 0 ? null : Parse<Problem>(body, path);
+        return Problem.From(body.Length == 0 ? default : Parse<JsonElement>(body, operation));
+    }
+
+    private async Task<T?> Read<T>(HttpResponseMessage response, string operation, CancellationToken cancellationToken)
+    {
+        var body = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+        return Parse<T>(body, operation);
     }
 
     // Bytes, not text: a proxy's page can name a character set that .NET does not know.
-    private T? Parse<T>(byte[] body, string path)
+    private T? Parse<T>(byte[] body, string operation)
     {
         try
         {
@@ -89,14 +115,11 @@ internal sealed class ApiClient : IApiClient
         catch (JsonException exception)
         {
             // Not an answer of the API, for example the page of a hotel network. The caller reports it as an error.
-            LogUnreadableAnswer(path, exception.Path);
+            LogUnreadableAnswer(operation, exception.Path);
             return default;
         }
     }
 
-    // Neither the body nor the query string: both can hold personal data.
-    private void LogUnreadableAnswer(string path, string? field) =>
-        _logger.LogWarning("The answer of {RequestPath} is unreadable at {JsonPath}.", path.Split('?', 2)[0], field);
-
-    private sealed record Problem(string? Type);
+    private void LogUnreadableAnswer(string operation, string? field) =>
+        _logger.LogWarning("The answer of {Operation} is unreadable at {JsonPath}.", operation, field);
 }

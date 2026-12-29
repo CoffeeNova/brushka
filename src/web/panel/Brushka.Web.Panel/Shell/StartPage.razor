@@ -1,7 +1,8 @@
-@page "/"
+@using Brushka.Web.Panel.Addresses
+@attribute [Route(ScreenAddresses.Start)]
 @inject NavigationManager Navigation
 
 @code {
     protected override void OnInitialized() =>
-        Navigation.NavigateTo(PanelSections.Family, new NavigationOptions { ReplaceHistoryEntry = true });
+        Navigation.NavigateTo(ScreenAddresses.Family, new NavigationOptions { ReplaceHistoryEntry = true });
 }

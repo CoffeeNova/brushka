@@ -1,0 +1,12 @@
+@inject IStringLocalizer<UiText> Text
+
+<ErrorMessage
+    Title="@Text["UnavailableTitle"]"
+    Description="@Text["UnavailableText"]"
+    RetryLabel="@Text["TryAgain"]"
+    OnRetry="@OnRetry" />
+
+@code {
+    [Parameter, EditorRequired]
+    public EventCallback OnRetry { get; set; }
+}

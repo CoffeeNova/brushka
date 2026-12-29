@@ -1,4 +1,5 @@
 using Brushka.Web.Panel.Api;
+using Brushka.Web.Panel.CurrentFamily;
 using Brushka.Web.Panel.Session;
 
 namespace Brushka.Web.Panel.Bootstrap;
@@ -13,6 +14,7 @@ internal static class PanelBootstrap
         {
             services.AddApi(baseAddress);
             services.AddSession();
+            services.AddCurrentFamily();
             services.AddLocalization();
             return services;
         }
@@ -26,7 +28,9 @@ internal static class PanelBootstrap
                     client.BaseAddress = new Uri(baseAddress);
                     client.Timeout = _requestTimeout;
                 })
-                .AddHttpMessageHandler<CsrfHandler>();
+                .AddHttpMessageHandler<CsrfHandler>()
+                // The default logging writes the address of every request.
+                .RemoveAllLoggers();
         }
 
         private void AddSession()
@@ -37,5 +41,7 @@ internal static class PanelBootstrap
             services.AddScoped<ISessionStarter, SessionStarter>();
             services.AddScoped<ISignInPages, SignInPages>();
         }
+
+        private void AddCurrentFamily() => services.AddSingleton<IParentFamily, ParentFamily>();
     }
 }

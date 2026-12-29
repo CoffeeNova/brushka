@@ -27,7 +27,7 @@ internal sealed class SessionStarter : ISessionStarter
 
     private async Task<SessionStatus> FindSession(CancellationToken cancellationToken)
     {
-        var user = await _api.Get<SignedInParentResponse>(AuthPaths.User, cancellationToken);
+        var user = await _api.Send<SignedInParentResponse>(UserRequest(), cancellationToken);
         return user switch
         {
             ApiContent<SignedInParentResponse> parent => await PrepareAccount(parent.Value.Name, cancellationToken),
@@ -40,7 +40,7 @@ internal sealed class SessionStarter : ISessionStarter
     // Other API calls need the account, so nobody is signed in before it exists.
     private async Task<SessionStatus> PrepareAccount(string? name, CancellationToken cancellationToken)
     {
-        var account = await _api.Post<ParentResponse>(ParentsPath, cancellationToken);
+        var account = await _api.Send<ParentResponse>(AccountRequest(), cancellationToken);
         return account switch
         {
             ApiContent<ParentResponse> => new SignedIn(name),
@@ -49,4 +49,8 @@ internal sealed class SessionStarter : ISessionStarter
             null => throw new UnreachableException(),
         };
     }
+
+    private static ApiRequest UserRequest() => ApiRequest.Create(HttpMethod.Get, AuthPaths.User, "session.user");
+
+    private static ApiRequest AccountRequest() => ApiRequest.Create(HttpMethod.Post, ParentsPath, "parents.register");
 }
