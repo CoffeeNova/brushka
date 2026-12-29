@@ -72,7 +72,7 @@ E01-F02-S01 (hosting cost and sizing spike) moved to M3: it needs the SignalR hu
 
 ### M1 story order (65 stories, walking skeleton)
 
-Next, before E09-F07-S01 and E04-F01-S03: E01-F01-S14 (one code style across the four parts of the product), then E09-F11-S03.
+Next, before E09-F07-S01 and E04-F01-S03: E09-F11-S03.
 
 Three tracks; within a track follow the order, across tracks follow the `Depends on` fields.
 

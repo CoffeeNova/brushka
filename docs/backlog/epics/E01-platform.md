@@ -285,7 +285,7 @@ Notes:
 - Not checked in this branch: the pull request checks, the manual `Server e2e` workflow, and the published image name `brushka-api`.
 
 ### E01-F01-S14 One code style across the server, the Windows client, the panel host, and the panel
-Milestone: M1 | Status: Todo | Depends on: E09-F01-S03
+Milestone: M1 | Status: Done | Depends on: E09-F01-S03
 
 The four parts of the product name the same things in slightly different ways, because the rules leave some choices open. The rules get these choices, and the existing code follows them once. The code stays separate in each part ([ADR-0014](../../architecture/decisions/0014-clean-architecture-modules.md), [ADR-0016](../../architecture/decisions/0016-web-panel-bff.md), [ADR-0029](../../architecture/decisions/0029-windows-client-server-connection.md)). The behavior does not change, except for the final period of some log messages.
 
