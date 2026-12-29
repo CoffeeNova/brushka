@@ -17,19 +17,19 @@ internal sealed class PairingCompensation : IPairingCompensation
     private static readonly TimeSpan _timeLimit = TimeSpan.FromMinutes(10);
     private readonly IServiceScopeFactory _scopes;
     private readonly IReadRepository<PairingRequest> _reader;
-    private readonly TimeProvider _clock;
+    private readonly TimeProvider _time;
     private readonly ILogger<PairingCompensation> _logger;
 
     public PairingCompensation(
         IServiceScopeFactory scopes,
         IReadRepository<PairingRequest> reader,
-        TimeProvider clock,
+        TimeProvider time,
         ILogger<PairingCompensation> logger
     )
     {
         _scopes = scopes;
         _reader = reader;
-        _clock = clock;
+        _time = time;
         _logger = logger;
     }
 
@@ -50,11 +50,11 @@ internal sealed class PairingCompensation : IPairingCompensation
         return new PairingsCompensated();
     }
 
-    private DateTimeOffset Now => _clock.GetUtcNow();
+    private DateTimeOffset Now => _time.GetUtcNow();
 
     private async Task<int> HandleQueues(DateTimeOffset startedAt, CancellationToken cancellationToken)
     {
-        var startTimestamp = _clock.GetTimestamp();
+        var startTimestamp = _time.GetTimestamp();
         var failedClaims = await HandleQueue(
             afterId => new LapsedClaimsAt(startedAt, afterId, BatchSize),
             AbandonLapsed,
@@ -80,7 +80,7 @@ internal sealed class PairingCompensation : IPairingCompensation
         var failedRows = 0;
         await foreach (var pairingId in Rows(pageAfter, cancellationToken))
         {
-            if (_clock.GetElapsedTime(startTimestamp) >= _timeLimit)
+            if (_time.GetElapsedTime(startTimestamp) >= _timeLimit)
                 break;
             if (await HandleIsolated(pairingId, handle, cancellationToken) is RowOutcome.Failed)
                 failedRows++;

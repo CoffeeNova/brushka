@@ -12,13 +12,13 @@ public sealed class GetPairingStatusHandlerTests
 {
     private static readonly DateTimeOffset _now = new(2026, 12, 15, 12, 0, 0, TimeSpan.Zero);
     private readonly Guid _deviceId = Guid.NewGuid();
-    private FakeTimeProvider _clock = null!;
+    private FakeTimeProvider _time = null!;
     private IDeviceIdentities _identities = null!;
 
     [SetUp]
     public void SetUp()
     {
-        _clock = new FakeTimeProvider(_now);
+        _time = new FakeTimeProvider(_now);
         _identities = Substitute.For<IDeviceIdentities>();
     }
 
@@ -27,7 +27,7 @@ public sealed class GetPairingStatusHandlerTests
     {
         // Arrange
         var pairing = Claimed();
-        _clock.Advance(TimeSpan.FromMinutes(9));
+        _time.Advance(TimeSpan.FromMinutes(9));
 
         // Act
         var result = await Handle(pairing);
@@ -41,7 +41,7 @@ public sealed class GetPairingStatusHandlerTests
     {
         // Arrange
         var pairing = Claimed();
-        _clock.Advance(PairingRequest.CompletionWindow);
+        _time.Advance(PairingRequest.CompletionWindow);
 
         // Act
         var result = await Handle(pairing);
@@ -113,7 +113,7 @@ public sealed class GetPairingStatusHandlerTests
     {
         var pairings = Substitute.For<IReadRepository<PairingRequest>>();
         pairings.GetById(pairing.Id, Cancellation).Returns(pairing);
-        var handler = new GetPairingStatusHandler(pairings, _identities, _clock);
+        var handler = new GetPairingStatusHandler(pairings, _identities, _time);
         return await handler.Handle(new GetPairingStatusQuery(pairing.Id), Cancellation);
     }
 

@@ -10,13 +10,13 @@ public sealed class RenewalTests
     private const string UserPath = "/auth/user";
 
     private PanelTestHost _host;
-    private FakeTimeProvider _clock;
+    private FakeTimeProvider _time;
 
     [SetUp]
     public async Task StartHost()
     {
-        _clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
-        _host = await PanelTestHost.Start(clock: _clock);
+        _time = new FakeTimeProvider(DateTimeOffset.UtcNow);
+        _host = await PanelTestHost.Start(clock: _time);
     }
 
     [TearDown]
@@ -105,7 +105,7 @@ public sealed class RenewalTests
         // Arrange
         var browser = await _host.SignedInBrowser(TimeSpan.FromSeconds(1));
         _host.Provider.Failure = Enum.Parse<ProviderFailure>(failure);
-        _clock.Advance(TimeSpan.FromSeconds(2));
+        _time.Advance(TimeSpan.FromSeconds(2));
 
         // Act
         using var response = await browser.Get(UserPath);

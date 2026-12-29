@@ -9,17 +9,17 @@ namespace Brushka.BuildingBlocks.Infrastructure.Outbox;
 internal sealed class OutboxDelivery<TContext> : IOutboxDelivery<TContext>
     where TContext : DbContext
 {
-    private readonly IServiceScopeFactory _scopeFactory;
+    private readonly IServiceScopeFactory _scopes;
     private readonly IIntegrationEventDispatcher _dispatcher;
     private readonly ILogger<OutboxDelivery<TContext>> _logger;
 
     public OutboxDelivery(
-        IServiceScopeFactory scopeFactory,
+        IServiceScopeFactory scopes,
         IIntegrationEventDispatcher dispatcher,
         ILogger<OutboxDelivery<TContext>> logger
     )
     {
-        _scopeFactory = scopeFactory;
+        _scopes = scopes;
         _dispatcher = dispatcher;
         _logger = logger;
     }
@@ -60,7 +60,7 @@ internal sealed class OutboxDelivery<TContext> : IOutboxDelivery<TContext>
 
     private async Task<OutboxMessage?> Find(Guid messageId, CancellationToken cancellationToken)
     {
-        await using var scope = _scopeFactory.CreateAsyncScope();
+        await using var scope = _scopes.CreateAsyncScope();
         return await Messages(scope)
             .AsNoTracking()
             .FirstOrDefaultAsync(message => message.Id == messageId, cancellationToken);
@@ -84,7 +84,7 @@ internal sealed class OutboxDelivery<TContext> : IOutboxDelivery<TContext>
 
     private async Task Delete(Guid messageId, CancellationToken cancellationToken)
     {
-        await using var scope = _scopeFactory.CreateAsyncScope();
+        await using var scope = _scopes.CreateAsyncScope();
         await Messages(scope).Where(message => message.Id == messageId).ExecuteDeleteAsync(cancellationToken);
     }
 
@@ -96,7 +96,7 @@ internal sealed class OutboxDelivery<TContext> : IOutboxDelivery<TContext>
             failed.EventName,
             failed.FailedAttempts + 1
         );
-        await using var scope = _scopeFactory.CreateAsyncScope();
+        await using var scope = _scopes.CreateAsyncScope();
         await Messages(scope)
             .Where(message => message.Id == failed.Id)
             .ExecuteUpdateAsync(

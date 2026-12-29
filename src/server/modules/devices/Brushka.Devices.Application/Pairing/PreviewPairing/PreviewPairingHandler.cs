@@ -13,13 +13,13 @@ public sealed class PreviewPairingHandler : IQueryHandler<PreviewPairingQuery, P
 {
     private readonly ICallerContext _caller;
     private readonly IReadRepository<PairingRequest> _pairings;
-    private readonly TimeProvider _clock;
+    private readonly TimeProvider _time;
 
-    public PreviewPairingHandler(ICallerContext caller, IReadRepository<PairingRequest> pairings, TimeProvider clock)
+    public PreviewPairingHandler(ICallerContext caller, IReadRepository<PairingRequest> pairings, TimeProvider time)
     {
         _caller = caller;
         _pairings = pairings;
-        _clock = clock;
+        _time = time;
     }
 
     public async ValueTask<PreviewPairingResult> Handle(PreviewPairingQuery query, CancellationToken cancellationToken)
@@ -37,7 +37,7 @@ public sealed class PreviewPairingHandler : IQueryHandler<PreviewPairingQuery, P
 
     private PreviewPairingResult Preview(PairingRequest pairing, Guid familyId)
     {
-        var access = pairing.AccessFor(_caller.RequiredParentId, familyId, _clock.GetUtcNow());
+        var access = pairing.AccessFor(_caller.RequiredParentId, familyId, _time.GetUtcNow());
         return access switch
         {
             PairingAccess.Claimable or PairingAccess.Resumable => new PairingPreviewModel(

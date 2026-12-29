@@ -6,11 +6,11 @@ namespace Brushka.BuildingBlocks.Infrastructure.Data;
 
 internal sealed class AuditInterceptor : SaveChangesInterceptor
 {
-    private readonly TimeProvider _timeProvider;
+    private readonly TimeProvider _time;
 
-    public AuditInterceptor(TimeProvider timeProvider)
+    public AuditInterceptor(TimeProvider time)
     {
-        _timeProvider = timeProvider;
+        _time = time;
     }
 
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
@@ -36,7 +36,7 @@ internal sealed class AuditInterceptor : SaveChangesInterceptor
         if (context is null)
             return;
 
-        var now = _timeProvider.GetUtcNow();
+        var now = _time.GetUtcNow();
         foreach (var entry in context.ChangeTracker.Entries<IAuditable>())
         {
             if (entry.State == EntityState.Added)

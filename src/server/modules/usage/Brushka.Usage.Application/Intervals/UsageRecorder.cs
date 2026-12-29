@@ -10,21 +10,21 @@ internal sealed class UsageRecorder : IUsageRecorder
     private readonly IReadRepository<UsageInterval> _stored;
     private readonly IRepository<UsageInterval> _intervals;
     private readonly IRepository<DailyUsage> _days;
-    private readonly TimeProvider _clock;
+    private readonly TimeProvider _time;
     private readonly ILogger<UsageRecorder> _logger;
 
     public UsageRecorder(
         IReadRepository<UsageInterval> stored,
         IRepository<UsageInterval> intervals,
         IRepository<DailyUsage> days,
-        TimeProvider clock,
+        TimeProvider time,
         ILogger<UsageRecorder> logger
     )
     {
         _stored = stored;
         _intervals = intervals;
         _days = days;
-        _clock = clock;
+        _time = time;
         _logger = logger;
     }
 
@@ -37,7 +37,7 @@ internal sealed class UsageRecorder : IUsageRecorder
     {
         var ids = reported.Select(interval => interval.IntervalId).ToList();
         var storedIds = await _stored.List(new StoredIntervalIds(device.DeviceId, ids), cancellationToken);
-        var decision = UsageIntake.Decide(device, reported, storedIds.ToHashSet(), _clock.GetUtcNow());
+        var decision = UsageIntake.Decide(device, reported, storedIds.ToHashSet(), _time.GetUtcNow());
         foreach (var interval in decision.Accepted)
             _intervals.Add(interval);
 

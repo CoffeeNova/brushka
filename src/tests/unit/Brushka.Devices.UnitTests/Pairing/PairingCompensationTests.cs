@@ -24,7 +24,7 @@ public sealed class PairingCompensationTests
     private IServiceScopeFactory _scopes = null!;
     private ServiceProvider _provider = null!;
     private CancellationTokenSource _cancellation = null!;
-    private FakeTimeProvider _clock = null!;
+    private FakeTimeProvider _time = null!;
     private FakeLogger<PairingCompensation> _logger = null!;
     private PairingCompensation _compensation = null!;
 
@@ -45,9 +45,9 @@ public sealed class PairingCompensationTests
         _scopes = Substitute.For<IServiceScopeFactory>();
         _scopes.CreateScope().Returns(_ => _provider.CreateScope());
         _cancellation = new CancellationTokenSource();
-        _clock = new FakeTimeProvider(_now);
+        _time = new FakeTimeProvider(_now);
         _logger = new FakeLogger<PairingCompensation>();
-        _compensation = new PairingCompensation(_scopes, _reader, _clock, _logger);
+        _compensation = new PairingCompensation(_scopes, _reader, _time, _logger);
     }
 
     [TearDown]
@@ -522,7 +522,7 @@ public sealed class PairingCompensationTests
             .Commit(Arg.Any<CancellationToken>())
             .Returns(_ =>
             {
-                _clock.Advance(TimeSpan.FromMinutes(1));
+                _time.Advance(TimeSpan.FromMinutes(1));
                 return Task.FromResult<CommitResult>(new ChangesCommitted());
             });
 
@@ -531,7 +531,7 @@ public sealed class PairingCompensationTests
             .Deactivate(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
             .Returns(_ =>
             {
-                _clock.Advance(TimeSpan.FromMinutes(1));
+                _time.Advance(TimeSpan.FromMinutes(1));
                 return result;
             });
 

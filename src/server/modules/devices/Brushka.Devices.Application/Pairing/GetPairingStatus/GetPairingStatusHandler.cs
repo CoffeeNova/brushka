@@ -12,17 +12,17 @@ public sealed class GetPairingStatusHandler : IQueryHandler<GetPairingStatusQuer
 {
     private readonly IReadRepository<PairingRequest> _pairings;
     private readonly IDeviceIdentities _identities;
-    private readonly TimeProvider _clock;
+    private readonly TimeProvider _time;
 
     public GetPairingStatusHandler(
         IReadRepository<PairingRequest> pairings,
         IDeviceIdentities identities,
-        TimeProvider clock
+        TimeProvider time
     )
     {
         _pairings = pairings;
         _identities = identities;
-        _clock = clock;
+        _time = time;
     }
 
     public async ValueTask<GetPairingStatusResult> Handle(
@@ -35,7 +35,7 @@ public sealed class GetPairingStatusHandler : IQueryHandler<GetPairingStatusQuer
         if (pairing is null)
             return new NotFoundError();
 
-        return pairing.StateAt(_clock.GetUtcNow()) switch
+        return pairing.StateAt(_time.GetUtcNow()) switch
         {
             PairingState.Pending => new PendingPairingStatus(pairing.ExpiresAt, PairingRequest.PollInterval),
             PairingState.Claimed => new PendingPairingStatus(

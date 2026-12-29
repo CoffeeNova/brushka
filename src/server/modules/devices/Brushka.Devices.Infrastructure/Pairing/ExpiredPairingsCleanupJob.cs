@@ -17,21 +17,21 @@ internal sealed class ExpiredPairingsCleanupJob : ICleanupJob
     private static readonly TimeSpan _unclaimedRetention = TimeSpan.FromHours(1);
     private static readonly TimeSpan _completedRetention = TimeSpan.FromHours(24);
     private static readonly TimeSpan _releasedRetention = TimeSpan.FromHours(1);
-    private readonly DevicesDbContext _database;
+    private readonly DevicesDbContext _context;
     private readonly IPairingCompensation _compensation;
-    private readonly TimeProvider _clock;
+    private readonly TimeProvider _time;
     private readonly ILogger<ExpiredPairingsCleanupJob> _logger;
 
     public ExpiredPairingsCleanupJob(
-        DevicesDbContext database,
+        DevicesDbContext context,
         IPairingCompensation compensation,
-        TimeProvider clock,
+        TimeProvider time,
         ILogger<ExpiredPairingsCleanupJob> logger
     )
     {
-        _database = database;
+        _context = context;
         _compensation = compensation;
-        _clock = clock;
+        _time = time;
         _logger = logger;
     }
 
@@ -73,11 +73,11 @@ internal sealed class ExpiredPairingsCleanupJob : ICleanupJob
 
     private async Task DeleteExpired(CancellationToken cancellationToken)
     {
-        var now = _clock.GetUtcNow();
+        var now = _time.GetUtcNow();
         var unclaimedCutoff = now - _unclaimedRetention;
         var completedCutoff = now - _completedRetention;
         var releasedCutoff = now - _releasedRetention;
-        var pairings = _database.Set<PairingRequest>();
+        var pairings = _context.Set<PairingRequest>();
         await DeleteInBatches(
             pairings.Where(pairing => pairing.ConfirmedAt == null && pairing.ExpiresAt <= unclaimedCutoff),
             cancellationToken
@@ -95,7 +95,7 @@ internal sealed class ExpiredPairingsCleanupJob : ICleanupJob
         do
         {
             var batch = expired.OrderBy(pairing => pairing.Id).Take(BatchSize).Select(pairing => pairing.Id);
-            deleted = await _database
+            deleted = await _context
                 .Set<PairingRequest>()
                 .Where(pairing => batch.Contains(pairing.Id))
                 .ExecuteDeleteAsync(cancellationToken);

@@ -21,7 +21,7 @@ public sealed class SyncDeviceHandler : ICommandHandler<SyncDeviceCommand, SyncD
     private readonly IChildLimits _limits;
     private readonly IUsageLock _lock;
     private readonly IUsageRecorder _recorder;
-    private readonly TimeProvider _clock;
+    private readonly TimeProvider _time;
     private readonly ILogger<SyncDeviceHandler> _logger;
 
     public SyncDeviceHandler(
@@ -32,7 +32,7 @@ public sealed class SyncDeviceHandler : ICommandHandler<SyncDeviceCommand, SyncD
         IChildLimits limits,
         IUsageLock usageLock,
         IUsageRecorder recorder,
-        TimeProvider clock,
+        TimeProvider time,
         ILogger<SyncDeviceHandler> logger
     )
     {
@@ -43,7 +43,7 @@ public sealed class SyncDeviceHandler : ICommandHandler<SyncDeviceCommand, SyncD
         _limits = limits;
         _lock = usageLock;
         _recorder = recorder;
-        _clock = clock;
+        _time = time;
         _logger = logger;
     }
 
@@ -63,7 +63,7 @@ public sealed class SyncDeviceHandler : ICommandHandler<SyncDeviceCommand, SyncD
         var device = await WithExistingChildren(deviceId, mapped, cancellationToken);
         var rejected = await Record(device, command.Intervals, timeZone, cancellationToken);
         var children = await ListLimits(device, cancellationToken);
-        return new SyncDeviceModel(_clock.GetUtcNow(), timeZone, device.Accounts, children, rejected);
+        return new SyncDeviceModel(_time.GetUtcNow(), timeZone, device.Accounts, children, rejected);
     }
 
     // The accounts of a removed child stay mapped until Devices has handled the removal.

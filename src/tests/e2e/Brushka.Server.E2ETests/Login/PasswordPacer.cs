@@ -3,13 +3,13 @@ namespace Brushka.Server.E2ETests.Login;
 internal sealed class PasswordPacer
 {
     private static readonly TimeSpan _interval = TimeSpan.FromSeconds(11);
-    private readonly TimeProvider _clock;
+    private readonly TimeProvider _time;
     private readonly Lock _gate = new();
     private long? _lastStep;
 
-    public PasswordPacer(TimeProvider clock)
+    public PasswordPacer(TimeProvider time)
     {
-        _clock = clock;
+        _time = time;
     }
 
     public async Task WaitTurn(CancellationToken cancellationToken)
@@ -18,7 +18,7 @@ internal sealed class PasswordPacer
         var remaining = RemainingOrRecord();
         while (remaining > TimeSpan.Zero)
         {
-            await Task.Delay(remaining, _clock, cancellationToken);
+            await Task.Delay(remaining, _time, cancellationToken);
             remaining = RemainingOrRecord();
         }
     }
@@ -26,15 +26,15 @@ internal sealed class PasswordPacer
     public void Record()
     {
         lock (_gate)
-            _lastStep = _clock.GetTimestamp();
+            _lastStep = _time.GetTimestamp();
     }
 
     private TimeSpan RemainingOrRecord()
     {
         lock (_gate)
         {
-            var now = _clock.GetTimestamp();
-            var remaining = _lastStep is { } last ? _interval - _clock.GetElapsedTime(last, now) : TimeSpan.Zero;
+            var now = _time.GetTimestamp();
+            var remaining = _lastStep is { } last ? _interval - _time.GetElapsedTime(last, now) : TimeSpan.Zero;
             if (remaining <= TimeSpan.Zero)
                 _lastStep = now;
             return remaining;
