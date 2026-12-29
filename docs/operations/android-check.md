@@ -39,7 +39,7 @@ dotnet run ../deploy/compose/scripts/dev-test.cs -- parent
 | Command | What it does |
 |---|---|
 | `up` | Starts the emulator without a window, clears Chrome, turns the screen to portrait, and opens the panel in a new tab |
-| `up --phone <address:port>` | The same on a paired phone, in an incognito tab |
+| `up --phone <address:port>` | Connects to a paired phone and opens the panel in an incognito tab. Does not clear Chrome or turn the screen |
 | `page <command> [arguments]` | Works inside the tab: `take_snapshot`, `click`, `fill`, `type_text`, `press_key`, `navigate_page`, `evaluate_script`, `take_screenshot`, `list_console_messages`. The script adds the page ID. These are commands of [chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) |
 | `tap <css selector>` | Touches the middle of an element. Waits up to 10 seconds for the element. Fails when it is hidden, when the keyboard or another element covers its middle, or when it is outside the screen |
 | `visible <css selector>` | Prints `yes`, `partly`, or `no`, and whether the keyboard is open. A hidden element, or one with another element over its middle, is `no`. Exit code 0 only for `yes` |
