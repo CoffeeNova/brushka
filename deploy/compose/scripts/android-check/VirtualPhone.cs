@@ -72,9 +72,9 @@ internal sealed class VirtualPhone
         var startInfo = _folder.StartAndroidCli("emulator", "start", "--headless", Name);
         var log = Path.Combine(_folder.Root, "emulator-start.log");
         using var process = DetachedProcess.Start(startInfo, log);
+        var failure = $"The emulator did not start. See {log}.";
         try
         {
-            var failure = $"The emulator did not start. See {log}.";
             await TimeLimit.Run(StartTimeout, failure, process.WaitForExitAsync, cancellationToken);
         }
         finally
@@ -84,8 +84,7 @@ internal sealed class VirtualPhone
                 process.Kill();
         }
 
-        return await FindSerial(cancellationToken)
-            ?? throw new ScriptFailure($"The emulator did not start. See {log}.");
+        return await FindSerial(cancellationToken) ?? throw new ScriptFailure(failure);
     }
 
     // Right after a cold start Android is busy for minutes, and Chrome does not answer in time.
@@ -94,6 +93,15 @@ internal sealed class VirtualPhone
         var delay = TimeSpan.FromSeconds(3);
         if (!await Poll.Until(SettleTimeout, delay, token => IsSettled(adb, token), cancellationToken))
             Console.WriteLine("The emulator is still busy. The check can be slow.");
+    }
+
+    // The emulator cannot save its state while Chrome runs, and Chrome keeps the sign-in of the panel.
+    public static async Task ClearChrome(Adb adb, CancellationToken cancellationToken)
+    {
+        await adb.Shell($"am force-stop {Adb.ChromePackage}", cancellationToken);
+        await adb.Shell($"pm clear {Adb.ChromePackage}", cancellationToken);
+        await adb.Shell("input keyevent 3", cancellationToken);
+        await Task.Delay(TimeSpan.FromSeconds(3), cancellationToken);
     }
 
     // A broken adb must not keep the emulator running, so its processes are ended also when the orderly stop fails.
@@ -113,7 +121,12 @@ internal sealed class VirtualPhone
     private async Task StopOrderly(CancellationToken cancellationToken)
     {
         if (await FindSerial(cancellationToken) is not null)
-            await Command.Capture(_folder.StartAndroidCli("emulator", "stop", Name), cancellationToken);
+            await TimeLimit.Run(
+                StopTimeout,
+                "The emulator command line does not answer.",
+                token => Command.Capture(_folder.StartAndroidCli("emulator", "stop", Name), token),
+                cancellationToken
+            );
 
         await Poll.Until(
             StopTimeout,

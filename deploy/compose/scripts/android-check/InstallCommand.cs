@@ -31,21 +31,39 @@ internal sealed class InstallCommand
             );
 
         using var locked = await _store.Lock(cancellationToken);
+        await RequireNoCheck(cancellationToken);
         await Step("Android CLI", HasAndroidCli(), () => DownloadAndroidCli(cancellationToken));
-        var platformTools = await HasRevision("platform-tools", PlatformToolsVersion, cancellationToken);
-        await Step("platform tools", platformTools, () =>
-            InstallSdk($"platform-tools@{PlatformToolsVersion}", cancellationToken)
-        );
-        var emulator = await HasRevision("emulator", EmulatorVersion, cancellationToken);
-        await Step("emulator", emulator, () => InstallSdk($"emulator@{EmulatorVersion}", cancellationToken));
+        await InstallPinned("platform tools", "platform-tools", PlatformToolsVersion, cancellationToken);
+        await InstallPinned("emulator", "emulator", EmulatorVersion, cancellationToken);
+        await InstallVirtualPhone(cancellationToken);
+        await Step("page tool", await HasPackage(cancellationToken), () => InstallPackage(cancellationToken));
+        return 0;
+    }
+
+    // A running check uses the tools that would be replaced.
+    private async Task RequireNoCheck(CancellationToken cancellationToken)
+    {
+        if (await _store.Read(cancellationToken) is not null || new VirtualPhone(_folder).IsRunning())
+            throw new ScriptFailure("A check or its emulator still runs. Run the down command first.");
+    }
+
+    private async Task InstallPinned(string item, string package, string version, CancellationToken cancellationToken)
+    {
+        var exists = await HasRevision(package, version, cancellationToken);
+        // A running program, such as the adb server, keeps its file in use.
+        if (!exists)
+            await OwnProcesses.Kill(Path.Combine(_folder.Sdk, package), cancellationToken);
+        await Step(item, exists, () => InstallSdk($"{package}@{version}", cancellationToken));
+    }
+
+    private async Task InstallVirtualPhone(CancellationToken cancellationToken)
+    {
         var image = VirtualPhone.ImageFile(_folder);
         await Step("system image", File.Exists(image), () => InstallSdk(VirtualPhone.Image, cancellationToken));
         var phone = new VirtualPhone(_folder);
         await Step("virtual phone", File.Exists(VirtualPhone.PointerFile(_folder)), () =>
             phone.Create(cancellationToken)
         );
-        await Step("page tool", await HasPackage(cancellationToken), () => InstallPackage(cancellationToken));
-        return 0;
     }
 
     private static async Task Step(string item, bool exists, Func<Task> install)

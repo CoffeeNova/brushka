@@ -181,13 +181,9 @@ internal sealed class DownCommand
         Report.Line("ports", "removed");
     }
 
-    // The emulator cannot save its state while Chrome runs, and the next check has to start signed out.
     private static async Task ClearChrome(Adb adb, CancellationToken cancellationToken)
     {
-        await adb.Shell($"am force-stop {Adb.ChromePackage}", cancellationToken);
-        await adb.Shell($"pm clear {Adb.ChromePackage}", cancellationToken);
-        await adb.Shell("input keyevent 3", cancellationToken);
-        await Task.Delay(TimeSpan.FromSeconds(3), cancellationToken);
+        await VirtualPhone.ClearChrome(adb, cancellationToken);
         Report.Line("Chrome", "cleared");
     }
 

@@ -23,8 +23,8 @@ internal sealed class ScreenCommands
             await _store.Save(state);
         }
 
-        var user = orientation == Orientation.Landscape ? "1" : "0";
-        await screen.SetRotation(new ScreenRotation(Automatic: "0", user), cancellationToken);
+        var rotation = orientation == Orientation.Landscape ? ScreenRotation.Landscape : ScreenRotation.Portrait;
+        await screen.SetRotation(rotation, cancellationToken);
         await WaitForPage(state.OpenPage, orientation, cancellationToken);
         var size = await _tool.Evaluate(state.OpenPage, "() => `${innerWidth}x${innerHeight}`", cancellationToken);
         Report.Line("page", $"{size}");

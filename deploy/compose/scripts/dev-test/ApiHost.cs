@@ -104,15 +104,14 @@ internal sealed class ApiHost
     public async Task WaitUntilReady(ApiProcess process, CancellationToken cancellationToken)
     {
         using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
-        var ready = false;
         var address = new Uri($"{ApiUrl}/health/ready");
-        await Poll.Until(
+        var ended = await Poll.Until(
             ReadyTimeout,
             TimeSpan.FromSeconds(1),
-            async token => (ready = IsRunning(process) && await http.IsReady(address, token)) || !IsRunning(process),
+            async token => !IsRunning(process) || await http.IsReady(address, token),
             cancellationToken
         );
-        if (ready)
+        if (ended && IsRunning(process))
             return;
 
         var log = await ReadLog(cancellationToken);

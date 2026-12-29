@@ -15,7 +15,7 @@ dotnet run ../deploy/compose/scripts/android-check.cs -- <command>
 3. Read the [terms of the Android SDK](https://developer.android.com/studio/terms). They cover the emulator, the platform tools, and the system image.
 4. Run `install --accept-android-sdk-license`. It downloads about 3 GB in three to four minutes. Run it again to add what is missing.
 
-The versions of all tools are fixed in the script, and `install` replaces another version. Everything goes into `.scratch/android-check/` of the main checkout and serves all worktrees. `remove` deletes it again. It keeps `%USERPROFILE%\.android\adbkey`, the key a paired phone knows this PC by.
+The versions of all tools are fixed in the script, and `install` replaces another version. It refuses while a check runs. Everything goes into `.scratch/android-check/` of the main checkout and serves all worktrees. `remove` deletes it again. It keeps `%USERPROFILE%\.android\adbkey`, the key a paired phone knows this PC by.
 
 | Need | Emulator beside the dev stack |
 |---|---|
@@ -38,7 +38,7 @@ dotnet run ../deploy/compose/scripts/dev-test.cs -- parent
 
 | Command | What it does |
 |---|---|
-| `up` | Starts the emulator without a window and opens the panel in a new tab |
+| `up` | Starts the emulator without a window, clears Chrome, turns the screen to portrait, and opens the panel in a new tab |
 | `up --phone <address:port>` | The same on a paired phone, in an incognito tab |
 | `page <command> [arguments]` | Works inside the tab: `take_snapshot`, `click`, `fill`, `type_text`, `press_key`, `navigate_page`, `evaluate_script`, `take_screenshot`, `list_console_messages`. The script adds the page ID. These are commands of [chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) |
 | `tap <css selector>` | Touches the middle of an element. Waits up to 10 seconds for the element. Fails when it is hidden, when the keyboard or another element covers its middle, or when it is outside the screen |

@@ -62,9 +62,17 @@ internal sealed class UpCommand
         await _store.Save(state);
         var adb = new Adb(_folder, serial);
         await VirtualPhone.WaitUntilSettled(adb, cancellationToken);
+        await Reset(adb, cancellationToken);
         await PrepareChrome(adb, cancellationToken);
         Report.Line("emulator", "started");
         return state;
+    }
+
+    // The last check can have ended without the cleanup of down.
+    private static async Task Reset(Adb adb, CancellationToken cancellationToken)
+    {
+        await VirtualPhone.ClearChrome(adb, cancellationToken);
+        await new Screen(adb).SetRotation(ScreenRotation.Portrait, cancellationToken);
     }
 
     // Shows the keyboard although the PC has one, and skips the welcome pages and questions of Chrome.

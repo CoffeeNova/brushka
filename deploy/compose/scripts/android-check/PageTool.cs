@@ -9,6 +9,7 @@ internal sealed partial class PageTool
 {
     // Keeps the background process apart from one that the developer uses.
     private const string SessionId = "b12a5cec";
+    private static readonly TimeSpan CallTimeout = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan FindTimeout = TimeSpan.FromSeconds(30);
     private readonly CheckFolder _folder;
 
@@ -110,7 +111,12 @@ internal sealed partial class PageTool
         startInfo.Environment["CHROME_DEVTOOLS_SESSION_ID"] = SessionId;
         startInfo.Environment["CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS"] = "1";
         startInfo.Environment["CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS"] = "1";
-        return Command.Capture(startInfo, cancellationToken);
+        return TimeLimit.Run(
+            CallTimeout,
+            "The page tool does not answer.",
+            token => Command.Capture(startInfo, token),
+            cancellationToken
+        );
     }
 
     private static void Require(string command, CommandResult result)

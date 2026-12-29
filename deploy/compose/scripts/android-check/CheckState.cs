@@ -17,7 +17,12 @@ internal sealed class CheckState
         PageId ?? throw new ScriptFailure("The panel is not open. Run the down command, then the up command.");
 }
 
-internal sealed record ScreenRotation(string Automatic, string User);
+internal sealed record ScreenRotation(string Automatic, string User)
+{
+    public static ScreenRotation Portrait { get; } = new(Automatic: "0", User: "0");
+
+    public static ScreenRotation Landscape { get; } = new(Automatic: "0", User: "1");
+}
 
 internal sealed class CheckStore
 {
