@@ -40,7 +40,7 @@ internal sealed class SignInEvents : OpenIdConnectEvents
     {
         var errorCode = context.Failure?.Data[ErrorCodeKey] as string;
         _logger.LogWarning(
-            "Sign-in failed: {FailureKind}, provider error {ErrorCode}",
+            "Sign-in failed: {FailureKind}, provider error {ErrorCode}.",
             KindOf(context.Failure, errorCode),
             errorCode is null ? null : ProviderErrorCode.ForLog(errorCode)
         );

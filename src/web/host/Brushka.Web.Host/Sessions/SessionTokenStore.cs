@@ -142,7 +142,7 @@ internal sealed class SessionTokenStore : ISessionTokenStore, IDisposable
         }
         catch (Exception exception)
         {
-            _logger.LogError("Token renewal failed unexpectedly with {ExceptionType}", exception.GetType().Name);
+            _logger.LogError("Token renewal failed unexpectedly with {ExceptionType}.", exception.GetType().Name);
             lock (_gate)
                 _renewals.Remove(key);
 
