@@ -14,7 +14,7 @@ internal sealed class ScreenCommands
 
     public async Task<int> Rotate(Orientation orientation, CancellationToken cancellationToken)
     {
-        using var check = await RunningCheck.Open(_store, _tool, cancellationToken);
+        using var check = await RunningCheck.Open(_folder, _store, _tool, cancellationToken);
         var state = check.State;
         var screen = new Screen(new Adb(_folder, state.Serial));
         if (state.OriginalRotation is null)
@@ -33,7 +33,7 @@ internal sealed class ScreenCommands
 
     public async Task<int> Capture(string name, CancellationToken cancellationToken)
     {
-        using var check = await RunningCheck.Open(_store, _tool, cancellationToken);
+        using var check = await RunningCheck.Open(_folder, _store, _tool, cancellationToken);
         var state = check.State;
         Directory.CreateDirectory(_folder.Screenshots);
         var file = Path.Combine(_folder.Screenshots, $"{name}.png");

@@ -10,8 +10,8 @@ internal enum TabKind
     Isolated,
 }
 
-// The debugging port of Chrome reaches every tab of the device. This class can only open a tab and close that tab
-// again; it has no way to list tabs.
+// The debugging port of Chrome reaches every tab of the device. This class can only open a tab, and run a script in
+// it or close it by its ID; it has no way to list tabs.
 internal sealed class DevTools
 {
     private const string NoAnswer = "Chrome on the device does not answer.";
@@ -48,6 +48,9 @@ internal sealed class DevTools
     public Task CloseTab(string targetId, string? contextId, CancellationToken cancellationToken) =>
         TimeLimit.Run(CallTimeout, NoAnswer, token => RemoveTab(targetId, contextId, token), cancellationToken);
 
+    public Task RunScript(string targetId, string function, CancellationToken cancellationToken) =>
+        TimeLimit.Run(CallTimeout, NoAnswer, token => Evaluate(targetId, function, token), cancellationToken);
+
     private async Task<OwnTab> CreateTab(string url, TabKind kind, CancellationToken cancellationToken)
     {
         using var socket = await Connect(cancellationToken);
@@ -77,6 +80,16 @@ internal sealed class DevTools
         return true;
     }
 
+    // The session ends with the connection.
+    private async Task<JsonObject> Evaluate(string targetId, string function, CancellationToken cancellationToken)
+    {
+        using var socket = await Connect(cancellationToken);
+        var target = new JsonObject { ["targetId"] = targetId, ["flatten"] = true };
+        var session = Result(await Call(socket, "Target.attachToTarget", target, cancellationToken));
+        var script = new JsonObject { ["expression"] = $"({function})()" };
+        return Result(await Call(socket, "Runtime.evaluate", script, cancellationToken, session.Text("sessionId")));
+    }
+
     private async Task<ClientWebSocket> Connect(CancellationToken cancellationToken)
     {
         var socket = new ClientWebSocket();
@@ -96,7 +109,8 @@ internal sealed class DevTools
         ClientWebSocket socket,
         string method,
         JsonObject parameters,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        string? sessionId = null
     )
     {
         var id = Random.Shared.Next(1, int.MaxValue);
@@ -106,6 +120,9 @@ internal sealed class DevTools
             ["method"] = method,
             ["params"] = parameters,
         };
+        if (sessionId is not null)
+            request["sessionId"] = sessionId;
+
         var bytes = Encoding.UTF8.GetBytes(request.ToJsonString());
         await socket.SendAsync(bytes, WebSocketMessageType.Text, endOfMessage: true, cancellationToken);
         while (true)

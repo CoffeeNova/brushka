@@ -46,6 +46,7 @@ Always at the end, also after a failure: `dotnet run $a -- down` (for a phone wh
 ## 3. Check a screen
 
 - Touch with `tap`, not `page click`, whenever the keyboard can be open: `page click` can report success while it only closes the keyboard.
+- On a phone Chrome can offer a saved password of the owner. `tap` and `visible` close the offer and say so; then `tap` the field again to open the keyboard.
 - `tap` waits 10 seconds for its element. For anything else repeat `page take_snapshot`. Snapshots give new `uid` values each time.
 - Forms: tap each field, then run `visible` on that field and on the submit button, in portrait and in landscape. A field that the keyboard covers is a defect. A button that can be reached by scrolling is not: in landscape the keyboard leaves room for one field.
 - Scroll as the parent would before you call an element unreachable: `page evaluate_script "() => document.querySelector('<selector>').scrollIntoView({ block: 'center' })"`.

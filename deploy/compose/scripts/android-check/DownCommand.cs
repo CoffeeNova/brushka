@@ -179,9 +179,11 @@ internal sealed class DownCommand
         Report.Line("emulator", "stopped");
     }
 
-    private static async Task Disconnect(Adb adb, CancellationToken cancellationToken)
+    // A server that was started for the pairing can hold a second connection, which it opened by itself.
+    private async Task Disconnect(Adb adb, CancellationToken cancellationToken)
     {
         await adb.Disconnect(cancellationToken);
+        await OwnProcesses.Kill(Path.GetDirectoryName(_folder.Adb)!, cancellationToken);
         Report.Line("phone", "disconnected");
     }
 }

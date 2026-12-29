@@ -13,7 +13,7 @@ internal sealed class TouchCommands
 
     public async Task<int> Tap(string selector, CancellationToken cancellationToken)
     {
-        using var check = await RunningCheck.Open(_store, _tool, cancellationToken);
+        using var check = await RunningCheck.Open(_folder, _store, _tool, cancellationToken);
         var adb = new Adb(_folder, check.State.Serial);
         var tab = new FrontTab(adb, _tool, check.State.OpenPage);
         var (place, area) = await Find(check.State, adb, tab, selector, cancellationToken);
@@ -32,7 +32,7 @@ internal sealed class TouchCommands
 
     public async Task<int> ShowVisibility(string selector, CancellationToken cancellationToken)
     {
-        using var check = await RunningCheck.Open(_store, _tool, cancellationToken);
+        using var check = await RunningCheck.Open(_folder, _store, _tool, cancellationToken);
         var adb = new Adb(_folder, check.State.Serial);
         var tab = new FrontTab(adb, _tool, check.State.OpenPage);
         var (place, _) = await Find(check.State, adb, tab, selector, cancellationToken);

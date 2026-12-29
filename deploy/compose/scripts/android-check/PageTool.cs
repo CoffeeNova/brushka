@@ -43,17 +43,26 @@ internal sealed partial class PageTool
     {
         for (var attempt = 0; attempt < 15; attempt++)
         {
-            var result = await RunUnfiltered(["list_pages"], cancellationToken);
-            var line = result
-                .Output.Split('\n')
-                .FirstOrDefault(line => line.Contains(marker, StringComparison.Ordinal));
-            if (line is not null && PageNumber().Match(line) is { Success: true } match)
-                return int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
+            if (await TryFindPage(marker, cancellationToken) is { } pageId)
+                return pageId;
 
             await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
         }
 
         throw new ScriptFailure("The page tool does not see the opened tab.");
+    }
+
+    public async Task<int?> TryFindPage(string marker, CancellationToken cancellationToken)
+    {
+        var lines = await ListPages(cancellationToken);
+        var line = lines.FirstOrDefault(line => line.Contains(marker, StringComparison.Ordinal));
+        return line is null ? null : Number(line);
+    }
+
+    public async Task<bool> HasPage(int pageId, CancellationToken cancellationToken)
+    {
+        var lines = await ListPages(cancellationToken);
+        return lines.Any(line => Number(line) == pageId);
     }
 
     public async Task Navigate(int pageId, string url, CancellationToken cancellationToken) =>
@@ -74,6 +83,17 @@ internal sealed partial class PageTool
         var result = await RunUnfiltered(arguments, cancellationToken);
         return result with { Output = PageList().Replace(result.Output, string.Empty) };
     }
+
+    private async Task<string[]> ListPages(CancellationToken cancellationToken)
+    {
+        var result = await RunUnfiltered(["list_pages"], cancellationToken);
+        return result.Output.Split('\n');
+    }
+
+    private static int? Number(string line) =>
+        PageNumber().Match(line) is { Success: true } match
+            ? int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture)
+            : null;
 
     // Starts the script file and not its .cmd wrapper, which removes double quotes from arguments.
     private Task<CommandResult> RunUnfiltered(IEnumerable<string> arguments, CancellationToken cancellationToken)

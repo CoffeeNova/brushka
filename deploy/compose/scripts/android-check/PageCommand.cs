@@ -17,11 +17,13 @@ internal sealed class PageCommand
     ];
 
     private static readonly string[] FixedOptions = ["--pageId", "--sessionId", "--serviceWorkerId", "--outputFormat"];
+    private readonly CheckFolder _folder;
     private readonly CheckStore _store;
     private readonly PageTool _tool;
 
     public PageCommand(CheckFolder folder, CheckStore store)
     {
+        _folder = folder;
         _store = store;
         _tool = new PageTool(folder);
     }
@@ -34,7 +36,7 @@ internal sealed class PageCommand
             return 2;
         }
 
-        using var check = await RunningCheck.Open(_store, _tool, cancellationToken);
+        using var check = await RunningCheck.Open(_folder, _store, _tool, cancellationToken);
         var result = await _tool.Run(Arguments(invocation, check.State.OpenPage), cancellationToken);
         Console.Out.Write(result.Output);
         Console.Error.Write(result.Error);

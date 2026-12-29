@@ -83,10 +83,18 @@ internal sealed class Adb
         return int.Parse(output.Trim(), CultureInfo.InvariantCulture);
     }
 
-    public async Task RemoveForward(int port, CancellationToken cancellationToken)
+    public Task ForwardToChrome(int port, CancellationToken cancellationToken) =>
+        Run(["forward", $"tcp:{port}", ChromeSocket], cancellationToken);
+
+    public async Task<bool> HasForward(int port, CancellationToken cancellationToken)
     {
         var list = await Run(["forward", "--list"], cancellationToken);
-        if (list.Contains($"{_serial} tcp:{port} ", StringComparison.Ordinal))
+        return list.Contains($"{_serial} tcp:{port} ", StringComparison.Ordinal);
+    }
+
+    public async Task RemoveForward(int port, CancellationToken cancellationToken)
+    {
+        if (await HasForward(port, cancellationToken))
             await Run(["forward", "--remove", $"tcp:{port}"], cancellationToken);
     }
 

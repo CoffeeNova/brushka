@@ -3,12 +3,17 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 // Proves that the tab of the check is the one on the screen. The page itself cannot tell: the page tool makes it
-// believe that it is visible even while another tab covers it. So the page gets a random title, and Android has to
-// show a page with this title.
+// believe that it is visible even while another tab covers it. So the page gets an element with a random name, and
+// Android has to show it. The title does not work for this: Chrome does not give the title of an incognito tab to
+// Android.
 internal sealed partial class FrontTab
 {
     private const string LayoutFile = "/data/local/tmp/brushka-check.xml";
     private const string Tapped = "tapped";
+    private const string OfferClosed = "offer closed";
+    private const string ElementId = "brushka-check-mark";
+    private const string PageNode = $"<node[^>]*class=\"android.webkit.WebView\" package=\"{Adb.ChromePackage}\"[^>]*";
+
     private readonly Adb _adb;
     private readonly PageTool _tool;
     private readonly int _pageId;
@@ -21,12 +26,12 @@ internal sealed partial class FrontTab
         _pageId = pageId;
     }
 
-    // The device filters its answer, because another app or tab can be in front: only the marked page leaves it.
-    private static string ReadLayout => $"uiautomator dump {LayoutFile} > /dev/null 2>&1";
-
     public async Task<PageArea> Locate(CancellationToken cancellationToken)
     {
-        var command = $"{ReadLayout}; grep -oE '{NodePattern}' {LayoutFile}; rm -f {LayoutFile}";
+        var command = OnMarkedPage(
+            $"grep -oE '{PageNode}' {LayoutFile}",
+            otherwise: $"grep -qE '{PasswordOffer}' {LayoutFile} && input keyevent BACK && echo {OfferClosed}"
+        );
         for (var attempt = 0; attempt < 5; attempt++)
         {
             await Mark(cancellationToken);
@@ -34,6 +39,8 @@ internal sealed partial class FrontTab
             var node = await _adb.Shell(command, cancellationToken);
             if (Bounds().Match(node) is { Success: true } match)
                 return PageArea.Parse(match);
+            if (node == OfferClosed)
+                Console.Error.WriteLine("Chrome offered a password saved on the device. The offer was closed.");
 
             await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
         }
@@ -46,9 +53,10 @@ internal sealed partial class FrontTab
     public async Task Tap(PageArea area, PixelPoint point, CancellationToken cancellationToken)
     {
         var bounds = $@"\[{area.Left},{area.Top}\]\[{area.Right},{area.Bottom}\]";
-        var command =
-            $"{ReadLayout}; if grep -qE '{NodePattern}bounds=\"{bounds}\"' {LayoutFile}; "
-            + $"then input tap {point.X} {point.Y} && echo {Tapped}; fi; rm -f {LayoutFile}";
+        var command = OnMarkedPage(
+            $"grep -qE '{PageNode}bounds=\"{bounds}\"' {LayoutFile} "
+                + $"&& input tap {point.X} {point.Y} && echo {Tapped}"
+        );
         var output = await _adb.Shell(command, cancellationToken);
         if (output != Tapped)
         {
@@ -58,23 +66,41 @@ internal sealed partial class FrontTab
     }
 
     public Task Unmark(CancellationToken cancellationToken) =>
-        _tool.Evaluate(_pageId, "() => { window.brushkaCheckUnmark?.(); return true; }", cancellationToken);
+        _tool.Evaluate(
+            _pageId,
+            $"() => {{ document.getElementById('{ElementId}')?.remove(); return true; }}",
+            cancellationToken
+        );
 
-    private string NodePattern =>
-        $"<node[^>]*text=\"{_mark}\"[^>]*class=\"android.webkit.WebView\" package=\"{Adb.ChromePackage}\"[^>]*";
+    // Chrome covers the page with an offer to sign in with a saved account of the owner. Only an offer for the
+    // addresses of the panel and Zitadel is closed: another one belongs to another tab.
+    private static string PasswordOffer =>
+        $"<node[^>]*text=\"[^\"]*localhost:({string.Join('|', UpCommand.Ports)})[^0-9][^>]*:id/touch_to_fill_sheet_subtitle\"";
 
-    // The touch itself brings the title back, because after it the page can be another one.
+    // The device decides, because another app or tab can be in front: nothing about it leaves the device. With two
+    // pages on the screen it is not clear which one has the mark.
+    private string OnMarkedPage(string action, string otherwise = "true") =>
+        $"uiautomator dump {LayoutFile} > /dev/null 2>&1; "
+        + $"if grep -q '=\"{_mark}\"' {LayoutFile} && [ $(grep -oE '{PageNode}' {LayoutFile} | wc -l) -eq 1 ]; "
+        + $"then {action}; else {otherwise}; fi; rm -f {LayoutFile}";
+
+    // Android leaves out what is outside the visible part, which the keyboard moves and makes smaller. The touch
+    // removes the element by itself, because after it the page can be another one.
     private Task<JsonNode?> Mark(CancellationToken cancellationToken) =>
         _tool.Evaluate(
             _pageId,
             $$"""
             () => {
-              window.brushkaCheckUnmark?.();
-              const title = document.title;
-              const unmark = () => { if (document.title === '{{_mark}}') document.title = title; };
-              window.brushkaCheckUnmark = unmark;
-              window.addEventListener('pointerdown', unmark, { once: true, capture: true });
-              document.title = '{{_mark}}';
+              document.getElementById('{{ElementId}}')?.remove();
+              const mark = document.createElement('div');
+              mark.id = '{{ElementId}}';
+              mark.setAttribute('role', 'img');
+              mark.setAttribute('aria-label', '{{_mark}}');
+              mark.style.cssText = 'position:fixed;width:4px;height:4px;pointer-events:none;z-index:2147483647';
+              mark.style.left = `${visualViewport.offsetLeft + 4}px`;
+              mark.style.top = `${visualViewport.offsetTop + 4}px`;
+              document.body.append(mark);
+              window.addEventListener('pointerdown', () => mark.remove(), { once: true, capture: true });
               return true;
             }
             """,

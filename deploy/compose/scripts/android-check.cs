@@ -29,6 +29,7 @@
 #:include android-check/ScreenCommands.cs
 #:include android-check/StatusCommand.cs
 #:include android-check/TimeLimit.cs
+#:include android-check/TitleMark.cs
 #:include android-check/TouchCommands.cs
 #:include android-check/UpCommand.cs
 #:include android-check/VirtualPhone.cs
@@ -42,6 +43,10 @@ Console.CancelKeyPress += (_, eventArgs) =>
     cancellation.Cancel();
 };
 Console.OutputEncoding = Encoding.UTF8;
+
+// For every program that this script starts. By default an adb server connects to each paired phone in the network by
+// itself, also when the emulator starts it.
+Environment.SetEnvironmentVariable("ADB_MDNS_AUTO_CONNECT", "0");
 return await Script.Run(args, cancellation.Token);
 
 internal static class Script
