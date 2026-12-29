@@ -7,15 +7,15 @@ namespace Brushka.Windows.Infrastructure.Server;
 
 internal sealed class ServerReachability : IServerReachability
 {
-    private readonly IApiClient _serverApi;
-    private readonly TimeProvider _time;
-
     private static readonly ApiRequest _healthRequest = new()
     {
         Method = HttpMethod.Get,
         Uri = new Uri("health/live", UriKind.Relative),
         Operation = "server.health.live",
     };
+
+    private readonly IApiClient _serverApi;
+    private readonly TimeProvider _time;
 
     public ServerReachability([FromKeyedServices(ServerHttpClient.Name)] IApiClient serverApi, TimeProvider time)
     {

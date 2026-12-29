@@ -12,7 +12,10 @@ internal sealed class EfRepository<T, TContext> : IRepository<T>
 {
     private readonly TContext _context;
 
-    public EfRepository(TContext context) => _context = context;
+    public EfRepository(TContext context)
+    {
+        _context = context;
+    }
 
     // FindAsync, not a query: it also returns an aggregate that this operation added but has not committed.
     public async Task<T?> GetById(Guid id, CancellationToken cancellationToken) =>

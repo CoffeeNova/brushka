@@ -10,7 +10,10 @@ internal sealed class SingleInstanceLock : IDisposable
 
     private readonly IDisposable _file;
 
-    private SingleInstanceLock(IDisposable file) => _file = file;
+    private SingleInstanceLock(IDisposable file)
+    {
+        _file = file;
+    }
 
     public static SingleInstanceLock Acquire(IFileSystem files, string dataRoot)
     {

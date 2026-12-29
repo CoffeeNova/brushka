@@ -5,7 +5,10 @@ internal sealed class DataRootProtection : IDataRootProtection
 {
     private readonly IFileSystem _files;
 
-    public DataRootProtection(IFileSystem files) => _files = files;
+    public DataRootProtection(IFileSystem files)
+    {
+        _files = files;
+    }
 
     public EnsureDataRootResult Ensure(string dataRoot)
     {

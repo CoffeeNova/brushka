@@ -14,11 +14,12 @@ namespace Brushka.Devices.UnitTests.Pairing;
 [FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
 public sealed class StartPairingHandlerTests
 {
+    private static readonly StartPairingCommand _command = new("input", "Windows 11", "1.2.3");
+
     private readonly IRepository<PairingRequest> _pairings = Substitute.For<IRepository<PairingRequest>>();
     private readonly IDevicePublicKeys _keys = Substitute.For<IDevicePublicKeys>();
     private readonly IUserCodeGenerator _codes = Substitute.For<IUserCodeGenerator>();
     private readonly ILogger<StartPairingHandler> _logger = Substitute.For<ILogger<StartPairingHandler>>();
-    private static readonly StartPairingCommand _command = new("input", "Windows 11", "1.2.3");
 
     [Test]
     public async Task Handle_StoresNormalizedPem_WhenKeyIsValid()

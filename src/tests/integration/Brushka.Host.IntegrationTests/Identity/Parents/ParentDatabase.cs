@@ -8,7 +8,10 @@ internal sealed class ParentDatabase
 {
     private readonly string _connectionString;
 
-    public ParentDatabase(string connectionString) => _connectionString = connectionString;
+    public ParentDatabase(string connectionString)
+    {
+        _connectionString = connectionString;
+    }
 
     public Task<long> CountParents(CancellationToken cancellationToken) =>
         Count("SELECT count(*) FROM identity.parents", cancellationToken);

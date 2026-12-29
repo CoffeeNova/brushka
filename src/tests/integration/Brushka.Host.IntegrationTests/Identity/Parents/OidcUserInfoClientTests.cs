@@ -213,7 +213,10 @@ public sealed class OidcUserInfoClientTests
         private bool _blocked;
         private int _userInfoCalls;
 
-        public UserInfoHandler(string subject) => _subject = subject;
+        public UserInfoHandler(string subject)
+        {
+            _subject = subject;
+        }
 
         public bool? Verified { get; set; }
 

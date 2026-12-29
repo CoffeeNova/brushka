@@ -5,10 +5,10 @@ namespace Brushka.Web.Host.UnitTests.Sessions;
 
 public sealed class SessionEndTests
 {
-    private TokenStoreFixture _fixture;
-
     private static readonly TimeSpan _fresh = TimeSpan.FromMinutes(15);
     private static readonly TimeSpan _expiring = TimeSpan.FromMinutes(4);
+
+    private TokenStoreFixture _fixture;
 
     [SetUp]
     public void CreateStore() => _fixture = new TokenStoreFixture();
