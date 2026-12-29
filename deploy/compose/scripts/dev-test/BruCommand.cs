@@ -104,15 +104,6 @@ internal sealed class BruCommand
     private static ProcessStartInfo CliStartInfo(string collection, string request, string environmentFile)
     {
         string[] arguments = ["--yes", CliPackage, "run", request, "--env-file", environmentFile];
-        return new ProcessStartInfo(FindNpx(), arguments) { WorkingDirectory = collection };
-    }
-
-    // npx.cmd looks for its files next to itself, and started without a path it takes the working directory for that.
-    private static string FindNpx()
-    {
-        var name = OperatingSystem.IsWindows() ? "npx.cmd" : "npx";
-        var folders = Environment.GetEnvironmentVariable("PATH")?.Split(Path.PathSeparator) ?? [];
-        return folders.Select(folder => Path.Combine(folder, name)).FirstOrDefault(File.Exists)
-            ?? throw new ScriptFailure($"{name} is not on PATH. Install Node.js.");
+        return new ProcessStartInfo(NodeTools.Find(NodeTools.Npx), arguments) { WorkingDirectory = collection };
     }
 }

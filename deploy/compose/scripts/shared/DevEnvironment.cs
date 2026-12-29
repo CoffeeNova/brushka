@@ -1,4 +1,4 @@
-// What zitadel-bootstrap.cs configures and dev-test.cs relies on.
+// Must match what zitadel-bootstrap.cs configures.
 internal static class DevEnvironment
 {
     public const string ZitadelUrl = "http://localhost:8080";

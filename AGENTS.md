@@ -95,3 +95,5 @@ Running things locally: read only the guide the task needs. Dev stack, identity 
 Calling the API (Bruno collection and CLI): read [docs/operations/api-requests.md](docs/operations/api-requests.md).
 
 Testing a server feature by hand: use the skill [manual-test](.agents/skills/manual-test/SKILL.md).
+
+Checking a panel screen on Android: use the skill [android-check](.agents/skills/android-check/SKILL.md).

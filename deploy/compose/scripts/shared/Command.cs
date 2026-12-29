@@ -21,6 +21,9 @@ internal static class Command
     {
         startInfo.RedirectStandardOutput = true;
         startInfo.RedirectStandardError = true;
+        // A tool can leave a background process behind. It must not keep the output of the script open, or a caller that
+        // reads it waits forever.
+        startInfo.InheritedHandles = [];
         using var process = Start(startInfo);
         var output = process.StandardOutput.ReadToEndAsync(cancellationToken);
         var error = process.StandardError.ReadToEndAsync(cancellationToken);

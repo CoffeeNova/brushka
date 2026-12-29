@@ -1,11 +1,19 @@
 #!/usr/bin/env -S dotnet --
 // Runs a separate test environment of the server: API, empty database, parents, and simulated PCs. Development only.
 // Usage and steps: docs/operations/server-development.md#test-environment
+#:include shared/CleanupStep.cs
 #:include shared/Command.cs
 #:include shared/ContainerFile.cs
+#:include shared/DetachedProcess.cs
 #:include shared/DevEnvironment.cs
+#:include shared/FileLock.cs
+#:include shared/JsonFile.cs
+#:include shared/LocalHttp.cs
+#:include shared/NodeTools.cs
+#:include shared/Poll.cs
 #:include shared/Report.cs
 #:include shared/Repository.cs
+#:include shared/ScriptFailure.cs
 #:include shared/UserSecrets.cs
 #:include dev-test/ApiClient.cs
 #:include dev-test/ApiHost.cs
@@ -17,10 +25,8 @@
 #:include dev-test/DeviceTokens.cs
 #:include dev-test/DownCommand.cs
 #:include dev-test/FakeDeviceCommand.cs
-#:include dev-test/LocalHttp.cs
 #:include dev-test/ParentCommand.cs
 #:include dev-test/ParentSignIn.cs
-#:include dev-test/ScriptFailure.cs
 #:include dev-test/Settings.cs
 #:include dev-test/StateStore.cs
 #:include dev-test/StatusCommand.cs

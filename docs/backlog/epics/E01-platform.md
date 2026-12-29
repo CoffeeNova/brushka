@@ -454,7 +454,7 @@ Notes:
 - Removed: the steps for outdated local databases and User Secrets (interim database container, PascalCase tables, the old Identity schema, missing `Oidc:AudienceScope`), the second copy of the environment variables for `migrate`, and the reason why `mailpit` waits for `migrate`, which is a comment in the compose file.
 
 ### E01-F03-S10 Android emulator for panel checks
-Milestone: M1 | Status: Todo | Depends on: E09-F01-S01
+Milestone: M1 | Status: Done | Depends on: E09-F01-S01
 
 An AI agent checks the web panel in Chrome on an emulated Android phone, without a real phone. Needed before the first screens with forms, where the on-screen keyboard can cover a field or a button (owner decision of 2026-12-28).
 
@@ -462,14 +462,16 @@ Acceptance criteria:
 - A guide in `docs/operations/` installs the command line tools, the emulator, and one system image with Chrome on Windows 11, and removes them again.
 - An agent starts the emulator, opens the panel of the dev stack at `http://localhost:5090`, signs in with a test account, types into a field with the on-screen keyboard open, takes a screenshot, and stops the emulator, all without the owner.
 - The emulator and the dev stack run at the same time on the development PC; the memory and disk space they need are recorded.
-- A committed script drives the panel in Chrome on Android, the same one for the emulator and a real phone: it opens a tab of its own, signs in with a test account, visits the sections, turns the screen, takes screenshots, and cleans up, also after a failure.
+- With the commands of a committed script, the same for the emulator and a real phone, an agent opens a tab of its own, signs in with a test account, visits the sections, turns the screen, takes screenshots, and cleans up, also after a failure.
 - A skill in `.agents/skills/` tells an agent when and how to run the script. A real phone is connected over Wi-Fi ("Wireless debugging"), not by cable (owner decision of 2026-12-28).
-- The script and the skill never list, read, or close other tabs of the phone.
+- The script never reads, shows, or closes a tab that it did not open. For development it may connect to Chrome's debugging port, which covers the whole browser.
 
 Notes:
-- The emulator needs the Windows Hypervisor Platform, which is off on the development PC (checked on 2026-12-28). Turning it on takes administrator rights and a restart, so the owner does it.
-- The license terms of the Android SDK are checked against the rules for build-only tools in [ADR-0011](../../architecture/decisions/0011-license-agpl.md) first.
-- What worked and what did not in the first check on a real phone is in [server development](../../operations/server-development.md#check-the-panel-on-an-android-phone). A draft of the script is on the development PC in the git-ignored folder `.scratch/e01-f03-s10/` of the main checkout.
+- Owner decisions of 2026-12-28: the npm package `chrome-devtools-mcp` works inside the page and a C# script does the Android part (rejected: an own client for the page, the Android CLI alone, Playwright); connecting to the whole browser of the owner's phone is allowed for development; the Android SDK is accepted as a tool for checks only ([ADR-0011](../../architecture/decisions/0011-license-agpl.md#build-only-tools)); test data goes into `brushka_test` through `dev-test.cs`; the agent signs in on the screen itself.
+- The two criteria about the script and about other tabs were reworded with the owner: the script gives commands, not a fixed scenario.
+- Not automated: the scripts in `deploy/` have no test project, and the emulator does not run in CI. The commands were checked by hand on the emulator, with killed Chrome, emulator, and script, and on the owner's phone over Wi-Fi: sign-in, the three sections, both orientations, a lost connection, and the cleanup.
+- Limit of the criterion about other tabs: to find its own tab, the script gets the titles and addresses of open tabs of the panel and Zitadel from the page tool. It does not print them. It never gets the content of these tabs, and a touch needs a proof from Android that the tab of the check is on the screen.
+- Guide with the measured sizes and times: [check the panel on Android](../../operations/android-check.md). Skill: `android-check`.
 - An iPhone simulator is not possible on Windows: it is part of Xcode. WebKit in Playwright covers the engine of Safari, real Safari is checked after the deployment to `dev`.
 
 ### E01-F04-S01 Pull request build
