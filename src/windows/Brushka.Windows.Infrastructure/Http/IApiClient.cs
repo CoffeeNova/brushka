@@ -1,3 +1,5 @@
+using System.Net;
+
 namespace Brushka.Windows.Infrastructure.Http;
 
 internal interface IApiClient
@@ -5,9 +7,9 @@ internal interface IApiClient
     Task<ApiResponse> Send(ApiRequest request, CancellationToken cancellationToken);
 }
 
-internal sealed record ApiReplied(int StatusCode)
+internal sealed record ApiReplied(HttpStatusCode StatusCode)
 {
-    public bool IsSuccess => StatusCode is >= 200 and <= 299;
+    public bool IsSuccess => (int)StatusCode is >= 200 and <= 299;
 }
 
 internal enum ApiUnavailableReason
@@ -16,6 +18,6 @@ internal enum ApiUnavailableReason
     Timeout,
 }
 
-internal sealed record ApiUnavailable(ApiUnavailableReason Reason);
+internal sealed record ApiUnavailableError(ApiUnavailableReason Reason);
 
-internal union ApiResponse(ApiReplied, ApiUnavailable);
+internal union ApiResponse(ApiReplied, ApiUnavailableError);

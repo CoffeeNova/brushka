@@ -32,7 +32,7 @@ internal sealed class StartupReportTests
     public void Write_LogsWarning_WhenRedirectionGuardIsUnavailable()
     {
         // Act
-        var records = Write(new StartupFacts(new RedirectionGuardUnavailable(87), new DataRootVerified()));
+        var records = Write(new StartupFacts(new RedirectionGuardUnavailableError(87), new DataRootVerified()));
 
         // Assert
         records.ShouldBe([(LogLevel.Warning, "RedirectionGuard unavailable: error 87.")]);

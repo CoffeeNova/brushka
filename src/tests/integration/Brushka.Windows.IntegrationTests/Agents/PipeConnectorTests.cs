@@ -43,7 +43,7 @@ public sealed class PipeConnectorTests
         var result = await _connector.Connect(NewName(), Token);
 
         // Assert
-        result.Value.ShouldBeOfType<ServiceUnavailable>();
+        result.Value.ShouldBeOfType<ServiceUnavailableError>();
     }
 
     [Test]
@@ -59,7 +59,7 @@ public sealed class PipeConnectorTests
         var result = await _connector.Connect(name, Token);
 
         // Assert
-        result.Value.ShouldBeOfType<ServiceUnavailable>();
+        result.Value.ShouldBeOfType<ServiceUnavailableError>();
     }
 
     private static CancellationToken Token => TestContext.CurrentContext.CancellationToken;

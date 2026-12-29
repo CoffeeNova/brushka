@@ -30,11 +30,14 @@ internal sealed class ServerReachability : IServerReachability
         return response switch
         {
             ApiReplied { IsSuccess: true } replied => new ServerReachable(
-                replied.StatusCode,
+                (int)replied.StatusCode,
                 _time.GetElapsedTime(started)
             ),
-            ApiReplied replied => new ServerUnreachable(ServerUnreachableReason.UnexpectedStatus, replied.StatusCode),
-            ApiUnavailable unavailable => new ServerUnreachable(Reason(unavailable.Reason), null),
+            ApiReplied replied => new ServerUnreachableError(
+                ServerUnreachableReason.UnexpectedStatus,
+                (int)replied.StatusCode
+            ),
+            ApiUnavailableError unavailable => new ServerUnreachableError(Reason(unavailable.Reason), null),
             null => throw new UnreachableException(),
         };
     }

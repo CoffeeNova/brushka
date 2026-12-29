@@ -14,6 +14,6 @@ public enum ServerUnreachableReason
     UnexpectedStatus,
 }
 
-public sealed record ServerUnreachable(ServerUnreachableReason Reason, int? StatusCode);
+public sealed record ServerUnreachableError(ServerUnreachableReason Reason, int? StatusCode);
 
-public union ServerReachabilityResult(ServerReachable, ServerUnreachable);
+public union ServerReachabilityResult(ServerReachable, ServerUnreachableError);

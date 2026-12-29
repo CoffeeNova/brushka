@@ -2,9 +2,9 @@ namespace Brushka.Windows.Agent.Connection;
 
 internal sealed record ServiceConnected(Stream Stream);
 
-internal sealed record ServiceUnavailable;
+internal sealed record ServiceUnavailableError;
 
-internal union ConnectResult(ServiceConnected, ServiceUnavailable);
+internal union ConnectResult(ServiceConnected, ServiceUnavailableError);
 
 internal interface IPipeConnector
 {

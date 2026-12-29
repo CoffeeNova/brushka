@@ -16,7 +16,7 @@ internal sealed class PipeConnector : IPipeConnector
             if (connected)
                 return new ServiceConnected(client);
 
-            return new ServiceUnavailable();
+            return new ServiceUnavailableError();
         }
         finally
         {

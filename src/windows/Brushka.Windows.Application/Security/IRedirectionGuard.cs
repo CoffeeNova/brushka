@@ -2,9 +2,9 @@ namespace Brushka.Windows.Application.Security;
 
 public sealed record RedirectionGuardEnabled;
 
-public sealed record RedirectionGuardUnavailable(int Win32Error);
+public sealed record RedirectionGuardUnavailableError(int Win32Error);
 
-public union RedirectionGuardResult(RedirectionGuardEnabled, RedirectionGuardUnavailable);
+public union RedirectionGuardResult(RedirectionGuardEnabled, RedirectionGuardUnavailableError);
 
 public interface IRedirectionGuard
 {

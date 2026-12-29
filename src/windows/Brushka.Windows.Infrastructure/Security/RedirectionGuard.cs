@@ -16,7 +16,7 @@ internal sealed partial class RedirectionGuard : IRedirectionGuard
         if (SetProcessMitigationPolicy(ProcessRedirectionTrustPolicy, ref flags, sizeof(uint)))
             return new RedirectionGuardEnabled();
 
-        return new RedirectionGuardUnavailable(Marshal.GetLastPInvokeError());
+        return new RedirectionGuardUnavailableError(Marshal.GetLastPInvokeError());
     }
 
     [LibraryImport("kernel32.dll", SetLastError = true)]

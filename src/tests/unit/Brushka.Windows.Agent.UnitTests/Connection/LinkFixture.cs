@@ -112,7 +112,7 @@ internal sealed class LinkFixture : IAsyncDisposable
         if (_offered.TryDequeue(out var stream))
             return new ServiceConnected(stream);
 
-        return new ServiceUnavailable();
+        return new ServiceUnavailableError();
     }
 
     private void Post(Action action)

@@ -34,7 +34,7 @@ public class ServerReachabilityCheckTests
         var reachability = Substitute.For<IServerReachability>();
         reachability
             .Check(Arg.Any<CancellationToken>())
-            .Returns(new ServerUnreachable(ServerUnreachableReason.ConnectionFailed, null));
+            .Returns(new ServerUnreachableError(ServerUnreachableReason.ConnectionFailed, null));
         var logger = new FakeLogger<ServerReachabilityCheck>();
         using var sut = new ServerReachabilityCheck(reachability, logger);
 
@@ -55,7 +55,7 @@ public class ServerReachabilityCheckTests
         var reachability = Substitute.For<IServerReachability>();
         reachability
             .Check(Arg.Any<CancellationToken>())
-            .Returns(new ServerUnreachable(ServerUnreachableReason.UnexpectedStatus, 503));
+            .Returns(new ServerUnreachableError(ServerUnreachableReason.UnexpectedStatus, 503));
         var logger = new FakeLogger<ServerReachabilityCheck>();
         using var sut = new ServerReachabilityCheck(reachability, logger);
 

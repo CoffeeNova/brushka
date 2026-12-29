@@ -22,15 +22,15 @@ internal sealed class ApiClient : IApiClient
         try
         {
             using var response = await client.SendAsync(message, cancellationToken);
-            return new ApiReplied((int)response.StatusCode);
+            return new ApiReplied(response.StatusCode);
         }
         catch (HttpRequestException)
         {
-            return new ApiUnavailable(ApiUnavailableReason.ConnectionFailed);
+            return new ApiUnavailableError(ApiUnavailableReason.ConnectionFailed);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            return new ApiUnavailable(ApiUnavailableReason.Timeout);
+            return new ApiUnavailableError(ApiUnavailableReason.Timeout);
         }
     }
 

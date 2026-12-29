@@ -15,9 +15,9 @@ public class ApiClientTests
     private const string BaseUrl = "http://localhost:5080";
     private const string ExternalClient = "external";
 
-    [TestCase(HttpStatusCode.OK, 200)]
-    [TestCase(HttpStatusCode.ServiceUnavailable, 503)]
-    public async Task Send_ReturnsReplied_WhenServerAnswers(HttpStatusCode statusCode, int expected)
+    [TestCase(HttpStatusCode.OK)]
+    [TestCase(HttpStatusCode.ServiceUnavailable)]
+    public async Task Send_ReturnsReplied_WhenServerAnswers(HttpStatusCode statusCode)
     {
         // Arrange
         var stub = new StubServerHandler().RespondWith(statusCode);
@@ -27,7 +27,7 @@ public class ApiClientTests
         var result = await ServerApi(provider).Send(Request("api/v1/things"), Token);
 
         // Assert
-        result.Value.ShouldBe(new ApiReplied(expected));
+        result.Value.ShouldBe(new ApiReplied(statusCode));
     }
 
     [TestCase("http://localhost:5080")]
@@ -70,7 +70,7 @@ public class ApiClientTests
         var result = await ServerApi(provider).Send(Request("api/v1/things"), Token);
 
         // Assert
-        result.Value.ShouldBe(new ApiUnavailable(ApiUnavailableReason.ConnectionFailed));
+        result.Value.ShouldBe(new ApiUnavailableError(ApiUnavailableReason.ConnectionFailed));
     }
 
     [Test]
@@ -86,7 +86,7 @@ public class ApiClientTests
         var result = await ServerApi(provider).Send(Request("api/v1/things"), Token);
 
         // Assert
-        result.Value.ShouldBe(new ApiUnavailable(ApiUnavailableReason.Timeout));
+        result.Value.ShouldBe(new ApiUnavailableError(ApiUnavailableReason.Timeout));
     }
 
     [Test]
