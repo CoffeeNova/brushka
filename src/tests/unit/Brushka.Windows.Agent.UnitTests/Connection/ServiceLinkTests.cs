@@ -277,6 +277,6 @@ public sealed class ServiceLinkTests
     private static async Task<ConnectResult> NeverConnects(CancellationToken cancellationToken)
     {
         await Task.Delay(Timeout.Infinite, cancellationToken);
-        return new ServiceUnavailable();
+        return new ServiceUnavailableError();
     }
 }

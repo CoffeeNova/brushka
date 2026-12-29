@@ -32,7 +32,7 @@ internal sealed class ServerReachabilityCheck : BackgroundService
         Action report = result switch
         {
             ServerReachable reachable => () => LogReachable(reachable),
-            ServerUnreachable unreachable => () => LogUnreachable(unreachable),
+            ServerUnreachableError unreachable => () => LogUnreachable(unreachable),
             null => throw new UnreachableException(),
         };
         report();
@@ -45,7 +45,7 @@ internal sealed class ServerReachabilityCheck : BackgroundService
             reachable.Elapsed.TotalMilliseconds
         );
 
-    private void LogUnreachable(ServerUnreachable unreachable) =>
+    private void LogUnreachable(ServerUnreachableError unreachable) =>
         _logger.LogWarning(
             "Brushka server unreachable: {Reason}, status {StatusCode}.",
             unreachable.Reason,

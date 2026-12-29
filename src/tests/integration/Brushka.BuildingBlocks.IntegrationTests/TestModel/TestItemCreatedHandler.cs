@@ -21,12 +21,12 @@ public sealed class EventProbe
 public sealed class TestItemCreatedHandler : IDomainEventHandler<TestItemCreated>
 {
     private readonly EventProbe _probe;
-    private readonly IServiceScopeFactory _scopeFactory;
+    private readonly IServiceScopeFactory _scopes;
 
-    public TestItemCreatedHandler(EventProbe probe, IServiceScopeFactory scopeFactory)
+    public TestItemCreatedHandler(EventProbe probe, IServiceScopeFactory scopes)
     {
         _probe = probe;
-        _scopeFactory = scopeFactory;
+        _scopes = scopes;
     }
 
     public async Task Handle(TestItemCreated domainEvent, CancellationToken cancellationToken)
@@ -35,7 +35,7 @@ public sealed class TestItemCreatedHandler : IDomainEventHandler<TestItemCreated
         if (_probe.ThrowOnHandle)
             throw new InvalidOperationException("Handler failure requested by the test.");
 
-        await using var scope = _scopeFactory.CreateAsyncScope();
+        await using var scope = _scopes.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<TestDbContext>();
         var exists = await context.Items.IgnoreQueryFilters().AnyAsync(e => e.Id == domainEvent.Id, cancellationToken);
         _probe.Received.Add((domainEvent.Id, exists));

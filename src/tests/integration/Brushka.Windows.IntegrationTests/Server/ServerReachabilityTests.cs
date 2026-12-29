@@ -1,3 +1,4 @@
+using System.Net;
 using Brushka.Windows.Application.Server;
 using Brushka.Windows.Infrastructure.Http;
 using Brushka.Windows.Infrastructure.Server;
@@ -11,7 +12,7 @@ public class ServerReachabilityTests
     public async Task Check_SendsHealthLiveRequest_WhenCalled()
     {
         // Arrange
-        var client = new FakeApiClient(new ApiReplied(200));
+        var client = new FakeApiClient(new ApiReplied(HttpStatusCode.OK));
         var sut = new ServerReachability(client, TimeProvider.System);
 
         // Act
@@ -29,7 +30,10 @@ public class ServerReachabilityTests
     public async Task Check_ReturnsReachable_WhenServerRepliesWithSuccessStatus(int statusCode)
     {
         // Arrange
-        var sut = new ServerReachability(new FakeApiClient(new ApiReplied(statusCode)), TimeProvider.System);
+        var sut = new ServerReachability(
+            new FakeApiClient(new ApiReplied((HttpStatusCode)statusCode)),
+            TimeProvider.System
+        );
 
         // Act
         var result = await sut.Check(Token);
@@ -44,41 +48,44 @@ public class ServerReachabilityTests
     public async Task Check_ReturnsUnexpectedStatus_WhenServerRepliesWithOtherStatus(int statusCode)
     {
         // Arrange
-        var sut = new ServerReachability(new FakeApiClient(new ApiReplied(statusCode)), TimeProvider.System);
+        var sut = new ServerReachability(
+            new FakeApiClient(new ApiReplied((HttpStatusCode)statusCode)),
+            TimeProvider.System
+        );
 
         // Act
         var result = await sut.Check(Token);
 
         // Assert
-        result.Value.ShouldBe(new ServerUnreachable(ServerUnreachableReason.UnexpectedStatus, statusCode));
+        result.Value.ShouldBe(new ServerUnreachableError(ServerUnreachableReason.UnexpectedStatus, statusCode));
     }
 
     [Test]
     public async Task Check_ReturnsConnectionFailed_WhenServerConnectionFailed()
     {
         // Arrange
-        var client = new FakeApiClient(new ApiUnavailable(ApiUnavailableReason.ConnectionFailed));
+        var client = new FakeApiClient(new ApiUnavailableError(ApiUnavailableReason.ConnectionFailed));
         var sut = new ServerReachability(client, TimeProvider.System);
 
         // Act
         var result = await sut.Check(Token);
 
         // Assert
-        result.Value.ShouldBe(new ServerUnreachable(ServerUnreachableReason.ConnectionFailed, null));
+        result.Value.ShouldBe(new ServerUnreachableError(ServerUnreachableReason.ConnectionFailed, null));
     }
 
     [Test]
     public async Task Check_ReturnsTimeout_WhenServerTimedOut()
     {
         // Arrange
-        var client = new FakeApiClient(new ApiUnavailable(ApiUnavailableReason.Timeout));
+        var client = new FakeApiClient(new ApiUnavailableError(ApiUnavailableReason.Timeout));
         var sut = new ServerReachability(client, TimeProvider.System);
 
         // Act
         var result = await sut.Check(Token);
 
         // Assert
-        result.Value.ShouldBe(new ServerUnreachable(ServerUnreachableReason.Timeout, null));
+        result.Value.ShouldBe(new ServerUnreachableError(ServerUnreachableReason.Timeout, null));
     }
 
     private static CancellationToken Token => TestContext.CurrentContext.CancellationToken;

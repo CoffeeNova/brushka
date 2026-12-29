@@ -10,7 +10,7 @@ internal static class StartupReport
 {
     public static void Write(ILogger logger, StartupFacts facts)
     {
-        if (facts.RedirectionGuard is RedirectionGuardUnavailable unavailable)
+        if (facts.RedirectionGuard is RedirectionGuardUnavailableError unavailable)
             logger.LogWarning("RedirectionGuard unavailable: error {Win32Error}.", unavailable.Win32Error);
 
         if (facts.DataRoot is DataRootCreated)

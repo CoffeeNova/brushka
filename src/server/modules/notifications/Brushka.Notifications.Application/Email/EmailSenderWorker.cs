@@ -10,19 +10,19 @@ internal sealed class EmailSenderWorker : BackgroundService
 
     private readonly EmailQueue _queue;
     private readonly IEmailTransport _transport;
-    private readonly TimeProvider _timeProvider;
+    private readonly TimeProvider _time;
     private readonly ILogger<EmailSenderWorker> _logger;
 
     public EmailSenderWorker(
         EmailQueue queue,
         IEmailTransport transport,
-        TimeProvider timeProvider,
+        TimeProvider time,
         ILogger<EmailSenderWorker> logger
     )
     {
         _queue = queue;
         _transport = transport;
-        _timeProvider = timeProvider;
+        _time = time;
         _logger = logger;
     }
 
@@ -83,7 +83,7 @@ internal sealed class EmailSenderWorker : BackgroundService
                 }
             }
 
-            await Task.Delay(_retryDelays[attempt], _timeProvider, cancellationToken);
+            await Task.Delay(_retryDelays[attempt], _time, cancellationToken);
         }
     }
 

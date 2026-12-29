@@ -36,7 +36,7 @@ internal static class CleanupCommand
         CancellationToken cancellationToken
     )
     {
-        logger.LogInformation("Running cleanup {JobName}", name);
+        logger.LogInformation("Running cleanup {JobName}.", name);
         try
         {
             await using var scope = services.CreateAsyncScope();

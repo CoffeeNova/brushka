@@ -344,7 +344,10 @@ public class ServiceRunnerTests
     {
         private readonly Exception _failure;
 
-        public ThrowingBackgroundService(Exception failure) => _failure = failure;
+        public ThrowingBackgroundService(Exception failure)
+        {
+            _failure = failure;
+        }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {

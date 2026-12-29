@@ -12,18 +12,13 @@ internal sealed class OutboxRetryJob<TContext> : ICleanupJob
 
     private readonly TContext _context;
     private readonly IOutboxDelivery<TContext> _delivery;
-    private readonly TimeProvider _timeProvider;
+    private readonly TimeProvider _time;
 
-    public OutboxRetryJob(
-        TContext context,
-        IOutboxDelivery<TContext> delivery,
-        TimeProvider timeProvider,
-        string schema
-    )
+    public OutboxRetryJob(TContext context, IOutboxDelivery<TContext> delivery, TimeProvider time, string schema)
     {
         _context = context;
         _delivery = delivery;
-        _timeProvider = timeProvider;
+        _time = time;
         Name = $"{schema}-outbox";
     }
 
@@ -49,7 +44,7 @@ internal sealed class OutboxRetryJob<TContext> : ICleanupJob
 
     private Task<List<Guid>> UndeliveredIds(CancellationToken cancellationToken)
     {
-        var newest = _timeProvider.GetUtcNow().AddMinutes(-MinimumAgeMinutes);
+        var newest = _time.GetUtcNow().AddMinutes(-MinimumAgeMinutes);
         return _context
             .Set<OutboxMessage>()
             .Where(message => message.OccurredAt <= newest)

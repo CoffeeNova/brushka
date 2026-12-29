@@ -23,12 +23,12 @@ public sealed class LoggingBehavior<TMessage, TResponse> : IPipelineBehavior<TMe
     {
         ArgumentNullException.ThrowIfNull(next);
         var messageType = typeof(TMessage).Name;
-        _logger.LogInformation("Handling {MessageType}", messageType);
+        _logger.LogInformation("Handling {MessageType}.", messageType);
         var start = _time.GetTimestamp();
         var response = await next(message, cancellationToken);
         var elapsed = _time.GetElapsedTime(start);
         _logger.LogInformation(
-            "Handled {MessageType} in {ElapsedMilliseconds} ms",
+            "Handled {MessageType} in {ElapsedMilliseconds} ms.",
             messageType,
             elapsed.TotalMilliseconds
         );

@@ -6,13 +6,13 @@ namespace Brushka.Devices.Infrastructure.Accounts;
 
 internal sealed class AdvisoryDeviceAccountsLock : IDeviceAccountsLock
 {
-    private readonly DevicesDbContext _database;
+    private readonly DevicesDbContext _context;
 
-    public AdvisoryDeviceAccountsLock(DevicesDbContext database)
+    public AdvisoryDeviceAccountsLock(DevicesDbContext context)
     {
-        _database = database;
+        _context = context;
     }
 
     public Task Acquire(Guid deviceId, CancellationToken cancellationToken) =>
-        _database.AcquireTransactionLock(DeviceAccountsLockKey.For(deviceId), cancellationToken);
+        _context.AcquireTransactionLock(DeviceAccountsLockKey.For(deviceId), cancellationToken);
 }

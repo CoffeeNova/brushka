@@ -9,7 +9,10 @@ internal sealed class FamilyScopeMiddleware
 {
     private readonly RequestDelegate _next;
 
-    public FamilyScopeMiddleware(RequestDelegate next) => _next = next;
+    public FamilyScopeMiddleware(RequestDelegate next)
+    {
+        _next = next;
+    }
 
     public async Task InvokeAsync(HttpContext context, ICallerResolver resolver)
     {

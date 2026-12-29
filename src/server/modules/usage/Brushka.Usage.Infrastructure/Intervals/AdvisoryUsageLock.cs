@@ -6,13 +6,13 @@ namespace Brushka.Usage.Infrastructure.Intervals;
 
 internal sealed class AdvisoryUsageLock : IUsageLock
 {
-    private readonly UsageDbContext _database;
+    private readonly UsageDbContext _context;
 
-    public AdvisoryUsageLock(UsageDbContext database)
+    public AdvisoryUsageLock(UsageDbContext context)
     {
-        _database = database;
+        _context = context;
     }
 
     public Task Acquire(Guid familyId, CancellationToken cancellationToken) =>
-        _database.AcquireTransactionLock($"usage:{familyId:D}", cancellationToken);
+        _context.AcquireTransactionLock($"usage:{familyId:D}", cancellationToken);
 }

@@ -11,19 +11,19 @@ internal sealed class IntegrationEventDispatcher : IIntegrationEventDispatcher
 {
     private readonly IReadOnlyList<IIntegrationEventDeclaration> _declarations;
     private readonly IServiceProvider _serviceProvider;
-    private readonly IServiceScopeFactory _scopeFactory;
+    private readonly IServiceScopeFactory _scopes;
     private readonly ILogger<IntegrationEventDispatcher> _logger;
 
     public IntegrationEventDispatcher(
         IEnumerable<IIntegrationEventDeclaration> declarations,
         IServiceProvider serviceProvider,
-        IServiceScopeFactory scopeFactory,
+        IServiceScopeFactory scopes,
         ILogger<IntegrationEventDispatcher> logger
     )
     {
         _declarations = [.. declarations];
         _serviceProvider = serviceProvider;
-        _scopeFactory = scopeFactory;
+        _scopes = scopes;
         _logger = logger;
     }
 
@@ -103,7 +103,7 @@ internal sealed class IntegrationEventDispatcher : IIntegrationEventDispatcher
         CancellationToken cancellationToken
     )
     {
-        await using var scope = _scopeFactory.CreateAsyncScope();
+        await using var scope = _scopes.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<ICallerContextWriter>().Initialize(new SystemCaller(), [familyId]);
         await subscription.Handle(scope.ServiceProvider, integrationEvent, cancellationToken);
     }

@@ -38,7 +38,7 @@ public sealed class ApiClientTests
         var answer = await Send(handler);
 
         // Assert
-        answer.Value.ShouldBeOfType<ApiContent<Person>>().Value.Name.ShouldBe("Anna");
+        answer.Value.ShouldBeOfType<ApiReplied<Person>>().Value.Name.ShouldBe("Anna");
         handler.Requests.ShouldHaveSingleItem();
     }
 
@@ -231,7 +231,7 @@ public sealed class ApiClientTests
         var answer = await client.Send<Person>(NewRequest(HttpMethod.Post), CancellationToken.None);
 
         // Assert
-        answer.Value.ShouldBeOfType<ApiContent<Person>>();
+        answer.Value.ShouldBeOfType<ApiReplied<Person>>();
         var request = handler.Requests.ShouldHaveSingleItem();
         request.Method.ShouldBe(HttpMethod.Post);
         request.RequestUri.ShouldBe(new Uri("https://panel.test/api/v1/x"));
@@ -288,7 +288,7 @@ public sealed class ApiClientTests
         var answer = await SendWithoutContent(handler, NewRequest(HttpMethod.Delete));
 
         // Assert
-        answer.Value.ShouldBeOfType<ApiContent<NoContent>>();
+        answer.Value.ShouldBeOfType<ApiReplied<NoContent>>();
     }
 
     [Test]
@@ -301,7 +301,7 @@ public sealed class ApiClientTests
         var answer = await SendWithoutContent(handler, NewRequest(HttpMethod.Put));
 
         // Assert
-        answer.Value.ShouldBeOfType<ApiContent<NoContent>>();
+        answer.Value.ShouldBeOfType<ApiReplied<NoContent>>();
         _logger.Collector.GetSnapshot().ShouldBeEmpty();
     }
 
@@ -328,7 +328,7 @@ public sealed class ApiClientTests
         var answer = await Send(handler);
 
         // Assert
-        answer.Value.ShouldBeOfType<ApiContent<Person>>().ETag.ShouldBe("\"7\"");
+        answer.Value.ShouldBeOfType<ApiReplied<Person>>().ETag.ShouldBe("\"7\"");
     }
 
     [Test]
@@ -341,7 +341,7 @@ public sealed class ApiClientTests
         var answer = await SendWithoutContent(handler, NewRequest(HttpMethod.Put));
 
         // Assert
-        answer.Value.ShouldBeOfType<ApiContent<NoContent>>().ETag.ShouldBe("\"7\"");
+        answer.Value.ShouldBeOfType<ApiReplied<NoContent>>().ETag.ShouldBe("\"7\"");
     }
 
     [Test]
@@ -354,7 +354,7 @@ public sealed class ApiClientTests
         var answer = await Send(handler);
 
         // Assert
-        answer.Value.ShouldBeOfType<ApiContent<Person>>().ETag.ShouldBeNull();
+        answer.Value.ShouldBeOfType<ApiReplied<Person>>().ETag.ShouldBeNull();
     }
 
     [Test]
@@ -573,15 +573,15 @@ public sealed class ApiClientTests
         handler.Requests.ShouldHaveSingleItem();
     }
 
-    private Task<ApiAnswer<Person>> Send(ScriptedHandler handler) => Send(handler, NewRequest(HttpMethod.Get));
+    private Task<ApiResponse<Person>> Send(ScriptedHandler handler) => Send(handler, NewRequest(HttpMethod.Get));
 
-    private async Task<ApiAnswer<Person>> Send(ScriptedHandler handler, ApiRequest request)
+    private async Task<ApiResponse<Person>> Send(ScriptedHandler handler, ApiRequest request)
     {
         using var http = NewHttpClient(handler);
         return await NewClient(http).Send<Person>(request, CancellationToken.None);
     }
 
-    private async Task<ApiAnswer<NoContent>> SendWithoutContent(ScriptedHandler handler, ApiRequest request)
+    private async Task<ApiResponse<NoContent>> SendWithoutContent(ScriptedHandler handler, ApiRequest request)
     {
         using var http = NewHttpClient(handler);
         return await NewClient(http).Send(request, CancellationToken.None);

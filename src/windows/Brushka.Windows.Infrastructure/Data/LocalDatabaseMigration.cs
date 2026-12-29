@@ -10,11 +10,14 @@ internal sealed class LocalDatabaseMigration : IHostedService
     private const string CountRows = $"SELECT COUNT(*) AS Value FROM \"{LockTable}\"";
     private const string DeleteRows = $"DELETE FROM \"{LockTable}\"";
 
-    private readonly IServiceScopeFactory _scopes;
-
     private static readonly TimeSpan _timeout = TimeSpan.FromMinutes(5);
 
-    public LocalDatabaseMigration(IServiceScopeFactory scopes) => _scopes = scopes;
+    private readonly IServiceScopeFactory _scopes;
+
+    public LocalDatabaseMigration(IServiceScopeFactory scopes)
+    {
+        _scopes = scopes;
+    }
 
     public async Task StartAsync(CancellationToken cancellationToken)
     {

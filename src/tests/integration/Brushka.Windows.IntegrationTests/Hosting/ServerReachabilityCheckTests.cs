@@ -11,18 +11,13 @@ public class ServerReachabilityCheckTests
     public async Task ExecuteAsync_LogsInformation_WhenServerIsReachable()
     {
         // Arrange
-        var reachability = Substitute.For<IServerReachability>();
-        reachability
-            .Check(Arg.Any<CancellationToken>())
-            .Returns(new ServerReachable(200, TimeSpan.FromMilliseconds(12)));
-        var logger = new FakeLogger<ServerReachabilityCheck>();
-        using var sut = new ServerReachabilityCheck(reachability, logger);
+        var result = new ServerReachable(200, TimeSpan.FromMilliseconds(12));
 
         // Act
-        await RunToCompletion(sut, Token);
+        var records = await RecordsOfCheck(result);
 
         // Assert
-        var record = logger.Collector.GetSnapshot().ShouldHaveSingleItem();
+        var record = records.ShouldHaveSingleItem();
         record.Level.ShouldBe(LogLevel.Information);
         record.StructuredState!.ShouldContain(pair => pair.Key == "StatusCode" && pair.Value == "200");
     }
@@ -31,21 +26,30 @@ public class ServerReachabilityCheckTests
     public async Task ExecuteAsync_LogsWarning_WhenServerIsUnreachable()
     {
         // Arrange
-        var reachability = Substitute.For<IServerReachability>();
-        reachability
-            .Check(Arg.Any<CancellationToken>())
-            .Returns(new ServerUnreachable(ServerUnreachableReason.ConnectionFailed, null));
-        var logger = new FakeLogger<ServerReachabilityCheck>();
-        using var sut = new ServerReachabilityCheck(reachability, logger);
+        var result = new ServerUnreachableError(ServerUnreachableReason.ConnectionFailed, null);
 
         // Act
-        await RunToCompletion(sut, Token);
+        var records = await RecordsOfCheck(result);
 
         // Assert
-        var record = logger.Collector.GetSnapshot().ShouldHaveSingleItem();
+        var record = records.ShouldHaveSingleItem();
         record.Level.ShouldBe(LogLevel.Warning);
         record.Exception.ShouldBeNull();
         record.StructuredState!.ShouldContain(pair => pair.Key == "Reason" && pair.Value == "ConnectionFailed");
+    }
+
+    [Test]
+    public async Task ExecuteAsync_LogsStatusAsNumber_WhenServerAnswersWithUnexpectedStatus()
+    {
+        // Arrange
+        var result = new ServerUnreachableError(ServerUnreachableReason.UnexpectedStatus, 503);
+
+        // Act
+        var records = await RecordsOfCheck(result);
+
+        // Assert
+        var record = records.ShouldHaveSingleItem();
+        record.StructuredState!.ShouldContain(pair => pair.Key == "StatusCode" && pair.Value == "503");
     }
 
     [Test]
@@ -66,6 +70,16 @@ public class ServerReachabilityCheckTests
         // Assert
         logger.Collector.GetSnapshot().ShouldBeEmpty();
         sut.ExecuteTask!.IsCompletedSuccessfully.ShouldBeTrue();
+    }
+
+    private static async Task<IReadOnlyList<FakeLogRecord>> RecordsOfCheck(ServerReachabilityResult result)
+    {
+        var reachability = Substitute.For<IServerReachability>();
+        reachability.Check(Arg.Any<CancellationToken>()).Returns(result);
+        var logger = new FakeLogger<ServerReachabilityCheck>();
+        using var sut = new ServerReachabilityCheck(reachability, logger);
+        await RunToCompletion(sut, Token);
+        return logger.Collector.GetSnapshot();
     }
 
     private static async Task<ServerReachabilityResult> WaitUntilCanceled(CancellationToken cancellationToken)

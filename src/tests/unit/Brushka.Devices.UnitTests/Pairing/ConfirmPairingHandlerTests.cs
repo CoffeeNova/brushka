@@ -21,7 +21,7 @@ public sealed class ConfirmPairingHandlerTests
     private static readonly DateTimeOffset _now = new(2026, 12, 15, 12, 0, 0, TimeSpan.Zero);
     private readonly Guid _familyId = Guid.NewGuid();
     private readonly Guid _parentId = Guid.NewGuid();
-    private FakeTimeProvider _clock = null!;
+    private FakeTimeProvider _time = null!;
     private ICallerContext _caller = null!;
     private IRepository<PairingRequest> _pairings = null!;
     private IRepository<Device> _devices = null!;
@@ -34,7 +34,7 @@ public sealed class ConfirmPairingHandlerTests
     [SetUp]
     public void SetUp()
     {
-        _clock = new FakeTimeProvider(_now);
+        _time = new FakeTimeProvider(_now);
         _caller = Substitute.For<ICallerContext>();
         _caller.Caller.Returns(new ParentCaller(_parentId));
         _caller.FamilyIds.Returns([_familyId]);
@@ -53,7 +53,7 @@ public sealed class ConfirmPairingHandlerTests
             _deviceReader,
             _commits,
             _identities,
-            _clock,
+            _time,
             new FakeLogger<ConfirmPairingHandler>()
         );
         _pairing = Found(Started());
@@ -287,7 +287,7 @@ public sealed class ConfirmPairingHandlerTests
     {
         // Arrange
         ClaimOwn();
-        _clock.Advance(PairingRequest.CompletionWindow);
+        _time.Advance(PairingRequest.CompletionWindow);
 
         // Act
         var result = await Handle();
@@ -322,7 +322,7 @@ public sealed class ConfirmPairingHandlerTests
     {
         // Arrange
         ClaimOwn();
-        _clock.Advance(PairingRequest.CompletionWindow);
+        _time.Advance(PairingRequest.CompletionWindow);
         _commits.Commit(Arg.Any<CancellationToken>()).Returns(_ => Conflict);
 
         // Act

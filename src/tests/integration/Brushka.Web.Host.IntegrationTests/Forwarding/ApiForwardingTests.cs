@@ -13,13 +13,13 @@ public sealed class ApiForwardingTests
     private const string ProblemJson = "application/problem+json";
 
     private PanelTestHost _host;
-    private FakeTimeProvider _clock;
+    private FakeTimeProvider _time;
 
     [SetUp]
     public async Task StartHost()
     {
-        _clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
-        _host = await PanelTestHost.Start(clock: _clock);
+        _time = new FakeTimeProvider(DateTimeOffset.UtcNow);
+        _host = await PanelTestHost.Start(clock: _time);
     }
 
     [TearDown]
@@ -182,7 +182,7 @@ public sealed class ApiForwardingTests
         // Arrange
         var browser = await _host.SignedInBrowser(TimeSpan.FromSeconds(1));
         _host.Provider.Failure = ProviderFailure.Unavailable;
-        _clock.Advance(TimeSpan.FromSeconds(2));
+        _time.Advance(TimeSpan.FromSeconds(2));
 
         // Act
         using var response = await browser.Get(ApiPath);

@@ -27,7 +27,7 @@ Target `net11.0` with the default C# 15 language version ([ADR-0012](../../docs/
   Action report = result switch
   {
       ServerReachable reachable => () => LogReachable(reachable),
-      ServerUnreachable unreachable => () => LogUnreachable(unreachable),
+      ServerUnreachableError unreachable => () => LogUnreachable(unreachable),
       null => throw new UnreachableException(),
   };
   report();

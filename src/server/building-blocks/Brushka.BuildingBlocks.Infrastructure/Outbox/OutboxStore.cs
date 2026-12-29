@@ -9,17 +9,13 @@ internal sealed class OutboxStore<TContext> : IOutboxStore<TContext>
 {
     private readonly TContext _context;
     private readonly IReadOnlyList<IIntegrationEventDeclaration> _declarations;
-    private readonly TimeProvider _timeProvider;
+    private readonly TimeProvider _time;
 
-    public OutboxStore(
-        TContext context,
-        IEnumerable<IIntegrationEventDeclaration> declarations,
-        TimeProvider timeProvider
-    )
+    public OutboxStore(TContext context, IEnumerable<IIntegrationEventDeclaration> declarations, TimeProvider time)
     {
         _context = context;
         _declarations = [.. declarations];
-        _timeProvider = timeProvider;
+        _time = time;
     }
 
     public IReadOnlyList<Guid> Add(IReadOnlyList<IDomainEvent> domainEvents)
@@ -50,7 +46,7 @@ internal sealed class OutboxStore<TContext> : IOutboxStore<TContext>
 
         var integrationEvent = declaration.Map(domainEvent);
         var payload = declaration.Serialize(integrationEvent);
-        return OutboxMessage.Create(declaration.Name, integrationEvent.FamilyId, payload, _timeProvider.GetUtcNow());
+        return OutboxMessage.Create(declaration.Name, integrationEvent.FamilyId, payload, _time.GetUtcNow());
     }
 
     private static InvalidOperationException MissingOutbox(string eventName) =>

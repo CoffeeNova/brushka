@@ -11,6 +11,7 @@ using Brushka.Usage.Domain.Days;
 using Brushka.Usage.Domain.Intervals;
 using Mediator;
 using Microsoft.Extensions.Logging;
+using PoliciesTimeZoneError = Brushka.Policies.Contracts.Limits.UnknownFamilyTimeZoneError;
 
 namespace Brushka.Usage.Application.Status.GetChildStatus;
 
@@ -21,7 +22,7 @@ public sealed class GetChildStatusHandler : IQueryHandler<GetChildStatusQuery, G
     private readonly IMappedAccounts _accounts;
     private readonly IReadRepository<UsageInterval> _intervals;
     private readonly IChildTimeLeft _timeLeft;
-    private readonly TimeProvider _clock;
+    private readonly TimeProvider _time;
     private readonly ILogger<GetChildStatusHandler> _logger;
 
     public GetChildStatusHandler(
@@ -30,7 +31,7 @@ public sealed class GetChildStatusHandler : IQueryHandler<GetChildStatusQuery, G
         IMappedAccounts accounts,
         IReadRepository<UsageInterval> intervals,
         IChildTimeLeft timeLeft,
-        TimeProvider clock,
+        TimeProvider time,
         ILogger<GetChildStatusHandler> logger
     )
     {
@@ -39,7 +40,7 @@ public sealed class GetChildStatusHandler : IQueryHandler<GetChildStatusQuery, G
         _accounts = accounts;
         _intervals = intervals;
         _timeLeft = timeLeft;
-        _clock = clock;
+        _time = time;
         _logger = logger;
     }
 
@@ -51,7 +52,7 @@ public sealed class GetChildStatusHandler : IQueryHandler<GetChildStatusQuery, G
         if (await _timeZones.Find(familyId, cancellationToken) is not { } timeZone)
             return new NotFoundError();
 
-        var now = _clock.GetUtcNow();
+        var now = _time.GetUtcNow();
         if (FamilyCalendar.Day(now, timeZone) is not FamilyDay day)
             return ReportUnknownTimeZone(familyId);
 
@@ -81,7 +82,7 @@ public sealed class GetChildStatusHandler : IQueryHandler<GetChildStatusQuery, G
         return result switch
         {
             ChildTimeLeft left => ToModel(date, used, left),
-            UnknownFamilyTimeZoneError => ReportUnknownTimeZone(usage.FamilyId),
+            PoliciesTimeZoneError => ReportUnknownTimeZone(usage.FamilyId),
             null => throw new UnreachableException(),
         };
     }
@@ -98,9 +99,9 @@ public sealed class GetChildStatusHandler : IQueryHandler<GetChildStatusQuery, G
         return DeviceDayUsage.Of([.. accounts.Select(ChildStatusMapper.ToCounted)], spans, day);
     }
 
-    private UnknownTimeZoneOfFamilyError ReportUnknownTimeZone(Guid familyId)
+    private UnknownFamilyTimeZoneError ReportUnknownTimeZone(Guid familyId)
     {
         _logger.LogError("Family {FamilyId} has an unknown time zone: no child status.", familyId);
-        return new UnknownTimeZoneOfFamilyError();
+        return new UnknownFamilyTimeZoneError();
     }
 }

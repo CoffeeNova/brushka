@@ -6,10 +6,10 @@ namespace Brushka.Web.Host.UnitTests.Provider;
 
 public sealed class ProviderTokenClientTests
 {
-    private ScriptedProvider _provider;
-
     // Real time: a request that never comes must fail the test instead of blocking the run.
     private static readonly TimeSpan _patience = TimeSpan.FromSeconds(30);
+
+    private ScriptedProvider _provider;
 
     [SetUp]
     public void CreateProvider() => _provider = new ScriptedProvider();

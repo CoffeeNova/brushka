@@ -24,8 +24,8 @@ public sealed class SessionStarterTests
         _api = Substitute.For<IApiClient>();
         _state = new SessionState();
         _starter = new SessionStarter(_api, _state);
-        AnswerUser(new ApiContent<SignedInParentResponse>(new SignedInParentResponse("Anna")));
-        AnswerParent(new ApiContent<ParentResponse>(new ParentResponse(Guid.NewGuid(), true, "Anna")));
+        AnswerUser(new ApiReplied<SignedInParentResponse>(new SignedInParentResponse("Anna")));
+        AnswerParent(new ApiReplied<ParentResponse>(new ParentResponse(Guid.NewGuid(), true, "Anna")));
     }
 
     [TestCase("Anna")]
@@ -33,7 +33,7 @@ public sealed class SessionStarterTests
     public async Task Start_SignsIn_WhenBothCallsSucceed(string? name)
     {
         // Arrange
-        AnswerUser(new ApiContent<SignedInParentResponse>(new SignedInParentResponse(name)));
+        AnswerUser(new ApiReplied<SignedInParentResponse>(new SignedInParentResponse(name)));
 
         // Act
         await _starter.Start(CancellationToken.None);
@@ -142,7 +142,7 @@ public sealed class SessionStarterTests
     public void Start_StaysStarting_WhenAccountIsNotReady()
     {
         // Arrange
-        var account = new TaskCompletionSource<ApiAnswer<ParentResponse>>();
+        var account = new TaskCompletionSource<ApiResponse<ParentResponse>>();
         _api.Send<ParentResponse>(AccountRequest(), Arg.Any<CancellationToken>()).Returns(account.Task);
 
         // Act
@@ -152,10 +152,10 @@ public sealed class SessionStarterTests
         _state.Status.ShouldBe(new SessionStarting());
     }
 
-    private void AnswerUser(ApiAnswer<SignedInParentResponse> answer) =>
+    private void AnswerUser(ApiResponse<SignedInParentResponse> answer) =>
         _api.Send<SignedInParentResponse>(UserRequest(), Arg.Any<CancellationToken>()).Returns(answer);
 
-    private void AnswerParent(ApiAnswer<ParentResponse> answer) =>
+    private void AnswerParent(ApiResponse<ParentResponse> answer) =>
         _api.Send<ParentResponse>(AccountRequest(), Arg.Any<CancellationToken>()).Returns(answer);
 
     private async Task AssertNoAccountRequest() =>

@@ -256,7 +256,7 @@ public sealed class ParentFamilyTests
     public async Task ReportChange_DropsRunningLoad_WhenCalledDuringIt(int reports)
     {
         // Arrange
-        var old = new TaskCompletionSource<ApiAnswer<FamilyResponse>>();
+        var old = new TaskCompletionSource<ApiResponse<FamilyResponse>>();
         RequestFamily().Returns(old.Task, Task.FromResult(Content(_changedFamily)));
         var running = Get();
 
@@ -276,7 +276,7 @@ public sealed class ParentFamilyTests
     public async Task ReportChange_KeepsNewFamily_WhenOldLoadEndsLast()
     {
         // Arrange
-        var old = new TaskCompletionSource<ApiAnswer<FamilyResponse>>();
+        var old = new TaskCompletionSource<ApiResponse<FamilyResponse>>();
         RequestFamily().Returns(old.Task, Task.FromResult(Content(_changedFamily)));
         var running = Get();
 
@@ -294,13 +294,13 @@ public sealed class ParentFamilyTests
 
     private Task<ParentFamilyResult> Get() => _parentFamily.Get(CancellationToken.None);
 
-    private Task<ApiAnswer<IReadOnlyList<FamilySummaryResponse>>> RequestList() =>
+    private Task<ApiResponse<IReadOnlyList<FamilySummaryResponse>>> RequestList() =>
         _api.Send<IReadOnlyList<FamilySummaryResponse>>(
             ApiRequests.Matching(HttpMethod.Get, "/api/v1/families", "families.list"),
             Arg.Any<CancellationToken>()
         );
 
-    private Task<ApiAnswer<FamilyResponse>> RequestFamily() =>
+    private Task<ApiResponse<FamilyResponse>> RequestFamily() =>
         _api.Send<FamilyResponse>(
             ApiRequests.Matching(HttpMethod.Get, $"/api/v1/families/{_familyId}", "families.get"),
             Arg.Any<CancellationToken>()
@@ -325,7 +325,7 @@ public sealed class ParentFamilyTests
         await _api.Received(count)
             .Send<IReadOnlyList<FamilySummaryResponse>>(Arg.Any<ApiRequest>(), Arg.Any<CancellationToken>());
 
-    private static ApiAnswer<T> Failed<T>(string failure) =>
+    private static ApiResponse<T> Failed<T>(string failure) =>
         failure switch
         {
             LostSession => new SessionLostError(),
@@ -335,14 +335,14 @@ public sealed class ParentFamilyTests
             _ => throw new ArgumentOutOfRangeException(nameof(failure), failure, "Unknown failure."),
         };
 
-    private static TaskCompletionSource<ApiAnswer<IReadOnlyList<FamilySummaryResponse>>> NewPendingList() => new();
+    private static TaskCompletionSource<ApiResponse<IReadOnlyList<FamilySummaryResponse>>> NewPendingList() => new();
 
-    private static ApiAnswer<IReadOnlyList<FamilySummaryResponse>> ListOf(params IEnumerable<Guid> ids) =>
-        new ApiContent<IReadOnlyList<FamilySummaryResponse>>([
+    private static ApiResponse<IReadOnlyList<FamilySummaryResponse>> ListOf(params IEnumerable<Guid> ids) =>
+        new ApiReplied<IReadOnlyList<FamilySummaryResponse>>([
             .. ids.Select(id => new FamilySummaryResponse(id, "Family", "Owner")),
         ]);
 
-    private static ApiAnswer<FamilyResponse> Content(FamilyResponse family) => new ApiContent<FamilyResponse>(family);
+    private static ApiResponse<FamilyResponse> Content(FamilyResponse family) => new ApiReplied<FamilyResponse>(family);
 
     private static FamilyResponse NewFamily(string name) =>
         new(_familyId, name, "Europe/Berlin", [], [new FamilyChildResponse(Guid.NewGuid(), "Boris")]);

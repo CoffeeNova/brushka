@@ -17,7 +17,7 @@ public sealed class StartPairingHandler : ICommandHandler<StartPairingCommand, S
     private readonly IRepository<PairingRequest> _pairings;
     private readonly IDevicePublicKeys _keys;
     private readonly IUserCodeGenerator _codes;
-    private readonly TimeProvider _clock;
+    private readonly TimeProvider _time;
     private readonly IOptions<PairingOptions> _options;
     private readonly ILogger<StartPairingHandler> _logger;
 
@@ -25,7 +25,7 @@ public sealed class StartPairingHandler : ICommandHandler<StartPairingCommand, S
         IRepository<PairingRequest> pairings,
         IDevicePublicKeys keys,
         IUserCodeGenerator codes,
-        TimeProvider clock,
+        TimeProvider time,
         IOptions<PairingOptions> options,
         ILogger<StartPairingHandler> logger
     )
@@ -33,7 +33,7 @@ public sealed class StartPairingHandler : ICommandHandler<StartPairingCommand, S
         _pairings = pairings;
         _keys = keys;
         _codes = codes;
-        _clock = clock;
+        _time = time;
         _options = options;
         _logger = logger;
     }
@@ -41,7 +41,7 @@ public sealed class StartPairingHandler : ICommandHandler<StartPairingCommand, S
     public async ValueTask<StartPairingResult> Handle(StartPairingCommand command, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
-        var now = _clock.GetUtcNow();
+        var now = _time.GetUtcNow();
         if (await HasReachedCapacity(now, cancellationToken))
             return new PairingCapacityError();
         var normalized = _keys.Normalize(command.PublicKey);

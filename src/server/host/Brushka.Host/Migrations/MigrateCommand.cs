@@ -16,9 +16,9 @@ internal static class MigrateCommand
             await using var scope = services.CreateAsyncScope();
             foreach (var migrator in scope.ServiceProvider.GetServices<IModuleMigrator>())
             {
-                logger.LogInformation("Applying migrations for {Schema}", migrator.Schema);
+                logger.LogInformation("Applying migrations for {Schema}.", migrator.Schema);
                 await migrator.Migrate(cancellationToken);
-                logger.LogInformation("Applied migrations for {Schema}", migrator.Schema);
+                logger.LogInformation("Applied migrations for {Schema}.", migrator.Schema);
             }
         }
     }

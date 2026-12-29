@@ -24,7 +24,7 @@ public sealed class ConfirmPairingHandler : ICommandHandler<ConfirmPairingComman
     private readonly IReadRepository<Device> _deviceReader;
     private readonly IModuleCommits _commits;
     private readonly IDeviceIdentities _identities;
-    private readonly TimeProvider _clock;
+    private readonly TimeProvider _time;
     private readonly ILogger<ConfirmPairingHandler> _logger;
 
     public ConfirmPairingHandler(
@@ -34,7 +34,7 @@ public sealed class ConfirmPairingHandler : ICommandHandler<ConfirmPairingComman
         IReadRepository<Device> deviceReader,
         [FromKeyedServices(DevicesModule.Key)] IModuleCommits commits,
         IDeviceIdentities identities,
-        TimeProvider clock,
+        TimeProvider time,
         ILogger<ConfirmPairingHandler> logger
     )
     {
@@ -44,7 +44,7 @@ public sealed class ConfirmPairingHandler : ICommandHandler<ConfirmPairingComman
         _deviceReader = deviceReader;
         _commits = commits;
         _identities = identities;
-        _clock = clock;
+        _time = time;
         _logger = logger;
     }
 
@@ -67,7 +67,7 @@ public sealed class ConfirmPairingHandler : ICommandHandler<ConfirmPairingComman
         return pairing is null ? new PairingCodeError() : await Decide(pairing, command, cancellationToken);
     }
 
-    private DateTimeOffset Now => _clock.GetUtcNow();
+    private DateTimeOffset Now => _time.GetUtcNow();
 
     private async Task<ConfirmPairingResult> Decide(
         PairingRequest pairing,

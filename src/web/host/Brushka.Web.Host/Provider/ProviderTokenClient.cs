@@ -54,7 +54,7 @@ internal sealed class ProviderTokenClient : IProviderTokenClient
         if (answer?.Status == HttpStatusCode.OK)
             return new TokenRevoked();
 
-        _logger.LogWarning("The refresh token of an ended session was not revoked, status {Status}", answer?.Status);
+        _logger.LogWarning("The refresh token of an ended session was not revoked, status {Status}.", answer?.Status);
         return new ProviderUnavailableError();
     }
 
@@ -134,7 +134,7 @@ internal sealed class ProviderTokenClient : IProviderTokenClient
 
         if (answer.IdToken is not null && !await IsValid(answer.IdToken, subject, cancellationToken))
         {
-            _logger.LogWarning("Token renewal failed: {FailureKind}", RenewalFailureKind.InvalidIdToken);
+            _logger.LogWarning("Token renewal failed: {FailureKind}.", RenewalFailureKind.InvalidIdToken);
             return new SessionRefusedError();
         }
 
@@ -151,7 +151,7 @@ internal sealed class ProviderTokenClient : IProviderTokenClient
             return Misconfigured(RenewalFailureKind.UnexpectedError, ProviderErrorCode.ForLog(error));
 
         _logger.LogInformation(
-            "Token renewal failed: {FailureKind}, provider error {ErrorCode}",
+            "Token renewal failed: {FailureKind}, provider error {ErrorCode}.",
             RenewalFailureKind.Refused,
             error
         );
@@ -203,13 +203,13 @@ internal sealed class ProviderTokenClient : IProviderTokenClient
 
     private ProviderUnavailableError Unavailable(RenewalFailureKind kind)
     {
-        _logger.LogWarning("Token renewal failed: {FailureKind}", kind);
+        _logger.LogWarning("Token renewal failed: {FailureKind}.", kind);
         return new ProviderUnavailableError();
     }
 
     private ProviderUnavailableError Misconfigured(RenewalFailureKind kind, string? errorCode)
     {
-        _logger.LogError("Token renewal failed: {FailureKind}, provider error {ErrorCode}", kind, errorCode);
+        _logger.LogError("Token renewal failed: {FailureKind}, provider error {ErrorCode}.", kind, errorCode);
         return new ProviderUnavailableError();
     }
 

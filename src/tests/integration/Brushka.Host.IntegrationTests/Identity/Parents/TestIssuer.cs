@@ -184,7 +184,10 @@ internal sealed class TestIssuer : IDisposable
     {
         private readonly TestIssuer _issuer;
 
-        public ProviderHandler(TestIssuer issuer) => _issuer = issuer;
+        public ProviderHandler(TestIssuer issuer)
+        {
+            _issuer = issuer;
+        }
 
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,

@@ -10,7 +10,10 @@ internal sealed class FamilyMemberships : IFamilyMemberships
 {
     private readonly FamiliesDbContext _context;
 
-    public FamilyMemberships(FamiliesDbContext context) => _context = context;
+    public FamilyMemberships(FamiliesDbContext context)
+    {
+        _context = context;
+    }
 
     // The caller is not resolved yet when this runs, so it must see memberships across all families.
     public async Task<IReadOnlyList<Guid>> ListFamilyIdsOfParent(Guid parentId, CancellationToken cancellationToken) =>

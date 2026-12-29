@@ -57,6 +57,17 @@ Notes:
 - Verified manually on 2026-12-27: with a vault address that does not resolve, the host exits with a non-zero code after 14 seconds and never listens. The frontend loop works as documented.
 - Not verified: a real Key Vault and the ingress of Container Apps (E01-F05).
 
+### E09-F11-S03 Stricter provider address and quieter HTTP logs in the panel host
+Milestone: M1 | Status: Todo | Depends on: E09-F11-S02
+
+Two small differences between the panel host and the API, found in a comparison of the code bases (E01-F01-S14).
+
+Acceptance criteria:
+- The panel host refuses a query, a fragment, or user information in `Oidc:Authority`, as the API does for `IdentityProvider:Authority` (unit tests that fail before the change). The local and compose values stay valid.
+- The panel host does not use the default `HttpClient` logging for its calls to the identity provider. No token, code, or address with a query reaches the log (test), and its own records of failures stay.
+
+Notes: check first what the default logging writes today. No leak is known.
+
 ### E09-F01-S01 Panel shell and sign-in
 Milestone: M1 | Status: Done | Depends on: E09-F11-S01, E10-F01-S01
 
@@ -135,6 +146,9 @@ Milestone: M1 | Status: Todo | Depends on: E09-F01-S01, E09-F01-S03, E03-F02-S01
 Acceptance criteria:
 - A parent without a family is guided to create one (name, time zone preselected from the browser).
 - Children list with add, rename, avatar choice, remove (with confirmation).
+- The panel reads and writes JSON through a source-generated `JsonSerializerContext`, as the server does, and a type missing from it fails the build. The JSON is the same as before. A request with a JSON body and its answer are checked in the published (trimmed) panel.
+
+Notes: the JSON criterion comes from E01-F01-S14 (owner decision of 2026-12-29), because this story sends the first JSON bodies. Reading answers already works in the published panel; sending a body was never checked there (E09-F01-S03).
 
 ### E09-F06-S01 Add a device
 Milestone: M1 | Status: Todo | Depends on: E09-F01-S01, E09-F01-S03, E04-F01-S02

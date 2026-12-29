@@ -7,9 +7,6 @@ namespace Brushka.Windows.Infrastructure.Server;
 
 internal sealed class ServerReachability : IServerReachability
 {
-    private readonly IApiClient _serverApi;
-    private readonly TimeProvider _timeProvider;
-
     private static readonly ApiRequest _healthRequest = new()
     {
         Method = HttpMethod.Get,
@@ -17,27 +14,30 @@ internal sealed class ServerReachability : IServerReachability
         Operation = "server.health.live",
     };
 
-    public ServerReachability(
-        [FromKeyedServices(ServerHttpClient.Name)] IApiClient serverApi,
-        TimeProvider timeProvider
-    )
+    private readonly IApiClient _serverApi;
+    private readonly TimeProvider _time;
+
+    public ServerReachability([FromKeyedServices(ServerHttpClient.Name)] IApiClient serverApi, TimeProvider time)
     {
         _serverApi = serverApi;
-        _timeProvider = timeProvider;
+        _time = time;
     }
 
     public async Task<ServerReachabilityResult> Check(CancellationToken cancellationToken)
     {
-        var started = _timeProvider.GetTimestamp();
+        var started = _time.GetTimestamp();
         var response = await _serverApi.Send(_healthRequest, cancellationToken);
         return response switch
         {
             ApiReplied { IsSuccess: true } replied => new ServerReachable(
-                replied.StatusCode,
-                _timeProvider.GetElapsedTime(started)
+                (int)replied.StatusCode,
+                _time.GetElapsedTime(started)
             ),
-            ApiReplied replied => new ServerUnreachable(ServerUnreachableReason.UnexpectedStatus, replied.StatusCode),
-            ApiUnavailable unavailable => new ServerUnreachable(Reason(unavailable.Reason), null),
+            ApiReplied replied => new ServerUnreachableError(
+                ServerUnreachableReason.UnexpectedStatus,
+                (int)replied.StatusCode
+            ),
+            ApiUnavailableError unavailable => new ServerUnreachableError(Reason(unavailable.Reason), null),
             null => throw new UnreachableException(),
         };
     }

@@ -25,7 +25,7 @@ internal sealed class UnhandledExceptionHandler : IExceptionHandler
         var traceId = Activity.Current?.Id ?? httpContext.TraceIdentifier;
         _logger.LogError(
             exception,
-            "Unhandled exception in {Method} {Route}, trace {TraceId}",
+            "Unhandled exception in {Method} {Route}, trace {TraceId}.",
             httpContext.Request.Method,
             RouteOf(httpContext),
             traceId
