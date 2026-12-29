@@ -11,6 +11,7 @@ using Brushka.Usage.Domain.Days;
 using Brushka.Usage.Domain.Intervals;
 using Mediator;
 using Microsoft.Extensions.Logging;
+using PoliciesTimeZoneError = Brushka.Policies.Contracts.Limits.UnknownFamilyTimeZoneError;
 
 namespace Brushka.Usage.Application.Status.GetChildStatus;
 
@@ -81,7 +82,7 @@ public sealed class GetChildStatusHandler : IQueryHandler<GetChildStatusQuery, G
         return result switch
         {
             ChildTimeLeft left => ToModel(date, used, left),
-            UnknownFamilyTimeZoneError => ReportUnknownTimeZone(usage.FamilyId),
+            PoliciesTimeZoneError => ReportUnknownTimeZone(usage.FamilyId),
             null => throw new UnreachableException(),
         };
     }
@@ -98,9 +99,9 @@ public sealed class GetChildStatusHandler : IQueryHandler<GetChildStatusQuery, G
         return DeviceDayUsage.Of([.. accounts.Select(ChildStatusMapper.ToCounted)], spans, day);
     }
 
-    private UnknownTimeZoneOfFamilyError ReportUnknownTimeZone(Guid familyId)
+    private UnknownFamilyTimeZoneError ReportUnknownTimeZone(Guid familyId)
     {
         _logger.LogError("Family {FamilyId} has an unknown time zone: no child status.", familyId);
-        return new UnknownTimeZoneOfFamilyError();
+        return new UnknownFamilyTimeZoneError();
     }
 }

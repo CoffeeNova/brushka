@@ -41,7 +41,7 @@ internal static class ChildStatusEndpoints
         {
             ChildStatusModel model => TypedResults.Ok(ChildStatusResponseMapper.ToResponse(model)),
             NotFoundError => TypedResults.NotFound(),
-            UnknownTimeZoneOfFamilyError => TypedResults.Problem(statusCode: StatusCodes.Status500InternalServerError),
+            UnknownFamilyTimeZoneError => TypedResults.Problem(statusCode: StatusCodes.Status500InternalServerError),
             null => throw new UnreachableException(),
         };
     }

@@ -12,6 +12,8 @@ using Brushka.Usage.Domain.Intervals;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Time.Testing;
+using PoliciesTimeZoneError = Brushka.Policies.Contracts.Limits.UnknownFamilyTimeZoneError;
+using UsageTimeZoneError = Brushka.Usage.Application.Status.GetChildStatus.UnknownFamilyTimeZoneError;
 
 namespace Brushka.Usage.UnitTests.Status;
 
@@ -192,7 +194,7 @@ public sealed class GetChildStatusHandlerTests
     public async Task Handle_ReturnsErrorAndLogsFamily_WhenPoliciesDoesNotKnowTimeZone()
     {
         // Arrange
-        _timeLeft.Evaluate(Arg.Any<ChildUsage>(), Cancellation).Returns(new UnknownFamilyTimeZoneError());
+        _timeLeft.Evaluate(Arg.Any<ChildUsage>(), Cancellation).Returns(new PoliciesTimeZoneError());
 
         // Act
         var result = await Handle();
@@ -210,7 +212,7 @@ public sealed class GetChildStatusHandlerTests
 
     private void AssertUnknownTimeZone(GetChildStatusResult result)
     {
-        result.Value.ShouldBeOfType<UnknownTimeZoneOfFamilyError>();
+        result.Value.ShouldBeOfType<UsageTimeZoneError>();
         var record = _logger.Collector.GetSnapshot().ShouldHaveSingleItem();
         record.Level.ShouldBe(LogLevel.Error);
         record.Message.ShouldContain(_familyId.ToString());
