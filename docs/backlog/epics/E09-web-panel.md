@@ -58,7 +58,7 @@ Notes:
 - Not verified: a real Key Vault and the ingress of Container Apps (E01-F05).
 
 ### E09-F11-S03 Stricter provider address and quieter HTTP logs in the panel host
-Milestone: M1 | Status: Todo | Depends on: E09-F11-S02
+Milestone: M1 | Status: Done | Depends on: E09-F11-S02
 
 Two small differences between the panel host and the API, found in a comparison of the code bases (E01-F01-S14).
 
@@ -66,7 +66,9 @@ Acceptance criteria:
 - The panel host refuses a query, a fragment, or user information in `Oidc:Authority`, as the API does for `IdentityProvider:Authority` (unit tests that fail before the change). The local and compose values stay valid.
 - The panel host does not use the default `HttpClient` logging for its calls to the identity provider. No token, code, or address with a query reaches the log (test), and its own records of failures stay.
 
-Notes: check first what the default logging writes today. No leak is known.
+Notes:
+- What the default logging wrote, measured on 2026-12-31 with every log level on: four `Information` records per call with the full address and, on `Trace`, the header names with hidden values. No token, code, or secret appeared in a sign-in and a sign-out. No provider address had a query, so its handling was not observed.
+- The host's own record of a failed sign-in has no status, so a `503` could not be told from a timeout without the default logging. A logger like the server's therefore replaces it ([ADR-0016](../../architecture/decisions/0016-web-panel-bff.md), Token renewal).
 
 ### E09-F01-S01 Panel shell and sign-in
 Milestone: M1 | Status: Done | Depends on: E09-F11-S01, E10-F01-S01
