@@ -12,6 +12,8 @@ internal static class HttpAddress
     {
         public bool IsHttps => address.Scheme == Uri.UriSchemeHttps;
 
-        public bool IsOriginOnly => address is { AbsolutePath: "/", Query: "", Fragment: "", UserInfo: "" };
+        public bool HasNoQueryFragmentOrUserInfo => address is { Query: "", Fragment: "", UserInfo: "" };
+
+        public bool IsOriginOnly => address.AbsolutePath == "/" && address.HasNoQueryFragmentOrUserInfo;
     }
 }

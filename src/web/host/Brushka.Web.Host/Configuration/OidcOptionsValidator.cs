@@ -29,7 +29,7 @@ internal sealed class OidcOptionsValidator : IValidateOptions<OidcOptions>
         if (!authority.IsHttps && !options.AllowInsecureHttp)
             yield return $"{key} must use https unless {Key(nameof(options.AllowInsecureHttp))} is true.";
 
-        if (authority is not { Query: "", Fragment: "", UserInfo: "" })
+        if (!authority.HasNoQueryFragmentOrUserInfo)
             yield return $"{key} must not contain a query, fragment, or user information.";
     }
 

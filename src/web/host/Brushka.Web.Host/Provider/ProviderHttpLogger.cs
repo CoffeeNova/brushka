@@ -31,10 +31,16 @@ internal sealed class ProviderHttpLogger : IHttpClientLogger
         TimeSpan elapsed
     )
     {
-        if ((int)response.StatusCode < FirstErrorStatus)
-            LogCompleted(request, response, elapsed);
-        else
-            LogRejected(request, response, elapsed);
+        var level = (int)response.StatusCode < FirstErrorStatus ? LogLevel.Information : LogLevel.Warning;
+        _logger.Log(
+            level,
+            "Outbound {Method} {Operation} to {Host} returned {StatusCode} in {ElapsedMilliseconds} ms.",
+            request.Method.Method,
+            request.RequestUri?.AbsolutePath,
+            request.RequestUri?.Host,
+            (int)response.StatusCode,
+            elapsed.TotalMilliseconds
+        );
     }
 
     public void LogRequestFailed(
@@ -54,24 +60,4 @@ internal sealed class ProviderHttpLogger : IHttpClientLogger
             elapsed.TotalMilliseconds
         );
     }
-
-    private void LogCompleted(HttpRequestMessage request, HttpResponseMessage response, TimeSpan elapsed) =>
-        _logger.LogInformation(
-            "Outbound {Method} {Operation} to {Host} returned {StatusCode} in {ElapsedMilliseconds} ms.",
-            request.Method.Method,
-            request.RequestUri?.AbsolutePath,
-            request.RequestUri?.Host,
-            (int)response.StatusCode,
-            elapsed.TotalMilliseconds
-        );
-
-    private void LogRejected(HttpRequestMessage request, HttpResponseMessage response, TimeSpan elapsed) =>
-        _logger.LogWarning(
-            "Outbound {Method} {Operation} to {Host} returned {StatusCode} in {ElapsedMilliseconds} ms.",
-            request.Method.Method,
-            request.RequestUri?.AbsolutePath,
-            request.RequestUri?.Host,
-            (int)response.StatusCode,
-            elapsed.TotalMilliseconds
-        );
 }
