@@ -91,7 +91,7 @@ The provider may sign a renewed ID token with a key that the cached discovery do
 
 The host calls the provider's token and revocation endpoints with its own named `HttpClient`, outside the `ApiClient` of [ADR-0025](0025-outbound-http-api-client.md), because the host references no server project. These calls are never retried: a repeated renewal would send a refresh token that the provider may already have replaced.
 
-All calls of this client (discovery and keys, token, userinfo, revocation) are logged as [ADR-0025](0025-outbound-http-api-client.md) does it on the server, instead of the default `HttpClient` logging: method, host, path, status, and duration, a failure as Warning, never a query, header, or body. The path takes the place of the operation name, because the provider's paths are fixed and hold no identifiers. A failed call therefore has two records: this one with the status, and the host's own one with the meaning.
+All calls of this client (discovery and keys, token, userinfo, revocation) are logged as [ADR-0025](0025-outbound-http-api-client.md) does it on the server, instead of the default `HttpClient` logging: method, host, path, status, and duration, a failure as Warning, never a query, header, or body. The path takes the place of the operation name, because the provider's paths are fixed and hold no identifiers. For the same reason the logger has no limit in `WebHostBootstrap`: a limit would remove the records it exists for. A failed sign-in, renewal, or revocation call therefore has two records: this one, with the status when the provider answered, and the host's own one with the meaning.
 
 ### Sign-out
 
