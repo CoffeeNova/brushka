@@ -50,6 +50,44 @@ public sealed class OidcOptionsValidatorTests
         AssertFails(result, "Oidc:Authority");
     }
 
+    [Test]
+    public void Validate_Succeeds_WhenAuthorityHasPath()
+    {
+        // Act
+        var result = Validate(authority: "https://id.test/tenant", allowInsecureHttp: false);
+
+        // Assert
+        result.Succeeded.ShouldBeTrue();
+    }
+
+    [TestCase("https://id.test?tenant=private-value")]
+    [TestCase("https://id.test#private-value")]
+    [TestCase("https://user:private-value@id.test")]
+    public void Validate_Fails_WhenAuthorityHasQueryFragmentOrUserInfo(string authority)
+    {
+        // Act
+        var result = Validate(authority: authority);
+
+        // Assert
+        AssertFails(result, "Oidc:Authority");
+        result.FailureMessage.ShouldNotBeNull().ShouldNotContain("private-value");
+    }
+
+    [Test]
+    public void Validate_ReportsBothProblems_WhenAuthorityIsHttpAndHasQuery()
+    {
+        // Act
+        var result = Validate(authority: "http://id.test?tenant=x", allowInsecureHttp: false);
+
+        // Assert
+        string[] expected =
+        [
+            "Oidc:Authority must use https unless Oidc:AllowInsecureHttp is true.",
+            "Oidc:Authority must not contain a query, fragment, or user information.",
+        ];
+        result.Failures.ShouldBe(expected);
+    }
+
     [TestCase(null)]
     [TestCase("")]
     public void Validate_Fails_WhenClientIdIsMissing(string? clientId)

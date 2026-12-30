@@ -134,7 +134,7 @@ The host reads environment variables, and User Secrets (`brushka-web-host`) in `
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `Oidc__Authority` | none | Provider issuer URL, `https` unless `Oidc__AllowInsecureHttp` is `true`. The bootstrap writes it to User Secrets |
+| `Oidc__Authority` | none | Provider issuer URL, `https` unless `Oidc__AllowInsecureHttp` is `true`. A query, a fragment, or user information is refused. The bootstrap writes it to User Secrets |
 | `Oidc__ClientId`, `Oidc__ClientSecret` | none | The confidential client `web-panel`. The bootstrap writes them to User Secrets |
 | `Oidc__AudienceScope` | none | The scope that puts the API's audience into the access token. The bootstrap writes it to User Secrets |
 | `Oidc__AllowInsecureHttp` | `false` | Allows plain `http` for the provider. Local runs only; the launch profile sets `true` |
