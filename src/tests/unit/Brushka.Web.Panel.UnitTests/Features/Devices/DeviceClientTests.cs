@@ -32,7 +32,8 @@ public sealed class DeviceClientTests
         "windows",
         "Windows 11",
         "0.1.0",
-        DateTimeOffset.UnixEpoch
+        DateTimeOffset.UnixEpoch,
+        null
     );
 
     private IApiClient _api;

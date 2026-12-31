@@ -36,7 +36,8 @@ public sealed class FamilyClientTests
         "windows",
         "11",
         "1.0",
-        DateTimeOffset.UnixEpoch
+        DateTimeOffset.UnixEpoch,
+        null
     );
 
     private IApiClient _api;

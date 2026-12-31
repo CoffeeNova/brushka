@@ -25,7 +25,7 @@ settings:
 docs: |-
   Confirms the code shown on a PC: names the device, creates its identity at the identity provider and its device record, and adds it to the family. The PC's next poll returns `paired`. Needs a verified parent in the family. Never retry a failed confirmation automatically: each failure uses one of 3 attempts.
 
-  - 201: the new device (`id`, `name`, `platform`, `osVersion`, `clientVersion`, `createdAt`). Repeating the request as the same parent returns the same device.
+  - 201: the new device (`id`, `name`, `platform`, `osVersion`, `clientVersion`, `createdAt`, `lastSyncAt`). Repeating the request as the same parent returns the same device.
   - 400: the code is invalid, expired, or already used (the same answer for every cause), on the field `userCode`; or an invalid device name, on the field `name`.
   - 401, 403: no token, or an unverified parent.
   - 404: the family is unknown or belongs to other parents.

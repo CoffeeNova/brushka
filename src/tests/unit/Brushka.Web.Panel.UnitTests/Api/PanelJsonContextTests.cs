@@ -136,7 +136,8 @@ public sealed class PanelJsonContextTests
         var json = $$"""
             {
               "id": "{{Id}}", "name": "Den", "platform": "windows", "osVersion": "Windows 11",
-              "clientVersion": "0.1.0", "createdAt": "1970-01-01T00:00:00+00:00"
+              "clientVersion": "0.1.0", "createdAt": "1970-01-01T00:00:00+00:00",
+              "lastSyncAt": "2026-12-31T12:00:00+00:00"
             }
             """;
 
@@ -150,9 +151,29 @@ public sealed class PanelJsonContextTests
             "windows",
             "Windows 11",
             "0.1.0",
-            DateTimeOffset.UnixEpoch
+            DateTimeOffset.UnixEpoch,
+            new DateTimeOffset(2026, 12, 31, 12, 0, 0, TimeSpan.Zero)
         );
         device.ShouldBe(expected);
+    }
+
+    [Test]
+    public void Deserialize_ReadsNoSyncTime_WhenApiDoesNotSendIt()
+    {
+        // Arrange
+        var json = $$"""
+            {
+              "id": "{{Id}}", "name": "Den", "platform": "windows", "osVersion": "Windows 11",
+              "clientVersion": "0.1.0", "createdAt": "1970-01-01T00:00:00+00:00"
+            }
+            """;
+
+        // Act
+        var device = JsonSerializer.Deserialize(json, PanelJsonContext.Default.DeviceResponse);
+
+        // Assert
+        device.ShouldNotBeNull();
+        device.LastSyncAt.ShouldBeNull();
     }
 
     private static string Serialize(ChildProfileRequest request) =>
