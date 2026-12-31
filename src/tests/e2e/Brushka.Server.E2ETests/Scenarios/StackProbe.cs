@@ -24,10 +24,4 @@ internal static class StackProbe
             )
             ?? await Reachability.FindProblem(Reachability.Ready(settings.ApiBaseUrl), http, cancellationToken);
     }
-
-    public static async Task<bool> IsProviderReachable(
-        HttpClient http,
-        Uri authority,
-        CancellationToken cancellationToken
-    ) => await Reachability.FindProblem(Reachability.Discovery(authority), http, cancellationToken) is null;
 }

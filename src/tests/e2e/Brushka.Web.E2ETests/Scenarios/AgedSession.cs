@@ -37,13 +37,18 @@ internal sealed class AgedSession : IAsyncDisposable
 
     public async Task<PanelBrowser> WaitUntilRenewalIsDue(CancellationToken cancellationToken)
     {
+        // The order of the tests is not fixed, so the session can be too old when its scenario starts.
+        if (_browser is not null && _time.GetElapsedTime(_signedInAt) > _maxAge)
+        {
+            await _browser.DisposeAsync();
+            _browser = null;
+            await Begin(cancellationToken);
+        }
         if (_browser is null)
-            throw new InvalidOperationException("The sign-in at the start of the run failed.", _failure);
+            throw new InvalidOperationException("The sign-in for the aged session failed.", _failure);
         var remaining = _minAge - _time.GetElapsedTime(_signedInAt);
         if (remaining > TimeSpan.Zero)
             await Task.Delay(remaining, _time, cancellationToken);
-        if (_time.GetElapsedTime(_signedInAt) > _maxAge)
-            throw new InvalidOperationException("The run took too long: the session is older than 14 minutes.");
         return _browser;
     }
 

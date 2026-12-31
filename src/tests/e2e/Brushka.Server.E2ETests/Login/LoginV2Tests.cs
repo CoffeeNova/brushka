@@ -208,6 +208,25 @@ public sealed class LoginV2Tests
     }
 
     [Test]
+    public async Task EnterCode_NamesErrorTypeAndHidesCode_WhenFillingFails()
+    {
+        // Arrange
+        const string Code = "A1b2C3";
+        var page = Substitute.For<IPage>();
+        page.Url.Returns(LoginPage);
+        page.GetByTestId("code-text-input")
+            .FillAsync(Arg.Any<string>(), Arg.Any<LocatorFillOptions>())
+            .Returns(Task.FromException(new PlaywrightException($"fill(\"{Code}\")")));
+        var login = new LoginV2(page, new PasswordPacer(TimeProvider.System));
+
+        // Act and Assert
+        var error = await Should.ThrowAsync<PlaywrightException>(() => login.EnterCode(Code, CancellationToken.None));
+        error.Message.ShouldContain("error: PlaywrightException");
+        error.Message.ShouldNotContain("did not respond");
+        error.ToString().ShouldNotContain(Code);
+    }
+
+    [Test]
     public async Task Navigate_Throws_WhenAnotherPageInterrupts()
     {
         // Arrange

@@ -1,4 +1,4 @@
-using System.Net;
+using Brushka.E2ETests.Support.Stack;
 using Brushka.Server.E2ETests.Scenarios;
 using Microsoft.Extensions.Configuration;
 
@@ -73,24 +73,4 @@ public sealed class StackProbeTests
 
     private static IConfiguration Configuration(Dictionary<string, string?> values) =>
         new ConfigurationBuilder().AddInMemoryCollection(values).Build();
-
-    private sealed class ProbeHandler : HttpMessageHandler
-    {
-        private readonly int? _unavailablePort;
-
-        public ProbeHandler(int? unavailablePort = null)
-        {
-            _unavailablePort = unavailablePort;
-        }
-
-        protected override Task<HttpResponseMessage> SendAsync(
-            HttpRequestMessage request,
-            CancellationToken cancellationToken
-        ) =>
-            Task.FromResult(
-                new HttpResponseMessage(
-                    request.RequestUri!.Port == _unavailablePort ? HttpStatusCode.ServiceUnavailable : HttpStatusCode.OK
-                )
-            );
-    }
 }

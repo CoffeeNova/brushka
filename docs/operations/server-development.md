@@ -333,7 +333,7 @@ The suite runs the [web scenarios](test-scenarios/e2e/README.md) in Chromium aga
 
 - It writes test users into the dev database.
 - The `WEB-SHL-04` tests stop the API and start it again, once per test.
-- `WEB-SIG-03` waits until a session is 10.5 minutes old. The whole suite takes about 15 minutes.
+- `WEB-SIG-03` waits until a session is 10.5 minutes old. The whole suite takes about 15 minutes. When the test starts more than 14 minutes after the sign-in at the start of the run, it signs in again and waits the full time.
 
 Run the block from `src/`. `SOURCE_COMMIT` is built into the panel, and the `WEB-SHL-03` tests compare it with the same variable, so set it before the build and keep it for the tests. In PowerShell, replace the first line with `$env:SOURCE_COMMIT = git rev-parse HEAD`:
 

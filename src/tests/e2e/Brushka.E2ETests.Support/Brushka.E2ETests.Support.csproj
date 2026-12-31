@@ -12,6 +12,5 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Brushka.Server.E2ETests" />
     <InternalsVisibleTo Include="Brushka.Web.E2ETests" />
-    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
   </ItemGroup>
 </Project>

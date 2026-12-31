@@ -7,7 +7,7 @@ namespace Brushka.Web.E2ETests.Browsing;
 
 internal sealed class PanelPage
 {
-    private const string SessionCookiePrefix = "__Host-Http-brushka";
+    internal const string SessionCookiePrefix = "__Host-Http-brushka";
 
     // Starts every request before it awaits one. Playwright has no time limit for a script.
     private const string SendScript = """
@@ -93,14 +93,16 @@ internal sealed class PanelPage
 
     public async Task<PanelReply> Send(HttpMethod method, string path)
     {
-        var replies = await Send([
-            [method.Method, path],
-        ]);
+        var replies = await SendTogether([new PanelRequest(method, path)]);
         return replies[0];
     }
 
-    public Task<IReadOnlyList<PanelReply>> SendTogether(IReadOnlyList<string> paths) =>
-        Send([.. paths.Select(path => new[] { MethodOf(path).Method, path })]);
+    public async Task<IReadOnlyList<PanelReply>> SendTogether(IReadOnlyList<PanelRequest> requests)
+    {
+        var arguments = requests.Select(request => new[] { request.Method.Method, request.Path }).ToArray();
+        var json = await Page.EvaluateAsync<string>(SendScript, arguments);
+        return JsonSerializer.Deserialize<IReadOnlyList<PanelReply>>(json, JsonSerializerOptions.Web)!;
+    }
 
     public async Task<IReadOnlyList<BrowserContextCookiesResult>> SessionCookies()
     {
@@ -121,17 +123,9 @@ internal sealed class PanelPage
             throw new TimeoutException($"The browser is at {new Uri(Page.Url).AbsolutePath}, not at {expected}.");
     }
 
-    private async Task<IReadOnlyList<PanelReply>> Send(string[][] requests)
-    {
-        var json = await Page.EvaluateAsync<string>(SendScript, requests);
-        return JsonSerializer.Deserialize<IReadOnlyList<PanelReply>>(json, JsonSerializerOptions.Web)!;
-    }
-
     private ILocator SignOutButton => Button("Sign out");
 
     private ILocator Button(string name) => Page.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
-
-    private static HttpMethod MethodOf(string path) => path == PanelPaths.Parents ? HttpMethod.Post : HttpMethod.Get;
 
     private static bool IsSessionCookie(string name) => name.StartsWith(SessionCookiePrefix, StringComparison.Ordinal);
 }

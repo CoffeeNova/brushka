@@ -6,7 +6,6 @@ namespace Brushka.Web.E2ETests.Scenarios;
 
 public sealed class SignInTests : PanelTest
 {
-    private const string WelcomeTitle = "Welcome to Brushka";
     private const string RefusedSignIn = "/signin-oidc?error=access_denied";
     private const string FailedAddress = "/?signIn=failed";
 
@@ -35,7 +34,7 @@ public sealed class SignInTests : PanelTest
         await browser.Panel.Open(PanelPaths.Devices);
 
         // Assert
-        await browser.Panel.WaitForHeading(WelcomeTitle);
+        await browser.Panel.WaitForHeading(PanelTitles.Welcome);
         await browser.Panel.WaitForAddress(PanelPaths.Devices, cancellationToken);
     }
 
@@ -94,12 +93,12 @@ public sealed class SignInTests : PanelTest
 
         // Assert
         await browser.Panel.WaitForAddress("/", cancellationToken);
-        await browser.Panel.WaitForHeading(WelcomeTitle);
+        await browser.Panel.WaitForHeading(PanelTitles.Welcome);
         await AssertNoMessage(browser);
     }
 
     [Test]
-    public async Task WEB_SIG_06_ProviderRefusal_ShowsMessage_WhenSignInFails()
+    public async Task WEB_SIG_06_OpenRefusedSignIn_ShowsMessage_WhenProviderRefuses()
     {
         // Arrange
         var cancellationToken = TestContext.CurrentContext.CancellationToken;
@@ -110,7 +109,7 @@ public sealed class SignInTests : PanelTest
 
         // Assert
         await browser.Panel.WaitForAddress(FailedAddress, cancellationToken);
-        await browser.Panel.WaitForHeading(WelcomeTitle);
+        await browser.Panel.WaitForHeading(PanelTitles.Welcome);
         await browser.Panel.WaitForText("The sign-in did not work. Try again.");
     }
 
@@ -169,14 +168,9 @@ public sealed class SignInTests : PanelTest
     private static Task<bool> HasTokenInScriptStorage(PanelBrowser browser) =>
         browser.Panel.Page.EvaluateAsync<bool>(
             """
-            () => [document.cookie, ...Object.entries(localStorage).flat(), ...Object.entries(sessionStorage).flat()]
-                .some(text => text.includes('__Host-Http-brushka') || text.includes('eyJ'))
-            """
+            prefix => [document.cookie, ...Object.entries(localStorage).flat(), ...Object.entries(sessionStorage).flat()]
+                .some(text => text.includes(prefix) || text.includes('eyJ'))
+            """,
+            PanelPage.SessionCookiePrefix
         );
-
-    private static async Task AssertNoMessage(PanelBrowser browser)
-    {
-        var messages = await browser.Panel.Message.CountAsync();
-        messages.ShouldBe(0);
-    }
 }

@@ -1,5 +1,4 @@
 using Brushka.E2ETests.Support.Login;
-using Brushka.E2ETests.Support.Mail;
 using Brushka.Web.E2ETests.Browsing;
 using Brushka.Web.E2ETests.Scenarios;
 
@@ -18,7 +17,11 @@ internal sealed record PanelParent(string Email)
         await browser.Panel.Open(path);
         await browser.Panel.PressCreateAccount();
         if (!await parent.TryRegister(browser, cancellationToken))
-            await parent.SignInUnverified(browser, path, cancellationToken);
+        {
+            await browser.Panel.Open(path);
+            await browser.Panel.PressSignIn();
+            await browser.Login.SignInUnverified(parent.Email, TestAccounts.Password, cancellationToken);
+        }
         await parent.EnterEmailedCode(browser, cancellationToken);
         await browser.Panel.WaitForAddress(path, cancellationToken);
         await browser.Panel.WaitUntilSignedIn();
@@ -35,18 +38,6 @@ internal sealed record PanelParent(string Email)
     public Task<bool> TryRegister(PanelBrowser browser, CancellationToken cancellationToken) =>
         browser.Login.TryFillRegistration(Email, TestAccounts.Password, LoginV2.DefaultFirstName, cancellationToken);
 
-    public async Task EnterEmailedCode(PanelBrowser browser, CancellationToken cancellationToken)
-    {
-        var message = await PanelStack.Mail.WaitForMessage(Email, cancellationToken);
-        await browser.Login.EnterCode(Mailpit.ExtractCode(message.Text), cancellationToken);
-    }
-
-    // Login V2 can show an error although it created the user. A sign-in then leads to the same code page.
-    private async Task SignInUnverified(PanelBrowser browser, string path, CancellationToken cancellationToken)
-    {
-        await browser.Panel.Open(path);
-        await browser.Panel.PressSignIn();
-        await SignIn(browser, cancellationToken);
-        await browser.Login.WaitForCodePage(cancellationToken);
-    }
+    public Task EnterEmailedCode(PanelBrowser browser, CancellationToken cancellationToken) =>
+        browser.Login.EnterEmailedCode(PanelStack.Mail, Email, cancellationToken);
 }

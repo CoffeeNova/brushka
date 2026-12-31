@@ -46,5 +46,11 @@ public abstract class PanelTest
 
     private protected void Adopt(PanelBrowser browser) => _browsers.Add(browser);
 
+    private protected static async Task AssertNoMessage(PanelBrowser browser)
+    {
+        var messages = await browser.Panel.Message.CountAsync();
+        messages.ShouldBe(0);
+    }
+
     private static FailureEvidence NewEvidence() => FailureEvidence.Of(TestContext.CurrentContext.Test.Name);
 }

@@ -55,19 +55,30 @@ public sealed class AgedSessionTests
     }
 
     [Test]
-    public async Task WaitUntilRenewalIsDue_Throws_WhenSessionIsTooOld()
+    public async Task WaitUntilRenewalIsDue_SignsInAgain_WhenSessionIsTooOld()
     {
         // Arrange
         var clock = new FakeTimeProvider();
-        await using var session = new AgedSession(OpenBrowser, clock);
+        var signIns = 0;
+        await using var session = new AgedSession(
+            token =>
+            {
+                signIns++;
+                return OpenBrowser(token);
+            },
+            clock
+        );
         await session.Begin(CancellationToken.None);
         clock.Advance(TimeSpan.FromSeconds(841));
 
-        // Act and Assert
-        var error = await Should.ThrowAsync<InvalidOperationException>(() =>
-            session.WaitUntilRenewalIsDue(CancellationToken.None)
-        );
-        error.Message.ShouldContain("took too long");
+        // Act
+        var wait = session.WaitUntilRenewalIsDue(CancellationToken.None);
+
+        // Assert
+        signIns.ShouldBe(2);
+        wait.IsCompleted.ShouldBeFalse();
+        clock.Advance(TimeSpan.FromSeconds(630));
+        await wait.WaitAsync(TimeSpan.FromSeconds(10));
     }
 
     private static Task<PanelBrowser> OpenBrowser(CancellationToken cancellationToken) =>

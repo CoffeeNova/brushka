@@ -45,9 +45,8 @@ internal sealed class E2EStack
     {
         var cancellationToken = TestContext.CurrentContext.CancellationToken;
         var configuration = E2ESettings.LoadConfiguration();
-        _unavailableReason = StackRequirement.FindMissingOptIn(
-            Environment.GetEnvironmentVariable(StackRequirement.OptInVariable)
-        ) ?? await StackProbe.FindUnavailableReason(configuration, _http, cancellationToken);
+        _unavailableReason = StackRequirement.FindMissingOptIn()
+            ?? await StackProbe.FindUnavailableReason(configuration, _http, cancellationToken);
         if (_unavailableReason is not null)
             return;
         _settings = E2ESettings.Read(configuration);
@@ -82,17 +81,13 @@ internal sealed class E2EStack
     }
 
     internal static Task<ServiceOutage> StopProvider() =>
-        ServiceOutage.Begin(token => ComposeStack.Stop("zitadel", token), StartProvider);
+        ServiceOutage.Begin(
+            token => ComposeStack.Stop("zitadel", token),
+            token => ComposeStack.StartAndWait("zitadel", Reachability.Discovery(Settings.Authority), _http, token)
+        );
 
     private static T Required<T>(T? value)
         where T : class => value ?? throw new InvalidOperationException(Unavailable);
-
-    private static async Task StartProvider(CancellationToken cancellationToken)
-    {
-        await ComposeStack.Start("zitadel", cancellationToken);
-        while (!await StackProbe.IsProviderReachable(_http, Settings.Authority, cancellationToken))
-            await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
-    }
 
     private static async Task<ExpiringPairing> StartPairing(ApiClient api, CancellationToken cancellationToken)
     {

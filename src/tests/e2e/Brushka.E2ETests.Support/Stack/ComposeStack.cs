@@ -16,8 +16,17 @@ internal static class ComposeStack
     public static Task Stop(string service, CancellationToken cancellationToken) =>
         Compose(["stop", service], cancellationToken);
 
-    public static Task Start(string service, CancellationToken cancellationToken) =>
-        Compose(["start", service], cancellationToken);
+    public static async Task StartAndWait(
+        string service,
+        Uri readyAddress,
+        HttpClient http,
+        CancellationToken cancellationToken
+    )
+    {
+        await Compose(["start", service], cancellationToken);
+        while (await Reachability.FindProblem(readyAddress, http, cancellationToken) is not null)
+            await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
+    }
 
     public static Task<string> ReadLogs(string service, CancellationToken cancellationToken) =>
         Compose(["logs", "--no-color", service], cancellationToken);

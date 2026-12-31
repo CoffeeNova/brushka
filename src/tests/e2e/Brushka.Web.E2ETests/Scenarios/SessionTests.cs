@@ -7,9 +7,15 @@ namespace Brushka.Web.E2ETests.Scenarios;
 
 public sealed class SessionTests : PanelTest
 {
-    private static readonly string[] _requests =
+    private static readonly PanelRequest[] _requests =
     [
-        .. Enumerable.Range(0, 20).Select(index => index % 2 == 0 ? PanelPaths.User : PanelPaths.Parents),
+        .. Enumerable
+            .Range(0, 20)
+            .Select(index =>
+                index % 2 == 0
+                    ? new PanelRequest(HttpMethod.Get, PanelPaths.User)
+                    : new PanelRequest(HttpMethod.Post, PanelPaths.Parents)
+            ),
     ];
 
     private readonly ProfileFolder _profile = new();
@@ -38,7 +44,7 @@ public sealed class SessionTests : PanelTest
 
     [Test]
     [CancelAfter(900_000)]
-    public async Task WEB_SIG_03_ParallelRequests_KeepSession_WhenRenewalIsDue()
+    public async Task WEB_SIG_03_SendTogether_KeepsSession_WhenRenewalIsDue()
     {
         // Arrange
         var cancellationToken = TestContext.CurrentContext.CancellationToken;
@@ -62,7 +68,7 @@ public sealed class SessionTests : PanelTest
     }
 
     [Test]
-    public async Task WEB_SIG_07_LostSession_ShowsWelcomePage_WhenPanelIsOpen()
+    public async Task WEB_SIG_07_OpenSection_ShowsWelcomePage_WhenSessionIsLost()
     {
         // Arrange
         var cancellationToken = TestContext.CurrentContext.CancellationToken;
@@ -74,7 +80,7 @@ public sealed class SessionTests : PanelTest
         await LoseSession(browser);
 
         // Assert
-        await browser.Panel.WaitForHeading("Welcome to Brushka");
+        await browser.Panel.WaitForHeading(PanelTitles.Welcome);
         await browser.Panel.WaitForAddress(PanelPaths.Family, cancellationToken);
         provider.HasRequest.ShouldBeFalse();
     }
@@ -92,7 +98,7 @@ public sealed class SessionTests : PanelTest
         await browser.Panel.PressSignIn();
 
         // Assert
-        await browser.Panel.WaitForHeading("Create your family");
+        await browser.Panel.WaitForHeading(PanelTitles.CreateFamily);
         await browser.Panel.WaitForAddress(PanelPaths.Family, cancellationToken);
     }
 

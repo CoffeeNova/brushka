@@ -11,8 +11,8 @@ public sealed class ShellTests : PanelTest
     private const string UnknownAddress = "/no-such-page";
 
     [TestCase("ru-RU", "ru", "Добро пожаловать в Brushka", "Войти")]
-    [TestCase("en-US", "en", "Welcome to Brushka", "Sign in")]
-    [TestCase("fr-FR", "en", "Welcome to Brushka", "Sign in")]
+    [TestCase("en-US", "en", PanelTitles.Welcome, "Sign in")]
+    [TestCase("fr-FR", "en", PanelTitles.Welcome, "Sign in")]
     public async Task WEB_SHL_01_OpenPanel_UsesBrowserLanguage_WhenSignedOut(
         string browserLanguage,
         string pageLanguage,
@@ -61,7 +61,7 @@ public sealed class ShellTests : PanelTest
         var cancellationToken = TestContext.CurrentContext.CancellationToken;
         var browser = await NewBrowser(Phone());
         await PanelParent.SignUp(browser, PanelPaths.Family, cancellationToken);
-        await browser.Panel.WaitForHeading("Create your family");
+        await browser.Panel.WaitForHeading(PanelTitles.CreateFamily);
         var family = await ReadSection(browser);
 
         // Act
@@ -69,6 +69,7 @@ public sealed class ShellTests : PanelTest
         var rules = await OpenSection(browser, "Rules", PanelPaths.Rules, cancellationToken);
 
         // Assert
+        family.MarkedLinks.ShouldBe(["Family"]);
         devices.MarkedLinks.ShouldBe(["Devices"]);
         rules.MarkedLinks.ShouldBe(["Rules"]);
         SectionView[] views = [family, devices, rules];
@@ -103,7 +104,7 @@ public sealed class ShellTests : PanelTest
         await browser.Panel.Open("/");
 
         // Assert
-        await browser.Panel.WaitForHeading("Welcome to Brushka");
+        await browser.Panel.WaitForHeading(PanelTitles.Welcome);
         var link = await browser.Panel.SourceLink.GetAttributeAsync("href");
         link.ShouldBe(AddressOf(commit));
     }

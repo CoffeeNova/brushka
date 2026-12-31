@@ -1,4 +1,3 @@
-using System.Net;
 using Brushka.E2ETests.Support.Stack;
 using Brushka.Web.E2ETests.Scenarios;
 
@@ -49,25 +48,5 @@ public sealed class PanelStackProbeTests
 
         // Assert
         reason.ShouldBeNull();
-    }
-
-    private sealed class ProbeHandler : HttpMessageHandler
-    {
-        private readonly int? _unavailablePort;
-
-        public ProbeHandler(int? unavailablePort = null)
-        {
-            _unavailablePort = unavailablePort;
-        }
-
-        protected override Task<HttpResponseMessage> SendAsync(
-            HttpRequestMessage request,
-            CancellationToken cancellationToken
-        ) =>
-            Task.FromResult(
-                new HttpResponseMessage(
-                    request.RequestUri!.Port == _unavailablePort ? HttpStatusCode.ServiceUnavailable : HttpStatusCode.OK
-                )
-            );
     }
 }

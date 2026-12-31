@@ -10,15 +10,12 @@ internal static class SourceCommit
     public static string Require()
     {
         var commit = Environment.GetEnvironmentVariable(Variable);
-        var decision = Decide(commit, Environment.GetEnvironmentVariable("GITHUB_ACTIONS"));
-        StackRequirement.Apply(decision, $"{Variable} must be the full commit that the image was built with.");
+        StackRequirement.Require(FindProblem(commit));
         return commit!;
     }
 
-    public static StackDecision Decide(string? commit, string? gitHubActions)
-    {
-        if (commit is { Length: Length } && commit.All(char.IsAsciiHexDigitLower))
-            return StackDecision.Run;
-        return gitHubActions == "true" ? StackDecision.Fail : StackDecision.Skip;
-    }
+    public static string? FindProblem(string? commit) =>
+        commit is { Length: Length } && commit.All(char.IsAsciiHexDigitLower)
+            ? null
+            : $"{Variable} must be the full commit that the image was built with.";
 }

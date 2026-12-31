@@ -17,8 +17,7 @@ public sealed class SignOutTests : PanelTest
         await SignOut(browser, cancellationToken);
 
         // Assert
-        var messages = await browser.Panel.Message.CountAsync();
-        messages.ShouldBe(0);
+        await AssertNoMessage(browser);
         var cookies = await browser.Panel.SessionCookies();
         cookies.Count.ShouldBe(0);
         var user = await browser.Panel.Send(HttpMethod.Get, PanelPaths.User);
@@ -48,6 +47,6 @@ public sealed class SignOutTests : PanelTest
     {
         await browser.Panel.PressSignOut();
         await browser.Panel.WaitForAddress("/", cancellationToken);
-        await browser.Panel.WaitForHeading("Welcome to Brushka");
+        await browser.Panel.WaitForHeading(PanelTitles.Welcome);
     }
 }

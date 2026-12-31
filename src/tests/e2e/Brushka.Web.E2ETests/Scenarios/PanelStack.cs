@@ -36,9 +36,8 @@ internal sealed class PanelStack
     {
         var cancellationToken = TestContext.CurrentContext.CancellationToken;
         _addresses = StackAddresses.Read(new ConfigurationBuilder().AddEnvironmentVariables().Build());
-        _unavailableReason = StackRequirement.FindMissingOptIn(
-            Environment.GetEnvironmentVariable(StackRequirement.OptInVariable)
-        ) ?? await PanelStackProbe.FindUnavailableReason(_addresses, _http, cancellationToken);
+        _unavailableReason = StackRequirement.FindMissingOptIn()
+            ?? await PanelStackProbe.FindUnavailableReason(_addresses, _http, cancellationToken);
         if (_unavailableReason is not null)
             return;
         _mail = new Mailpit(_http, _addresses.Mailpit);
@@ -63,7 +62,10 @@ internal sealed class PanelStack
     internal static void Require() => StackRequirement.Require(_unavailableReason);
 
     internal static Task<ServiceOutage> StopApi() =>
-        ServiceOutage.Begin(token => ComposeStack.Stop(ApiService, token), StartApi);
+        ServiceOutage.Begin(
+            token => ComposeStack.Stop(ApiService, token),
+            token => ComposeStack.StartAndWait(ApiService, Reachability.Ready(Addresses.Api), _http, token)
+        );
 
     private static async Task<PanelBrowser> SignUpEarly(CancellationToken cancellationToken)
     {
@@ -83,11 +85,4 @@ internal sealed class PanelStack
 
     private static T Required<T>(T? value)
         where T : class => value ?? throw new InvalidOperationException("E2E stack is unavailable.");
-
-    private static async Task StartApi(CancellationToken cancellationToken)
-    {
-        await ComposeStack.Start(ApiService, cancellationToken);
-        while (await Reachability.FindProblem(Reachability.Ready(Addresses.Api), _http, cancellationToken) is not null)
-            await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
-    }
 }

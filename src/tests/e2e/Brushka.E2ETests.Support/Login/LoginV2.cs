@@ -1,3 +1,4 @@
+using Brushka.E2ETests.Support.Mail;
 using Microsoft.Playwright;
 
 namespace Brushka.E2ETests.Support.Login;
@@ -117,6 +118,21 @@ internal sealed class LoginV2
     public Task WaitForCodePage(CancellationToken cancellationToken) =>
         WaitFor(_page.GetByTestId(TestIds.Code), cancellationToken);
 
+    // Login V2 creates the user, then tries for about 1.5 seconds to open a session. When the provider's read model
+    // needs longer, it shows an error, but the user exists. A sign-in then leads to the same code page.
+    public async Task SignInUnverified(string email, string password, CancellationToken cancellationToken)
+    {
+        await EnterLoginName(email, cancellationToken);
+        await SubmitPassword(password, cancellationToken);
+        await WaitForCodePage(cancellationToken);
+    }
+
+    public async Task EnterEmailedCode(Mailpit mail, string email, CancellationToken cancellationToken)
+    {
+        var message = await mail.WaitForMessage(email, cancellationToken);
+        await EnterCode(Mailpit.ExtractCode(message.Text), cancellationToken);
+    }
+
     public async Task<string> RegisterExpectingRefusal(
         string email,
         string password,
@@ -201,7 +217,10 @@ internal sealed class LoginV2
         catch (Exception exception) when (exception is TimeoutException or PlaywrightException)
         {
             var path = new Uri(_page.Url).AbsolutePath;
-            throw new TimeoutException($"Login V2 did not respond. Element: {element}, page: {path}.");
+            var details = $"Element: {element}, page: {path}, error: {exception.GetType().Name}.";
+            if (exception is TimeoutException)
+                throw new TimeoutException($"Login V2 did not respond. {details}");
+            throw new PlaywrightException($"The action on Login V2 failed. {details}");
         }
     }
 

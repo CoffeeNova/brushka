@@ -44,7 +44,7 @@ Observation: the answer.
 
 ### WEB-SIG-03 Parallel requests around a renewal keep the session
 
-Status: Automated: WEB_SIG_03_ParallelRequests_KeepSession_WhenRenewalIsDue
+Status: Automated: WEB_SIG_03_SendTogether_KeepsSession_WhenRenewalIsDue
 Source: E09-F11-S01
 
 Preconditions:
@@ -98,7 +98,7 @@ Observation: the browser's address and page. The code comes from the mail catche
 
 ### WEB-SIG-06 A sign-in that does not finish
 
-Status: Automated: WEB_SIG_06_GoBack_ShowsWelcomePage_WhenSignInIsLeft, WEB_SIG_06_ProviderRefusal_ShowsMessage_WhenSignInFails, WEB_SIG_06_SignIn_OpensFamily_WhenEarlierSignInFailed
+Status: Automated: WEB_SIG_06_GoBack_ShowsWelcomePage_WhenSignInIsLeft, WEB_SIG_06_OpenRefusedSignIn_ShowsMessage_WhenProviderRefuses, WEB_SIG_06_SignIn_OpensFamily_WhenEarlierSignInFailed
 Source: E09-F01-S01
 
 Preconditions:
@@ -116,7 +116,7 @@ Observation: the browser's address and page.
 
 ### WEB-SIG-07 The session ends while the panel is open
 
-Status: Automated: WEB_SIG_07_LostSession_ShowsWelcomePage_WhenPanelIsOpen, WEB_SIG_07_SignIn_ReturnsToSection_WhenSessionWasLost
+Status: Automated: WEB_SIG_07_OpenSection_ShowsWelcomePage_WhenSessionIsLost, WEB_SIG_07_SignIn_ReturnsToSection_WhenSessionWasLost
 Source: E09-F01-S01, E09-F07-S01
 
 Preconditions:

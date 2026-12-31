@@ -1,5 +1,4 @@
 using Brushka.E2ETests.Support.Login;
-using Brushka.E2ETests.Support.Mail;
 using Brushka.Server.E2ETests.Oidc;
 using Brushka.Server.E2ETests.Scenarios;
 
@@ -26,8 +25,7 @@ internal static class Accounts
     {
         var email = TestAccounts.NewEmail();
         var request = await RegisterUnverified(login, email, TestAccounts.Password, firstName, cancellationToken);
-        var message = await E2EStack.Mail.WaitForMessage(email, cancellationToken);
-        await login.EnterCode(Mailpit.ExtractCode(message.Text), cancellationToken);
+        await login.EnterEmailedCode(E2EStack.Mail, email, cancellationToken);
         var code = await redirects.WaitForCode(request.State, RedirectCapture.CodeTimeout, cancellationToken);
         var tokens = await E2EStack.Oidc.ExchangeCode(code, request, cancellationToken);
         return new SignedUpParent(email, tokens.AccessToken);
@@ -48,8 +46,6 @@ internal static class Accounts
             : await SignInUnverified(login, email, password, cancellationToken);
     }
 
-    // Login V2 creates the user, then tries for about 1.5 seconds to open a session. When the provider's read model
-    // needs longer, it shows an error, but the user exists. A sign-in then leads to the same code page.
     private static async Task<AuthorizationRequest> SignInUnverified(
         LoginV2 login,
         string email,
@@ -59,9 +55,7 @@ internal static class Accounts
     {
         var request = E2EStack.Oidc.CreateAuthorization();
         await login.Navigate(request.Url, cancellationToken);
-        await login.EnterLoginName(email, cancellationToken);
-        await login.SubmitPassword(password, cancellationToken);
-        await login.WaitForCodePage(cancellationToken);
+        await login.SignInUnverified(email, password, cancellationToken);
         return request;
     }
 }
