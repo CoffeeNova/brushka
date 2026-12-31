@@ -1,3 +1,4 @@
+@using System.Diagnostics
 @using Brushka.Shared.Contracts.Devices
 @using Brushka.Shared.Contracts.Families
 @using Brushka.Web.Panel.Addresses
@@ -23,7 +24,9 @@
     private CodeProblem _codeProblem;
     private string _name = string.Empty;
     private NameProblem _nameProblem;
+    private IReadOnlyList<string> _nameMessages = [];
     private bool _hasLeftCode;
+    private bool _isUnavailable;
     private bool _isBusy;
 
     public void Dispose()
@@ -34,18 +37,44 @@
 
     protected override async Task OnInitializedAsync() => await LoadFamily();
 
+    private bool HasLeft => _lifetime.IsCancellationRequested;
+
     private async Task LoadFamily()
     {
         _family = await ParentFamily.Get(_lifetime.Token);
         if (_family is NoFamilyYet)
-            Navigation.NavigateTo(ScreenAddresses.Family, new NavigationOptions { ReplaceHistoryEntry = true });
+            OpenFamily();
     }
+
+    private async Task RetryFamily()
+    {
+        _family = default;
+        await LoadFamily();
+    }
+
+    // Keeps the known family when the new load fails, so the step can show its own message.
+    private async Task ReloadFamily()
+    {
+        ParentFamily.ReportChange();
+        if (HasLeft)
+            return;
+
+        var family = await ParentFamily.Get(_lifetime.Token);
+        if (family is FamilyResponse or NoFamilyYet)
+            _family = family;
+        if (family is NoFamilyYet)
+            OpenFamily();
+    }
+
+    private void OpenFamily() =>
+        Navigation.NavigateTo(ScreenAddresses.Family, new NavigationOptions { ReplaceHistoryEntry = true });
 
     private async Task SubmitCode(Guid familyId)
     {
         if (_isBusy)
             return;
 
+        ClearMessages();
         if (PairingCode.Read(_code) is not { } code)
         {
             _codeProblem = CodeProblem.Malformed;
@@ -53,11 +82,31 @@
         }
 
         _code = code;
+        await Preview(familyId);
+    }
+
+    private async Task Preview(Guid familyId)
+    {
         _isBusy = true;
-        var answer = await Client.PreviewPairing(familyId, code, _lifetime.Token);
+        var answer = await Client.PreviewPairing(familyId, _code, _lifetime.Token);
+        if (answer is FamilyNotFoundError)
+            await ReloadFamily();
         _isBusy = false;
-        if (answer is PairingPreviewResponse preview)
-            ShowAfterCode(new CheckDevice(preview));
+        ShowPreview(answer);
+    }
+
+    private void ShowPreview(PreviewPairingResult answer)
+    {
+        Action show = answer switch
+        {
+            PairingPreviewResponse preview => () => ShowAfterCode(new CheckDevice(preview)),
+            CodeRefusedError => () => _codeProblem = CodeProblem.Refused,
+            TooManyRequestsError => () => _codeProblem = CodeProblem.TooManyAttempts,
+            FamilyNotFoundError or ServiceUnavailableError => () => _isUnavailable = true,
+            SessionLostError => () => { },
+            null => throw new UnreachableException(),
+        };
+        show();
     }
 
     private async Task SubmitName(Guid familyId)
@@ -65,16 +114,70 @@
         if (_isBusy)
             return;
 
+        ClearMessages();
         _nameProblem = NameCheck.Of(_name, PairingFields.DeviceNameMaxLength);
-        if (_nameProblem is not NameProblem.None)
+        if (_nameProblem is NameProblem.None)
+            await Confirm(familyId, new UnfinishedPairing(_code, _name.Trim()));
+    }
+
+    // Not cancelled when the parent leaves: the API may connect the device anyway.
+    private async Task Confirm(Guid familyId, UnfinishedPairing pairing)
+    {
+        if (_isBusy)
             return;
 
         _isBusy = true;
-        var answer = await Client.ConfirmPairing(familyId, _code, _name.Trim(), CancellationToken.None);
+        var answer = await Client.ConfirmPairing(familyId, pairing.Code, pairing.Name, CancellationToken.None);
+        if (answer is FamilyNotFoundError)
+            await ReloadFamily();
         _isBusy = false;
-        if (answer is DeviceResponse device)
-            ShowAfterCode(new DeviceAdded(device.Name));
+        if (!HasLeft)
+            ShowConfirmation(answer, pairing);
     }
+
+    private void ShowConfirmation(ConfirmPairingResult answer, UnfinishedPairing pairing)
+    {
+        Action show = answer switch
+        {
+            DeviceResponse device => () => Finish(device),
+            CodeRefusedError => RefuseCode,
+            NameRefusedError refused => () => RefuseName(refused),
+            PairingUnfinishedError { RemainingAttempts: 0 } => EndAttempts,
+            PairingUnfinishedError left => () => Keep(pairing, Text["AttemptsLeft", left.RemainingAttempts]),
+            TooManyRequestsError => () => Keep(pairing, Text["StillRunning"]),
+            FamilyNotFoundError or ServiceUnavailableError => () => Keep(pairing, null),
+            SessionLostError => () => { },
+            null => throw new UnreachableException(),
+        };
+        show();
+    }
+
+    private void Finish(DeviceResponse device)
+    {
+        ClearInput();
+        ShowAfterCode(new DeviceAdded(device.Name));
+    }
+
+    private void RefuseCode()
+    {
+        _codeProblem = CodeProblem.Refused;
+        ShowCode();
+    }
+
+    private void RefuseName(NameRefusedError refused)
+    {
+        _nameMessages = refused.Messages;
+        ShowAfterCode(new NameDevice());
+    }
+
+    private void EndAttempts()
+    {
+        _code = string.Empty;
+        ShowAfterCode(new NoAttemptsLeft());
+    }
+
+    private void Keep(UnfinishedPairing pairing, string? description) =>
+        ShowAfterCode(pairing with { Description = description });
 
     private void ShowAfterCode(AddDeviceStep step)
     {
@@ -82,11 +185,25 @@
         _hasLeftCode = true;
     }
 
+    private void ShowCode() => _step = new EnterCode();
+
     private void StartAgain()
+    {
+        ClearInput();
+        ShowCode();
+    }
+
+    private void ClearInput()
     {
         _code = string.Empty;
         _name = string.Empty;
-        _step = new EnterCode();
+    }
+
+    private void ClearMessages()
+    {
+        _codeProblem = CodeProblem.None;
+        _isUnavailable = false;
+        _nameMessages = [];
     }
 
     private void ChangeCode(string code)
@@ -105,7 +222,8 @@
         _family switch
         {
             FamilyResponse family => CurrentStep(family.Id),
-            NoFamilyYet or SessionLostError or ServiceUnavailableError => null,
+            NoFamilyYet or SessionLostError => null,
+            ServiceUnavailableError => @<ServiceUnavailableMessage OnRetry="@RetryFamily" />,
             null => @<LoadingMessage />,
         };
 
@@ -115,6 +233,8 @@
             EnterCode => CodeForm(familyId),
             CheckDevice check => Check(check.Preview),
             NameDevice => NameForm(familyId),
+            UnfinishedPairing pairing => Unfinished(familyId, pairing),
+            NoAttemptsLeft => @<NoAttemptsStep OnEnterNewCode="@ShowCode" />,
             DeviceAdded added => @<DoneStep Name="@added.Name" OnAddAnother="@StartAgain" />,
             null => null,
         };
@@ -126,6 +246,7 @@
             Problem="@_codeProblem"
             ShowsInstructions="true"
             IsBusy="@_isBusy"
+            IsUnavailable="@_isUnavailable"
             TakesFocus="@_hasLeftCode"
             OnSubmit="@(() => SubmitCode(familyId))" />;
 
@@ -143,6 +264,14 @@
             Name="@_name"
             NameChanged="@ChangeName"
             NameProblem="@_nameProblem"
+            Messages="@_nameMessages"
             IsBusy="@_isBusy"
             OnSubmit="@(() => SubmitName(familyId))" />;
+
+    private RenderFragment Unfinished(Guid familyId, UnfinishedPairing pairing) =>
+        @<UnfinishedStep
+            Name="@pairing.Name"
+            Description="@pairing.Description"
+            IsBusy="@_isBusy"
+            OnRetry="@(() => Confirm(familyId, pairing))" />;
 }

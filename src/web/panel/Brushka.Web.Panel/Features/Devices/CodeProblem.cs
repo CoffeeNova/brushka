@@ -4,4 +4,6 @@ public enum CodeProblem
 {
     None,
     Malformed,
+    Refused,
+    TooManyAttempts,
 }

@@ -48,6 +48,12 @@
   <data name="CodeMalformed" xml:space="preserve">
     <value>В коде 8 латинских букв, например BCDF-GHJK.</value>
   </data>
+  <data name="CodeRefused" xml:space="preserve">
+    <value>Код не подходит. Проверьте, что на экране устройства сейчас тот же код: он меняется каждые 10 минут.</value>
+  </data>
+  <data name="TooManyAttempts" xml:space="preserve">
+    <value>Слишком много попыток. Подождите 10 минут и попробуйте снова.</value>
+  </data>
   <data name="Next" xml:space="preserve">
     <value>Далее</value>
   </data>
@@ -96,6 +102,30 @@
   </data>
   <data name="Connecting" xml:space="preserve">
     <value>Подключаем</value>
+  </data>
+  <data name="UnfinishedTitle" xml:space="preserve">
+    <value>Подключаем «{0}»</value>
+  </data>
+  <data name="NotFinished" xml:space="preserve">
+    <value>Не удалось завершить подключение.</value>
+  </data>
+  <data name="AttemptsLeft" xml:space="preserve">
+    <value>Осталось попыток: {0}.</value>
+  </data>
+  <data name="StillRunning" xml:space="preserve">
+    <value>Возможно, предыдущая попытка ещё не закончилась. Подождите минуту и попробуйте ещё раз.</value>
+  </data>
+  <data name="TryAgain" xml:space="preserve">
+    <value>Попробовать ещё раз</value>
+  </data>
+  <data name="NoAttemptsTitle" xml:space="preserve">
+    <value>Этот код больше не действует.</value>
+  </data>
+  <data name="NoAttemptsText" xml:space="preserve">
+    <value>Скоро на экране устройства появится новый.</value>
+  </data>
+  <data name="EnterNewCode" xml:space="preserve">
+    <value>Ввести новый код</value>
   </data>
   <data name="DoneTitle" xml:space="preserve">
     <value>Готово! Устройство «{0}» подключено.</value>

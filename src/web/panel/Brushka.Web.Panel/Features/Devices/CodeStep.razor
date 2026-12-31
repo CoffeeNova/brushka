@@ -34,6 +34,10 @@
             <p id="@ProblemId" class="problem" role="alert">@ProblemText</p>
         }
     </div>
+    @if (IsUnavailable)
+    {
+        <ServiceUnavailableMessage OnRetry="@OnSubmit" />
+    }
     <button type="submit" class="primary" disabled="@IsBusy">@(IsBusy ? Text["Checking"] : Text["Next"])</button>
 </form>
 
@@ -55,6 +59,9 @@
     [Parameter]
     public bool IsBusy { get; set; }
 
+    [Parameter]
+    public bool IsUnavailable { get; set; }
+
     // False when the page opens: the parent has not left another step.
     [Parameter]
     public bool TakesFocus { get; set; }
@@ -69,6 +76,8 @@
         {
             CodeProblem.None => string.Empty,
             CodeProblem.Malformed => Text["CodeMalformed"],
+            CodeProblem.Refused => Text["CodeRefused"],
+            CodeProblem.TooManyAttempts => Text["TooManyAttempts"],
             _ => throw new InvalidOperationException($"Unknown code problem {Problem}."),
         };
 }

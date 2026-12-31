@@ -1,0 +1,10 @@
+@inject IStringLocalizer<DevicesText> Text
+
+<StepHeading>@Text["NoAttemptsTitle"]</StepHeading>
+<p>@Text["NoAttemptsText"]</p>
+<button type="button" class="primary" @onclick="OnEnterNewCode">@Text["EnterNewCode"]</button>
+
+@code {
+    [Parameter, EditorRequired]
+    public EventCallback OnEnterNewCode { get; set; }
+}
