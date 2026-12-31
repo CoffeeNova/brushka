@@ -8,7 +8,7 @@ internal sealed record ApiRequest
 
     public required string Operation { get; init; }
 
-    public object? Content { get; init; }
+    public ApiContent? Content { get; init; }
 
     public string? IfMatch { get; init; }
 

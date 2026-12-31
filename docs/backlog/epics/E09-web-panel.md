@@ -115,6 +115,7 @@ Acceptance criteria:
 - Only theme tokens are used, no literal colors or sizes.
 - Logo, browser icon, and loading screen are in place.
 - The sign-in pages of the identity provider have the approved logo, colors, and font through its branding settings ([ADR-0024](../../architecture/decisions/0024-external-identity-provider.md)).
+- A screen reader announces the heading of a page also when the page loads the family first, and when a form is replaced by another view. Blazor moves the focus before that heading exists, so nothing is announced today (found in E09-F07-S01).
 
 ### E09-F01-S03 Common base for the panel's screens
 Milestone: M1 | Status: Done | Depends on: E09-F01-S01, E03-F02-S01
@@ -143,28 +144,84 @@ Notes:
 - Not verified: a JSON body sent by the published panel, because no screen sends one yet. Trimming can break JSON that is written by reflection, and unit tests do not show it. E09-F07-S01 is the first story that can check it.
 
 ### E09-F07-S01 Family setup screens
-Milestone: M1 | Status: Todo | Depends on: E09-F01-S01, E09-F01-S03, E03-F02-S01, E01-F03-S10
+Milestone: M1 | Status: Done | Depends on: E09-F01-S01, E09-F01-S03, E03-F02-S01, E01-F03-S10
 
 Acceptance criteria:
 - A parent without a family is guided to create one (name, time zone preselected from the browser).
-- Children list with add, rename, avatar choice, remove (with confirmation).
+- Children list with add, rename, remove (with confirmation).
 - The panel reads and writes JSON through a source-generated `JsonSerializerContext`, as the server does, and a type missing from it fails the build. The JSON is the same as before. A request with a JSON body and its answer are checked in the published (trimmed) panel.
 
-Notes: the JSON criterion comes from E01-F01-S14 (owner decision of 2026-12-29), because this story sends the first JSON bodies. Reading answers already works in the published panel; sending a body was never checked there (E09-F01-S03).
+Notes: the JSON criterion comes from E01-F01-S14 (owner decision of 2026-12-29), because this story sends the first JSON bodies.
 
-### E09-F06-S01 Add a device
-Milestone: M1 | Status: Todo | Depends on: E09-F01-S01, E09-F01-S03, E04-F01-S02
+Owner decisions of 2026-12-31:
+- No avatar choice yet: every child has the same placeholder picture. The keys are stored in the database, and keys invented now may not fit the designer's drawings. The choice is E09-F07-S02. Renaming a child keeps a stored key.
+- After creating the family the parent sees its page with one main button, "Add a child". With the first child and no device, a hint names the next step. No wizard.
+- Adding and changing a child have pages of their own, so that "Back" on a phone closes the form and not the section. Removing is a step of the child's page.
+- The panel's texts say "device" and name no platform, because Brushka will support more of them.
+- Names of families and children are not unique, and the panel never says that a name is taken.
+
+Behavior worth knowing:
+- After a lost answer the parent repeats by hand. Only adding can create a duplicate, so that message says that the child may already be in the list.
+- Messages of the API's own validation are English in both languages. The panel checks names first, so a parent rarely sees them.
+
+Checked on 2026-12-31, with Playwright on Windows:
+- The published (trimmed) panel with the real API and Zitadel v4.22.0, in Chromium: creating a family, adding, renaming, and removing a child send the expected JSON and succeed. The browser's zones `Asia/Tokyo` and `Europe/Kiev` were selected, and the API accepted both; .NET's own list in the browser lacks `Europe/Kiev`.
+- Chromium at 360 px and 1440 px, English and Russian, with scripted answers: every state of the screens, with names of 60 and 40 wide letters. No sideways scrolling and no cut text. The flow works with the keyboard only.
+- Chrome 149 on the Android emulator: the three forms in portrait and landscape with the open keyboard. The focused field is visible, and the submit button can be reached by scrolling.
+- The text for an unconfirmed email was checked with a scripted `403`, because the provider asks for the emailed code before it finishes a sign-in.
+- A type that is missing in `PanelJsonContext` fails the build (`CS1061`), shown with a planted type.
+- Known limit: when the parent leaves a form during a running save, the page of the family shows the state from before the save until it is opened again. Live updates (E11-F01) remove this.
+
+### E09-F07-S02 Avatars of children
+Milestone: M2 | Status: Todo | Depends on: E09-F07-S01, E07-F09-S02
 
 Acceptance criteria:
-- "Add PC" page: short install instructions, user code entry (accepts lowercase and spaces), device name; success shows the new device.
+- The designer's set of avatars (about 12) is in the panel, with licenses that [ADR-0011](../../architecture/decisions/0011-license-agpl.md) allows.
+- A parent chooses an avatar when adding and when changing a child.
+- A child without an avatar, or with a key that the panel does not know, has the placeholder picture.
+- The keys are fixed and listed in one place, because they are stored in the database.
+- The e2e scenarios cover the choice.
+
+### E09-F06-S01 Add a device
+Milestone: M1 | Status: Done | Depends on: E09-F01-S01, E09-F01-S03, E04-F01-S02, E09-F07-S01
+
+Acceptance criteria:
+- "Add a device" page: short install instructions, user code entry (accepts lowercase and spaces), device name; success shows the new device.
 - The verification URL shown on the PC opens this page directly with the code prefilled.
 - Before confirming, the page asks the parent to check that the PC is in front of them and that it shows the same code, also when the code came prefilled. It warns not to confirm a code that someone else sent ([RFC 8628, section 5.4](https://www.rfc-editor.org/rfc/rfc8628#section-5.4)).
+
+Notes:
+- The install instructions show a short address that a parent can type on the child's device, because the panel is usually open on a phone (E12-F05).
 
 Notes (from E04-F01-S02):
 - Preview is its own step: after the code is entered, call `POST /api/v1/devices/pairings/preview` and show the start time, OS version, and client version before asking for the name. Only the start time is reliable; the PC chooses the other two. Show them as unverified.
 - Never retry a confirmation automatically: each `503` uses one of 3 attempts, so a short provider outage would use them all. Show `remainingAttempts` and let the parent retry by hand; at 0 the PC shows a new code.
 - Apply the device name rules (no control, format, or separator characters) in the form before sending.
 - The API has no per-network limit for preview and confirm because it sees the panel host's address. Once the panel host forwards the client address through a trusted proxy, bring the per-network limit back (see E01-F05).
+
+Notes (from E09-F07-S01):
+- The page needs the family like the Family screens do. Do not copy `FamilyLoader` or `ReplaceWithFamily` from `Features/Family`: move both to `CurrentFamily`, and let `CurrentFamily` use `Ui` and `Addresses` in the folder table of [ADR-0032](../../architecture/decisions/0032-web-panel-structure.md) and in its architecture test.
+
+Owner decisions of 2026-12-31:
+- The install instructions and the code field are on one page, so a parent who has installed Brushka enters the code at once.
+- Visible placeholders stand for what does not exist yet: the download link (E12-F05), and the choice of the child and the list of devices (E09-F06-S02).
+- The PC shows a QR code (E07-F07-S01) with the link `<panel>/devices/add?code=XXXX-XXXX`. The panel has no scanner, because the camera of the phone does the same. The code is in the query, because it survives the sign-in there. The panel removes it from the address after reading it.
+- One screen with steps that leave an entry in the history of the browser, so "Back" on a phone returns to the code.
+- The example of a name is "Potato PC", in Russian "Кабачковый ПК". It is a joke to adapt to each language, not to translate.
+- Accepted risk: a copied pairing window ([security and privacy](../../architecture/security-and-privacy.md), section 4).
+
+Behavior that is easy to miss:
+- The API keeps the name of the first confirmation and ignores a later one. After an unfinished confirmation the name can therefore not be changed, and the same code returns to that step without a new preview.
+- A `429` or an unconfirmed email is refused before the API stores the name. On the first confirmation of a code the name field therefore stays.
+- The check shows only the start time, without an age, when the clock of the phone is behind or the age would be over 20 minutes.
+- A reload on a later step shows the code step. The next "Back" can stay on it once, because the history already has a marked entry.
+- When the family cannot be loaded again after a `404`, the message for an unavailable service replaces the step. "Try again" brings the step back with its input.
+
+Checked on 2026-12-31, with Playwright on Windows:
+- The published (trimmed) panel with the real API and Zitadel, in Chromium: a PC connected from its link with a sign-in in between, and by typing the code in small letters; a well-formed code that no PC has. Markup in a device name is shown as text.
+- "Back", "Forward", and reload on every step, the returns of the screen to the code step, and "Back" and leaving the page during a running confirmation, with scripted answers. A defect was found and fixed: Blazor does not know the state of the history entry after a reload, so "Back" stayed on the check.
+- Chromium at 360 px and 1440 px, English and Russian, with scripted answers: every failure, and a name of 60 wide letters without spaces. No sideways scrolling and no cut text. The flow works with the keyboard only.
+- Chrome 149 on the Android 17 emulator with the real API: the code and name steps in portrait and landscape with the open keyboard. The focused field is visible, and the submit button can be reached by scrolling. The "Back" button of Android returns from the check and from the last step to the code.
 
 ### E09-F06-S02 Device list and account mapping
 Milestone: M1 | Status: Todo | Depends on: E09-F06-S01, E04-F02-S01, E04-F03-S01
@@ -174,6 +231,26 @@ Acceptance criteria:
 - Accounts with admin rights show an "admin" badge (full warning flow is M2).
 
 Notes: use `GET /api/v1/families/{familyId}/devices`, `GET /api/v1/devices/{deviceId}/accounts`, and `PUT /api/v1/devices/{deviceId}/accounts/{accountId}` (E04-F02-S01). `childId: null` unmaps, and the property is required. Show a placeholder when `displayName` is `null`.
+
+Notes (from E09-F06-S01): this story replaces two placeholders: "You will soon be able to choose the child here." on the last step of adding a device, and "The list of your devices will appear here soon." on `/devices`.
+
+### E09-F06-S03 Spike: where Brushka suggests playful names
+Milestone: M2 | Status: Todo | Depends on: E09-F06-S01
+
+Acceptance criteria:
+- A list of the places in the project where a suggested name helps, device names first, each with a yes or no of the owner.
+- A decision where the generator lives, and how names are adapted to each language instead of translated.
+- Rules for the words: friendly to children, no personal data, no brands.
+- The follow-up stories are written or corrected, E09-F06-S04 included.
+
+### E09-F06-S04 Suggest playful names for a new device
+Milestone: M2 | Status: Todo | Depends on: E09-F06-S03
+
+Acceptance criteria:
+- The name step suggests a random playful name. The parent can take it, change it, or ask for another one.
+- A name that a device of the family already has is not suggested (test).
+- Every language of the panel has names of its own, adapted and not translated.
+- Every name that can be suggested passes the name rules (test).
 
 ### E09-F03-S01 Daily limit editor
 Milestone: M1 | Status: Todo | Depends on: E09-F07-S01, E05-F02-S01, E05-F02-S02, E04-F03-S01

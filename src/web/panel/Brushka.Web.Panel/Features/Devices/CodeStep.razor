@@ -1,0 +1,73 @@
+@using Brushka.Web.Panel.Addresses
+@using Brushka.Web.Panel.Ui
+@inject IStringLocalizer<DevicesText> Text
+
+<BackLink Address="@ScreenAddresses.Devices" Label="@Text["BackToDevices"]" />
+<FocusedHeading TakesFocus="@TakesFocus">@Text["AddDevice"]</FocusedHeading>
+@if (ShowsInstructions)
+{
+    <h2>@Text["InstallTitle"]</h2>
+    <ul>
+        <li>@Text["InstallTurnOn"]</li>
+        <li>@Text["InstallSignIn"]</li>
+        <li>@Text["InstallDownload"]</li>
+    </ul>
+    <p>@Text["DownloadPlaceholder"]</p>
+}
+<form @onsubmit="OnSubmit">
+    <TextField
+        Label="@(ShowsInstructions ? Text["EnterCode"] : Text["CodeFromLink"])"
+        Value="@Code"
+        ValueChanged="@CodeChanged"
+        Problem="@ProblemText"
+        autocapitalize="characters"
+        autocorrect="off"
+        spellcheck="false"
+        readonly="@IsBusy" />
+    <FormMessages Messages="@Messages" />
+    @if (IsUnavailable)
+    {
+        <ServiceUnavailableMessage OnRetry="@OnSubmit" />
+    }
+    <button type="submit" class="primary" disabled="@IsBusy">@(IsBusy ? Text["Checking"] : Text["Next"])</button>
+</form>
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Code { get; set; }
+
+    [Parameter]
+    public EventCallback<string> CodeChanged { get; set; }
+
+    [Parameter]
+    public CodeProblem Problem { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<string> Messages { get; set; } = [];
+
+    [Parameter]
+    public bool ShowsInstructions { get; set; }
+
+    [Parameter]
+    public bool IsBusy { get; set; }
+
+    [Parameter]
+    public bool IsUnavailable { get; set; }
+
+    // False when the page opens: the parent has not left another step.
+    [Parameter]
+    public bool TakesFocus { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnSubmit { get; set; }
+
+    private string? ProblemText =>
+        Problem switch
+        {
+            CodeProblem.None => (string?)null,
+            CodeProblem.Malformed => Text["CodeMalformed"],
+            CodeProblem.Refused => Text["CodeRefused"],
+            CodeProblem.TooManyAttempts => Text["WaitAndRetry"],
+            _ => throw new InvalidOperationException($"Unknown code problem {Problem}."),
+        };
+}

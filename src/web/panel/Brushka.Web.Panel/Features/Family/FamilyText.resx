@@ -15,7 +15,94 @@
   <data name="Title" xml:space="preserve">
     <value>Family</value>
   </data>
-  <data name="NotReady" xml:space="preserve">
-    <value>This page is not ready yet.</value>
+  <data name="CreateTitle" xml:space="preserve">
+    <value>Create your family</value>
+  </data>
+  <data name="CreateText" xml:space="preserve">
+    <value>Your family has your children and their devices.</value>
+  </data>
+  <data name="FamilyName" xml:space="preserve">
+    <value>Family name</value>
+  </data>
+  <data name="TimeZone" xml:space="preserve">
+    <value>Time zone</value>
+  </data>
+  <data name="TimeZoneHint" xml:space="preserve">
+    <value>A new day starts at midnight in this time zone, and the daily time starts again.</value>
+  </data>
+  <data name="CreateFamily" xml:space="preserve">
+    <value>Create family</value>
+  </data>
+  <data name="Saving" xml:space="preserve">
+    <value>Saving…</value>
+  </data>
+  <data name="EmailNotConfirmed" xml:space="preserve">
+    <value>Confirm your email address, then sign out and sign in again.</value>
+  </data>
+  <data name="FamilyTitle" xml:space="preserve">
+    <value>Family {0}</value>
+  </data>
+  <data name="Children" xml:space="preserve">
+    <value>Children</value>
+  </data>
+  <data name="NoChildren" xml:space="preserve">
+    <value>Nobody is here yet. Add a child to set up their screen time.</value>
+  </data>
+  <data name="AddChild" xml:space="preserve">
+    <value>Add a child</value>
+  </data>
+  <data name="DeviceHintTitle" xml:space="preserve">
+    <value>Next: connect a device</value>
+  </data>
+  <data name="DeviceHintText" xml:space="preserve">
+    <value>Install Brushka on your child's device. It will show a code for connecting.</value>
+  </data>
+  <data name="GoToDevices" xml:space="preserve">
+    <value>Go to devices</value>
+  </data>
+  <data name="BackToFamily" xml:space="preserve">
+    <value>Back to the family</value>
+  </data>
+  <data name="ChildName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ChildNameHint" xml:space="preserve">
+    <value>A first name or a nickname is enough. No surname is needed.</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="MaybeAdded" xml:space="preserve">
+    <value>The child may already be in the list. Check the list before you try again.</value>
+  </data>
+  <data name="OpenList" xml:space="preserve">
+    <value>Open the list</value>
+  </data>
+  <data name="ProfileGone" xml:space="preserve">
+    <value>This profile no longer exists.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="RemoveChild" xml:space="preserve">
+    <value>Remove child</value>
+  </data>
+  <data name="RemoveTitle" xml:space="preserve">
+    <value>Remove the profile of {0}?</value>
+  </data>
+  <data name="RemoveLosses" xml:space="preserve">
+    <value>This is deleted for good: the profile, the limits, the usage history.</value>
+  </data>
+  <data name="RemoveEffect" xml:space="preserve">
+    <value>Brushka will stop limiting this child's time on all their devices. You cannot undo this.</value>
+  </data>
+  <data name="DoNotRemove" xml:space="preserve">
+    <value>Do not remove</value>
+  </data>
+  <data name="RemoveForGood" xml:space="preserve">
+    <value>Remove for good</value>
+  </data>
+  <data name="Removing" xml:space="preserve">
+    <value>Removing…</value>
   </data>
 </root>

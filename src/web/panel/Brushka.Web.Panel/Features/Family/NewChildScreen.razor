@@ -1,0 +1,64 @@
+@using Brushka.Shared.Contracts.Families
+@using Brushka.Web.Panel.Addresses
+@using Brushka.Web.Panel.Api
+@using Brushka.Web.Panel.CurrentFamily
+@using Brushka.Web.Panel.Ui
+@attribute [Route(ScreenAddresses.NewChild)]
+@implements IDisposable
+@inject IFamilyClient Client
+@inject NavigationManager Navigation
+@inject IStringLocalizer<FamilyText> Text
+
+<PageTitle>@Text["AddChild"]</PageTitle>
+
+<FamilyLoader>
+    <BackLink Address="@ScreenAddresses.Family" Label="@Text["BackToFamily"]" />
+    <h1>@Text["AddChild"]</h1>
+    <ChildForm
+        Name="@_name"
+        NameChanged="@ChangeName"
+        NameProblem="@_nameProblem"
+        Hint="@Text["ChildNameHint"]"
+        SubmitLabel="@Text["Add"]"
+        IsSaving="@_isSaving"
+        IsUnavailable="@(_answer is ServiceUnavailableError)"
+        Messages="@(_answer is InvalidInputError invalid ? invalid.Messages : [])"
+        UnavailableNote="@MaybeAdded"
+        OnSubmit="@(() => AddChild(context.Id))" />
+</FamilyLoader>
+
+@code {
+    private AddChildResult _answer;
+    private string _name = string.Empty;
+    private NameProblem _nameProblem;
+    private bool _isSaving;
+    private bool _hasLeft;
+
+    public void Dispose() => _hasLeft = true;
+
+    private async Task AddChild(Guid familyId)
+    {
+        if (_isSaving)
+            return;
+
+        _answer = default;
+        _nameProblem = NameCheck.Of(_name, FamilyFields.ChildNameMaxLength);
+        if (_nameProblem is not NameProblem.None)
+            return;
+
+        _isSaving = true;
+        _answer = await Client.AddChild(familyId, _name.Trim(), CancellationToken.None);
+        _isSaving = false;
+        if (_answer is ChildProfileResponse or FamilyNotFoundError && !_hasLeft)
+            Navigation.ReplaceWithFamily();
+    }
+
+    private void ChangeName(string name)
+    {
+        _name = name;
+        _nameProblem = NameProblem.None;
+    }
+
+    private RenderFragment MaybeAdded =>
+        @<p>@Text["MaybeAdded"] <a href="@ScreenAddresses.Family">@Text["OpenList"]</a></p>;
+}

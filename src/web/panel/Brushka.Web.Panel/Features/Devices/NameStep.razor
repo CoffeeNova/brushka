@@ -1,0 +1,36 @@
+@using Brushka.Shared.Contracts.Devices
+@using Brushka.Web.Panel.Ui
+@inject IStringLocalizer<DevicesText> Text
+
+<FocusedHeading>@Text["NameTitle"]</FocusedHeading>
+<form @onsubmit="OnSubmit">
+    <NameField
+        Label="@Text["DeviceName"]"
+        Hint="@Text["NameHint"]"
+        Value="@Name"
+        ValueChanged="@NameChanged"
+        MaxLength="@PairingFields.DeviceNameMaxLength"
+        Problem="@NameProblem" />
+    <FormMessages Messages="@Messages" />
+    <button type="submit" class="primary" disabled="@IsBusy">@(IsBusy ? Text["Connecting"] : Text["Connect"])</button>
+</form>
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Name { get; set; }
+
+    [Parameter]
+    public EventCallback<string> NameChanged { get; set; }
+
+    [Parameter]
+    public NameProblem NameProblem { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<string> Messages { get; set; } = [];
+
+    [Parameter]
+    public bool IsBusy { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnSubmit { get; set; }
+}

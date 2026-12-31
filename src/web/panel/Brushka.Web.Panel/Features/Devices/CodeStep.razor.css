@@ -1,0 +1,15 @@
+h2 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--font-body-size);
+    font-weight: var(--font-title-weight);
+    line-height: var(--font-body-line-height);
+}
+
+ul {
+    margin: 0 0 var(--space-4);
+    padding-left: var(--space-5);
+}
+
+li {
+    margin-bottom: var(--space-2);
+}

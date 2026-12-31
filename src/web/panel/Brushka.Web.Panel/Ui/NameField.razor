@@ -1,0 +1,33 @@
+@inject IStringLocalizer<UiText> Text
+
+<TextField Label="@Label" Hint="@Hint" Value="@Value" ValueChanged="@ValueChanged" Problem="@ProblemText" />
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Label { get; set; }
+
+    [Parameter]
+    public string? Hint { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string Value { get; set; }
+
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter, EditorRequired]
+    public required int MaxLength { get; set; }
+
+    [Parameter]
+    public NameProblem Problem { get; set; }
+
+    private string? ProblemText =>
+        Problem switch
+        {
+            NameProblem.None => (string?)null,
+            NameProblem.Empty => Text["NameEmpty"],
+            NameProblem.TooLong => Text["NameTooLong", MaxLength],
+            NameProblem.BadCharacters => Text["NameBadCharacters"],
+            _ => throw new InvalidOperationException($"Unknown name problem {Problem}."),
+        };
+}

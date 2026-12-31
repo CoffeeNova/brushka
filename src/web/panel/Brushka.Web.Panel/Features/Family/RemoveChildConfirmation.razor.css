@@ -1,0 +1,9 @@
+.actions {
+    margin-top: var(--space-4);
+}
+
+.danger {
+    border-color: var(--color-danger);
+    background: var(--color-danger);
+    color: var(--color-on-danger);
+}

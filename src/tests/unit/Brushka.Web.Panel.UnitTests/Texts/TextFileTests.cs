@@ -7,8 +7,22 @@ namespace Brushka.Web.Panel.UnitTests.Texts;
 public sealed partial class TextFileTests
 {
     private const string EnglishFiles = "*Text.resx";
+    private const string RussianFiles = "*Text.ru.resx";
 
     private static readonly string _panel = SourcePaths.Combine("web/panel/Brushka.Web.Panel");
+
+    // "File: Key" of each text that is useless without the name of a platform.
+    private static readonly string[] _platformTexts =
+    [
+        "DevicesText.resx: InstallTurnOn",
+        "DevicesText.resx: EnterCode",
+        "DevicesText.resx: CodeFromLink",
+        "DevicesText.resx: NameHint",
+        "DevicesText.ru.resx: InstallTurnOn",
+        "DevicesText.ru.resx: EnterCode",
+        "DevicesText.ru.resx: CodeFromLink",
+        "DevicesText.ru.resx: NameHint",
+    ];
 
     [Test]
     public async Task RussianFiles_MatchEnglish_WhenTextsAreCompared()
@@ -36,6 +50,28 @@ public sealed partial class TextFileTests
         // Assert
         uses.ShouldNotBeEmpty();
         uses.Where(use => !IsDefined(use, keys)).ShouldBeEmpty();
+    }
+
+    [Test]
+    public async Task TextFiles_NameNoPlatform_WhenTheyAreScanned()
+    {
+        // Act
+        var files = Files(EnglishFiles).Concat(Files(RussianFiles)).ToList();
+        List<string> named = [];
+        foreach (var file in files)
+            named.AddRange(await FindPlatforms(file));
+
+        // Assert
+        files.ShouldNotBeEmpty();
+        named.Except(_platformTexts).ShouldBeEmpty();
+    }
+
+    private static async Task<IEnumerable<string>> FindPlatforms(string file)
+    {
+        var texts = await Texts(file);
+        return texts
+            .Where(text => Platform().IsMatch(text.Value))
+            .Select(text => $"{Path.GetFileName(file)}: {text.Key}");
     }
 
     private static async Task<IEnumerable<string>> Differences(string englishFile)
@@ -99,6 +135,9 @@ public sealed partial class TextFileTests
 
     [GeneratedRegex("""\bText\[(?:"(?<key>[^"{]+)"\s*[\],])?""")]
     private static partial Regex Use();
+
+    [GeneratedRegex(@"\b(?:PCs?|computers?|Windows|ПК)\b|компьютер", RegexOptions.IgnoreCase)]
+    private static partial Regex Platform();
 
     [GeneratedRegex(@"\{\d+[^}]*\}")]
     private static partial Regex Placeholder();

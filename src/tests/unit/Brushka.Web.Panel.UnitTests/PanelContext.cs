@@ -1,8 +1,12 @@
 using Brushka.Web.Panel.Bootstrap;
+using Brushka.Web.Panel.CurrentFamily;
+using Brushka.Web.Panel.Features.Devices;
+using Brushka.Web.Panel.Features.Family;
 using Brushka.Web.Panel.Session;
 using Bunit;
 using Bunit.TestDoubles;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Brushka.Web.Panel.UnitTests;
 
@@ -13,12 +17,32 @@ internal sealed class PanelContext : BunitContext
         Services.AddPanel("https://panel.test/");
         Services.AddSingleton(Starter);
         Services.AddSingleton(SignInPages);
+        Services.AddSingleton(ParentFamily);
+        Services.AddSingleton(FamilyClient);
+        Services.AddSingleton(TimeZones);
+        Services.AddSingleton(DeviceClient);
+        Services.AddSingleton<TimeProvider>(Clock);
+        Clock.SetLocalTimeZone(TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin"));
         JSInterop.Mode = JSRuntimeMode.Loose;
+        SetFamily(new NoFamilyYet());
+        FamilyClient.FindDevices(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(new NoDevicesYet());
+        TimeZones.LocalId.Returns("Europe/Berlin");
+        TimeZones.List().Returns([new("Asia/Tokyo", "Tokyo (+9)"), new("Europe/Berlin", "Berlin (+1)")]);
     }
 
     public ISessionStarter Starter { get; } = Substitute.For<ISessionStarter>();
 
     public ISignInPages SignInPages { get; } = Substitute.For<ISignInPages>();
+
+    public IParentFamily ParentFamily { get; } = Substitute.For<IParentFamily>();
+
+    public IFamilyClient FamilyClient { get; } = Substitute.For<IFamilyClient>();
+
+    public ITimeZones TimeZones { get; } = Substitute.For<ITimeZones>();
+
+    public IDeviceClient DeviceClient { get; } = Substitute.For<IDeviceClient>();
+
+    public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 12, 31, 13, 35, 0, TimeSpan.Zero));
 
     public ISessionStatusWriter SessionWriter => Services.GetRequiredService<ISessionStatusWriter>();
 
@@ -30,4 +54,15 @@ internal sealed class PanelContext : BunitContext
         SessionWriter.Set(status);
         return Render<App>();
     }
+
+    public void AssertReplacedBy(string address)
+    {
+        var newest = Navigation.History.First();
+        newest.Uri.ShouldBe(address);
+        newest.Options.ReplaceHistoryEntry.ShouldBeTrue();
+    }
+
+    // Each load gets the next result; the last one repeats.
+    public void SetFamily(ParentFamilyResult first, params ParentFamilyResult[] next) =>
+        ParentFamily.Get(Arg.Any<CancellationToken>()).Returns(first, next);
 }

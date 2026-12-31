@@ -1,0 +1,11 @@
+.messages {
+    margin-bottom: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-left: var(--border-thick) solid var(--color-danger);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-variant);
+}
+
+.messages p:last-child {
+    margin-bottom: 0;
+}

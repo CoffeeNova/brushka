@@ -15,7 +15,131 @@
   <data name="Title" xml:space="preserve">
     <value>Devices</value>
   </data>
-  <data name="NotReady" xml:space="preserve">
-    <value>This page is not ready yet.</value>
+  <data name="ListPlaceholder" xml:space="preserve">
+    <value>The list of your devices will appear here soon.</value>
+  </data>
+  <data name="BackToDevices" xml:space="preserve">
+    <value>Back to devices</value>
+  </data>
+  <data name="AddDevice" xml:space="preserve">
+    <value>Add a device</value>
+  </data>
+  <data name="InstallTitle" xml:space="preserve">
+    <value>1. Install Brushka</value>
+  </data>
+  <data name="InstallTurnOn" xml:space="preserve">
+    <value>Turn on your child's Windows 11 computer.</value>
+  </data>
+  <data name="InstallSignIn" xml:space="preserve">
+    <value>Sign in as an administrator.</value>
+  </data>
+  <data name="InstallDownload" xml:space="preserve">
+    <value>Download and install Brushka.</value>
+  </data>
+  <data name="DownloadPlaceholder" xml:space="preserve">
+    <value>The download link will appear here soon.</value>
+  </data>
+  <data name="EnterCode" xml:space="preserve">
+    <value>2. Enter the code from the computer's screen</value>
+  </data>
+  <data name="CodeFromLink" xml:space="preserve">
+    <value>Code from the computer's screen</value>
+  </data>
+  <data name="CodeMalformed" xml:space="preserve">
+    <value>The code has 8 Latin letters, for example BCDF-GHJK.</value>
+  </data>
+  <data name="CodeRefused" xml:space="preserve">
+    <value>The code does not work. Check that the device still shows the same code: it changes every 10 minutes.</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Checking" xml:space="preserve">
+    <value>Checking</value>
+  </data>
+  <data name="CheckTitle" xml:space="preserve">
+    <value>Is this device in front of you?</value>
+  </data>
+  <data name="CheckCode" xml:space="preserve">
+    <value>Its screen must show the same code:</value>
+  </data>
+  <data name="Started" xml:space="preserve">
+    <value>Pairing started at {0}.</value>
+  </data>
+  <data name="StartedNow" xml:space="preserve">
+    <value>Pairing started at {0} (just now).</value>
+  </data>
+  <data name="StartedAgo" xml:space="preserve">
+    <value>Pairing started at {0} ({1} min ago).</value>
+  </data>
+  <data name="CheckReport" xml:space="preserve">
+    <value>The device says about itself: {0}, Brushka {1}. We cannot verify this.</value>
+  </data>
+  <data name="CheckWarning" xml:space="preserve">
+    <value>Never confirm a code that someone sent you: a stranger's device would join your family.</value>
+  </data>
+  <data name="CodeMatches" xml:space="preserve">
+    <value>Yes, the code matches</value>
+  </data>
+  <data name="CodeDiffers" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="NameTitle" xml:space="preserve">
+    <value>Name the device</value>
+  </data>
+  <data name="DeviceName" xml:space="preserve">
+    <value>Device name</value>
+  </data>
+  <data name="NameHint" xml:space="preserve">
+    <value>The name helps you find it in the list. For example, "Potato PC".</value>
+    <comment>A joke, not a real name. Adapt it: find a name that is funny in this language, do not translate it.</comment>
+  </data>
+  <data name="Connect" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>Connecting</value>
+  </data>
+  <data name="UnfinishedTitle" xml:space="preserve">
+    <value>Connecting "{0}"</value>
+  </data>
+  <data name="NotFinished" xml:space="preserve">
+    <value>The connection could not be finished.</value>
+  </data>
+  <data name="AttemptsLeft" xml:space="preserve">
+    <value>Attempts left: {0}.</value>
+  </data>
+  <data name="WaitAndRetry" xml:space="preserve">
+    <value>Too many attempts. Wait a few minutes and try again.</value>
+  </data>
+  <data name="EmailNotConfirmed" xml:space="preserve">
+    <value>Confirm your email address, then sign out and sign in again.</value>
+  </data>
+  <data name="TryAgain" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="NoAttemptsTitle" xml:space="preserve">
+    <value>This code can no longer be used.</value>
+  </data>
+  <data name="NoAttemptsText" xml:space="preserve">
+    <value>The device will soon show a new one.</value>
+  </data>
+  <data name="EnterNewCode" xml:space="preserve">
+    <value>Enter the new code</value>
+  </data>
+  <data name="DoneTitle" xml:space="preserve">
+    <value>Done! The device "{0}" is connected.</value>
+  </data>
+  <data name="DoneNext" xml:space="preserve">
+    <value>Its time is not limited yet. First, choose which child uses it.</value>
+  </data>
+  <data name="ChildPlaceholder" xml:space="preserve">
+    <value>You will soon be able to choose the child here.</value>
+  </data>
+  <data name="GoToDevices" xml:space="preserve">
+    <value>Go to devices</value>
+  </data>
+  <data name="AddAnother" xml:space="preserve">
+    <value>Add another device</value>
   </data>
 </root>

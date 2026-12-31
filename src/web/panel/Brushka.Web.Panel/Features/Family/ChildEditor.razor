@@ -1,0 +1,128 @@
+@using Brushka.Shared.Contracts.Families
+@using Brushka.Web.Panel.Addresses
+@using Brushka.Web.Panel.Api
+@using Brushka.Web.Panel.CurrentFamily
+@using Brushka.Web.Panel.Ui
+@implements IDisposable
+@inject IFamilyClient Client
+@inject NavigationManager Navigation
+@inject IStringLocalizer<FamilyText> Text
+
+@CurrentView()
+
+@code {
+    private RenameChildResult _renamed;
+    private RemoveChildResult _removed;
+    private string _name = string.Empty;
+    private NameProblem _nameProblem;
+    private ElementReference _removeButton;
+    private bool _isSaving;
+    private bool _isConfirming;
+    private bool _focusesRemoveButton;
+    private bool _hasLeft;
+
+    [Parameter, EditorRequired]
+    public required Guid FamilyId { get; set; }
+
+    [Parameter, EditorRequired]
+    public required FamilyChildResponse Child { get; set; }
+
+    public void Dispose() => _hasLeft = true;
+
+    protected override void OnInitialized() => _name = Child.DisplayName;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focusesRemoveButton)
+            return;
+
+        _focusesRemoveButton = false;
+        await _removeButton.FocusAsync();
+    }
+
+    private async Task Rename()
+    {
+        if (_isSaving)
+            return;
+
+        _renamed = default;
+        _nameProblem = NameCheck.Of(_name, FamilyFields.ChildNameMaxLength);
+        if (_nameProblem is not NameProblem.None)
+            return;
+
+        _isSaving = true;
+        _renamed = await Client.RenameChild(FamilyId, Child, _name.Trim(), CancellationToken.None);
+        _isSaving = false;
+        if (_renamed is ChildProfileResponse && !_hasLeft)
+            Navigation.ReplaceWithFamily();
+    }
+
+    private async Task Remove()
+    {
+        if (_isSaving)
+            return;
+
+        _removed = default;
+        _isSaving = true;
+        _removed = await Client.RemoveChild(FamilyId, Child.Id, CancellationToken.None);
+        _isSaving = false;
+        if (_removed is ChildRemoved && !_hasLeft)
+            Navigation.ReplaceWithFamily();
+    }
+
+    private void AskToRemove()
+    {
+        _renamed = default;
+        _nameProblem = NameProblem.None;
+        _isConfirming = true;
+    }
+
+    private void KeepChild()
+    {
+        _removed = default;
+        _isConfirming = false;
+        _focusesRemoveButton = true;
+    }
+
+    private void ChangeName(string name)
+    {
+        _name = name;
+        _nameProblem = NameProblem.None;
+    }
+
+    private RenderFragment CurrentView()
+    {
+        if (_renamed is ChildNotFoundError)
+            return @<ProfileGone />;
+
+        return _isConfirming ? Confirmation : Form;
+    }
+
+    private RenderFragment Confirmation =>
+        @<RemoveChildConfirmation
+            Name="@Child.DisplayName"
+            IsSaving="@_isSaving"
+            IsUnavailable="@(_removed is ServiceUnavailableError)"
+            OnConfirm="@Remove"
+            OnCancel="@KeepChild" />;
+
+    private RenderFragment Form =>
+        @<text>
+            <BackLink Address="@ScreenAddresses.Family" Label="@Text["BackToFamily"]" />
+            <h1 class="name">@Child.DisplayName</h1>
+            <ChildForm
+                Name="@_name"
+                NameChanged="@ChangeName"
+                NameProblem="@_nameProblem"
+                SubmitLabel="@Text["Save"]"
+                IsSaving="@_isSaving"
+                IsUnavailable="@(_renamed is ServiceUnavailableError)"
+                Messages="@(_renamed is InvalidInputError invalid ? invalid.Messages : [])"
+                OnSubmit="@Rename" />
+            <div class="removal">
+                <button type="button" @ref="_removeButton" disabled="@_isSaving" @onclick="AskToRemove">
+                    @Text["RemoveChild"]
+                </button>
+            </div>
+        </text>;
+}

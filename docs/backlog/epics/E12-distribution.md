@@ -16,6 +16,8 @@ Architecture: [overview](../../architecture/overview.md) section 8.6, [cost mode
 
 Notes: the MSI (E12-F01) creates or checks the data root `%ProgramFiles%\Brushka\data\` with the same code the service uses (`Brushka.Windows.Infrastructure`, [ADR-0030](../../architecture/decisions/0030-windows-client-local-storage.md)), keeps it on upgrade and uninstall, and checks on a test PC that a Windows feature update keeps it.
 
+The download page (E12-F05) needs a short address that is easy to type: the parent reads it in the panel on a phone and types it on the child's device (E09-F06-S01). E12-F05 replaces the placeholder "The download link will appear here soon." in the install instructions of the panel (`Features/Devices`).
+
 ## Stories
 
 ### E12-F07-S01 Release versions from git tags

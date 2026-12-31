@@ -149,6 +149,24 @@ public sealed class SignInTests
     }
 
     [Test]
+    public async Task SignIn_LogsNoPairingCode_WhenLinkHasOne()
+    {
+        // Arrange
+        const string Link = "/devices/add?code=BCDF-GHJK";
+        Dictionary<string, string?> settings = new() { ["Logging:Fake:LogLevel:Default"] = "Trace" };
+        await using var host = await PanelTestHost.Start(settings);
+        using var browser = host.NewBrowser();
+        using var page = await browser.Navigate(Link);
+
+        // Act
+        using var response = await browser.SignIn(Link);
+
+        // Assert
+        response.Headers.Location.ShouldNotBeNull().OriginalString.ShouldBe(Link);
+        LogCapture.AssertContainsNone(host.Logs(), ["BCDF-GHJK"]);
+    }
+
+    [Test]
     public async Task GetLogin_SetsLaxCookies_WhenSignInStarts()
     {
         // Act

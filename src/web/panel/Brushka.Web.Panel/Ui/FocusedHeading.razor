@@ -1,0 +1,18 @@
+<h1 @ref="_heading" tabindex="-1">@ChildContent</h1>
+
+@code {
+    private ElementReference _heading;
+
+    [Parameter, EditorRequired]
+    public required RenderFragment ChildContent { get; set; }
+
+    [Parameter]
+    public bool TakesFocus { get; set; } = true;
+
+    // The pressed button is gone, so a keyboard and a screen reader would start at the top of the page.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && TakesFocus)
+            await _heading.FocusAsync();
+    }
+}

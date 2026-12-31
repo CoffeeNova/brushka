@@ -1,0 +1,33 @@
+@using Brushka.Web.Panel.Ui
+@inject IStringLocalizer<FamilyText> Text
+
+<FocusedHeading>@Text["RemoveTitle", Name]</FocusedHeading>
+<p>@Text["RemoveLosses"]</p>
+<p>@Text["RemoveEffect"]</p>
+@if (IsUnavailable)
+{
+    <ServiceUnavailableMessage OnRetry="@OnConfirm" />
+}
+<div class="actions">
+    <button type="button" disabled="@IsSaving" @onclick="OnCancel">@Text["DoNotRemove"]</button>
+    <button type="button" class="danger" disabled="@IsSaving" @onclick="OnConfirm">
+        @(IsSaving ? Text["Removing"] : Text["RemoveForGood"])
+    </button>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Name { get; set; }
+
+    [Parameter]
+    public bool IsSaving { get; set; }
+
+    [Parameter]
+    public bool IsUnavailable { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnConfirm { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnCancel { get; set; }
+}
