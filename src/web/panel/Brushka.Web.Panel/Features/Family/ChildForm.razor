@@ -4,7 +4,7 @@
 <form @onsubmit="OnSubmit">
     <NameField
         Label="@Text["ChildName"]"
-        Hint="@Text["ChildNameHint"]"
+        Hint="@Hint"
         Value="@Name"
         ValueChanged="@NameChanged"
         MaxLength="@ChildName.MaxLength"
@@ -27,6 +27,9 @@
 
     [Parameter]
     public NameProblem NameProblem { get; set; }
+
+    [Parameter]
+    public string? Hint { get; set; }
 
     [Parameter, EditorRequired]
     public required string SubmitLabel { get; set; }

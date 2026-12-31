@@ -1,4 +1,5 @@
 .error {
+    margin-bottom: var(--space-4);
     padding: var(--space-4);
     border: var(--border-thin) solid var(--color-outline);
     border-left: var(--border-thick) solid var(--color-danger);

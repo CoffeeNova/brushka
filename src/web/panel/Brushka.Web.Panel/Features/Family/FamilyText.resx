@@ -73,7 +73,7 @@
     <value>Add</value>
   </data>
   <data name="MaybeAdded" xml:space="preserve">
-    <value>The child may already be in the list. Check it before you try again.</value>
+    <value>The child may already be in the list. Check the list before you try again.</value>
   </data>
   <data name="OpenList" xml:space="preserve">
     <value>Open the list</value>

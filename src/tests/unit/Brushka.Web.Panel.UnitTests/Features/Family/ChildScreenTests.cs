@@ -36,6 +36,7 @@ public sealed class ChildScreenTests
         // Assert
         app.Find("main h1").TextContent.ShouldBe("<b>Mia</b>");
         app.Find("input").GetAttribute("value").ShouldBe("<b>Mia</b>");
+        app.Find("main").TextContent.ShouldNotContain("nickname");
         app.FindAll("main a[href='/family']").ShouldHaveSingleItem();
     }
 

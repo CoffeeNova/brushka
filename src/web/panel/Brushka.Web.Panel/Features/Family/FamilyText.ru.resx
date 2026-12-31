@@ -73,7 +73,7 @@
     <value>Добавить</value>
   </data>
   <data name="MaybeAdded" xml:space="preserve">
-    <value>Возможно, ребёнок уже есть в списке. Проверьте его, прежде чем пробовать ещё раз.</value>
+    <value>Возможно, ребёнок уже есть в списке. Сначала проверьте список.</value>
   </data>
   <data name="OpenList" xml:space="preserve">
     <value>Открыть список</value>
