@@ -21,4 +21,16 @@
   <data name="TryAgain" xml:space="preserve">
     <value>Попробовать ещё раз</value>
   </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Загрузка</value>
+  </data>
+  <data name="NameEmpty" xml:space="preserve">
+    <value>Введите имя или название.</value>
+  </data>
+  <data name="NameTooLong" xml:space="preserve">
+    <value>Не больше {0} символов.</value>
+  </data>
+  <data name="NameBadCharacters" xml:space="preserve">
+    <value>В названии есть недопустимые символы. Введите его вручную.</value>
+  </data>
 </root>

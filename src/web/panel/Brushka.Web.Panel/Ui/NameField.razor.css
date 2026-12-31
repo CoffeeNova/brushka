@@ -1,0 +1,22 @@
+.field {
+    margin-bottom: var(--space-4);
+}
+
+.hint,
+.problem {
+    margin: var(--space-1) 0 0;
+    font-size: var(--font-label-size);
+    line-height: var(--font-label-line-height);
+}
+
+.hint {
+    color: var(--color-on-surface-variant);
+}
+
+.problem {
+    color: var(--color-danger);
+}
+
+input[aria-invalid="true"] {
+    border-color: var(--color-danger);
+}

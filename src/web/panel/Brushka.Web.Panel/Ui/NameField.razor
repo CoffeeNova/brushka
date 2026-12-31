@@ -1,0 +1,68 @@
+@inject IStringLocalizer<UiText> Text
+
+<div class="field">
+    <label for="@_inputId">@Label</label>
+    <input
+        id="@_inputId"
+        type="text"
+        autocomplete="off"
+        value="@Value"
+        aria-describedby="@Descriptions"
+        aria-invalid="@(HasProblem ? "true" : null)"
+        @oninput="@(change => ValueChanged.InvokeAsync(change.Value as string ?? string.Empty))" />
+    @if (Hint is not null)
+    {
+        <p id="@HintId" class="hint">@Hint</p>
+    }
+    @if (HasProblem)
+    {
+        <p id="@ProblemId" class="problem" role="alert">@ProblemText</p>
+    }
+</div>
+
+@code {
+    private readonly string _inputId = $"name-{Guid.NewGuid():N}";
+
+    [Parameter, EditorRequired]
+    public required string Label { get; set; }
+
+    [Parameter]
+    public string? Hint { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string Value { get; set; }
+
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter, EditorRequired]
+    public required int MaxLength { get; set; }
+
+    [Parameter]
+    public NameProblem Problem { get; set; }
+
+    private bool HasProblem => Problem is not NameProblem.None;
+
+    private string HintId => $"{_inputId}-hint";
+
+    private string ProblemId => $"{_inputId}-problem";
+
+    private string? Descriptions =>
+        (Hint, HasProblem) switch
+        {
+            (null, false) => null,
+            (null, true) => ProblemId,
+            (_, false) => HintId,
+            (_, true) => $"{HintId} {ProblemId}",
+        };
+
+    private string ProblemText =>
+        Problem switch
+        {
+            NameProblem.None => string.Empty,
+            NameProblem.Empty => Text["NameEmpty"],
+            NameProblem.TooLong => Text["NameTooLong", MaxLength],
+            NameProblem.BadCharacters => Text["NameBadCharacters"],
+            _ => throw new InvalidOperationException($"Unknown name problem {Problem}."),
+        };
+}
