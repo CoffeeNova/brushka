@@ -98,7 +98,8 @@ public sealed class ApiClientTests
         http.Timeout = TimeSpan.FromMilliseconds(50);
 
         // Act
-        var answer = await NewClient(http).Send<Person>(NewRequest(HttpMethod.Get), CancellationToken.None);
+        var answer = await NewClient(http)
+            .Send(NewRequest(HttpMethod.Get), TestJsonContext.Default.Person, CancellationToken.None);
 
         // Assert
         answer.Value.ShouldBeOfType<ServiceUnavailableError>();
@@ -128,7 +129,10 @@ public sealed class ApiClientTests
     {
         // Arrange
         using var handler = ScriptedHandler.Answers(HttpStatusCode.OK, """{"name":{"first":"Anna"}}""");
-        var request = NewRequest(HttpMethod.Post, $"{Path}?code=secret") with { Content = new Person("Boris") };
+        var request = NewRequest(HttpMethod.Post, $"{Path}?code=secret") with
+        {
+            Content = ApiContent.Json(new Person("Boris"), TestJsonContext.Default.Person),
+        };
 
         // Act
         await Send(handler, request);
@@ -150,7 +154,7 @@ public sealed class ApiClientTests
         var request = NewRequest(HttpMethod.Get, "/api/v1/families/11111111-1111-1111-1111-111111111111?code=secret");
 
         // Act
-        await client.Send<Person>(request, CancellationToken.None);
+        await client.Send(request, TestJsonContext.Default.Person, CancellationToken.None);
 
         // Assert
         LogCapture.AssertContainsNone(services.GetFakeLogCollector().GetSnapshot(), ["11111111", "secret"]);
@@ -211,7 +215,8 @@ public sealed class ApiClientTests
         using var handler = ScriptedHandler.Hangs();
         using var http = NewHttpClient(handler);
         using var cancellation = new CancellationTokenSource();
-        var request = NewClient(http).Send<Person>(NewRequest(HttpMethod.Get), cancellation.Token);
+        var request = NewClient(http)
+            .Send(NewRequest(HttpMethod.Get), TestJsonContext.Default.Person, cancellation.Token);
 
         // Act and Assert
         await cancellation.CancelAsync();
@@ -228,7 +233,11 @@ public sealed class ApiClientTests
         var client = services.GetRequiredService<IApiClient>();
 
         // Act
-        var answer = await client.Send<Person>(NewRequest(HttpMethod.Post), CancellationToken.None);
+        var answer = await client.Send(
+            NewRequest(HttpMethod.Post),
+            TestJsonContext.Default.Person,
+            CancellationToken.None
+        );
 
         // Assert
         answer.Value.ShouldBeOfType<ApiReplied<Person>>();
@@ -245,7 +254,10 @@ public sealed class ApiClientTests
     {
         // Arrange
         using var handler = ScriptedHandler.Answers(HttpStatusCode.OK);
-        var request = NewRequest(new HttpMethod(method)) with { Content = new Person("Anna") };
+        var request = NewRequest(new HttpMethod(method)) with
+        {
+            Content = ApiContent.Json(new Person("Anna"), TestJsonContext.Default.Person),
+        };
 
         // Act
         await SendWithoutContent(handler, request);
@@ -578,7 +590,7 @@ public sealed class ApiClientTests
     private async Task<ApiResponse<Person>> Send(ScriptedHandler handler, ApiRequest request)
     {
         using var http = NewHttpClient(handler);
-        return await NewClient(http).Send<Person>(request, CancellationToken.None);
+        return await NewClient(http).Send(request, TestJsonContext.Default.Person, CancellationToken.None);
     }
 
     private async Task<ApiResponse<NoContent>> SendWithoutContent(ScriptedHandler handler, ApiRequest request)
@@ -614,6 +626,4 @@ public sealed class ApiClientTests
             .AddLogging(logging => logging.AddFakeLogging())
             .ConfigureHttpClientDefaults(client => client.ConfigurePrimaryHttpMessageHandler(() => handler))
             .BuildServiceProvider();
-
-    private sealed record Person(string Name);
 }

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 
 namespace Brushka.Web.Panel.Api;
 
@@ -21,8 +22,11 @@ internal sealed class ApiClient : IApiClient
     public Task<ApiResponse<NoContent>> Send(ApiRequest request, CancellationToken cancellationToken) =>
         Send(request, (_, _) => Task.FromResult<NoContent?>(new NoContent()), cancellationToken);
 
-    public Task<ApiResponse<T>> Send<T>(ApiRequest request, CancellationToken cancellationToken) =>
-        Send(request, (response, token) => Read<T>(response, request.Operation, token), cancellationToken);
+    public Task<ApiResponse<T>> Send<T>(
+        ApiRequest request,
+        JsonTypeInfo<T> responseType,
+        CancellationToken cancellationToken
+    ) => Send(request, (response, token) => Read(response, responseType, request.Operation, token), cancellationToken);
 
     private async Task<ApiResponse<T>> Send<T>(
         ApiRequest request,
@@ -54,7 +58,7 @@ internal sealed class ApiClient : IApiClient
     {
         var message = new HttpRequestMessage(request.Method, request.Uri);
         if (request.Content is { } content)
-            message.Content = JsonContent.Create(content, content.GetType(), options: JsonSerializerOptions.Web);
+            message.Content = JsonContent.Create(content.Value, content.TypeInfo);
         if (request.IfMatch is { } tag)
             message.Headers.TryAddWithoutValidation(IfMatchHeader, tag);
         return message;
@@ -96,21 +100,26 @@ internal sealed class ApiClient : IApiClient
         var body = await response.Content.ReadAsByteArrayAsync(cancellationToken);
 
         // The API refuses some requests without a body, for example with 404, so there is nothing to report.
-        return Problem.From(body.Length == 0 ? default : Parse<JsonElement>(body, operation));
+        return Problem.From(body.Length == 0 ? default : Parse(body, PanelJsonContext.Default.JsonElement, operation));
     }
 
-    private async Task<T?> Read<T>(HttpResponseMessage response, string operation, CancellationToken cancellationToken)
+    private async Task<T?> Read<T>(
+        HttpResponseMessage response,
+        JsonTypeInfo<T> type,
+        string operation,
+        CancellationToken cancellationToken
+    )
     {
         var body = await response.Content.ReadAsByteArrayAsync(cancellationToken);
-        return Parse<T>(body, operation);
+        return Parse(body, type, operation);
     }
 
     // Bytes, not text: a proxy's page can name a character set that .NET does not know.
-    private T? Parse<T>(byte[] body, string operation)
+    private T? Parse<T>(byte[] body, JsonTypeInfo<T> type, string operation)
     {
         try
         {
-            return JsonSerializer.Deserialize<T>(body, JsonSerializerOptions.Web);
+            return JsonSerializer.Deserialize(body, type);
         }
         catch (JsonException exception)
         {

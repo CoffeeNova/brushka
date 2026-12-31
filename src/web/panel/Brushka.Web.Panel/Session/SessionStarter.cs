@@ -27,7 +27,7 @@ internal sealed class SessionStarter : ISessionStarter
 
     private async Task<SessionStatus> FindSession(CancellationToken cancellationToken)
     {
-        var user = await _api.Send<SignedInParentResponse>(UserRequest(), cancellationToken);
+        var user = await _api.Send(UserRequest(), PanelJsonContext.Default.SignedInParentResponse, cancellationToken);
         return user switch
         {
             ApiReplied<SignedInParentResponse> parent => await PrepareAccount(parent.Value.Name, cancellationToken),
@@ -40,7 +40,7 @@ internal sealed class SessionStarter : ISessionStarter
     // Other API calls need the account, so nobody is signed in before it exists.
     private async Task<SessionStatus> PrepareAccount(string? name, CancellationToken cancellationToken)
     {
-        var account = await _api.Send<ParentResponse>(AccountRequest(), cancellationToken);
+        var account = await _api.Send(AccountRequest(), PanelJsonContext.Default.ParentResponse, cancellationToken);
         return account switch
         {
             ApiReplied<ParentResponse> => new SignedIn(name),

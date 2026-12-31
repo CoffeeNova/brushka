@@ -48,7 +48,11 @@ internal sealed class ParentFamily : IParentFamily
     private async Task<ParentFamilyResult> LoadFirstFamily(CancellationToken cancellationToken)
     {
         var request = ApiRequest.Create(HttpMethod.Get, FamiliesPath, "families.list");
-        var answer = await _api.Send<IReadOnlyList<FamilySummaryResponse>>(request, cancellationToken);
+        var answer = await _api.Send(
+            request,
+            PanelJsonContext.Default.IReadOnlyListFamilySummaryResponse,
+            cancellationToken
+        );
         return answer switch
         {
             ApiReplied<IReadOnlyList<FamilySummaryResponse>> { Value: [var first, ..] } => await LoadFamily(
@@ -66,7 +70,7 @@ internal sealed class ParentFamily : IParentFamily
     private async Task<ParentFamilyResult> LoadFamily(Guid familyId, CancellationToken cancellationToken)
     {
         var request = ApiRequest.Create(HttpMethod.Get, $"{FamiliesPath}/{familyId}", "families.get");
-        var answer = await _api.Send<FamilyResponse>(request, cancellationToken);
+        var answer = await _api.Send(request, PanelJsonContext.Default.FamilyResponse, cancellationToken);
         return answer switch
         {
             ApiReplied<FamilyResponse> family => family.Value,
