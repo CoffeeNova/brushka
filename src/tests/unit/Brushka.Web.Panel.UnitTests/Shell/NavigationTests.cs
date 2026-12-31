@@ -24,15 +24,16 @@ public sealed class NavigationTests
         app.FindAll("nav a").Select(link => link.GetAttribute("href")).ShouldBe(["/family", "/devices", "/rules"]);
     }
 
-    [Test]
-    public void Render_MarksOnlyCurrentSection_WhenAddressIsBelowIt()
+    [TestCase("/devices/abc", "Devices")]
+    [TestCase("/family/children/new", "Family")]
+    public void Render_MarksOnlyCurrentSection_WhenAddressIsBelowIt(string address, string section)
     {
         // Act
-        var app = _context.Open("/devices/abc", new SignedIn("Anna"));
+        var app = _context.Open(address, new SignedIn("Anna"));
 
         // Assert
         var current = app.FindAll("nav a[aria-current=page]").ShouldHaveSingleItem();
-        current.TextContent.Trim().ShouldBe("Devices");
+        current.TextContent.Trim().ShouldBe(section);
     }
 
     [Test]
@@ -58,7 +59,7 @@ public sealed class NavigationTests
         app.Find("main a").GetAttribute("href").ShouldBe("/");
     }
 
-    [TestCase("/family", "Family")]
+    [TestCase("/family", "Create your family")]
     [TestCase("/devices", "Devices")]
     [TestCase("/rules", "Rules")]
     public void Open_ShowsScreen_WhenAddressIsASection(string address, string heading)

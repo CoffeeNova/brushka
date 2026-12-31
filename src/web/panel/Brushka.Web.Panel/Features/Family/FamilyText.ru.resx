@@ -15,7 +15,49 @@
   <data name="Title" xml:space="preserve">
     <value>Семья</value>
   </data>
-  <data name="NotReady" xml:space="preserve">
-    <value>Эта страница ещё не готова.</value>
+  <data name="CreateTitle" xml:space="preserve">
+    <value>Создайте семью</value>
+  </data>
+  <data name="CreateText" xml:space="preserve">
+    <value>В семью входят ваши дети и их устройства.</value>
+  </data>
+  <data name="FamilyName" xml:space="preserve">
+    <value>Название семьи</value>
+  </data>
+  <data name="TimeZone" xml:space="preserve">
+    <value>Часовой пояс</value>
+  </data>
+  <data name="TimeZoneHint" xml:space="preserve">
+    <value>По нему начинается новый день: в полночь дневное время отсчитывается заново.</value>
+  </data>
+  <data name="CreateFamily" xml:space="preserve">
+    <value>Создать семью</value>
+  </data>
+  <data name="Saving" xml:space="preserve">
+    <value>Сохраняем…</value>
+  </data>
+  <data name="EmailNotConfirmed" xml:space="preserve">
+    <value>Подтвердите адрес электронной почты, затем выйдите и войдите снова.</value>
+  </data>
+  <data name="FamilyTitle" xml:space="preserve">
+    <value>Семья «{0}»</value>
+  </data>
+  <data name="Children" xml:space="preserve">
+    <value>Дети</value>
+  </data>
+  <data name="NoChildren" xml:space="preserve">
+    <value>Здесь пока никого нет. Добавьте ребёнка, чтобы настроить для него экранное время.</value>
+  </data>
+  <data name="AddChild" xml:space="preserve">
+    <value>Добавить ребёнка</value>
+  </data>
+  <data name="DeviceHintTitle" xml:space="preserve">
+    <value>Дальше: подключите устройство</value>
+  </data>
+  <data name="DeviceHintText" xml:space="preserve">
+    <value>Установите Brushka на устройство ребёнка, и на нём появится код для подключения.</value>
+  </data>
+  <data name="GoToDevices" xml:space="preserve">
+    <value>Перейти к устройствам</value>
   </data>
 </root>

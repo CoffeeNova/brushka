@@ -1,4 +1,6 @@
 using Brushka.Web.Panel.Bootstrap;
+using Brushka.Web.Panel.CurrentFamily;
+using Brushka.Web.Panel.Features.Family;
 using Brushka.Web.Panel.Session;
 using Bunit;
 using Bunit.TestDoubles;
@@ -13,12 +15,25 @@ internal sealed class PanelContext : BunitContext
         Services.AddPanel("https://panel.test/");
         Services.AddSingleton(Starter);
         Services.AddSingleton(SignInPages);
+        Services.AddSingleton(ParentFamily);
+        Services.AddSingleton(FamilyClient);
+        Services.AddSingleton(TimeZones);
         JSInterop.Mode = JSRuntimeMode.Loose;
+        SetFamily(new NoFamilyYet());
+        FamilyClient.FindDevices(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(new NoDevicesYet());
+        TimeZones.LocalId.Returns("Europe/Berlin");
+        TimeZones.List().Returns([new("Asia/Tokyo", "Tokyo (+9)"), new("Europe/Berlin", "Berlin (+1)")]);
     }
 
     public ISessionStarter Starter { get; } = Substitute.For<ISessionStarter>();
 
     public ISignInPages SignInPages { get; } = Substitute.For<ISignInPages>();
+
+    public IParentFamily ParentFamily { get; } = Substitute.For<IParentFamily>();
+
+    public IFamilyClient FamilyClient { get; } = Substitute.For<IFamilyClient>();
+
+    public ITimeZones TimeZones { get; } = Substitute.For<ITimeZones>();
 
     public ISessionStatusWriter SessionWriter => Services.GetRequiredService<ISessionStatusWriter>();
 
@@ -30,4 +45,8 @@ internal sealed class PanelContext : BunitContext
         SessionWriter.Set(status);
         return Render<App>();
     }
+
+    // Each load gets the next result; the last one repeats.
+    public void SetFamily(ParentFamilyResult first, params ParentFamilyResult[] next) =>
+        ParentFamily.Get(Arg.Any<CancellationToken>()).Returns(first, next);
 }

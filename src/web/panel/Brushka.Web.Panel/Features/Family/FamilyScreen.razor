@@ -1,8 +1,108 @@
+@using Brushka.Shared.Contracts.Families
 @using Brushka.Web.Panel.Addresses
+@using Brushka.Web.Panel.Api
+@using Brushka.Web.Panel.CurrentFamily
+@using Brushka.Web.Panel.Ui
 @attribute [Route(ScreenAddresses.Family)]
+@implements IDisposable
+@inject IParentFamily ParentFamily
+@inject IFamilyClient Client
+@inject ITimeZones TimeZones
 @inject IStringLocalizer<FamilyText> Text
 
 <PageTitle>@Text["Title"]</PageTitle>
 
-<h1>@Text["Title"]</h1>
-<p>@Text["NotReady"]</p>
+@CurrentView()
+
+@code {
+    private const int NameMaxLength = 60;
+
+    private readonly CancellationTokenSource _lifetime = new();
+    private ParentFamilyResult _family;
+    private DevicePresenceResult _devices;
+    private CreateFamilyResult _answer;
+    private IReadOnlyList<TimeZoneChoice> _zones = [];
+    private string _name = string.Empty;
+    private string _timeZone = string.Empty;
+    private NameProblem _nameProblem;
+    private bool _isSaving;
+
+    public void Dispose()
+    {
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _zones = TimeZones.List();
+        _timeZone = TimeZones.LocalId;
+        await LoadFamily();
+    }
+
+    private async Task Retry()
+    {
+        _family = default;
+        await LoadFamily();
+    }
+
+    private async Task LoadFamily()
+    {
+        _family = await ParentFamily.Get(_lifetime.Token);
+        if (_family is not FamilyResponse { Children.Count: > 0 } family)
+            return;
+
+        // The family is shown before the answer about its devices arrives.
+        StateHasChanged();
+        _devices = await Client.FindDevices(family.Id, _lifetime.Token);
+    }
+
+    private async Task CreateFamily()
+    {
+        if (_isSaving)
+            return;
+
+        _answer = default;
+        _nameProblem = NameCheck.Of(_name, NameMaxLength);
+        if (_nameProblem is not NameProblem.None)
+            return;
+
+        _isSaving = true;
+        _answer = await Client.CreateFamily(_name.Trim(), _timeZone, CancellationToken.None);
+        if (_answer is FamilyResponse or FamilyExistsError && !_lifetime.IsCancellationRequested)
+            await LoadFamily();
+        _isSaving = false;
+    }
+
+    private void ChangeName(string name)
+    {
+        _name = name;
+        _nameProblem = NameProblem.None;
+    }
+
+    private RenderFragment? CurrentView() =>
+        _family switch
+        {
+            FamilyResponse family =>
+                @<FamilyOverview Family="@family" ShowsDeviceHint="@(_devices is NoDevicesYet)" />,
+            NoFamilyYet => CreateForm,
+            SessionLostError => null,
+            ServiceUnavailableError => @<ServiceUnavailableMessage OnRetry="@Retry" />,
+            null => @<LoadingMessage />,
+        };
+
+    private RenderFragment CreateForm =>
+        @<CreateFamilyForm
+            Name="@_name"
+            NameChanged="@ChangeName"
+            NameProblem="@_nameProblem"
+            NameMaxLength="@NameMaxLength"
+            TimeZone="@_timeZone"
+            TimeZoneChanged="@(zone => _timeZone = zone)"
+            Zones="@_zones"
+            IsSaving="@_isSaving"
+            IsEmailUnconfirmed="@(_answer is EmailNotConfirmedError)"
+            IsUnavailable="@(_answer is ServiceUnavailableError)"
+            Messages="@(_answer is InvalidInputError invalid ? invalid.Messages : [])"
+            OnSubmit="@CreateFamily" />;
+}
