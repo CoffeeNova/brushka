@@ -6,6 +6,8 @@ namespace Brushka.Devices.UnitTests.Devices;
 [TestFixture]
 public sealed class DeviceTests
 {
+    private static readonly DateTimeOffset _syncedAt = new(2027, 1, 4, 12, 0, 0, TimeSpan.Zero);
+
     [Test]
     public void Create_ReturnsDevice_WhenInputIsValid()
     {
@@ -200,6 +202,63 @@ public sealed class DeviceTests
 
         // Assert
         result.Value.ShouldBeOfType<Device>();
+    }
+
+    [Test]
+    public void Create_LeavesSyncTimeEmpty_WhenRequestIsValid()
+    {
+        // Act
+        var result = Create("PC");
+
+        // Assert
+        var device = result.Value.ShouldBeOfType<Device>();
+        device.LastSyncAt.ShouldBeNull();
+    }
+
+    [Test]
+    public void RecordSync_StoresTime_WhenNoneIsStored()
+    {
+        // Arrange
+        var device = Create("PC").Value.ShouldBeOfType<Device>();
+
+        // Act
+        device.RecordSync(_syncedAt);
+
+        // Assert
+        device.LastSyncAt.ShouldBe(_syncedAt);
+    }
+
+    [Test]
+    public void RecordSync_ReplacesTime_WhenNewOneIsLater()
+    {
+        // Arrange
+        var device = Synced();
+
+        // Act
+        device.RecordSync(_syncedAt.AddMinutes(5));
+
+        // Assert
+        device.LastSyncAt.ShouldBe(_syncedAt.AddMinutes(5));
+    }
+
+    [Test]
+    public void RecordSync_KeepsTime_WhenNewOneIsEarlier()
+    {
+        // Arrange
+        var device = Synced();
+
+        // Act
+        device.RecordSync(_syncedAt.AddMinutes(-5));
+
+        // Assert
+        device.LastSyncAt.ShouldBe(_syncedAt);
+    }
+
+    private static Device Synced()
+    {
+        var device = Create("PC").Value.ShouldBeOfType<Device>();
+        device.RecordSync(_syncedAt);
+        return device;
     }
 
     private static DeviceCreateResult Create(string name) =>

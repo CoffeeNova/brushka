@@ -10,10 +10,7 @@ public static class CommitAttempts
 {
     private const int Max = 3;
 
-    public static Task Run(
-        Func<CancellationToken, Task<CommitResult>> attempt,
-        CancellationToken cancellationToken
-    )
+    public static Task Run(Func<CancellationToken, Task<CommitResult>> attempt, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(attempt);
         return Run(token => Commit(attempt, token), cancellationToken);

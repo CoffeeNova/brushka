@@ -16,7 +16,7 @@ partial class DevicesDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227153932_AddAccountMappedSince";
+    public override string LastMigrationId => "20261231192002_AddDeviceLastSync";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -141,6 +141,10 @@ partial class DevicesDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("family_id");
 
+                b.Property<DateTimeOffset?>("LastSyncAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("last_sync_at");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(60)
@@ -161,6 +165,12 @@ partial class DevicesDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset>("UpdatedAt")
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("updated_at");
+
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
 
                 b.HasKey("Id")
                     .HasName("pk_devices");

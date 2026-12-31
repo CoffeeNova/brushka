@@ -1,6 +1,5 @@
 using Brushka.BuildingBlocks.Application.Callers;
 using Brushka.BuildingBlocks.Application.Data;
-using Brushka.Devices.Application;
 using Brushka.Devices.Application.Devices.Models;
 using Brushka.Devices.Application.Devices.ReportClient;
 using Brushka.Devices.Domain.Devices;
@@ -64,7 +63,7 @@ public sealed class DevicePersistenceTests
 
     [TestCase("2.0")]
     [TestCase(RegisteredDevices.ClientVersion)]
-    public async Task SaveChanges_PreservesLastReportedVersionPair_WhenReportsReadBeforeEitherSave(string secondClient)
+    public async Task Handle_PreservesLastReportedVersionPair_WhenReportsOverlap(string secondClient)
     {
         // Arrange
         var familyId = Guid.NewGuid();
@@ -74,12 +73,12 @@ public sealed class DevicePersistenceTests
         await using var secondScope = CreateDeviceScope(device);
         var first = new ReportClientCommand("Windows 10", "1.2.3");
         var second = new ReportClientCommand("Windows 11", secondClient);
+        await Load(firstScope, device.Id);
+        await Load(secondScope, device.Id);
 
         // Act
         await Report(firstScope, first);
         await Report(secondScope, second);
-        await Save(firstScope);
-        await Save(secondScope);
 
         // Assert
         await using var readScope = CreateDeviceScope(device);
@@ -108,13 +107,6 @@ public sealed class DevicePersistenceTests
         CreateScope(device.FamilyId, new DeviceCaller(device.Id));
 
     private Task Save(Device device) => RegisteredDevices.Save(Factory.ShouldNotBeNull().Services, device);
-
-    private static async Task Save(AsyncServiceScope scope)
-    {
-        await scope
-            .ServiceProvider.GetRequiredKeyedService<IUnitOfWork>(DevicesModule.Key)
-            .SaveChanges(CancellationToken);
-    }
 
     private static async Task<Device> Load(AsyncServiceScope scope, Guid deviceId)
     {
