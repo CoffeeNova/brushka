@@ -1,6 +1,5 @@
 @using System.Diagnostics
 @using Brushka.Shared.Contracts.Devices
-@using Brushka.Shared.Contracts.Families
 @using Brushka.Web.Panel.Addresses
 @using Brushka.Web.Panel.Api
 @using Brushka.Web.Panel.CurrentFamily
@@ -17,7 +16,7 @@
 
 <PageTitle>@Text["AddDevice"]</PageTitle>
 
-@CurrentView()
+<FamilyLoader @ref="_loader">@CurrentStep(context.Id)</FamilyLoader>
 
 @code {
     private const string CodeQuery = "code";
@@ -26,7 +25,7 @@
     private const string AfterCodeMark = "after-code";
 
     private readonly CancellationTokenSource _lifetime = new();
-    private ParentFamilyResult _family;
+    private FamilyLoader? _loader;
     private AddDeviceStep _step = new EnterCode();
     private string _code = string.Empty;
     private CodeProblem _codeProblem;
@@ -50,13 +49,10 @@
         _lifetime.Dispose();
     }
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
         _isMarkedEntry = Navigation.HistoryEntryState == AfterCodeMark;
         Navigation.LocationChanged += FollowHistory;
-        // Before the family, which can replace the address too.
-        ReadLink();
-        await LoadFamily();
     }
 
     protected override void OnParametersSet() => ReadLink();
@@ -74,7 +70,6 @@
             _showsInstructions = false;
         }
 
-        LinkCode = null;
         Navigation.NavigateTo(ScreenAddresses.AddDevice, new NavigationOptions { ReplaceHistoryEntry = true });
     }
 
@@ -97,35 +92,11 @@
         _ = InvokeAsync(StateHasChanged);
     }
 
-    private async Task LoadFamily()
-    {
-        _family = await ParentFamily.Get(_lifetime.Token);
-        if (_family is NoFamilyYet)
-            OpenFamily();
-    }
-
-    private async Task RetryFamily()
-    {
-        _family = default;
-        await LoadFamily();
-    }
-
-    // Keeps the known family when the new load fails, so the step can show its own message.
-    private async Task ReloadFamily()
+    private async Task<ParentFamilyResult> ReloadFamily()
     {
         ParentFamily.ReportChange();
-        if (HasLeft)
-            return;
-
-        var family = await ParentFamily.Get(_lifetime.Token);
-        if (family is FamilyResponse or NoFamilyYet)
-            _family = family;
-        if (family is NoFamilyYet)
-            OpenFamily();
+        return HasLeft ? default : await _loader!.Reload();
     }
-
-    private void OpenFamily() =>
-        Navigation.NavigateTo(ScreenAddresses.Family, new NavigationOptions { ReplaceHistoryEntry = true });
 
     private async Task SubmitCode(Guid familyId)
     {
@@ -189,11 +160,10 @@
 
         _isBusy = true;
         var answer = await Client.ConfirmPairing(familyId, pairing.Code, pairing.Name, CancellationToken.None);
-        if (answer is FamilyNotFoundError)
-            await ReloadFamily();
+        var family = answer is FamilyNotFoundError ? await ReloadFamily() : default;
         _isBusy = false;
         // Without a family the parent is on the way to its page, and a new entry would bring them back here.
-        if (HasLeft || _family is NoFamilyYet)
+        if (HasLeft || family is NoFamilyYet)
             return;
 
         ShowConfirmation(answer, pairing);
@@ -326,15 +296,6 @@
         _name = name;
         _nameProblem = NameProblem.None;
     }
-
-    private RenderFragment? CurrentView() =>
-        _family switch
-        {
-            FamilyResponse family => CurrentStep(family.Id),
-            NoFamilyYet or SessionLostError => null,
-            ServiceUnavailableError => @<ServiceUnavailableMessage OnRetry="@RetryFamily" />,
-            null => @<LoadingMessage />,
-        };
 
     private RenderFragment? CurrentStep(Guid familyId) =>
         _step switch

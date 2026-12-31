@@ -1,7 +1,7 @@
 using Brushka.Web.Panel.Addresses;
 using Microsoft.AspNetCore.Components;
 
-namespace Brushka.Web.Panel.Features.Family;
+namespace Brushka.Web.Panel.CurrentFamily;
 
 internal static class FamilyNavigation
 {

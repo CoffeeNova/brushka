@@ -1,6 +1,5 @@
 @using Brushka.Shared.Contracts.Families
 @using Brushka.Web.Panel.Api
-@using Brushka.Web.Panel.CurrentFamily
 @using Brushka.Web.Panel.Ui
 @implements IDisposable
 @inject IParentFamily ParentFamily
@@ -28,7 +27,7 @@
         _lifetime.Dispose();
     }
 
-    public async Task Reload()
+    internal async Task<ParentFamilyResult> Reload()
     {
         _family = await ParentFamily.Get(_lifetime.Token);
         if (_family is NoFamilyYet && NoFamily is null)
@@ -37,6 +36,7 @@
         StateHasChanged();
         if (_family is FamilyResponse family)
             await OnLoaded.InvokeAsync(family);
+        return _family;
     }
 
     protected override async Task OnInitializedAsync() => await Reload();
