@@ -6,6 +6,7 @@ using Brushka.Devices.Application.Accounts;
 using Brushka.Devices.Application.Accounts.ReportAccounts;
 using Brushka.Devices.Domain.Accounts;
 using Brushka.Devices.Domain.Devices;
+using Brushka.Devices.UnitTests.Devices;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 
@@ -16,9 +17,7 @@ public sealed class ReportAccountsHandlerTests
     private const string Sid = "S-1-5-21-1-2-3-1001";
 
     private static readonly DateTimeOffset _now = new(2026, 12, 22, 12, 0, 0, TimeSpan.Zero);
-    private readonly Device _device = Device
-        .Create(Guid.NewGuid(), Guid.NewGuid(), "PC", DevicePlatform.Windows, "Windows 11", "1.0")
-        .Value.ShouldBeOfType<Device>();
+    private readonly Device _device = TestDevices.Create();
     private IReadRepository<Device> _devices = null!;
     private IRepository<DeviceAccount> _accounts = null!;
     private IDeviceAccountsLock _lock = null!;

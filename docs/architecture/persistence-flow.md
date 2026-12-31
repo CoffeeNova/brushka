@@ -97,6 +97,6 @@ UnitOfWork<DevicesDbContext>.SaveChanges         (called by _commits.Commit)
 ## Other ways to save
 
 - `IModuleCommits.Commit`, used by this endpoint, for code that handles a lost race itself. It calls the same unit of work, returns `ConflictError` for a concurrency conflict or a listed unique index, and clears the change tracker after any failure.
-- `IUnitOfWork.SaveChanges` called directly, for example by an integration event handler, or by `SyncDeviceHandler`, which must save its usage before it calls another module.
+- `IUnitOfWork.SaveChanges` called directly, for example by an integration event handler, or by `SyncDeviceHandler`, which must save its usage before Devices stores the sync time ([ADR-0010](decisions/0010-offline-first-sync.md)).
 
 The rules behind this design are in [ADR-0014](decisions/0014-clean-architecture-modules.md) (layers and family isolation) and [ADR-0031](decisions/0031-transactional-outbox.md) (outbox and domain events).

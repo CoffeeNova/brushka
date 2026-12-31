@@ -27,6 +27,13 @@ internal static class RegisteredDevices
         return device;
     }
 
+    public static async Task<Device> Load(AsyncServiceScope scope, Guid deviceId)
+    {
+        var devices = scope.ServiceProvider.GetRequiredService<IRepository<Device>>();
+        var device = await devices.GetById(deviceId, TestContext.CurrentContext.CancellationToken);
+        return device.ShouldNotBeNull();
+    }
+
     public static Device Create(Guid familyId) =>
         Device
             .Create(Guid.CreateVersion7(), familyId, Name, DevicePlatform.Windows, OsVersion, ClientVersion)

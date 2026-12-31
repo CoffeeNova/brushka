@@ -84,14 +84,14 @@ public sealed class SyncDeviceHandler : ICommandHandler<SyncDeviceCommand, SyncD
         var rejected = await Record(device, intervals, timeZone, cancellationToken);
         var children = await ListLimits(device, cancellationToken);
         var serverTime = _time.GetUtcNow();
-        if (await Commit(deviceId, serverTime, cancellationToken) is NotFoundError notFound)
+        if (await SaveUsageThenSyncTime(deviceId, serverTime, cancellationToken) is NotFoundError notFound)
             return notFound;
 
         return new SyncDeviceModel(serverTime, timeZone, device.Accounts, children, rejected);
     }
 
     // ADR-0010, last sync time: the order matters.
-    private async Task<RecordSyncTimeResult> Commit(
+    private async Task<RecordSyncTimeResult> SaveUsageThenSyncTime(
         Guid deviceId,
         DateTimeOffset serverTime,
         CancellationToken cancellationToken

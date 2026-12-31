@@ -32,6 +32,20 @@ public static class CommitAttempts
         throw new InvalidOperationException($"The data kept changing during {Max} attempts.");
     }
 
+    public static async Task<AttemptResult<TResult>> Finish<TResult>(
+        IModuleCommits commits,
+        TResult result,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentNullException.ThrowIfNull(commits);
+        var commit = await commits.Commit(cancellationToken);
+        if (commit is ConflictError conflict)
+            return conflict;
+
+        return new AttemptFinished<TResult>(result);
+    }
+
     private static async Task<AttemptResult<ChangesCommitted>> Commit(
         Func<CancellationToken, Task<CommitResult>> attempt,
         CancellationToken cancellationToken

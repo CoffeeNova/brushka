@@ -34,10 +34,6 @@ internal sealed class DeviceSyncTimes : IDeviceSyncTimes
             return new AttemptFinished<RecordSyncTimeResult>(new NotFoundError());
 
         device.RecordSync(syncedAt);
-        var commit = await _commits.Commit(cancellationToken);
-        if (commit is ConflictError conflict)
-            return conflict;
-
-        return new AttemptFinished<RecordSyncTimeResult>(new SyncTimeRecorded());
+        return await CommitAttempts.Finish<RecordSyncTimeResult>(_commits, new SyncTimeRecorded(), cancellationToken);
     }
 }

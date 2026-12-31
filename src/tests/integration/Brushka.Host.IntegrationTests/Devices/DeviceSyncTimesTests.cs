@@ -1,4 +1,3 @@
-using Brushka.BuildingBlocks.Application.Data;
 using Brushka.BuildingBlocks.Contracts.Errors;
 using Brushka.Devices.Contracts.Devices;
 using Brushka.Devices.Domain.Devices;
@@ -50,7 +49,7 @@ public sealed class DeviceSyncTimesTests
         var device = await RegisteredDevices.CreateAndSave(Services, Guid.NewGuid());
         await using var earlier = FamilyScopes.CreateForParent(Services, device.FamilyId);
         await using var later = FamilyScopes.CreateForParent(Services, device.FamilyId);
-        await Load(earlier, device.Id);
+        await RegisteredDevices.Load(earlier, device.Id);
         await Record(later, device.Id, _syncedAt);
 
         // Act
@@ -69,17 +68,10 @@ public sealed class DeviceSyncTimesTests
     private static Task<RecordSyncTimeResult> Record(AsyncServiceScope scope, Guid deviceId, DateTimeOffset syncedAt) =>
         scope.ServiceProvider.GetRequiredService<IDeviceSyncTimes>().Record(deviceId, syncedAt, Cancellation);
 
-    private static async Task<Device> Load(AsyncServiceScope scope, Guid deviceId)
-    {
-        var devices = scope.ServiceProvider.GetRequiredService<IRepository<Device>>();
-        var device = await devices.GetById(deviceId, Cancellation);
-        return device.ShouldNotBeNull();
-    }
-
     private async Task<DateTimeOffset?> ReadSyncTime(Device device)
     {
         await using var scope = FamilyScopes.CreateForParent(Services, device.FamilyId);
-        var stored = await Load(scope, device.Id);
+        var stored = await RegisteredDevices.Load(scope, device.Id);
         return stored.LastSyncAt;
     }
 }

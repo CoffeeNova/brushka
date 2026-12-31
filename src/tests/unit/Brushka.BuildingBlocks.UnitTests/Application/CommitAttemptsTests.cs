@@ -60,6 +60,34 @@ public sealed class CommitAttemptsTests
         await commits.Received(3).Commit(Cancellation);
     }
 
+    [Test]
+    public async Task Finish_ReturnsResult_WhenCommitSucceeds()
+    {
+        // Arrange
+        var commits = Substitute.For<IModuleCommits>();
+        commits.Commit(Cancellation).Returns(new ChangesCommitted());
+
+        // Act
+        var attempt = await CommitAttempts.Finish(commits, Saved, Cancellation);
+
+        // Assert
+        attempt.Value.ShouldBeOfType<AttemptFinished<string>>().Result.ShouldBe(Saved);
+    }
+
+    [Test]
+    public async Task Finish_ReturnsConflict_WhenCommitConflicts()
+    {
+        // Arrange
+        var commits = Substitute.For<IModuleCommits>();
+        commits.Commit(Cancellation).Returns(new ConflictError());
+
+        // Act
+        var attempt = await CommitAttempts.Finish(commits, Saved, Cancellation);
+
+        // Assert
+        attempt.Value.ShouldBeOfType<ConflictError>();
+    }
+
     private static CancellationToken Cancellation => TestContext.CurrentContext.CancellationToken;
 
     private static Task<AttemptResult<string>> Attempt(int call, int succeedsAt) =>

@@ -53,11 +53,8 @@ public sealed class ReportClientHandler : ICommandHandler<ReportClientCommand, R
             return Finished(invalid);
 
         _versionWrites.MarkPairWritten(device);
-        var commit = await _commits.Commit(cancellationToken);
-        if (commit is ConflictError conflict)
-            return conflict;
-
-        return Finished(DeviceMapper.ToModel(device));
+        ReportClientResult model = DeviceMapper.ToModel(device);
+        return await CommitAttempts.Finish(_commits, model, cancellationToken);
     }
 
     private static AttemptFinished<ReportClientResult> Finished(ReportClientResult result) => new(result);

@@ -73,8 +73,8 @@ public sealed class DevicePersistenceTests
         await using var secondScope = CreateDeviceScope(device);
         var first = new ReportClientCommand("Windows 10", "1.2.3");
         var second = new ReportClientCommand("Windows 11", secondClient);
-        await Load(firstScope, device.Id);
-        await Load(secondScope, device.Id);
+        await RegisteredDevices.Load(firstScope, device.Id);
+        await RegisteredDevices.Load(secondScope, device.Id);
 
         // Act
         await Report(firstScope, first);
@@ -82,7 +82,7 @@ public sealed class DevicePersistenceTests
 
         // Assert
         await using var readScope = CreateDeviceScope(device);
-        var stored = await Load(readScope, device.Id);
+        var stored = await RegisteredDevices.Load(readScope, device.Id);
         stored.OsVersion.ShouldBe(second.OsVersion);
         stored.ClientVersion.ShouldBe(second.ClientVersion);
     }
@@ -107,14 +107,6 @@ public sealed class DevicePersistenceTests
         CreateScope(device.FamilyId, new DeviceCaller(device.Id));
 
     private Task Save(Device device) => RegisteredDevices.Save(Factory.ShouldNotBeNull().Services, device);
-
-    private static async Task<Device> Load(AsyncServiceScope scope, Guid deviceId)
-    {
-        var device = await scope
-            .ServiceProvider.GetRequiredService<IRepository<Device>>()
-            .GetById(deviceId, CancellationToken);
-        return device.ShouldNotBeNull();
-    }
 
     private static async Task Report(AsyncServiceScope scope, ReportClientCommand command)
     {

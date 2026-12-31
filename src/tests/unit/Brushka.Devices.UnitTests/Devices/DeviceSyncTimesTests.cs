@@ -67,9 +67,7 @@ public sealed class DeviceSyncTimesTests
 
     private Device StoredDevice()
     {
-        var device = Device
-            .Create(Guid.NewGuid(), Guid.NewGuid(), "PC", DevicePlatform.Windows, "Windows", "1.0")
-            .Value.ShouldBeOfType<Device>();
+        var device = TestDevices.Create();
         _devices.GetById(device.Id, Cancellation).Returns(device);
         return device;
     }

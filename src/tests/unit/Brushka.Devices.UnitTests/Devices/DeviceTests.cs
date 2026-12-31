@@ -126,7 +126,7 @@ public sealed class DeviceTests
     public void ReportClient_ReplacesValues_WhenValid()
     {
         // Arrange
-        var device = Create("PC").Value.ShouldBeOfType<Device>();
+        var device = TestDevices.Create();
 
         // Act
         var result = device.ReportClient("Windows 11", "2.0");
@@ -142,7 +142,7 @@ public sealed class DeviceTests
     public void ReportClient_ReturnsValidationError_WhenInvalid(string osVersion, string clientVersion)
     {
         // Arrange
-        var device = Create("PC").Value.ShouldBeOfType<Device>();
+        var device = TestDevices.Create();
 
         // Act
         var result = device.ReportClient(osVersion, clientVersion);
@@ -219,7 +219,7 @@ public sealed class DeviceTests
     public void RecordSync_StoresTime_WhenNoneIsStored()
     {
         // Arrange
-        var device = Create("PC").Value.ShouldBeOfType<Device>();
+        var device = TestDevices.Create();
 
         // Act
         device.RecordSync(_syncedAt);
@@ -256,7 +256,7 @@ public sealed class DeviceTests
 
     private static Device Synced()
     {
-        var device = Create("PC").Value.ShouldBeOfType<Device>();
+        var device = TestDevices.Create();
         device.RecordSync(_syncedAt);
         return device;
     }

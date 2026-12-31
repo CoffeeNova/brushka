@@ -90,8 +90,8 @@ public sealed class SyncTests : FamilyApiTest
 
     private async Task<DateTimeOffset?> ReadSyncTime(MappedPc pc, CancellationToken cancellationToken)
     {
-        var reply = await Get(Owner.Parent, ApiPaths.FamilyDevices(Owner.FamilyId), cancellationToken);
-        var devices = reply.Require(HttpStatusCode.OK, "Listing the devices").Read<DeviceResponse[]>();
+        var reply = await GetRequired(Owner.Parent, ApiPaths.FamilyDevices(Owner.FamilyId), cancellationToken);
+        var devices = reply.Read<DeviceResponse[]>();
         return devices.Single(device => device.Id == pc.Paired.DeviceId).LastSyncAt;
     }
 

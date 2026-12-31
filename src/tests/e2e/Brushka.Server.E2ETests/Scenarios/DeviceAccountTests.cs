@@ -23,9 +23,9 @@ public sealed class DeviceAccountTests : TwoFamiliesApiTest
 
         // Assert
         reply.Status.ShouldBe(HttpStatusCode.NoContent);
-        var devices = await GetRequired(Owner, ApiPaths.FamilyDevices(Owner.FamilyId), cancellationToken);
+        var devices = await GetRequired(Owner.Parent, ApiPaths.FamilyDevices(Owner.FamilyId), cancellationToken);
         devices.Read<DeviceResponse[]>().ShouldContain(device => device.Id == paired.DeviceId);
-        var list = await GetRequired(Owner, ApiPaths.DeviceAccounts(paired.DeviceId), cancellationToken);
+        var list = await GetRequired(Owner.Parent, ApiPaths.DeviceAccounts(paired.DeviceId), cancellationToken);
         AssertUnmappedWithoutSid(list);
     }
 
@@ -195,16 +195,6 @@ public sealed class DeviceAccountTests : TwoFamiliesApiTest
         account.DisplayName.ShouldBe("Masha");
         account.IsAdmin.ShouldBeFalse();
         account.ChildId.ShouldBeNull();
-    }
-
-    private static async Task<ApiReply> GetRequired(
-        FamilyOwner caller,
-        string path,
-        CancellationToken cancellationToken
-    )
-    {
-        var reply = await Get(caller.Parent, path, cancellationToken);
-        return reply.Require(HttpStatusCode.OK, $"GET {path}");
     }
 
     private async Task<PairedPc> PairWithAccounts(

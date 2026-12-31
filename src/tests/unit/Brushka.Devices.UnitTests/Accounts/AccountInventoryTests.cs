@@ -1,6 +1,7 @@
 using Brushka.BuildingBlocks.Contracts.Errors;
 using Brushka.Devices.Domain.Accounts;
 using Brushka.Devices.Domain.Devices;
+using Brushka.Devices.UnitTests.Devices;
 
 namespace Brushka.Devices.UnitTests.Accounts;
 
@@ -10,9 +11,7 @@ public sealed class AccountInventoryTests
     private const string OtherSid = "S-1-5-21-1-2-3-1002";
 
     private static readonly DateTimeOffset _now = new(2026, 12, 22, 12, 0, 0, TimeSpan.Zero);
-    private readonly Device _device = Device
-        .Create(Guid.NewGuid(), Guid.NewGuid(), "PC", DevicePlatform.Windows, "Windows 11", "1.0")
-        .Value.ShouldBeOfType<Device>();
+    private readonly Device _device = TestDevices.Create();
 
     [Test]
     public void Apply_AddsUnmappedAccount_WhenSidIsUnknown()
