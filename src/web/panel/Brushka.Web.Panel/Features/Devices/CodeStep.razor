@@ -1,0 +1,74 @@
+@using Brushka.Web.Panel.Addresses
+@using Brushka.Web.Panel.Ui
+@inject IStringLocalizer<DevicesText> Text
+
+<a class="back" href="@ScreenAddresses.Devices">@Text["BackToDevices"]</a>
+<StepHeading TakesFocus="@TakesFocus">@Text["AddDevice"]</StepHeading>
+@if (ShowsInstructions)
+{
+    <h2>@Text["InstallTitle"]</h2>
+    <ul>
+        <li>@Text["InstallTurnOn"]</li>
+        <li>@Text["InstallSignIn"]</li>
+        <li>@Text["InstallDownload"]</li>
+    </ul>
+    <p>@Text["DownloadPlaceholder"]</p>
+}
+<form @onsubmit="OnSubmit">
+    <div class="field">
+        <label for="pairing-code">@(ShowsInstructions ? Text["EnterCode"] : Text["CodeFromLink"])</label>
+        <input
+            id="pairing-code"
+            type="text"
+            autocapitalize="characters"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            value="@Code"
+            readonly="@IsBusy"
+            aria-describedby="@(HasProblem ? ProblemId : null)"
+            aria-invalid="@(HasProblem ? "true" : null)"
+            @oninput="@(change => CodeChanged.InvokeAsync(change.Value as string ?? string.Empty))" />
+        @if (HasProblem)
+        {
+            <p id="@ProblemId" class="problem" role="alert">@ProblemText</p>
+        }
+    </div>
+    <button type="submit" class="primary" disabled="@IsBusy">@(IsBusy ? Text["Checking"] : Text["Next"])</button>
+</form>
+
+@code {
+    private const string ProblemId = "pairing-code-problem";
+
+    [Parameter, EditorRequired]
+    public required string Code { get; set; }
+
+    [Parameter]
+    public EventCallback<string> CodeChanged { get; set; }
+
+    [Parameter]
+    public CodeProblem Problem { get; set; }
+
+    [Parameter]
+    public bool ShowsInstructions { get; set; }
+
+    [Parameter]
+    public bool IsBusy { get; set; }
+
+    // False when the page opens: the parent has not left another step.
+    [Parameter]
+    public bool TakesFocus { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnSubmit { get; set; }
+
+    private bool HasProblem => Problem is not CodeProblem.None;
+
+    private string ProblemText =>
+        Problem switch
+        {
+            CodeProblem.None => string.Empty,
+            CodeProblem.Malformed => Text["CodeMalformed"],
+            _ => throw new InvalidOperationException($"Unknown code problem {Problem}."),
+        };
+}

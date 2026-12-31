@@ -1,3 +1,4 @@
+using Brushka.Shared.Contracts.Families;
 using Brushka.Web.Panel.Session;
 using Bunit;
 
@@ -25,9 +26,13 @@ public sealed class NavigationTests
     }
 
     [TestCase("/devices/abc", "Devices")]
+    [TestCase("/devices/add", "Devices")]
     [TestCase("/family/children/new", "Family")]
     public void Render_MarksOnlyCurrentSection_WhenAddressIsBelowIt(string address, string section)
     {
+        // Arrange
+        _context.SetFamily(new FamilyResponse(Guid.NewGuid(), "Smith", "Europe/Berlin", [], []));
+
         // Act
         var app = _context.Open(address, new SignedIn("Anna"));
 

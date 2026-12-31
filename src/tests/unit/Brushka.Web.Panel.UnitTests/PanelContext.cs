@@ -1,10 +1,12 @@
 using Brushka.Web.Panel.Bootstrap;
 using Brushka.Web.Panel.CurrentFamily;
+using Brushka.Web.Panel.Features.Devices;
 using Brushka.Web.Panel.Features.Family;
 using Brushka.Web.Panel.Session;
 using Bunit;
 using Bunit.TestDoubles;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Brushka.Web.Panel.UnitTests;
 
@@ -18,6 +20,9 @@ internal sealed class PanelContext : BunitContext
         Services.AddSingleton(ParentFamily);
         Services.AddSingleton(FamilyClient);
         Services.AddSingleton(TimeZones);
+        Services.AddSingleton(DeviceClient);
+        Services.AddSingleton<TimeProvider>(Clock);
+        Clock.SetLocalTimeZone(TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin"));
         JSInterop.Mode = JSRuntimeMode.Loose;
         SetFamily(new NoFamilyYet());
         FamilyClient.FindDevices(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(new NoDevicesYet());
@@ -34,6 +39,10 @@ internal sealed class PanelContext : BunitContext
     public IFamilyClient FamilyClient { get; } = Substitute.For<IFamilyClient>();
 
     public ITimeZones TimeZones { get; } = Substitute.For<ITimeZones>();
+
+    public IDeviceClient DeviceClient { get; } = Substitute.For<IDeviceClient>();
+
+    public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 12, 31, 13, 35, 0, TimeSpan.Zero));
 
     public ISessionStatusWriter SessionWriter => Services.GetRequiredService<ISessionStatusWriter>();
 

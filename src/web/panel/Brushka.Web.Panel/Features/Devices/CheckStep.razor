@@ -1,0 +1,47 @@
+@using System.Globalization
+@inject TimeProvider Time
+@inject IStringLocalizer<DevicesText> Text
+
+<StepHeading>@Text["CheckTitle"]</StepHeading>
+<p>@Text["CheckCode"]</p>
+<p class="code">@Code</p>
+<p>@StartedText()</p>
+<p class="report">@Text["CheckReport", OsVersion, ClientVersion]</p>
+<p class="warning">@Text["CheckWarning"]</p>
+<div class="actions">
+    <button type="button" class="primary" @onclick="OnConfirm">@Text["CodeMatches"]</button>
+    <button type="button" @onclick="OnRefuse">@Text["CodeDiffers"]</button>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Code { get; set; }
+
+    [Parameter, EditorRequired]
+    public required DateTimeOffset StartedAt { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string OsVersion { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string ClientVersion { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnConfirm { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnRefuse { get; set; }
+
+    private string StartedText()
+    {
+        var time = TimeZoneInfo.ConvertTime(StartedAt, Time.LocalTimeZone).ToString("t", CultureInfo.CurrentCulture);
+        var age = Time.GetUtcNow() - StartedAt;
+
+        // Negative when the clock of the phone is behind: an age would be wrong.
+        if (age < TimeSpan.Zero)
+            return Text["Started", time];
+
+        var minutes = (int)age.TotalMinutes;
+        return minutes == 0 ? Text["StartedNow", time] : Text["StartedAgo", time, minutes];
+    }
+}

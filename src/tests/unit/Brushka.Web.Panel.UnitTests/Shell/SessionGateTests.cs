@@ -16,7 +16,7 @@ public sealed class SessionGateTests
         ["Welcome to Brushka"] = new SignedOut(),
         ["Your session has ended, sign in again."] = new SessionEnded(),
         ["Service not available"] = new ServiceUnavailable(),
-        ["This page is not ready yet."] = new SignedIn("Anna"),
+        ["The list of your devices will appear here soon."] = new SignedIn("Anna"),
     };
 
     private PanelContext _context;
@@ -31,7 +31,7 @@ public sealed class SessionGateTests
     [TestCase("Welcome to Brushka", "Welcome to Brushka")]
     [TestCase("Your session has ended, sign in again.", "Welcome to Brushka")]
     [TestCase("Service not available", "Brushka")]
-    [TestCase("This page is not ready yet.", "Devices")]
+    [TestCase("The list of your devices will appear here soon.", "Devices")]
     public void Render_ShowsOnePage_WhenStatusIsKnown(string text, string heading)
     {
         // Act

@@ -1,0 +1,16 @@
+.code {
+    font-size: var(--font-title-size);
+    font-weight: var(--font-title-weight);
+    line-height: var(--font-title-line-height);
+}
+
+.report {
+    overflow-wrap: anywhere;
+}
+
+.warning {
+    padding: var(--space-3) var(--space-4);
+    border-left: var(--border-thick) solid var(--color-danger);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-variant);
+}

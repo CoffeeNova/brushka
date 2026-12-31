@@ -9,6 +9,7 @@ internal static class ScreenAddresses
     public const string NewChild = $"{Children}/new";
     public const string ChildRoute = Children + "/{ChildId:guid}";
     public const string Devices = "/devices";
+    public const string AddDevice = $"{Devices}/add";
     public const string Rules = "/rules";
     public const string NotFound = "/not-found";
 

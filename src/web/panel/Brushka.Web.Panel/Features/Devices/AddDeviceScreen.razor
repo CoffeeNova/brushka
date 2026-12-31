@@ -1,0 +1,148 @@
+@using Brushka.Shared.Contracts.Devices
+@using Brushka.Shared.Contracts.Families
+@using Brushka.Web.Panel.Addresses
+@using Brushka.Web.Panel.Api
+@using Brushka.Web.Panel.CurrentFamily
+@using Brushka.Web.Panel.Ui
+@attribute [Route(ScreenAddresses.AddDevice)]
+@implements IDisposable
+@inject IDeviceClient Client
+@inject IParentFamily ParentFamily
+@inject NavigationManager Navigation
+@inject IStringLocalizer<DevicesText> Text
+
+<PageTitle>@Text["AddDevice"]</PageTitle>
+
+@CurrentView()
+
+@code {
+    private readonly CancellationTokenSource _lifetime = new();
+    private ParentFamilyResult _family;
+    private AddDeviceStep _step = new EnterCode();
+    private string _code = string.Empty;
+    private CodeProblem _codeProblem;
+    private string _name = string.Empty;
+    private NameProblem _nameProblem;
+    private bool _hasLeftCode;
+    private bool _isBusy;
+
+    public void Dispose()
+    {
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+    }
+
+    protected override async Task OnInitializedAsync() => await LoadFamily();
+
+    private async Task LoadFamily()
+    {
+        _family = await ParentFamily.Get(_lifetime.Token);
+        if (_family is NoFamilyYet)
+            Navigation.NavigateTo(ScreenAddresses.Family, new NavigationOptions { ReplaceHistoryEntry = true });
+    }
+
+    private async Task SubmitCode(Guid familyId)
+    {
+        if (_isBusy)
+            return;
+
+        if (PairingCode.Read(_code) is not { } code)
+        {
+            _codeProblem = CodeProblem.Malformed;
+            return;
+        }
+
+        _code = code;
+        _isBusy = true;
+        var answer = await Client.PreviewPairing(familyId, code, _lifetime.Token);
+        _isBusy = false;
+        if (answer is PairingPreviewResponse preview)
+            ShowAfterCode(new CheckDevice(preview));
+    }
+
+    private async Task SubmitName(Guid familyId)
+    {
+        if (_isBusy)
+            return;
+
+        _nameProblem = NameCheck.Of(_name, PairingFields.DeviceNameMaxLength);
+        if (_nameProblem is not NameProblem.None)
+            return;
+
+        _isBusy = true;
+        var answer = await Client.ConfirmPairing(familyId, _code, _name.Trim(), CancellationToken.None);
+        _isBusy = false;
+        if (answer is DeviceResponse device)
+            ShowAfterCode(new DeviceAdded(device.Name));
+    }
+
+    private void ShowAfterCode(AddDeviceStep step)
+    {
+        _step = step;
+        _hasLeftCode = true;
+    }
+
+    private void StartAgain()
+    {
+        _code = string.Empty;
+        _name = string.Empty;
+        _step = new EnterCode();
+    }
+
+    private void ChangeCode(string code)
+    {
+        _code = code;
+        _codeProblem = CodeProblem.None;
+    }
+
+    private void ChangeName(string name)
+    {
+        _name = name;
+        _nameProblem = NameProblem.None;
+    }
+
+    private RenderFragment? CurrentView() =>
+        _family switch
+        {
+            FamilyResponse family => CurrentStep(family.Id),
+            NoFamilyYet or SessionLostError or ServiceUnavailableError => null,
+            null => @<LoadingMessage />,
+        };
+
+    private RenderFragment? CurrentStep(Guid familyId) =>
+        _step switch
+        {
+            EnterCode => CodeForm(familyId),
+            CheckDevice check => Check(check.Preview),
+            NameDevice => NameForm(familyId),
+            DeviceAdded added => @<DoneStep Name="@added.Name" OnAddAnother="@StartAgain" />,
+            null => null,
+        };
+
+    private RenderFragment CodeForm(Guid familyId) =>
+        @<CodeStep
+            Code="@_code"
+            CodeChanged="@ChangeCode"
+            Problem="@_codeProblem"
+            ShowsInstructions="true"
+            IsBusy="@_isBusy"
+            TakesFocus="@_hasLeftCode"
+            OnSubmit="@(() => SubmitCode(familyId))" />;
+
+    private RenderFragment Check(PairingPreviewResponse preview) =>
+        @<CheckStep
+            Code="@_code"
+            StartedAt="@preview.StartedAt"
+            OsVersion="@preview.OsVersion"
+            ClientVersion="@preview.ClientVersion"
+            OnConfirm="@(() => ShowAfterCode(new NameDevice()))"
+            OnRefuse="@StartAgain" />;
+
+    private RenderFragment NameForm(Guid familyId) =>
+        @<NameStep
+            Name="@_name"
+            NameChanged="@ChangeName"
+            NameProblem="@_nameProblem"
+            IsBusy="@_isBusy"
+            OnSubmit="@(() => SubmitName(familyId))" />;
+}
