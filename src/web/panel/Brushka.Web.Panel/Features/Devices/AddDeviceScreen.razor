@@ -5,18 +5,26 @@
 @using Brushka.Web.Panel.Api
 @using Brushka.Web.Panel.CurrentFamily
 @using Brushka.Web.Panel.Ui
+@using Microsoft.JSInterop
 @attribute [Route(ScreenAddresses.AddDevice)]
 @implements IDisposable
 @inject IDeviceClient Client
 @inject IParentFamily ParentFamily
 @inject NavigationManager Navigation
+@inject IJSRuntime Browser
 @inject IStringLocalizer<DevicesText> Text
+@inject ILogger<AddDeviceScreen> Log
 
 <PageTitle>@Text["AddDevice"]</PageTitle>
 
 @CurrentView()
 
 @code {
+    private const string CodeQuery = "code";
+
+    // Marks the one history entry that all steps after the code share.
+    private const string AfterCodeMark = "after-code";
+
     private readonly CancellationTokenSource _lifetime = new();
     private ParentFamilyResult _family;
     private AddDeviceStep _step = new EnterCode();
@@ -25,19 +33,64 @@
     private string _name = string.Empty;
     private NameProblem _nameProblem;
     private IReadOnlyList<string> _nameMessages = [];
+    private UnfinishedPairing? _unfinished;
+    private bool _showsInstructions = true;
     private bool _hasLeftCode;
+    private bool _isMarkedEntry;
     private bool _isUnavailable;
     private bool _isBusy;
 
+    [SupplyParameterFromQuery(Name = CodeQuery)]
+    public string? LinkCode { get; set; }
+
     public void Dispose()
     {
+        Navigation.LocationChanged -= FollowHistory;
         _lifetime.Cancel();
         _lifetime.Dispose();
     }
 
-    protected override async Task OnInitializedAsync() => await LoadFamily();
+    protected override async Task OnInitializedAsync()
+    {
+        _isMarkedEntry = Navigation.HistoryEntryState == AfterCodeMark;
+        Navigation.LocationChanged += FollowHistory;
+        // Before the family, which can replace the address too.
+        ReadLink();
+        await LoadFamily();
+    }
+
+    protected override void OnParametersSet() => ReadLink();
 
     private bool HasLeft => _lifetime.IsCancellationRequested;
+
+    private void ReadLink()
+    {
+        if (LinkCode is null)
+            return;
+
+        if (PairingCode.Read(LinkCode) is { } code)
+        {
+            _code = code;
+            _showsInstructions = false;
+        }
+
+        LinkCode = null;
+        Navigation.NavigateTo(ScreenAddresses.AddDevice, new NavigationOptions { ReplaceHistoryEntry = true });
+    }
+
+    private void FollowHistory(object? sender, LocationChangedEventArgs change)
+    {
+        if (new Uri(change.Location).AbsolutePath != ScreenAddresses.AddDevice)
+            return;
+
+        _isMarkedEntry = change.HistoryEntryState == AfterCodeMark;
+        if (_isMarkedEntry || _step is EnterCode)
+            return;
+
+        ShowCode();
+        // Blazor does not render the screen again when only the state of the history entry changes.
+        _ = InvokeAsync(StateHasChanged);
+    }
 
     private async Task LoadFamily()
     {
@@ -82,7 +135,10 @@
         }
 
         _code = code;
-        await Preview(familyId);
+        if (_unfinished is { } pairing && pairing.Code == code)
+            ShowAfterCode(pairing);
+        else
+            await Preview(familyId);
     }
 
     private async Task Preview(Guid familyId)
@@ -131,8 +187,13 @@
         if (answer is FamilyNotFoundError)
             await ReloadFamily();
         _isBusy = false;
-        if (!HasLeft)
-            ShowConfirmation(answer, pairing);
+        // Without a family the parent is on the way to its page, and a new entry would bring them back here.
+        if (HasLeft || _family is NoFamilyYet)
+            return;
+
+        ShowConfirmation(answer, pairing);
+        if (answer is CodeRefusedError)
+            await LeaveMarkedEntry();
     }
 
     private void ShowConfirmation(ConfirmPairingResult answer, UnfinishedPairing pairing)
@@ -154,43 +215,85 @@
 
     private void Finish(DeviceResponse device)
     {
+        _unfinished = null;
         ClearInput();
         ShowAfterCode(new DeviceAdded(device.Name));
     }
 
     private void RefuseCode()
     {
+        _unfinished = null;
         _codeProblem = CodeProblem.Refused;
         ShowCode();
     }
 
     private void RefuseName(NameRefusedError refused)
     {
+        // The API checks the name first, so it has not stored it.
+        _unfinished = null;
         _nameMessages = refused.Messages;
         ShowAfterCode(new NameDevice());
     }
 
     private void EndAttempts()
     {
+        _unfinished = null;
         _code = string.Empty;
         ShowAfterCode(new NoAttemptsLeft());
     }
 
-    private void Keep(UnfinishedPairing pairing, string? description) =>
-        ShowAfterCode(pairing with { Description = description });
+    private void Keep(UnfinishedPairing pairing, string? description)
+    {
+        _unfinished = pairing with { Description = description };
+        ShowAfterCode(_unfinished);
+    }
 
     private void ShowAfterCode(AddDeviceStep step)
     {
         _step = step;
         _hasLeftCode = true;
+        if (_isMarkedEntry)
+            return;
+
+        Navigation.NavigateTo(ScreenAddresses.AddDevice, new NavigationOptions { HistoryEntryState = AfterCodeMark });
     }
 
     private void ShowCode() => _step = new EnterCode();
 
-    private void StartAgain()
+    private async Task ReturnToCode()
+    {
+        ShowCode();
+        await LeaveMarkedEntry();
+    }
+
+    // Replacing the entry instead would leave two code steps in a row, and "Back" would seem to do nothing.
+    private async Task LeaveMarkedEntry()
+    {
+        if (!_isMarkedEntry)
+            return;
+
+        try
+        {
+            await Browser.InvokeVoidAsync("history.back", _lifetime.Token);
+        }
+        catch (JSException exception)
+        {
+            // The code step is shown anyway. Only the next "Back" of the parent stays on it.
+            Log.LogWarning(exception, "The browser did not go back.");
+        }
+    }
+
+    private async Task RefuseDevice()
     {
         ClearInput();
-        ShowCode();
+        await ReturnToCode();
+    }
+
+    private async Task AddAnother()
+    {
+        ClearInput();
+        _showsInstructions = true;
+        await ReturnToCode();
     }
 
     private void ClearInput()
@@ -203,6 +306,7 @@
     {
         _codeProblem = CodeProblem.None;
         _isUnavailable = false;
+        _nameProblem = NameProblem.None;
         _nameMessages = [];
     }
 
@@ -234,8 +338,8 @@
             CheckDevice check => Check(check.Preview),
             NameDevice => NameForm(familyId),
             UnfinishedPairing pairing => Unfinished(familyId, pairing),
-            NoAttemptsLeft => @<NoAttemptsStep OnEnterNewCode="@ShowCode" />,
-            DeviceAdded added => @<DoneStep Name="@added.Name" OnAddAnother="@StartAgain" />,
+            NoAttemptsLeft => @<NoAttemptsStep OnEnterNewCode="@ReturnToCode" />,
+            DeviceAdded added => @<DoneStep Name="@added.Name" OnAddAnother="@AddAnother" />,
             null => null,
         };
 
@@ -244,7 +348,7 @@
             Code="@_code"
             CodeChanged="@ChangeCode"
             Problem="@_codeProblem"
-            ShowsInstructions="true"
+            ShowsInstructions="@_showsInstructions"
             IsBusy="@_isBusy"
             IsUnavailable="@_isUnavailable"
             TakesFocus="@_hasLeftCode"
@@ -257,7 +361,7 @@
             OsVersion="@preview.OsVersion"
             ClientVersion="@preview.ClientVersion"
             OnConfirm="@(() => ShowAfterCode(new NameDevice()))"
-            OnRefuse="@StartAgain" />;
+            OnRefuse="@RefuseDevice" />;
 
     private RenderFragment NameForm(Guid familyId) =>
         @<NameStep
