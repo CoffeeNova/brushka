@@ -17,10 +17,10 @@ public sealed class AgedSessionTests
         await using var session = new AgedSession(_ => Task.FromException<PanelBrowser>(_failure), TimeProvider.System);
 
         // Act
-        var begin = () => session.Begin(CancellationToken.None);
+        var begin = session.Begin(CancellationToken.None);
 
         // Assert
-        await Should.NotThrowAsync(begin());
+        await Should.NotThrowAsync(begin);
     }
 
     [Test]

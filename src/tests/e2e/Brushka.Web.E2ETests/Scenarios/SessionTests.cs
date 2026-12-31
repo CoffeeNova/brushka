@@ -23,7 +23,7 @@ public sealed class SessionTests : PanelTest
     {
         // Arrange
         var cancellationToken = TestContext.CurrentContext.CancellationToken;
-        await using var first = await NewProfileBrowser(_profile.Path);
+        var first = await NewProfileBrowser(_profile.Path);
         await PanelParent.SignUp(first, PanelPaths.Rules, cancellationToken);
         await first.DisposeAsync();
         var second = await NewProfileBrowser(_profile.Path);
