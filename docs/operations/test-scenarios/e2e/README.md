@@ -1,6 +1,6 @@
 # End-to-end scenarios
 
-Human-readable scenarios for the server and the parent web panel, run against the built Docker images. The server scenarios are automated in `src/tests/e2e/Brushka.Server.E2ETests`; the web scenarios follow with [E15-F03](../../../backlog/epics/E15-e2e-scenarios.md). The Windows client is not covered here: its steps stay in the manual checklists (E01-F03-S05, `windows-sessions.md` and `windows-service-host.md` from E06).
+Human-readable scenarios for the server and the parent web panel, run against the built Docker images. The server scenarios are automated in `src/tests/e2e/Brushka.Server.E2ETests`; the web scenarios in `src/tests/e2e/Brushka.Web.E2ETests`, as far as their status says so. The Windows client is not covered here: its steps stay in the manual checklists (E01-F03-S05, `windows-sessions.md` and `windows-service-host.md` from E06).
 
 ## Layout
 
@@ -44,4 +44,4 @@ Check results through what a real client sees: API responses, the mail catcher, 
 
 ## Environment
 
-The scenarios run against the dev compose stack with the overlay `docker-compose.e2e.yml`: the built API image, the migration job, PostgreSQL, the mail catcher (Mailpit), and Zitadel with the bootstrap applied. A GitHub workflow runs the server suite every night on a Linux runner. Locally, start the same stack as described in [local development](../../server-development.md#run-the-server-e2e-tests).
+The scenarios run against the dev compose stack with the overlay `docker-compose.e2e.yml`: the built API image, the migration job, PostgreSQL, the mail catcher (Mailpit), and Zitadel with the bootstrap applied. The web scenarios also use the built panel host image. A GitHub workflow runs both suites every night on Linux runners, in the jobs `Server e2e` and `Web e2e`, each with a stack of its own. Locally, start the same stack as described in the guide, for the [server suite](../../server-development.md#run-the-server-e2e-tests) or the [web suite](../../server-development.md#run-the-web-e2e-tests).

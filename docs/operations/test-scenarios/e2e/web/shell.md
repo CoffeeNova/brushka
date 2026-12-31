@@ -4,7 +4,7 @@ What every page of the panel has around its content: language, navigation, the s
 
 ### WEB-SHL-01 The language follows the browser
 
-Status: Planned: E15-F03-S01
+Status: Automated: WEB_SHL_01_OpenPanel_UsesBrowserLanguage_WhenSignedOut
 Source: E09-F01-S01
 
 Preconditions:
@@ -22,7 +22,7 @@ Observation: the page.
 
 ### WEB-SHL-02 Navigation on a phone and on a computer
 
-Status: Planned: E15-F03-S01
+Status: Automated: WEB_SHL_02_OpenStart_ShowsBottomNavigation_WhenWindowIsPhone, WEB_SHL_02_OpenSection_MarksOnlyItsLink_WhenNavigating, WEB_SHL_02_OpenSection_ShowsSideNavigation_WhenWindowIsWide
 Source: E09-F01-S01
 
 Preconditions:
@@ -43,7 +43,7 @@ Observation: the page and its address.
 
 ### WEB-SHL-03 Source code link
 
-Status: Planned: E15-F03-S01
+Status: Automated: WEB_SHL_03_OpenPanel_LinksToBuiltCommit_WhenSignedOut, WEB_SHL_03_OpenSection_LinksToBuiltCommit_WhenSignedIn
 Source: E09-F01-S01
 
 Preconditions:
@@ -59,7 +59,7 @@ Observation: the address of the link.
 
 ### WEB-SHL-04 Service not available
 
-Status: Planned: E15-F03-S01
+Status: Automated: WEB_SHL_04_OpenSection_ShowsUnavailablePage_WhenApiIsStopped, WEB_SHL_04_TryAgain_ShowsSection_WhenApiRunsAgain
 Source: E09-F01-S01
 
 Preconditions:
@@ -78,7 +78,7 @@ Observation: the page and its address.
 
 ### WEB-SHL-05 Unknown address
 
-Status: Planned: E15-F03-S01
+Status: Automated: WEB_SHL_05_OpenUnknownAddress_ShowsNotFoundPage_WhenSignedIn, WEB_SHL_05_FollowStartLink_OpensFamily_WhenAddressIsUnknown
 Source: E09-F01-S01
 
 Preconditions:

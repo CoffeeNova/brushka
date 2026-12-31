@@ -4,7 +4,7 @@ How to run the system on a development machine. Open only the guide you need:
 
 | Guide | Covers |
 |---|---|
-| [Server development](server-development.md) | Dev stack, identity provider, API, web panel host, migrations, cleanup job, test environment, server e2e tests, local secrets, OpenAPI document |
+| [Server development](server-development.md) | Dev stack, identity provider, API, web panel host, migrations, cleanup job, test environment, server and web e2e tests, local secrets, OpenAPI document |
 | [Windows service](windows-service.md) | Running the service in console mode and installing it as a service |
 | [Check the panel on Android](android-check.md) | The panel in Chrome on an Android emulator or a real phone |
 | [Windows test VM](windows-test-vm.md) | Hyper-V VM for checks that need a real Windows with several accounts |

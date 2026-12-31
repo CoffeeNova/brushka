@@ -45,11 +45,24 @@ Notes:
 - Login V2 can fail a registration although it created the user, when the read model of Zitadel needs longer than its retries of about 1.5 seconds. The setup of a scenario then signs in with the created user. The registration scenario itself stays strict, because a real parent would see the same error.
 
 ### E15-F03-S01 Web panel e2e harness
-Milestone: M1 | Status: Todo | Depends on: E09-F11-S02, E15-F02-S01
+Milestone: M1 | Status: Done | Depends on: E09-F11-S02, E15-F02-S01, E09-F07-S01, E09-F06-S01
 
 Acceptance criteria:
 - The e2e compose stack also starts the panel host image, pointed at the real API image.
 - A test project under `src/tests/e2e/` runs the `web/` scenarios with Playwright for .NET; browsers are installed in CI; each test name contains its scenario ID.
-- Every web scenario in the catalog when the story starts is automated, and its status is updated.
+- The scenarios `WEB-SIG-01` to `07` and `WEB-SHL-01` to `05` are automated, and their status is updated; the scenarios of E09-F07-S01 and E09-F06-S01 follow with E15-F03-S02.
 - On failure, screenshots and traces are kept as workflow artifacts.
 - The suite runs in the same workflow as the server e2e suite, on a schedule and on manual dispatch.
+
+Notes:
+- The suites do not share a running stack. The redirect URIs are registered for `http://localhost:5090`: the server suite expects no listener there and records the redirects itself, the web suite needs the real panel host. In CI each suite has a runner of its own; locally only one runs at a time.
+- What both suites use is in the library `Brushka.E2ETests.Support`, so nothing is copied.
+- Screenshots and traces are written only for failed tests, and only when `E2E_EVIDENCE_DIR` is set. Traces hold passwords, codes, and cookies. They may be public because the accounts exist only on the stack of that runner, which is gone when the artifact can be downloaded.
+- `WEB-SIG-03` waits for the real renewal of the token, 10.5 minutes after a sign-in at the start of the run. No lifetime is changed for the test.
+- The panel's "Create account" opens the registration page of Login V2 directly, without the sign-in page before it.
+
+### E15-F03-S02 Family and device scenarios of the panel
+Milestone: M1 | Status: Todo | Depends on: E15-F03-S01, E09-F07-S01, E09-F06-S01
+
+Acceptance criteria:
+- Every scenario whose status is `Planned: E15-F03-S02` is automated in `Brushka.Web.E2ETests`, and its status is updated.
