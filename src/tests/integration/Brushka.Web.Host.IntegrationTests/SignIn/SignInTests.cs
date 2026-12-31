@@ -117,6 +117,22 @@ public sealed class SignInTests
         _host.AssertLogsArePrivate(browser);
     }
 
+    [Test]
+    public async Task SignIn_LogsProviderCallsWithoutDefaultLogging_WhenItSucceeds()
+    {
+        // Act
+        await _host.SignedInBrowser();
+
+        // Assert
+        var records = _host.Logs();
+        records.ShouldNotContain(record => LogCapture.IsFrom(record, "System.Net.Http.HttpClient"));
+        records.ShouldContain(record =>
+            LogCapture.IsFrom(record, "Brushka.Web.Host.Provider.ProviderHttpLogger")
+            && record.Message.Contains("/token")
+            && record.Message.Contains("200")
+        );
+    }
+
     // A rule for one log provider wins over a general one, so the limits must hold for it too.
     [Test]
     public async Task SignIn_LogsNoPersonalDataOrTokens_WhenOneLogProviderIsSetToTrace()

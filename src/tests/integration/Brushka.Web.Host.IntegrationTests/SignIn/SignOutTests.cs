@@ -170,7 +170,10 @@ public sealed class SignOutTests
         browser.Cookies.ShouldBeEmpty();
         _host
             .Logs()
-            .Where(record => record.Level == LogLevel.Warning && LogCapture.IsFrom(record, "Brushka."))
+            .Where(record =>
+                record.Level == LogLevel.Warning
+                && LogCapture.IsFrom(record, "Brushka.Web.Host.Provider.ProviderTokenClient")
+            )
             .ShouldHaveSingleItem();
     }
 

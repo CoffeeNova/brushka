@@ -19,10 +19,18 @@ internal sealed class OidcOptionsValidator : IValidateOptions<OidcOptions>
 
     private static IEnumerable<string> CheckAuthority(OidcOptions options)
     {
+        var key = Key(nameof(options.Authority));
         if (!HttpAddress.TryParse(options.Authority, out var authority))
-            yield return $"{Key(nameof(options.Authority))} is required and must be an absolute URL.";
-        else if (!authority.IsHttps && !options.AllowInsecureHttp)
-            yield return $"{Key(nameof(options.Authority))} must use https unless {Key(nameof(options.AllowInsecureHttp))} is true.";
+        {
+            yield return $"{key} is required and must be an absolute URL.";
+            yield break;
+        }
+
+        if (!authority.IsHttps && !options.AllowInsecureHttp)
+            yield return $"{key} must use https unless {Key(nameof(options.AllowInsecureHttp))} is true.";
+
+        if (!authority.HasNoQueryFragmentOrUserInfo)
+            yield return $"{key} must not contain a query, fragment, or user information.";
     }
 
     private static IEnumerable<string> CheckClient(OidcOptions options)

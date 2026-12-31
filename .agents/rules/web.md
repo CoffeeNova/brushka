@@ -22,7 +22,7 @@ globs:
 - Blazor stays in one place of the host, the folder `PanelFiles`. The rest of the host must work with any UI.
 - Panel host folders depend in one direction (ADR-0016, Host structure): calls to the identity provider go into `Provider`, the cookie session into `Sessions`. Values that the host and the panel share go into `Brushka.Shared.Contracts.Panel`.
 - Run the panel only through `Brushka.Web.Host`; it has no launch profile of its own.
-- No token, code, cookie, name, email, or `sub` in the host's logs. A new component that logs addresses or tokens gets a limit in `WebHostBootstrap`.
+- No token, code, cookie, name, email, or `sub` in the host's logs. A new component that logs tokens, parents' addresses, or request addresses with a query gets a limit in `WebHostBootstrap`. `ProviderHttpLogger` has none on purpose: it logs only the provider's host and path (ADR-0016, Token renewal).
 - No inline scripts (CSP). No third-party analytics or trackers.
 - All strings through resource files (English and Russian): one marker class per folder, for example `FamilyText` with `FamilyText.resx` and `FamilyText.ru.resx`. Inject `IStringLocalizer<FamilyText>` always under the name `Text`; a test finds the keys by it.
 - In `@code` use a private static property instead of a private `static readonly` field (ADR-0015).

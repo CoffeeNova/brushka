@@ -91,6 +91,8 @@ The provider may sign a renewed ID token with a key that the cached discovery do
 
 The host calls the provider's token and revocation endpoints with its own named `HttpClient`, outside the `ApiClient` of [ADR-0025](0025-outbound-http-api-client.md), because the host references no server project. These calls are never retried: a repeated renewal would send a refresh token that the provider may already have replaced.
 
+All calls of this client (discovery and keys, token, userinfo, revocation) are logged as [ADR-0025](0025-outbound-http-api-client.md) does it on the server, instead of the default `HttpClient` logging: method, host, path, status, and duration, a failure as Warning, never a query, header, or body. The path takes the place of the operation name, because the provider's paths are fixed and hold no identifiers. For the same reason the logger has no limit in `WebHostBootstrap`: a limit would remove the records it exists for. A failed sign-in, renewal, or revocation call therefore has two records: this one, with the status when the provider answered, and the host's own one with the meaning.
+
 ### Sign-out
 
 1. The session ID is marked as ended for 15 minutes, the longest life of an access token. Requests of that session get `401`. The mark is checked again when an answer starts, so a request that was forwarded before the sign-out does not write its renewed cookie. Neither a copied cookie nor a running request brings the session back.
@@ -170,7 +172,7 @@ The host serves the panel with `MapStaticAssets` and a fallback to `index.html`.
 - The panel host runs as its own Container Apps app `web` (0.25 vCPU, 0.5 GiB, scale to zero, [ADR-0018](0018-azure-container-apps-shared-vm-postgresql.md)).
 - The panel and its host share one origin. The panel's domain points to the `web` app's ingress; the API's OAuth and device endpoints stay on `api`.
 - The panel's cookie grows with the tokens (several kilobytes, split by ASP.NET Core). The measured size is in the notes of [E09-F11-S01](../../backlog/epics/E09-web-panel.md).
-- The panel host references no server project (no module, no building block), and the architecture tests check it ([ADR-0014](0014-clean-architecture-modules.md) Enforcement). Small pieces that the API host also has (configuration sources, logging filters, exception handler) are therefore written again in the panel host.
+- The panel host references no server project (no module, no building block), and the architecture tests check it ([ADR-0014](0014-clean-architecture-modules.md) Enforcement). Small pieces that the API host also has (configuration sources, logging filters, exception handler, HTTP logger) are therefore written again in the panel host.
 - `web-panel` becomes a confidential client: its secret lives in the panel host's environment like other secrets ([security and privacy](../security-and-privacy.md) section 6).
 - The host does not run outside `Development` without a Key Vault. The vault is needed at the start and about once a day.
 - The dev compose runs the host in the profile `web`. There the provider's public address is the container itself, so `Oidc:BackchannelAddress` sends the host's own calls to another address with the original `Host` header, as in the API. It is refused unless `Oidc:AllowInsecureHttp` is `true`.
