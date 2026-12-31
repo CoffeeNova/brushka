@@ -1,5 +1,6 @@
 using Brushka.Web.Panel.Api;
 using Brushka.Web.Panel.CurrentFamily;
+using Brushka.Web.Panel.Features.Devices;
 using Brushka.Web.Panel.Features.Family;
 using Brushka.Web.Panel.Session;
 
@@ -17,6 +18,8 @@ internal static class PanelBootstrap
             services.AddSession();
             services.AddCurrentFamily();
             services.AddFamily();
+            services.AddDevices();
+            services.AddSingleton(TimeProvider.System);
             services.AddLocalization();
             return services;
         }
@@ -48,9 +51,10 @@ internal static class PanelBootstrap
 
         private void AddFamily()
         {
-            services.AddSingleton(TimeProvider.System);
             services.AddSingleton<ITimeZones, BrowserTimeZones>();
             services.AddTransient<IFamilyClient, FamilyClient>();
         }
+
+        private void AddDevices() => services.AddTransient<IDeviceClient, DeviceClient>();
     }
 }
