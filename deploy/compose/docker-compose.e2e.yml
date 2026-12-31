@@ -1,4 +1,4 @@
-# Overlay for the server e2e tests, always used on top of docker-compose.dev.yml. Never use it for a deployed environment.
+# Overlay for the server and the web e2e tests, always used on top of docker-compose.dev.yml. Never use it for a deployed environment.
 # The tests send X-Forwarded-For, so each simulated PC has its own rate limit partition. The ranges cover the networks
 # Docker assigns by default.
 # Usage: docs/operations/server-development.md
@@ -7,3 +7,8 @@ services:
     environment:
       Proxy__TrustedNetworks__0: 172.16.0.0/12
       Proxy__TrustedNetworks__1: 192.168.0.0/16
+
+  web:
+    build:
+      args:
+        SOURCE_COMMIT: ${SOURCE_COMMIT:-}

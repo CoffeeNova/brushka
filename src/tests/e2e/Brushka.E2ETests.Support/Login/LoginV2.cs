@@ -43,14 +43,18 @@ internal sealed class LoginV2
     public async Task ChooseAccount(string loginName, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        await _page.GetByText(loginName, new PageGetByTextOptions { Exact = true }).ClickAsync();
+        var account = _page.GetByText(loginName, new PageGetByTextOptions { Exact = true });
+        await WaitUntilInteractive(account);
+        await account.ClickAsync();
         await _page.GetByTestId(TestIds.Password).WaitForAsync();
     }
 
     public async Task EnterLoginName(string email, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        await _page.GetByTestId("username-text-input").FillAsync(email);
+        var loginName = _page.GetByTestId("username-text-input");
+        await WaitUntilInteractive(loginName);
+        await loginName.FillAsync(email);
         await _page.GetByTestId(TestIds.Submit).ClickAsync();
         await _page.GetByTestId(TestIds.Password).WaitForAsync();
     }
@@ -92,6 +96,18 @@ internal sealed class LoginV2
         CancellationToken cancellationToken
     )
     {
+        await OpenRegistration(cancellationToken);
+        return await TryFillRegistration(email, password, firstName, cancellationToken);
+    }
+
+    // For a browser that is already on the registration page.
+    public async Task<bool> TryFillRegistration(
+        string email,
+        string password,
+        string firstName,
+        CancellationToken cancellationToken
+    )
+    {
         await SubmitRegistration(email, password, firstName, cancellationToken);
         var code = _page.GetByTestId(TestIds.Code);
         await WaitFor(code.Or(RegistrationError), cancellationToken);
@@ -107,6 +123,7 @@ internal sealed class LoginV2
         CancellationToken cancellationToken
     )
     {
+        await OpenRegistration(cancellationToken);
         await SubmitRegistration(email, password, DefaultFirstName, cancellationToken);
         await RegistrationError.WaitForAsync();
         var text = await RegistrationError.InnerTextAsync();
@@ -180,6 +197,19 @@ internal sealed class LoginV2
         }
     }
 
+    // Login V2 renders its forms before its scripts run. The scripts then drop what was typed or clicked before.
+    private async Task WaitUntilInteractive(ILocator element)
+    {
+        await element.WaitForAsync();
+        await _page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+    }
+
+    private async Task OpenRegistration(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        await _page.GetByTestId("register-button").ClickAsync();
+    }
+
     private async Task SubmitRegistration(
         string email,
         string password,
@@ -187,8 +217,6 @@ internal sealed class LoginV2
         CancellationToken cancellationToken
     )
     {
-        cancellationToken.ThrowIfCancellationRequested();
-        await _page.GetByTestId("register-button").ClickAsync();
         await FillRegistration(email, firstName, cancellationToken);
         await _page.GetByTestId(TestIds.Submit).ClickAsync();
         await SubmitRegistrationPassword(password, cancellationToken);
@@ -219,7 +247,9 @@ internal sealed class LoginV2
     private async Task FillRegistration(string email, string firstName, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        await _page.GetByTestId("firstname-text-input").FillAsync(firstName);
+        var firstNameInput = _page.GetByTestId("firstname-text-input");
+        await WaitUntilInteractive(firstNameInput);
+        await firstNameInput.FillAsync(firstName);
         await _page.GetByTestId("lastname-text-input").FillAsync("Parent");
         await _page.GetByTestId("email-text-input").FillAsync(email);
         await _page.GetByTestId("password-radio").ClickAsync();

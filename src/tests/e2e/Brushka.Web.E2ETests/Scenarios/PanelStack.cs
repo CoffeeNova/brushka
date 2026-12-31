@@ -1,6 +1,8 @@
 using Brushka.E2ETests.Support.Login;
 using Brushka.E2ETests.Support.Mail;
 using Brushka.E2ETests.Support.Stack;
+using Brushka.Web.E2ETests.Browsing;
+using Brushka.Web.E2ETests.Parents;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Playwright;
 
@@ -20,12 +22,14 @@ internal sealed class PanelStack
     private static Mailpit? _mail;
     private static IPlaywright? _playwright;
     private static IBrowser? _browser;
+    private static AgedSession? _agedSession;
 
     internal static PasswordPacer Pacer => _pacer;
     internal static StackAddresses Addresses => Required(_addresses);
     internal static Mailpit Mail => Required(_mail);
     internal static IPlaywright Playwright => Required(_playwright);
     internal static IBrowser Browser => Required(_browser);
+    internal static AgedSession AgedSession => Required(_agedSession);
 
     [OneTimeSetUp]
     public async Task SetUp()
@@ -41,11 +45,15 @@ internal sealed class PanelStack
         Chromium.Install();
         _playwright = await Microsoft.Playwright.Playwright.CreateAsync();
         _browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
+        _agedSession = new AgedSession(SignUpEarly, TimeProvider.System);
+        await _agedSession.Begin(cancellationToken);
     }
 
     [OneTimeTearDown]
     public async Task TearDown()
     {
+        if (_agedSession is not null)
+            await _agedSession.DisposeAsync();
         if (_browser is not null)
             await _browser.CloseAsync();
         _playwright?.Dispose();
@@ -56,6 +64,22 @@ internal sealed class PanelStack
 
     internal static Task<ServiceOutage> StopApi() =>
         ServiceOutage.Begin(token => ComposeStack.Stop(ApiService, token), StartApi);
+
+    private static async Task<PanelBrowser> SignUpEarly(CancellationToken cancellationToken)
+    {
+        var browser = await PanelBrowser.Open(Browser, Pacer, FailureEvidence.Of("WEB_SIG_03"));
+        try
+        {
+            await PanelParent.SignUp(browser, PanelPaths.Rules, cancellationToken);
+            return browser;
+        }
+        catch
+        {
+            await browser.SaveEvidence(TestOutcome.Failed);
+            await browser.DisposeAsync();
+            throw;
+        }
+    }
 
     private static T Required<T>(T? value)
         where T : class => value ?? throw new InvalidOperationException("E2E stack is unavailable.");

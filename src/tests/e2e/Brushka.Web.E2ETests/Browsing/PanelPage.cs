@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Brushka.E2ETests.Support.Stack;
 using Microsoft.Playwright;
 
@@ -30,7 +31,9 @@ internal sealed class PanelPage
 
     public ILocator SourceLink => Page.GetByRole(AriaRole.Link, new() { Name = "Source code", Exact = true });
 
-    public ILocator Message => Page.Locator(".message, [role=alert]");
+    // Only visible ones: the page always holds the hidden error bar of Blazor.
+    public ILocator Message =>
+        Page.Locator(".message, [role=alert]").Filter(new LocatorFilterOptions { Visible = true });
 
     private ILocator SignOutButton => Button("Sign out");
 
@@ -61,17 +64,27 @@ internal sealed class PanelPage
             )
             .WaitForAsync();
 
-    public Task WaitForText(string text) =>
-        Page.GetByText(text, new PageGetByTextOptions { Exact = true }).WaitForAsync();
+    public Task WaitForButton(string name) => Button(name).WaitForAsync();
+
+    public Task WaitForText(string text) => Page.GetByText(text).WaitForAsync();
 
     public Task WaitUntilSignedIn() => SignOutButton.WaitForAsync();
+
+    public Task DeleteSessionCookies() =>
+        Page.Context.ClearCookiesAsync(
+            new BrowserContextClearCookiesOptions { NameRegex = new Regex($"^{SessionCookiePrefix}") }
+        );
 
     public Task WaitForAddress(string pathAndQuery, CancellationToken cancellationToken) =>
         WaitForUrl(pathAndQuery, url => url.AbsoluteUri == $"{ClientAddress.Origin}{pathAndQuery}", cancellationToken);
 
-    // The query of a provider page is not compared: it holds the ID of the sign-in.
-    public Task WaitForProviderPage(Uri page, CancellationToken cancellationToken) =>
-        WaitForUrl(page.AbsolutePath, url => url.GetLeftPart(UriPartial.Path) == page.AbsoluteUri, cancellationToken);
+    // Compares no query: it holds the ID of the sign-in.
+    public Task WaitForProviderPage(string path, CancellationToken cancellationToken) =>
+        WaitForUrl(
+            path,
+            url => !ClientAddress.IsClientUrl(url.AbsoluteUri) && url.AbsolutePath == path,
+            cancellationToken
+        );
 
     public async Task<PanelReply> Send(HttpMethod method, string path)
     {

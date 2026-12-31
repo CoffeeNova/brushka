@@ -46,6 +46,5 @@ public abstract class PanelTest
 
     private protected void Adopt(PanelBrowser browser) => _browsers.Add(browser);
 
-    private static FailureEvidence NewEvidence() =>
-        new(Environment.GetEnvironmentVariable(FailureEvidence.FolderVariable), TestContext.CurrentContext.Test.Name);
+    private static FailureEvidence NewEvidence() => FailureEvidence.Of(TestContext.CurrentContext.Test.Name);
 }

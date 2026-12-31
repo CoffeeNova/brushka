@@ -4,7 +4,7 @@ namespace Brushka.Web.E2ETests.Browsing;
 
 internal sealed class FailureEvidence
 {
-    public const string FolderVariable = "E2E_EVIDENCE_DIR";
+    private const string FolderVariable = "E2E_EVIDENCE_DIR";
 
     private static int _count;
 
@@ -16,6 +16,9 @@ internal sealed class FailureEvidence
         _folder = string.IsNullOrWhiteSpace(folder) ? null : folder;
         _fileName = $"{ToFileName(testName)}-{Interlocked.Increment(ref _count)}";
     }
+
+    public static FailureEvidence Of(string testName) =>
+        new(Environment.GetEnvironmentVariable(FolderVariable), testName);
 
     public async Task Start(IBrowserContext context)
     {
