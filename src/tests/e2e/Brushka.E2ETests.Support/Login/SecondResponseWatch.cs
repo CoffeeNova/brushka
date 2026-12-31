@@ -1,6 +1,6 @@
 using Microsoft.Playwright;
 
-namespace Brushka.Server.E2ETests.Login;
+namespace Brushka.E2ETests.Support.Login;
 
 internal sealed class SecondResponseWatch : IDisposable
 {

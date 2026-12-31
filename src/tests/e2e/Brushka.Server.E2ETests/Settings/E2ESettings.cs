@@ -1,3 +1,4 @@
+using Brushka.E2ETests.Support.Stack;
 using Microsoft.Extensions.Configuration;
 
 namespace Brushka.Server.E2ETests.Settings;
@@ -11,13 +12,10 @@ internal sealed record E2ESettings(
     string ProjectId
 )
 {
-    public const string ClientOrigin = "http://localhost:5090";
-    public const string RedirectUri = $"{ClientOrigin}/signin-oidc";
-    public const string PostLogoutRedirectUri = $"{ClientOrigin}/signout-callback-oidc";
+    public const string RedirectUri = $"{ClientAddress.Origin}/signin-oidc";
+    public const string PostLogoutRedirectUri = $"{ClientAddress.Origin}/signout-callback-oidc";
 
     private static readonly string[] _requiredKeys = ["Oidc:ClientId", "Oidc:ClientSecret", "Oidc:Audience"];
-
-    public static bool IsClientUrl(string url) => url.StartsWith($"{ClientOrigin}/", StringComparison.Ordinal);
 
     public static IConfiguration LoadConfiguration() =>
         new ConfigurationBuilder().AddUserSecrets("brushka-web-host").AddEnvironmentVariables().Build();
@@ -31,10 +29,11 @@ internal sealed record E2ESettings(
         if (missing.Count > 0)
             throw new InvalidOperationException($"Missing settings: {string.Join(", ", missing)}");
 
+        var addresses = StackAddresses.Read(configuration);
         return new E2ESettings(
-            new Uri(configuration["E2E:IdentityProvider:Authority"] ?? "http://localhost:8080"),
-            new Uri(configuration["E2E:Mailpit:BaseUrl"] ?? "http://localhost:8025"),
-            new Uri(configuration["E2E:Api:BaseUrl"] ?? "http://localhost:5081"),
+            addresses.Authority,
+            addresses.Mailpit,
+            addresses.Api,
             configuration["Oidc:ClientId"]!,
             configuration["Oidc:ClientSecret"]!,
             configuration["Oidc:Audience"]!

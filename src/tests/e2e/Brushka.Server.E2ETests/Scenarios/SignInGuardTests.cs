@@ -1,3 +1,4 @@
+using Brushka.E2ETests.Support.Login;
 using Brushka.Server.E2ETests.Login;
 
 namespace Brushka.Server.E2ETests.Scenarios;
@@ -10,12 +11,18 @@ public sealed class SignInGuardTests : IdentityProviderTest
         // Arrange
         var cancellationToken = TestContext.CurrentContext.CancellationToken;
         var email = NewEmail();
-        await Accounts.RegisterUnverified(Login, email, Accounts.Password, LoginV2.DefaultFirstName, cancellationToken);
+        await Accounts.RegisterUnverified(
+            Login,
+            email,
+            TestAccounts.Password,
+            LoginV2.DefaultFirstName,
+            cancellationToken
+        );
         var session = await NewSession(cancellationToken);
         var request = await session.StartSignIn(email, cancellationToken);
 
         // Act
-        var response = await session.Login.SubmitPassword(Accounts.Password, cancellationToken);
+        var response = await session.Login.SubmitPassword(TestAccounts.Password, cancellationToken);
 
         // Assert
         response.Status.ShouldNotBe(429);

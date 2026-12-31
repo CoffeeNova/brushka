@@ -1,4 +1,5 @@
-using Brushka.Server.E2ETests.Mail;
+using Brushka.E2ETests.Support.Login;
+using Brushka.E2ETests.Support.Mail;
 using Brushka.Server.E2ETests.Oidc;
 using Brushka.Server.E2ETests.Scenarios;
 
@@ -6,10 +7,6 @@ namespace Brushka.Server.E2ETests.Login;
 
 internal static class Accounts
 {
-    internal const string Password = "Maple7tree";
-
-    public static string NewEmail() => $"e2e-{Guid.NewGuid():N}@example.com";
-
     public static async Task<string> CreateVerifiedParent(
         LoginV2 login,
         RedirectCapture redirects,
@@ -27,8 +24,8 @@ internal static class Accounts
         CancellationToken cancellationToken
     )
     {
-        var email = NewEmail();
-        var request = await RegisterUnverified(login, email, Password, firstName, cancellationToken);
+        var email = TestAccounts.NewEmail();
+        var request = await RegisterUnverified(login, email, TestAccounts.Password, firstName, cancellationToken);
         var message = await E2EStack.Mail.WaitForMessage(email, cancellationToken);
         await login.EnterCode(Mailpit.ExtractCode(message.Text), cancellationToken);
         var code = await redirects.WaitForCode(request.State, RedirectCapture.CodeTimeout, cancellationToken);
@@ -45,7 +42,7 @@ internal static class Accounts
     )
     {
         var request = E2EStack.Oidc.CreateAuthorization();
-        await login.Open(request, cancellationToken);
+        await login.Navigate(request.Url, cancellationToken);
         return await login.TryRegister(email, password, firstName, cancellationToken)
             ? request
             : await SignInUnverified(login, email, password, cancellationToken);
@@ -61,7 +58,7 @@ internal static class Accounts
     )
     {
         var request = E2EStack.Oidc.CreateAuthorization();
-        await login.Open(request, cancellationToken);
+        await login.Navigate(request.Url, cancellationToken);
         await login.EnterLoginName(email, cancellationToken);
         await login.SubmitPassword(password, cancellationToken);
         await login.WaitForCodePage(cancellationToken);

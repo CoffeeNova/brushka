@@ -1,3 +1,3 @@
-namespace Brushka.Server.E2ETests.Login;
+namespace Brushka.E2ETests.Support.Login;
 
 internal sealed record LoginPageState(string Path, string? ErrorText, IReadOnlyList<string> VisibleTestIds);

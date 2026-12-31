@@ -1,7 +1,7 @@
 using System.Net;
+using Brushka.E2ETests.Support.Stack;
 using Brushka.Server.E2ETests.Api;
 using Brushka.Server.E2ETests.Api.Models;
-using Brushka.Server.E2ETests.Stack;
 using static Brushka.Server.E2ETests.Scenarios.DeviceAccountSteps;
 
 namespace Brushka.Server.E2ETests.Scenarios;

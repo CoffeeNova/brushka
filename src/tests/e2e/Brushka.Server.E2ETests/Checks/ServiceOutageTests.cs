@@ -1,8 +1,8 @@
-using Brushka.Server.E2ETests.Stack;
+using Brushka.E2ETests.Support.Stack;
 
 namespace Brushka.Server.E2ETests.Checks;
 
-public sealed class ProviderOutageCheckTests
+public sealed class ServiceOutageTests
 {
     [Test]
     public async Task Begin_GivesStopOwnTimeLimit_WhenOutageBegins()
@@ -11,7 +11,7 @@ public sealed class ProviderOutageCheckTests
         CancellationToken stopToken = default;
 
         // Act
-        await using var outage = await ProviderOutage.Begin(
+        await using var outage = await ServiceOutage.Begin(
             token =>
             {
                 stopToken = token;
@@ -25,11 +25,11 @@ public sealed class ProviderOutageCheckTests
     }
 
     [Test]
-    public async Task DisposeAsync_StartsProvider_WhenOutageIsOpen()
+    public async Task DisposeAsync_StartsService_WhenOutageIsOpen()
     {
         // Arrange
         List<bool> startsCancelled = [];
-        var outage = await ProviderOutage.Begin(_ => Task.CompletedTask, Start(startsCancelled));
+        var outage = await ServiceOutage.Begin(_ => Task.CompletedTask, Start(startsCancelled));
 
         // Act
         await outage.DisposeAsync();
@@ -39,7 +39,7 @@ public sealed class ProviderOutageCheckTests
     }
 
     [Test]
-    public async Task Begin_StartsProvider_WhenStopFails()
+    public async Task Begin_StartsService_WhenStopFails()
     {
         // Arrange
         List<bool> startsCancelled = [];
@@ -47,18 +47,18 @@ public sealed class ProviderOutageCheckTests
 
         // Act and Assert
         var error = await Should.ThrowAsync<InvalidOperationException>(() =>
-            ProviderOutage.Begin(_ => Task.FromException(failure), Start(startsCancelled))
+            ServiceOutage.Begin(_ => Task.FromException(failure), Start(startsCancelled))
         );
         error.ShouldBeSameAs(failure);
         startsCancelled.ShouldBe([false]);
     }
 
     [Test]
-    public async Task DisposeAsync_StartsProviderOnce_WhenOutageEnded()
+    public async Task DisposeAsync_StartsServiceOnce_WhenOutageEnded()
     {
         // Arrange
         List<bool> startsCancelled = [];
-        var outage = await ProviderOutage.Begin(_ => Task.CompletedTask, Start(startsCancelled));
+        var outage = await ServiceOutage.Begin(_ => Task.CompletedTask, Start(startsCancelled));
         await outage.End();
 
         // Act

@@ -1,9 +1,9 @@
 using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
+using Brushka.E2ETests.Support.Stack;
 using Brushka.Server.E2ETests.Api;
 using Brushka.Server.E2ETests.Api.Models;
-using Brushka.Server.E2ETests.Stack;
 
 namespace Brushka.Server.E2ETests.Devices;
 

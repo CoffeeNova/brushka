@@ -1,7 +1,6 @@
-using Brushka.Server.E2ETests.Oidc;
 using Microsoft.Playwright;
 
-namespace Brushka.Server.E2ETests.Login;
+namespace Brushka.E2ETests.Support.Login;
 
 internal sealed class LoginV2
 {
@@ -19,9 +18,6 @@ internal sealed class LoginV2
         _clientPage = new ClientPageWatch(page);
         _secondPostTimeout = secondPostTimeout ?? TimeSpan.FromSeconds(15);
     }
-
-    public Task Open(AuthorizationRequest request, CancellationToken cancellationToken) =>
-        Navigate(request.Url, cancellationToken);
 
     public async Task Navigate(Uri url, CancellationToken cancellationToken)
     {

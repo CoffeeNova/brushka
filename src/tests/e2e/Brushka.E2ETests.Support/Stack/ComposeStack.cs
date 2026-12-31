@@ -1,13 +1,16 @@
-namespace Brushka.Server.E2ETests.Stack;
+namespace Brushka.E2ETests.Support.Stack;
 
 internal static class ComposeStack
 {
-    private static readonly string[] _files =
+    // api and web belong to profiles, and compose does not know them without one.
+    private static readonly string[] _options =
     [
         "-f",
         "deploy/compose/docker-compose.dev.yml",
         "-f",
         "deploy/compose/docker-compose.e2e.yml",
+        "--profile",
+        "web",
     ];
 
     public static Task Stop(string service, CancellationToken cancellationToken) =>
@@ -15,6 +18,9 @@ internal static class ComposeStack
 
     public static Task Start(string service, CancellationToken cancellationToken) =>
         Compose(["start", service], cancellationToken);
+
+    public static Task<string> ReadLogs(string service, CancellationToken cancellationToken) =>
+        Compose(["logs", "--no-color", service], cancellationToken);
 
     public static async Task<string> ReadFile(string service, string path, CancellationToken cancellationToken)
     {
@@ -31,5 +37,5 @@ internal static class ComposeStack
     }
 
     private static Task<string> Compose(string[] command, CancellationToken cancellationToken) =>
-        ProcessRunner.Run("docker", ["compose", .. _files, .. command], RepositoryPaths.Root, cancellationToken);
+        ProcessRunner.Run("docker", ["compose", .. _options, .. command], RepositoryPaths.Root, cancellationToken);
 }

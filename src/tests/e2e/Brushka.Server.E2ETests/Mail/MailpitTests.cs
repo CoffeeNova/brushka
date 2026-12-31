@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using Brushka.E2ETests.Support.Mail;
 
 namespace Brushka.Server.E2ETests.Mail;
 

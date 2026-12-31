@@ -1,6 +1,7 @@
 using System.Text.Json;
+using Brushka.E2ETests.Support.Login;
+using Brushka.E2ETests.Support.Mail;
 using Brushka.Server.E2ETests.Login;
-using Brushka.Server.E2ETests.Mail;
 
 namespace Brushka.Server.E2ETests.Scenarios;
 
@@ -42,7 +43,7 @@ public sealed class PreHijackingTests : IdentityProviderTest
         var known = await E2EStack.Mail.Count(email, cancellationToken);
         await session.Login.RequestPasswordReset(cancellationToken);
         var reset = await E2EStack.Mail.WaitForNewMessage(email, known, cancellationToken);
-        await session.Login.SetNewPassword(Mailpit.ExtractCode(reset.Text), Accounts.Password, cancellationToken);
+        await session.Login.SetNewPassword(Mailpit.ExtractCode(reset.Text), TestAccounts.Password, cancellationToken);
         await E2EStack.Mail.WaitForNewMessage(email, known + 1, cancellationToken);
     }
 
@@ -51,7 +52,7 @@ public sealed class PreHijackingTests : IdentityProviderTest
         var session = await NewSession(cancellationToken);
         var request = await session.StartSignIn(email, cancellationToken);
         var known = await E2EStack.Mail.Count(email, cancellationToken);
-        var response = await session.Login.SubmitPassword(Accounts.Password, cancellationToken);
+        var response = await session.Login.SubmitPassword(TestAccounts.Password, cancellationToken);
         response.Status.ShouldNotBe(429);
         await session.Login.WaitForCodePage(cancellationToken);
         var verify = await E2EStack.Mail.WaitForNewMessage(email, known, cancellationToken);

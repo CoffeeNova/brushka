@@ -1,11 +1,11 @@
+using Brushka.E2ETests.Support.Login;
+using Brushka.E2ETests.Support.Mail;
+using Brushka.E2ETests.Support.Stack;
 using Brushka.Server.E2ETests.Api;
 using Brushka.Server.E2ETests.Devices;
-using Brushka.Server.E2ETests.Login;
-using Brushka.Server.E2ETests.Mail;
 using Brushka.Server.E2ETests.Oidc;
 using Brushka.Server.E2ETests.Provider;
 using Brushka.Server.E2ETests.Settings;
-using Brushka.Server.E2ETests.Stack;
 using Microsoft.Playwright;
 
 [assembly: NonParallelizable]
@@ -55,7 +55,7 @@ internal sealed class E2EStack
         _mail = new Mailpit(_http, _settings.MailpitBaseUrl);
         _api = new ApiClient(_http, _settings.ApiBaseUrl);
         _unconfirmedPairing = await StartPairing(_api, cancellationToken);
-        StartBrowserInstall();
+        Chromium.Install();
         _playwright = await Playwright.CreateAsync();
         _browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
     }
@@ -70,17 +70,7 @@ internal sealed class E2EStack
         _http.Dispose();
     }
 
-    internal static void Require()
-    {
-        var decision = StackRequirement.Decide(
-            _unavailableReason,
-            Environment.GetEnvironmentVariable("GITHUB_ACTIONS")
-        );
-        if (decision == StackDecision.Fail)
-            Assert.Fail(_unavailableReason!);
-        if (decision == StackDecision.Skip)
-            Assert.Inconclusive(_unavailableReason!);
-    }
+    internal static void Require() => StackRequirement.Require(_unavailableReason);
 
     // The bootstrap's token of the instance owner, read as zitadel-bootstrap.cs does. It passes through a temporary file that is deleted at once.
     internal static async Task<ZitadelAdmin> Admin(CancellationToken cancellationToken)
@@ -91,8 +81,8 @@ internal sealed class E2EStack
         return _admin = new ZitadelAdmin(_http, Settings.Authority, token.Trim(), Oidc);
     }
 
-    internal static Task<ProviderOutage> StopProvider() =>
-        ProviderOutage.Begin(token => ComposeStack.Stop("zitadel", token), StartProvider);
+    internal static Task<ServiceOutage> StopProvider() =>
+        ServiceOutage.Begin(token => ComposeStack.Stop("zitadel", token), StartProvider);
 
     private static T Required<T>(T? value)
         where T : class => value ?? throw new InvalidOperationException(Unavailable);
@@ -108,12 +98,5 @@ internal sealed class E2EStack
     {
         var pc = new SimulatedPc(api, _http);
         return new ExpiringPairing(pc, await pc.Start(cancellationToken));
-    }
-
-    private static void StartBrowserInstall()
-    {
-        var exitCode = Program.Main(["install", "chromium"]);
-        if (exitCode != 0)
-            throw new InvalidOperationException($"Playwright Chromium installation failed with exit code {exitCode}.");
     }
 }

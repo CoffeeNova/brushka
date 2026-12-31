@@ -1,9 +1,10 @@
 using System.Text.Json;
+using Brushka.E2ETests.Support.Login;
+using Brushka.E2ETests.Support.Stack;
 using Brushka.Server.E2ETests.Login;
 using Brushka.Server.E2ETests.Oidc;
 using Brushka.Server.E2ETests.Provider;
 using Brushka.Server.E2ETests.Scenarios;
-using Brushka.Server.E2ETests.Stack;
 
 namespace Brushka.Server.E2ETests.Parents;
 
@@ -60,7 +61,7 @@ internal sealed class ParentSession : IAsyncDisposable
 
     public async Task ChangeEmail(EmailState state, CancellationToken cancellationToken)
     {
-        var email = Accounts.NewEmail();
+        var email = TestAccounts.NewEmail();
         var admin = await E2EStack.Admin(cancellationToken);
         await admin.SetEmail(UserId, email, state, cancellationToken);
         await WaitForUserInfo(info => HasEmail(info, email, state), cancellationToken);
@@ -100,7 +101,7 @@ internal sealed class ParentSession : IAsyncDisposable
 
     private async Task<string> Authorize(AuthorizationRequest request, CancellationToken cancellationToken)
     {
-        await _browser.Login.Open(request, cancellationToken);
+        await _browser.Login.Navigate(request.Url, cancellationToken);
         var code = await _browser.Redirects.WaitForCode(request.State, RedirectCapture.CodeTimeout, cancellationToken);
         var tokens = await E2EStack.Oidc.ExchangeCode(code, request, cancellationToken);
         return tokens.AccessToken;

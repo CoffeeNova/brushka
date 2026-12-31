@@ -1,7 +1,7 @@
-using Brushka.Server.E2ETests.Settings;
+using Brushka.E2ETests.Support.Stack;
 using Microsoft.Playwright;
 
-namespace Brushka.Server.E2ETests.Login;
+namespace Brushka.E2ETests.Support.Login;
 
 internal sealed class ClientNavigationWatch : IDisposable
 {
@@ -25,6 +25,6 @@ internal sealed class ClientNavigationWatch : IDisposable
     {
         if (!request.IsNavigationRequest || request.Frame != _page.MainFrame)
             return;
-        Interlocked.Exchange(ref _clientFailed, E2ESettings.IsClientUrl(request.Url) ? 1 : 0);
+        Interlocked.Exchange(ref _clientFailed, ClientAddress.IsClientUrl(request.Url) ? 1 : 0);
     }
 }

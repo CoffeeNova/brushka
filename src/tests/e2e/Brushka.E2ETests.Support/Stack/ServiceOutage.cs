@@ -1,24 +1,24 @@
-namespace Brushka.Server.E2ETests.Stack;
+namespace Brushka.E2ETests.Support.Stack;
 
-// Always starts the provider again: also after a failed assertion, a timeout, or a failed stop.
-internal sealed class ProviderOutage : IAsyncDisposable
+// Always starts the service again: also after a failed assertion, a timeout, or a failed stop.
+internal sealed class ServiceOutage : IAsyncDisposable
 {
     private static readonly TimeSpan _commandTimeout = TimeSpan.FromMinutes(2);
 
     private readonly Func<CancellationToken, Task> _start;
     private bool _ended;
 
-    private ProviderOutage(Func<CancellationToken, Task> start)
+    private ServiceOutage(Func<CancellationToken, Task> start)
     {
         _start = start;
     }
 
-    public static async Task<ProviderOutage> Begin(
+    public static async Task<ServiceOutage> Begin(
         Func<CancellationToken, Task> stop,
         Func<CancellationToken, Task> start
     )
     {
-        var outage = new ProviderOutage(start);
+        var outage = new ServiceOutage(start);
         try
         {
             await Run(stop);

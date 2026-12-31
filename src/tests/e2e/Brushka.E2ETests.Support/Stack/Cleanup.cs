@@ -1,4 +1,4 @@
-namespace Brushka.Server.E2ETests.Scenarios;
+namespace Brushka.E2ETests.Support.Stack;
 
 internal static class Cleanup
 {

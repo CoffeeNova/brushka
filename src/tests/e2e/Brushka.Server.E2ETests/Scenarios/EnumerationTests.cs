@@ -1,3 +1,4 @@
+using Brushka.E2ETests.Support.Login;
 using Brushka.Server.E2ETests.Login;
 
 namespace Brushka.Server.E2ETests.Scenarios;
@@ -72,7 +73,7 @@ public sealed class EnumerationTests : IdentityProviderTest
     {
         var session = await NewSession(cancellationToken);
         var request = E2EStack.Oidc.CreateAuthorization();
-        await session.Login.Open(request, cancellationToken);
+        await session.Login.Navigate(request.Url, cancellationToken);
         var error = await session.Login.RegisterExpectingRefusal(email, "Other9pass", cancellationToken);
         var state = await session.Login.ReadState(cancellationToken);
         error.ShouldNotBeNullOrWhiteSpace();

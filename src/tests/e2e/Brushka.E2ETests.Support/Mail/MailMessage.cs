@@ -1,4 +1,4 @@
-namespace Brushka.Server.E2ETests.Mail;
+namespace Brushka.E2ETests.Support.Mail;
 
 internal sealed record MailMessage(string Id, string Text)
 {
