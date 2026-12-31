@@ -1,0 +1,99 @@
+@using Brushka.Shared.Contracts.Families
+@using Brushka.Web.Panel.Addresses
+@using Brushka.Web.Panel.Api
+@using Brushka.Web.Panel.CurrentFamily
+@using Brushka.Web.Panel.Ui
+@attribute [Route(ScreenAddresses.NewChild)]
+@implements IDisposable
+@inject IParentFamily ParentFamily
+@inject IFamilyClient Client
+@inject NavigationManager Navigation
+@inject IStringLocalizer<FamilyText> Text
+
+<PageTitle>@Text["AddChild"]</PageTitle>
+
+@CurrentView()
+
+@code {
+    private readonly CancellationTokenSource _lifetime = new();
+    private ParentFamilyResult _family;
+    private AddChildResult _answer;
+    private string _name = string.Empty;
+    private NameProblem _nameProblem;
+    private bool _isSaving;
+
+    public void Dispose()
+    {
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+    }
+
+    protected override async Task OnInitializedAsync() => await LoadFamily();
+
+    private async Task Retry()
+    {
+        _family = default;
+        await LoadFamily();
+    }
+
+    private async Task LoadFamily()
+    {
+        _family = await ParentFamily.Get(_lifetime.Token);
+        if (_family is NoFamilyYet)
+            OpenFamily();
+    }
+
+    private async Task AddChild(Guid familyId)
+    {
+        if (_isSaving)
+            return;
+
+        _answer = default;
+        _nameProblem = NameCheck.Of(_name, ChildName.MaxLength);
+        if (_nameProblem is not NameProblem.None)
+            return;
+
+        _isSaving = true;
+        _answer = await Client.AddChild(familyId, _name.Trim(), CancellationToken.None);
+        _isSaving = false;
+        if (_answer is ChildProfileResponse or FamilyNotFoundError && !_lifetime.IsCancellationRequested)
+            OpenFamily();
+    }
+
+    private void ChangeName(string name)
+    {
+        _name = name;
+        _nameProblem = NameProblem.None;
+    }
+
+    private void OpenFamily() =>
+        Navigation.NavigateTo(ScreenAddresses.Family, new NavigationOptions { ReplaceHistoryEntry = true });
+
+    private RenderFragment? CurrentView() =>
+        _family switch
+        {
+            FamilyResponse family => Form(family.Id),
+            NoFamilyYet or SessionLostError => null,
+            ServiceUnavailableError => @<ServiceUnavailableMessage OnRetry="@Retry" />,
+            null => @<LoadingMessage />,
+        };
+
+    private RenderFragment Form(Guid familyId) =>
+        @<text>
+            <BackLink />
+            <h1>@Text["AddChild"]</h1>
+            <ChildForm
+                Name="@_name"
+                NameChanged="@ChangeName"
+                NameProblem="@_nameProblem"
+                SubmitLabel="@Text["Add"]"
+                IsSaving="@_isSaving"
+                IsUnavailable="@(_answer is ServiceUnavailableError)"
+                Messages="@(_answer is InvalidInputError invalid ? invalid.Messages : [])"
+                UnavailableNote="@MaybeAdded"
+                OnSubmit="@(() => AddChild(familyId))" />
+        </text>;
+
+    private RenderFragment MaybeAdded =>
+        @<p class="note">@Text["MaybeAdded"] <a href="@ScreenAddresses.Family">@Text["OpenList"]</a></p>;
+}

@@ -1,0 +1,26 @@
+h1 {
+    overflow-wrap: anywhere;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+}
+
+.actions button {
+    flex: 1 1 auto;
+}
+
+.danger {
+    border-color: var(--color-danger);
+    background: var(--color-danger);
+    color: var(--color-on-danger);
+}
+
+@media (min-width: 768px) {
+    .actions button {
+        flex: none;
+    }
+}

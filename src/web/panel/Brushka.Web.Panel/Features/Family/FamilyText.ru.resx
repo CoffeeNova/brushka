@@ -60,4 +60,49 @@
   <data name="GoToDevices" xml:space="preserve">
     <value>Перейти к устройствам</value>
   </data>
+  <data name="BackToFamily" xml:space="preserve">
+    <value>Назад к семье</value>
+  </data>
+  <data name="ChildName" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="ChildNameHint" xml:space="preserve">
+    <value>Достаточно имени или прозвища, фамилия не нужна.</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="MaybeAdded" xml:space="preserve">
+    <value>Возможно, ребёнок уже есть в списке. Проверьте его, прежде чем пробовать ещё раз.</value>
+  </data>
+  <data name="OpenList" xml:space="preserve">
+    <value>Открыть список</value>
+  </data>
+  <data name="ProfileGone" xml:space="preserve">
+    <value>Этого профиля больше нет.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="RemoveChild" xml:space="preserve">
+    <value>Удалить ребёнка</value>
+  </data>
+  <data name="RemoveTitle" xml:space="preserve">
+    <value>Удалить профиль «{0}»?</value>
+  </data>
+  <data name="RemoveLosses" xml:space="preserve">
+    <value>Будут навсегда удалены: профиль ребёнка, его лимиты, история использования.</value>
+  </data>
+  <data name="RemoveEffect" xml:space="preserve">
+    <value>Brushka перестанет ограничивать время этого ребёнка на всех его устройствах. Отменить удаление нельзя.</value>
+  </data>
+  <data name="DoNotRemove" xml:space="preserve">
+    <value>Не удалять</value>
+  </data>
+  <data name="RemoveForGood" xml:space="preserve">
+    <value>Удалить навсегда</value>
+  </data>
+  <data name="Removing" xml:space="preserve">
+    <value>Удаляем…</value>
+  </data>
 </root>

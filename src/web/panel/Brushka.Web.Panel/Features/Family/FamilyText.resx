@@ -60,4 +60,49 @@
   <data name="GoToDevices" xml:space="preserve">
     <value>Go to devices</value>
   </data>
+  <data name="BackToFamily" xml:space="preserve">
+    <value>Back to the family</value>
+  </data>
+  <data name="ChildName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ChildNameHint" xml:space="preserve">
+    <value>A first name or a nickname is enough. No surname is needed.</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="MaybeAdded" xml:space="preserve">
+    <value>The child may already be in the list. Check it before you try again.</value>
+  </data>
+  <data name="OpenList" xml:space="preserve">
+    <value>Open the list</value>
+  </data>
+  <data name="ProfileGone" xml:space="preserve">
+    <value>This profile no longer exists.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="RemoveChild" xml:space="preserve">
+    <value>Remove child</value>
+  </data>
+  <data name="RemoveTitle" xml:space="preserve">
+    <value>Remove the profile of {0}?</value>
+  </data>
+  <data name="RemoveLosses" xml:space="preserve">
+    <value>This is deleted for good: the profile, the limits, the usage history.</value>
+  </data>
+  <data name="RemoveEffect" xml:space="preserve">
+    <value>Brushka will stop limiting this child's time on all their devices. You cannot undo this.</value>
+  </data>
+  <data name="DoNotRemove" xml:space="preserve">
+    <value>Do not remove</value>
+  </data>
+  <data name="RemoveForGood" xml:space="preserve">
+    <value>Remove for good</value>
+  </data>
+  <data name="Removing" xml:space="preserve">
+    <value>Removing…</value>
+  </data>
 </root>

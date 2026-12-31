@@ -46,6 +46,13 @@ internal sealed class PanelContext : BunitContext
         return Render<App>();
     }
 
+    public void AssertReplacedBy(string address)
+    {
+        var newest = Navigation.History.First();
+        newest.Uri.ShouldBe(address);
+        newest.Options.ReplaceHistoryEntry.ShouldBeTrue();
+    }
+
     // Each load gets the next result; the last one repeats.
     public void SetFamily(ParentFamilyResult first, params ParentFamilyResult[] next) =>
         ParentFamily.Get(Arg.Any<CancellationToken>()).Returns(first, next);

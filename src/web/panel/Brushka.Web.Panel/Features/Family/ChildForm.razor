@@ -1,0 +1,48 @@
+@using Brushka.Web.Panel.Ui
+@inject IStringLocalizer<FamilyText> Text
+
+<form @onsubmit="OnSubmit">
+    <NameField
+        Label="@Text["ChildName"]"
+        Hint="@Text["ChildNameHint"]"
+        Value="@Name"
+        ValueChanged="@NameChanged"
+        MaxLength="@ChildName.MaxLength"
+        Problem="@NameProblem" />
+    <FormMessages Messages="@Messages" />
+    @if (IsUnavailable)
+    {
+        <ServiceUnavailableMessage OnRetry="@OnSubmit" />
+        @UnavailableNote
+    }
+    <button type="submit" class="primary" disabled="@IsSaving">@(IsSaving ? Text["Saving"] : SubmitLabel)</button>
+</form>
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Name { get; set; }
+
+    [Parameter]
+    public EventCallback<string> NameChanged { get; set; }
+
+    [Parameter]
+    public NameProblem NameProblem { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string SubmitLabel { get; set; }
+
+    [Parameter]
+    public bool IsSaving { get; set; }
+
+    [Parameter]
+    public bool IsUnavailable { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<string> Messages { get; set; } = [];
+
+    [Parameter]
+    public RenderFragment? UnavailableNote { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnSubmit { get; set; }
+}
