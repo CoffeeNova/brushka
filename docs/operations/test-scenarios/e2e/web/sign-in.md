@@ -117,16 +117,17 @@ Observation: the browser's address and page.
 ### WEB-SIG-07 The session ends while the panel is open
 
 Status: Planned: E15-F03-S01
-Source: E09-F01-S01
+Source: E09-F01-S01, E09-F07-S01
 
 Preconditions:
 - The parent is signed in (`WEB-SIG-01`).
 
 Steps:
-- When the panel is loaded at `/devices` and `POST /api/v1/parents` answers `401`
+- Given the panel is loaded at `/devices`
+- When the cookies whose name starts with `__Host-Http-brushka` are deleted, and the parent opens the section Family
 - Then the panel shows the welcome page with the message that the session has ended
-- And the address is still `/devices`, and the browser did not go to the provider
+- And the address is `/family`, and the browser did not go to the provider
 - When the parent presses "Sign in" and signs in again
-- Then the browser is at `/devices`, which shows the Devices section
+- Then the browser is at `/family`, which shows the family or the form to create one
 
-Observation: the browser's address and page. The test answers the one request itself, because the sections send no requests of their own yet; from E09-F07-S01 on, delete the session cookie and use a screen instead.
+Observation: the browser's address and page. Load the panel at `/devices`, because the section Family sends its first request only when it is opened.

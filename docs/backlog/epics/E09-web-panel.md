@@ -143,14 +143,43 @@ Notes:
 - Not verified: a JSON body sent by the published panel, because no screen sends one yet. Trimming can break JSON that is written by reflection, and unit tests do not show it. E09-F07-S01 is the first story that can check it.
 
 ### E09-F07-S01 Family setup screens
-Milestone: M1 | Status: Todo | Depends on: E09-F01-S01, E09-F01-S03, E03-F02-S01, E01-F03-S10
+Milestone: M1 | Status: Done | Depends on: E09-F01-S01, E09-F01-S03, E03-F02-S01, E01-F03-S10
 
 Acceptance criteria:
 - A parent without a family is guided to create one (name, time zone preselected from the browser).
-- Children list with add, rename, avatar choice, remove (with confirmation).
+- Children list with add, rename, remove (with confirmation).
 - The panel reads and writes JSON through a source-generated `JsonSerializerContext`, as the server does, and a type missing from it fails the build. The JSON is the same as before. A request with a JSON body and its answer are checked in the published (trimmed) panel.
 
-Notes: the JSON criterion comes from E01-F01-S14 (owner decision of 2026-12-29), because this story sends the first JSON bodies. Reading answers already works in the published panel; sending a body was never checked there (E09-F01-S03).
+Notes: the JSON criterion comes from E01-F01-S14 (owner decision of 2026-12-29), because this story sends the first JSON bodies.
+
+Owner decisions of 2026-12-31:
+- No avatar choice yet: every child has the same placeholder picture. The keys are stored in the database, and keys invented now may not fit the designer's drawings. The choice is E09-F07-S02. Renaming a child keeps a stored key.
+- After creating the family the parent sees its page with one main button, "Add a child". With the first child and no device, a hint names the next step. No wizard.
+- Adding and changing a child have pages of their own, so that "Back" on a phone closes the form and not the section. Removing is a step of the child's page.
+- The panel's texts say "device" and name no platform, because Brushka will support more of them.
+- Names of families and children are not unique, and the panel never says that a name is taken.
+
+Behavior worth knowing:
+- After a lost answer the parent repeats by hand. Only adding can create a duplicate, so that message says that the child may already be in the list.
+- Messages of the API's own validation are English in both languages. The panel checks names first, so a parent rarely sees them.
+
+Checked on 2026-12-31, with Playwright on Windows:
+- The published (trimmed) panel with the real API and Zitadel v4.22.0, in Chromium: creating a family, adding, renaming, and removing a child send the expected JSON and succeed. The browser's zones `Asia/Tokyo` and `Europe/Kiev` were selected, and the API accepted both; .NET's own list in the browser lacks `Europe/Kiev`.
+- Chromium at 360 px and 1440 px, English and Russian, with scripted answers: every state of the screens, with names of 60 and 40 wide letters. No sideways scrolling and no cut text. The flow works with the keyboard only.
+- Chrome 149 on the Android emulator: the three forms in portrait and landscape with the open keyboard. The focused field is visible, and the submit button can be reached by scrolling.
+- The text for an unconfirmed email was checked with a scripted `403`, because the provider asks for the emailed code before it finishes a sign-in.
+- A type that is missing in `PanelJsonContext` fails the build (`CS1061`), shown with a planted type.
+- Follow-up for E09-F01-S02: when a page has to load the family first, its heading appears after Blazor moved the focus, so a screen reader does not announce it.
+
+### E09-F07-S02 Avatars of children
+Milestone: M2 | Status: Todo | Depends on: E09-F07-S01, E07-F09-S02
+
+Acceptance criteria:
+- The designer's set of avatars (about 12) is in the panel, with licenses that [ADR-0011](../../architecture/decisions/0011-license-agpl.md) allows.
+- A parent chooses an avatar when adding and when changing a child.
+- A child without an avatar, or with a key that the panel does not know, has the placeholder picture.
+- The keys are fixed and listed in one place, because they are stored in the database.
+- The e2e scenarios cover the choice.
 
 ### E09-F06-S01 Add a device
 Milestone: M1 | Status: Todo | Depends on: E09-F01-S01, E09-F01-S03, E04-F01-S02
@@ -159,6 +188,9 @@ Acceptance criteria:
 - "Add PC" page: short install instructions, user code entry (accepts lowercase and spaces), device name; success shows the new device.
 - The verification URL shown on the PC opens this page directly with the code prefilled.
 - Before confirming, the page asks the parent to check that the PC is in front of them and that it shows the same code, also when the code came prefilled. It warns not to confirm a code that someone else sent ([RFC 8628, section 5.4](https://www.rfc-editor.org/rfc/rfc8628#section-5.4)).
+
+Notes:
+- The install instructions show a short address that a parent can type on the child's device, because the panel is usually open on a phone (E12-F05).
 
 Notes (from E04-F01-S02):
 - Preview is its own step: after the code is entered, call `POST /api/v1/devices/pairings/preview` and show the start time, OS version, and client version before asking for the name. Only the start time is reliable; the PC chooses the other two. Show them as unverified.

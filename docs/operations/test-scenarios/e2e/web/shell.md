@@ -68,7 +68,7 @@ Preconditions:
 Steps:
 - Given the API is stopped
 - When the browser opens `/devices`
-- Then the panel shows "Service not available" and says that the PCs keep following the rules
+- Then the panel shows "Service not available" and says that the devices keep following the rules
 - And the address is still `/devices`, and the browser did not go to the provider
 - Given the API runs again
 - When the parent presses "Try again"
