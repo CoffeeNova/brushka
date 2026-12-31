@@ -1,5 +1,7 @@
 @using Brushka.Shared.Contracts.Families
+@using Brushka.Web.Panel.Addresses
 @using Brushka.Web.Panel.Api
+@using Brushka.Web.Panel.CurrentFamily
 @using Brushka.Web.Panel.Ui
 @implements IDisposable
 @inject IFamilyClient Client
@@ -106,7 +108,7 @@
 
     private RenderFragment Form =>
         @<text>
-            <BackLink />
+            <BackLink Address="@ScreenAddresses.Family" Label="@Text["BackToFamily"]" />
             <h1 class="name">@Child.DisplayName</h1>
             <ChildForm
                 Name="@_name"

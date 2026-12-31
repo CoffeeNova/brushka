@@ -19,7 +19,7 @@ One project with vertical slices. A screen, its components, its API client, and 
 | `Bootstrap` | Registration of services | every folder |
 | `Shell` | The frame with navigation, sign-out, and footer; the welcome, "Service not available", and "Page not found" pages; the choice of the language | `Session`, `Live`, `Api`, `Addresses`, `Ui` |
 | `Features/<Feature>` | Screens, their components, the feature's API client and texts. First features: `Family`, `Devices`, `Rules` | `CurrentFamily`, `Session`, `Live`, `Api`, `Addresses`, `Ui` |
-| `CurrentFamily` | The family of the signed-in parent with its children, shared by all features | `Session`, `Api` |
+| `CurrentFamily` | The family of the signed-in parent with its children, and the loader that shows a screen once the family is known, shared by all features | `Session`, `Api`, `Addresses`, `Ui` |
 | `Session` | The state of the session, the signed-in parent, start of a sign-in | `Api` |
 | `Live` | The SignalR connection and its nudges | `Session`, `Api` |
 | `Api` | HTTP setup, the CSRF header, translation of failed answers into errors | nothing |
@@ -34,8 +34,9 @@ One project with vertical slices. A screen, its components, its API client, and 
 ### Components and API calls
 
 - A screen (a component with a route) loads its data through the feature's typed client, for example `IFamilyClient`. Components never use `HttpClient`. Child components get values as parameters and report through `EventCallback`, except those of the next point.
-- Two kinds of components without a route may use services and hold state: a loader that several screens share (`FamilyLoader`), and an editor of one item that the screen renders with `@key` on the item's ID (`ChildEditor`, keyed through the loader around it), so that input and late answers of another item are dropped.
+- Two kinds of components without a route may use services and hold state: a loader that several screens share (`FamilyLoader` in `CurrentFamily`, because the screens of every feature need the family), and an editor of one item that the screen renders with `@key` on the item's ID (`ChildEditor`, keyed through the loader around it), so that input and late answers of another item are dropped.
 - All other state lives in the screen. State that several screens of one feature need is a service of that feature.
+- A screen with steps (`AddDeviceScreen`) has one address. The steps after the first share one entry in the history of the browser, marked by its state, so "Back" on a phone returns to the first step with its input instead of leaving the page. When the screen itself returns to the first step, it goes back in the history, because replacing the entry would leave two equal steps in a row. An address per step would need shared state and a guard against opening a later step directly; no history at all would lose the input on "Back". Blazor does not render again when only the state of the entry changes, so the screen listens to `NavigationManager.LocationChanged`.
 - The only state that features share is the parent's family, in `CurrentFamily` (owner decision of 2026-12-28): almost every request needs the family's ID, and devices and rules need its children. It is loaded when a screen first asks for it. A feature that changes the family tells `CurrentFamily` to load it again and never edits the shared copy. It does so after every write, whatever the result, also when the call ends with an exception: the API may have applied the change, and a refusal can mean that the shared copy is old.
 - `CurrentFamily` never keeps a failure, so the next screen that asks loads again. A load that started before a reported change may still answer the callers that already wait for it. No later caller gets the old family, even when the new load fails.
 - Accepted limit (owner decision of 2026-12-28): a change made in another browser or by the other parent is visible only after a page load, until live updates exist.

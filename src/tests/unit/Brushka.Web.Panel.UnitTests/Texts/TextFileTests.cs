@@ -12,7 +12,17 @@ public sealed partial class TextFileTests
     private static readonly string _panel = SourcePaths.Combine("web/panel/Brushka.Web.Panel");
 
     // "File: Key" of each text that is useless without the name of a platform.
-    private static readonly string[] _platformTexts = [];
+    private static readonly string[] _platformTexts =
+    [
+        "DevicesText.resx: InstallTurnOn",
+        "DevicesText.resx: EnterCode",
+        "DevicesText.resx: CodeFromLink",
+        "DevicesText.resx: NameHint",
+        "DevicesText.ru.resx: InstallTurnOn",
+        "DevicesText.ru.resx: EnterCode",
+        "DevicesText.ru.resx: CodeFromLink",
+        "DevicesText.ru.resx: NameHint",
+    ];
 
     [Test]
     public async Task RussianFiles_MatchEnglish_WhenTextsAreCompared()

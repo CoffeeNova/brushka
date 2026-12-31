@@ -6,6 +6,7 @@ public sealed class ReturnAddressTests
 {
     [TestCase("/", "/")]
     [TestCase("/devices?code=AB%26CD&name=%D0%90%D0%BD%D1%8F", "/devices?code=AB%26CD&name=%D0%90%D0%BD%D1%8F")]
+    [TestCase("/devices/add?code=BCDF-GHJK", "/devices/add?code=BCDF-GHJK")]
     [TestCase("/?signIn=failed", "/")]
     [TestCase("/family?signOut=incomplete&x=1", "/family?x=1")]
     [TestCase("/family?signInX=1", "/family?signInX=1")]

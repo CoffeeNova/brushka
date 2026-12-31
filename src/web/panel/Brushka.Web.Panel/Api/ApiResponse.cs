@@ -24,6 +24,10 @@ internal sealed record ServiceUnavailableError
 
 internal sealed record RequestRefusedError(HttpStatusCode Status, string? ProblemType)
 {
+    private const string EmailVerificationRequired = "email-verification-required";
+
     public IReadOnlyDictionary<string, IReadOnlyList<string>> FieldErrors { get; init; } =
         ReadOnlyDictionary<string, IReadOnlyList<string>>.Empty;
+
+    public bool IsEmailUnconfirmed => Status == HttpStatusCode.Forbidden && ProblemType == EmailVerificationRequired;
 }

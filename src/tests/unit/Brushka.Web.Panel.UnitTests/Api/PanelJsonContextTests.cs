@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Brushka.Shared.Contracts.Devices;
 using Brushka.Shared.Contracts.Families;
 using Brushka.Web.Panel.Api;
 
@@ -86,6 +87,72 @@ public sealed class PanelJsonContextTests
 
         // Assert
         child.ShouldBe(new ChildProfileResponse(Guid.Parse(Id), "Mia", null));
+    }
+
+    [Test]
+    public void Serialize_WritesPreviewRequest_WhenItIsComplete()
+    {
+        // Arrange
+        var request = new PairingPreviewRequest(Guid.Parse(Id), "BCDF-GHJK");
+
+        // Act
+        var json = JsonSerializer.Serialize(request, PanelJsonContext.Default.PairingPreviewRequest);
+
+        // Assert
+        json.ShouldBe($$"""{"familyId":"{{Id}}","userCode":"BCDF-GHJK"}""");
+    }
+
+    [Test]
+    public void Serialize_WritesConfirmRequest_WhenItIsComplete()
+    {
+        // Arrange
+        var request = new ConfirmPairingRequest(Guid.Parse(Id), "BCDF-GHJK", "Den");
+
+        // Act
+        var json = JsonSerializer.Serialize(request, PanelJsonContext.Default.ConfirmPairingRequest);
+
+        // Assert
+        json.ShouldBe($$"""{"familyId":"{{Id}}","userCode":"BCDF-GHJK","name":"Den"}""");
+    }
+
+    [Test]
+    public void Deserialize_ReadsPreview_WhenItIsComplete()
+    {
+        // Arrange
+        var json = """{"osVersion":"Windows 11","clientVersion":"0.1.0","startedAt":"2026-12-31T12:00:00+00:00"}""";
+
+        // Act
+        var preview = JsonSerializer.Deserialize(json, PanelJsonContext.Default.PairingPreviewResponse);
+
+        // Assert
+        var startedAt = new DateTimeOffset(2026, 12, 31, 12, 0, 0, TimeSpan.Zero);
+        preview.ShouldBe(new PairingPreviewResponse("Windows 11", "0.1.0", startedAt));
+    }
+
+    [Test]
+    public void Deserialize_ReadsDevice_WhenItIsComplete()
+    {
+        // Arrange
+        var json = $$"""
+            {
+              "id": "{{Id}}", "name": "Den", "platform": "windows", "osVersion": "Windows 11",
+              "clientVersion": "0.1.0", "createdAt": "1970-01-01T00:00:00+00:00"
+            }
+            """;
+
+        // Act
+        var device = JsonSerializer.Deserialize(json, PanelJsonContext.Default.DeviceResponse);
+
+        // Assert
+        var expected = new DeviceResponse(
+            Guid.Parse(Id),
+            "Den",
+            "windows",
+            "Windows 11",
+            "0.1.0",
+            DateTimeOffset.UnixEpoch
+        );
+        device.ShouldBe(expected);
     }
 
     private static string Serialize(ChildProfileRequest request) =>

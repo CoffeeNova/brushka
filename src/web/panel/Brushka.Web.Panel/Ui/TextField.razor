@@ -1,0 +1,55 @@
+<div class="field">
+    <label for="@_inputId">@Label</label>
+    <input
+        @attributes="InputAttributes"
+        id="@_inputId"
+        type="text"
+        autocomplete="off"
+        value="@Value"
+        aria-describedby="@Descriptions"
+        aria-invalid="@(Problem is null ? null : "true")"
+        @oninput="@(change => ValueChanged.InvokeAsync(change.Value as string ?? string.Empty))" />
+    @if (Hint is not null)
+    {
+        <p id="@HintId" class="field-hint">@Hint</p>
+    }
+    @if (Problem is not null)
+    {
+        <p id="@ProblemId" class="problem" role="alert">@Problem</p>
+    }
+</div>
+
+@code {
+    private readonly string _inputId = $"field-{Guid.NewGuid():N}";
+
+    [Parameter, EditorRequired]
+    public required string Label { get; set; }
+
+    [Parameter]
+    public string? Hint { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string Value { get; set; }
+
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter]
+    public string? Problem { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? InputAttributes { get; set; }
+
+    private string HintId => $"{_inputId}-hint";
+
+    private string ProblemId => $"{_inputId}-problem";
+
+    private string? Descriptions =>
+        (Hint, Problem) switch
+        {
+            (null, null) => null,
+            (null, _) => ProblemId,
+            (_, null) => HintId,
+            _ => $"{HintId} {ProblemId}",
+        };
+}

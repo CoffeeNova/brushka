@@ -224,8 +224,8 @@ Allowed time windows apply on every PC of the child; extra time grants apply as 
 ### 8.1 Device pairing (machine identity at the identity provider, [ADR-0024](decisions/0024-external-identity-provider.md))
 
 1. Parent installs the client on the PC (requires admin rights, the parent's account).
-2. The service generates an RSA key pair, starts pairing at the API with the public key, and the installer or agent shows a short code and URL.
-3. Parent opens the URL in the web panel (already logged in), enters the code, checks the preview (start time, OS and client version reported by the PC), names the device, confirms the family.
+2. The service generates an RSA key pair, starts pairing at the API with the public key, and the installer or agent shows a short code and a link to the web panel, also as a QR code: `<panel>/devices/add?code=XXXX-XXXX`. Installed clients depend on this form of the link, so it stays valid when the panel changes.
+3. Parent opens the link, which fills in the code, or opens the page in the panel and types the code. Without a session the parent signs in first and returns to the link. The parent then checks the preview (start time, OS and client version reported by the PC), names the device, confirms the family.
 4. The API creates the device and registers the public key as the device's machine identity at the identity provider, with the family as metadata. The service gets short-lived access tokens from the provider with its key (JWT profile grant); the private key is protected with DPAPI and never leaves the PC.
 5. The service uploads the list of local Windows accounts (SID, name, is-admin). The parent maps accounts to child profiles. The web panel warns if a mapped child account is an administrator.
 

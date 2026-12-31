@@ -1,0 +1,35 @@
+@using Brushka.Web.Panel.Ui
+@inject IStringLocalizer<DevicesText> Text
+
+<FocusedHeading>@Text["UnfinishedTitle", Name]</FocusedHeading>
+@if (IsBusy)
+{
+    <button type="button" class="primary" disabled>@Text["Connecting"]</button>
+}
+else if (Description is null)
+{
+    <ServiceUnavailableMessage OnRetry="@OnRetry" />
+}
+else
+{
+    <ErrorMessage
+        Title="@Text["NotFinished"]"
+        Description="@Description"
+        RetryLabel="@Text["TryAgain"]"
+        OnRetry="@OnRetry" />
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Name { get; set; }
+
+    // Null when the service is unavailable.
+    [Parameter, EditorRequired]
+    public required string? Description { get; set; }
+
+    [Parameter]
+    public bool IsBusy { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnRetry { get; set; }
+}

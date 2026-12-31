@@ -536,17 +536,17 @@ Stage 2 | Planned | Ref E09-F06
 
 The other half of the pairing window AG-08. The parent usually stands at the PC with a phone.
 
-1. **Install:** short instructions and a link to the download page (IN-02, drawn in stage 3).
+1. **Install:** short instructions and a link to the download page (IN-02, drawn in stage 3). They are on the same page as step 2, above the code. When the parent came by the link from the PC, they are not shown.
 2. **Enter the code:** eight letters. Small letters and spaces are accepted. When the parent scanned the QR code or opened the address from the PC, the code may already be filled in.
 3. **Check:** shows when the pairing was started, and the Windows and app version that the PC reports. The versions are not verified, and the screen says so. The parent is asked: is the PC in front of you, and does it show the same code? A clear warning: never confirm a code that someone sent you. If the parent answers no, nothing is connected and the parent is back at step 2. This step is shown also when the code was filled in automatically.
-4. **Name the PC**, for example "Living room".
+4. **Name the PC**, for example "Potato PC". The example is a joke: each language gets its own, not a translation.
 5. **Done:** the PC is connected. Next step: link the Windows accounts (WP-42).
 
 States:
 
 - The code does not work. The text is always the same, for a wrong, expired, or used code. We do not say which, for security.
 - Too many attempts, wait some minutes.
-- Could not finish, "2 attempts left". The parent presses a button to try again with the same code. It never happens automatically.
+- Could not finish, "2 attempts left". The parent presses a button to try again with the same code. It never happens automatically. There is no name field here, because the name of the first attempt stays.
 - No attempts left: the PC shows a new code, start again.
 
 #### WP-42 One PC and its Windows accounts

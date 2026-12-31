@@ -1,0 +1,372 @@
+@using System.Diagnostics
+@using Brushka.Shared.Contracts.Devices
+@using Brushka.Web.Panel.Addresses
+@using Brushka.Web.Panel.Api
+@using Brushka.Web.Panel.CurrentFamily
+@using Brushka.Web.Panel.Ui
+@using Microsoft.JSInterop
+@attribute [Route(ScreenAddresses.AddDevice)]
+@implements IDisposable
+@inject IDeviceClient Client
+@inject IParentFamily ParentFamily
+@inject NavigationManager Navigation
+@inject IJSRuntime Browser
+@inject TimeProvider Time
+@inject IStringLocalizer<DevicesText> Text
+@inject ILogger<AddDeviceScreen> Log
+
+<PageTitle>@Text["AddDevice"]</PageTitle>
+
+<FamilyLoader @ref="_loader">@CurrentStep(context.Id)</FamilyLoader>
+
+@code {
+    private const string CodeQuery = "code";
+
+    private const string AfterCodeMark = "after-code";
+
+    private readonly CancellationTokenSource _lifetime = new();
+    private FamilyLoader? _loader;
+    private AddDeviceStep _step = new EnterCode();
+    private string _code = string.Empty;
+    private CodeProblem _codeProblem;
+    private IReadOnlyList<string> _codeMessages = [];
+    private string _name = string.Empty;
+    private NameProblem _nameProblem;
+    private IReadOnlyList<string> _nameMessages = [];
+    private UnfinishedPairing? _unfinished;
+    private bool _showsInstructions = true;
+    private bool _hasLeftCode;
+    private bool _isMarkedEntry;
+    private bool _isUnavailable;
+    private bool _isBusy;
+
+    [SupplyParameterFromQuery(Name = CodeQuery)]
+    public string? LinkCode { get; set; }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= FollowHistory;
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+    }
+
+    protected override void OnInitialized()
+    {
+        _isMarkedEntry = Navigation.HistoryEntryState == AfterCodeMark;
+        Navigation.LocationChanged += FollowHistory;
+    }
+
+    protected override void OnParametersSet() => ReadLink();
+
+    private bool HasLeft => _lifetime.IsCancellationRequested;
+
+    private void ReadLink()
+    {
+        if (LinkCode is null)
+            return;
+
+        if (PairingCode.Read(LinkCode) is { } code)
+        {
+            _code = code;
+            _showsInstructions = false;
+        }
+
+        Navigation.NavigateTo(ScreenAddresses.AddDevice, new NavigationOptions { ReplaceHistoryEntry = true });
+    }
+
+    private void FollowHistory(object? sender, LocationChangedEventArgs change)
+    {
+        if (!IsThisScreen(change.Location))
+            return;
+
+        var wasMarkedEntry = _isMarkedEntry;
+        _isMarkedEntry = change.HistoryEntryState == AfterCodeMark;
+
+        // Blazor does not know the state of an entry after a reload, so the next step can add a second marked entry.
+        // From one marked entry to another is then the way back too.
+        var hasOpenedStep = _isMarkedEntry && !wasMarkedEntry;
+        if (hasOpenedStep || _step is EnterCode)
+            return;
+
+        ShowCode();
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    // The router ignores the case and a final slash, so a typed address can have both.
+    private static bool IsThisScreen(string location) =>
+        new Uri(location)
+            .AbsolutePath.TrimEnd('/')
+            .Equals(ScreenAddresses.AddDevice, StringComparison.OrdinalIgnoreCase);
+
+    private async Task<ParentFamilyResult> ReloadFamily()
+    {
+        ParentFamily.ReportChange();
+        return HasLeft ? default : await _loader!.Reload();
+    }
+
+    private async Task SubmitCode(Guid familyId)
+    {
+        if (_isBusy)
+            return;
+
+        ClearMessages();
+        if (PairingCode.Read(_code) is not { } code)
+        {
+            _codeProblem = CodeProblem.Malformed;
+            return;
+        }
+
+        _code = code;
+        if (_unfinished is { } pairing && pairing.Code == code)
+            ShowAfterCode(pairing);
+        else
+            await Preview(familyId);
+    }
+
+    private async Task Preview(Guid familyId)
+    {
+        _isBusy = true;
+        var answer = await Client.PreviewPairing(familyId, _code, _lifetime.Token);
+        if (answer is FamilyNotFoundError)
+            await ReloadFamily();
+        _isBusy = false;
+        if (!HasLeft)
+            ShowPreview(answer);
+    }
+
+    private void ShowPreview(PreviewPairingResult answer)
+    {
+        Action show = answer switch
+        {
+            PairingPreviewResponse preview => () => ShowAfterCode(new CheckDevice(preview)),
+            CodeRefusedError => () => _codeProblem = CodeProblem.Refused,
+            TooManyRequestsError => () => _codeProblem = CodeProblem.TooManyAttempts,
+            EmailNotConfirmedError => () => _codeMessages = [Text["EmailNotConfirmed"]],
+            FamilyNotFoundError or ServiceUnavailableError => () => _isUnavailable = true,
+            SessionLostError => () => { },
+            null => throw new UnreachableException(),
+        };
+        show();
+    }
+
+    private async Task SubmitName(Guid familyId)
+    {
+        if (_isBusy)
+            return;
+
+        ClearMessages();
+        _nameProblem = NameCheck.Of(_name, PairingFields.DeviceNameMaxLength);
+        if (_nameProblem is NameProblem.None)
+            await Confirm(familyId, new UnfinishedPairing(_code, _name.Trim()));
+    }
+
+    // Not cancelled when the parent leaves: the API may connect the device anyway.
+    private async Task Confirm(Guid familyId, UnfinishedPairing pairing)
+    {
+        if (_isBusy)
+            return;
+
+        _isBusy = true;
+        var answer = await Client.ConfirmPairing(familyId, pairing.Code, pairing.Name, CancellationToken.None);
+        var family = answer is FamilyNotFoundError ? await ReloadFamily() : default;
+        _isBusy = false;
+        // Without a family the parent is on the way to its page, and a new entry would bring them back here.
+        if (HasLeft || family is NoFamilyYet)
+            return;
+
+        ShowConfirmation(answer, pairing);
+        if (answer is CodeRefusedError)
+            await LeaveMarkedEntry();
+    }
+
+    private void ShowConfirmation(ConfirmPairingResult answer, UnfinishedPairing pairing)
+    {
+        Action show = answer switch
+        {
+            DeviceResponse device => () => Finish(device),
+            CodeRefusedError => RefuseCode,
+            NameRefusedError refused => () => RefuseName(refused),
+            PairingUnfinishedError { RemainingAttempts: 0 } => EndAttempts,
+            PairingUnfinishedError left => () => Keep(pairing, Text["AttemptsLeft", left.RemainingAttempts]),
+            TooManyRequestsError => () => Postpone(pairing, Text["WaitAndRetry"]),
+            EmailNotConfirmedError => () => Postpone(pairing, Text["EmailNotConfirmed"]),
+            FamilyNotFoundError or ServiceUnavailableError => () => Keep(pairing, null),
+            SessionLostError => () => { },
+            null => throw new UnreachableException(),
+        };
+        show();
+    }
+
+    private void Finish(DeviceResponse device)
+    {
+        _unfinished = null;
+        ClearInput();
+        ShowAfterCode(new DeviceAdded(device.Name));
+    }
+
+    private void RefuseCode()
+    {
+        _unfinished = null;
+        _codeProblem = CodeProblem.Refused;
+        ShowCode();
+    }
+
+    private void RefuseName(NameRefusedError refused)
+    {
+        // The API checks the name first, so it has not stored it.
+        _unfinished = null;
+        _nameMessages = refused.Messages;
+        ShowAfterCode(new NameDevice());
+    }
+
+    private void EndAttempts()
+    {
+        _unfinished = null;
+        _code = string.Empty;
+        ShowAfterCode(new NoAttemptsLeft());
+    }
+
+    // The API refused before it could store the name, so only an earlier confirmation of the code fixes it.
+    private void Postpone(UnfinishedPairing pairing, string message)
+    {
+        if (_unfinished?.Code == pairing.Code)
+        {
+            Keep(pairing, message);
+            return;
+        }
+
+        _nameMessages = [message];
+        ShowAfterCode(new NameDevice());
+    }
+
+    private void Keep(UnfinishedPairing pairing, string? description)
+    {
+        _unfinished = pairing with { Description = description };
+        ShowAfterCode(_unfinished);
+    }
+
+    private void ShowAfterCode(AddDeviceStep step)
+    {
+        _step = step;
+        _hasLeftCode = true;
+        if (_isMarkedEntry)
+            return;
+
+        Navigation.NavigateTo(ScreenAddresses.AddDevice, new NavigationOptions { HistoryEntryState = AfterCodeMark });
+    }
+
+    private void ShowCode() => _step = new EnterCode();
+
+    private async Task ReturnToCode()
+    {
+        ShowCode();
+        await LeaveMarkedEntry();
+    }
+
+    private async Task LeaveMarkedEntry()
+    {
+        if (!_isMarkedEntry)
+            return;
+
+        try
+        {
+            await Browser.InvokeVoidAsync("history.back", _lifetime.Token);
+        }
+        catch (JSException exception)
+        {
+            // The code step is shown anyway. Only the next "Back" of the parent stays on it.
+            Log.LogWarning(exception, "The browser did not go back.");
+        }
+    }
+
+    private async Task RefuseDevice()
+    {
+        ClearInput();
+        await ReturnToCode();
+    }
+
+    private async Task AddAnother()
+    {
+        ClearInput();
+        _showsInstructions = true;
+        await ReturnToCode();
+    }
+
+    private void ClearInput()
+    {
+        _code = string.Empty;
+        _name = string.Empty;
+    }
+
+    private void ClearMessages()
+    {
+        _codeProblem = CodeProblem.None;
+        _codeMessages = [];
+        _isUnavailable = false;
+        _nameProblem = NameProblem.None;
+        _nameMessages = [];
+    }
+
+    private void ChangeCode(string code)
+    {
+        _code = code;
+        _codeProblem = CodeProblem.None;
+    }
+
+    private void ChangeName(string name)
+    {
+        _name = name;
+        _nameProblem = NameProblem.None;
+    }
+
+    private RenderFragment? CurrentStep(Guid familyId) =>
+        _step switch
+        {
+            EnterCode => CodeForm(familyId),
+            CheckDevice check => Check(check.Preview),
+            NameDevice => NameForm(familyId),
+            UnfinishedPairing pairing => Unfinished(familyId, pairing),
+            NoAttemptsLeft => @<NoAttemptsStep OnEnterNewCode="@ReturnToCode" />,
+            DeviceAdded added => @<DoneStep Name="@added.Name" OnAddAnother="@AddAnother" />,
+            null => null,
+        };
+
+    private RenderFragment CodeForm(Guid familyId) =>
+        @<CodeStep
+            Code="@_code"
+            CodeChanged="@ChangeCode"
+            Problem="@_codeProblem"
+            Messages="@_codeMessages"
+            ShowsInstructions="@_showsInstructions"
+            IsBusy="@_isBusy"
+            IsUnavailable="@_isUnavailable"
+            TakesFocus="@_hasLeftCode"
+            OnSubmit="@(() => SubmitCode(familyId))" />;
+
+    private RenderFragment Check(PairingPreviewResponse preview) =>
+        @<CheckStep
+            Code="@_code"
+            StartedAt="@preview.StartedAt"
+            Now="@Time.GetUtcNow()"
+            TimeZone="@Time.LocalTimeZone"
+            OsVersion="@preview.OsVersion"
+            ClientVersion="@preview.ClientVersion"
+            OnConfirm="@(() => ShowAfterCode(new NameDevice()))"
+            OnRefuse="@RefuseDevice" />;
+
+    private RenderFragment NameForm(Guid familyId) =>
+        @<NameStep
+            Name="@_name"
+            NameChanged="@ChangeName"
+            NameProblem="@_nameProblem"
+            Messages="@_nameMessages"
+            IsBusy="@_isBusy"
+            OnSubmit="@(() => SubmitName(familyId))" />;
+
+    private RenderFragment Unfinished(Guid familyId, UnfinishedPairing pairing) =>
+        @<UnfinishedStep
+            Name="@pairing.Name"
+            Description="@pairing.Description"
+            IsBusy="@_isBusy"
+            OnRetry="@(() => Confirm(familyId, pairing))" />;
+}

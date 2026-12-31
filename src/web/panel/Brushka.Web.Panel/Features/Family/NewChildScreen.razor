@@ -1,6 +1,7 @@
 @using Brushka.Shared.Contracts.Families
 @using Brushka.Web.Panel.Addresses
 @using Brushka.Web.Panel.Api
+@using Brushka.Web.Panel.CurrentFamily
 @using Brushka.Web.Panel.Ui
 @attribute [Route(ScreenAddresses.NewChild)]
 @implements IDisposable
@@ -11,7 +12,7 @@
 <PageTitle>@Text["AddChild"]</PageTitle>
 
 <FamilyLoader>
-    <BackLink />
+    <BackLink Address="@ScreenAddresses.Family" Label="@Text["BackToFamily"]" />
     <h1>@Text["AddChild"]</h1>
     <ChildForm
         Name="@_name"
