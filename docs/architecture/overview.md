@@ -201,7 +201,7 @@ erDiagram
 | FamilyMember | family, parent, role (Owner, Admin) | Several admins allowed. Owner can delete the family |
 | Invitation | family, email, token hash, expiry, status | Single use |
 | ChildProfile | family, display name, avatar | No birth date, no surname (data minimization) |
-| Device | family, name, platform, OS and client version, creation time | Provider subject stays in Identity; last seen is planned for E04-F03 |
+| Device | family, name, platform, OS and client version, creation time, last sync time (nullable) | Provider subject stays in Identity; online state is planned for E04-F03 |
 | DeviceAccount | device, Windows SID, account display name, is-admin flag, child profile (nullable), start of the mapping (nullable), removal time (nullable) | Usage from before the start of the mapping is not counted. Unmapped accounts (parents) are not controlled; deleted 90 days after removal from the PC |
 | Policy | child, version, shared limit per weekday, device limits per weekday for each PC of the child, rules (JSONB) | Rules: allowed time windows per weekday |
 | PolicyVersion | child, version, the limits as above, time of the change, parent (none for a reset), reason | One per version, the current one included, never changed |

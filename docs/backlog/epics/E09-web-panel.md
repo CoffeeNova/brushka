@@ -230,7 +230,7 @@ Acceptance criteria:
 - Device list with name and last sync time; device page lists Windows accounts with a child selector or "Not managed".
 - Accounts with admin rights show an "admin" badge (full warning flow is M2).
 
-Notes: use `GET /api/v1/families/{familyId}/devices`, `GET /api/v1/devices/{deviceId}/accounts`, and `PUT /api/v1/devices/{deviceId}/accounts/{accountId}` (E04-F02-S01). `childId: null` unmaps, and the property is required. Show a placeholder when `displayName` is `null`.
+Notes: use `GET /api/v1/families/{familyId}/devices`, `GET /api/v1/devices/{deviceId}/accounts`, and `PUT /api/v1/devices/{deviceId}/accounts/{accountId}` (E04-F02-S01). `childId: null` unmaps, and the property is required. Show a placeholder when `displayName` is `null`. The last sync time is `lastSyncAt` of the device list; null means that the PC has never synced (E04-F03-S01).
 
 Notes (from E09-F06-S01): this story replaces two placeholders: "You will soon be able to choose the child here." on the last step of adding a device, and "The list of your devices will appear here soon." on `/devices`.
 

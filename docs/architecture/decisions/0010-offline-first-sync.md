@@ -89,3 +89,22 @@ Accepted limits:
 - A PC can report wrong usage of its own accounts, never of another PC.
 - An interval that spans the moment of the mapping is rejected as a whole.
 - When the server does not know the family's time zone, intervals are stored without daily totals and an error is logged. Refusing the sync would keep new rules from the PC.
+
+## Update 2026-12-31: last sync time
+
+The server keeps the time of the last successful sync of each PC, so that a parent sees how old its numbers are. It is a field of the device in the Devices module, and the device list returns it as `lastSyncAt`.
+
+Owner decisions:
+
+- The usage is committed first, then the time in Devices. No transaction spans modules ([ADR-0014](0014-clean-architecture-modules.md)), and in this order the time never promises newer numbers than the server has.
+- When the usage is stored but the time is not, the sync answers with an error and the PC sends the request again. Stored intervals are not counted twice, so the repeat is safe and also stores the time. Accepted cost: new limits reach the PC only with the repeat.
+- The time equals `serverTime` of the response. It only moves forward, because two syncs of one PC can overlap.
+- Overlapping writes of one device conflict on `xmin`. The write reads the device again and is repeated, three attempts in total, so a harmless overlap does not reach the PC as an error.
+- Only the last time is stored. A history would be a log of when the PC was on.
+
+| Approach | Trade-off | Outcome |
+|---|---|---|
+| A. Commit the usage, then store the time through an interface in the `Contracts` of Devices | The time never promises more than was saved. The handler needs an explicit commit | Chosen |
+| B. The same call before the usage is committed | Slightly less code, but when the usage then fails to save, the parent sees "just now" next to old numbers | Rejected |
+| C. Integration event through the outbox | A failed handler cannot give the PC an error, and the time can come up to an hour late. Usage would need an outbox and one more write per sync | Rejected |
+| D. Store the time in Usage | The device list would read Usage, while Usage already depends on Devices | Rejected |
