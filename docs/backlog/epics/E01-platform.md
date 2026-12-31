@@ -26,6 +26,8 @@ Notes on E01-F05 (from E04-F01-S04, [ADR-0022](../../architecture/decisions/0022
 
 Notes on E01-F05 (from E01-F01-S09, [ADR-0031](../../architecture/decisions/0031-transactional-outbox.md)): the `cleanup` job also delivers integration events, so its database role needs the data rights of the application role in every publishing and subscribing schema, and its image must never be older than that of `api`. Until the scheduled job exists in `dev`, failed events are not retried there.
 
+Notes on E01-F05 (from E09-F06-S01): check whether the ingress of Container Apps logs request addresses with their query. The link that a PC shows holds a pairing code (`/devices/add?code=...`), and the panel host itself logs no queries. If the ingress does, turn it off or remove the query.
+
 Notes on E01-F05 (from E09-F11-S02, [ADR-0016](../../architecture/decisions/0016-web-panel-bff.md#session-keys)):
 - `web` gets a user-assigned managed identity of its own, and rights on single secrets instead of the whole vault, so that `api` cannot reach the session keys and `web` cannot reach the secrets of the API (approved by the owner). `web` lists, reads, and adds versions of `panel-session-keys`. Work out how to scope the roles, also while the secret does not exist yet, and check both refusals.
 - Set `SessionKeys__VaultUri` and `SessionKeys__ManagedIdentityClientId` on `web`; it does not start without them. Probes: `/health/live` and `/health/ready`. When Key Vault is unavailable the start takes up to about a minute before it fails, so the startup probe must allow that.

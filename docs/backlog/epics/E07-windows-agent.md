@@ -99,6 +99,11 @@ Acceptance criteria:
 
 Notes: the API does not yet tell the PC anything that identifies the family to a person. This story adds it.
 
+Notes (from E09-F06-S01):
+- The QR code holds `<panel>/devices/add?code=XXXX-XXXX`. The panel fills in the code and still asks the parent to check it.
+- For typing, the window shows the address without the code, `<panel>/devices/add`, and the code next to it.
+- The client knows only the address of the API today. This story decides how it learns the address of the panel.
+
 ### E07-F04-S01 Time-is-up overlay
 Milestone: M1 | Status: Todo | Depends on: E07-F01-S01
 
