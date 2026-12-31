@@ -35,6 +35,6 @@ public sealed class UnavailablePageTests
         var app = _context.Open("/", new ServiceUnavailable());
 
         // Assert
-        app.Find("main").TextContent.ShouldContain("The PCs keep following the rules.");
+        app.Find("main").TextContent.ShouldContain("The devices keep following the rules.");
     }
 }

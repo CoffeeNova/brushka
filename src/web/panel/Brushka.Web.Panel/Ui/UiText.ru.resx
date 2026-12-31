@@ -16,7 +16,7 @@
     <value>Сервис недоступен</value>
   </data>
   <data name="UnavailableText" xml:space="preserve">
-    <value>Компьютеры продолжают соблюдать правила. Проверьте подключение и попробуйте ещё раз.</value>
+    <value>Устройства продолжают соблюдать правила. Проверьте подключение и попробуйте ещё раз.</value>
   </data>
   <data name="TryAgain" xml:space="preserve">
     <value>Попробовать ещё раз</value>

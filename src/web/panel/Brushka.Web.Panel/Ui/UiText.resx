@@ -16,7 +16,7 @@
     <value>Service not available</value>
   </data>
   <data name="UnavailableText" xml:space="preserve">
-    <value>The PCs keep following the rules. Check your connection and try again.</value>
+    <value>The devices keep following the rules. Check your connection and try again.</value>
   </data>
   <data name="TryAgain" xml:space="preserve">
     <value>Try again</value>
