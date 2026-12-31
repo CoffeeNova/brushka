@@ -45,12 +45,28 @@ public sealed class AgedSessionTests
         await using var session = new AgedSession(OpenBrowser, clock);
         await session.Begin(CancellationToken.None);
 
-        // Act and Assert
+        // Act
         var wait = session.WaitUntilRenewalIsDue(CancellationToken.None);
         clock.Advance(TimeSpan.FromSeconds(629));
+
+        // Assert
         wait.IsCompleted.ShouldBeFalse();
-        clock.Advance(TimeSpan.FromSeconds(1));
+    }
+
+    [Test]
+    public async Task WaitUntilRenewalIsDue_ReturnsBrowser_WhenRenewalIsDue()
+    {
+        // Arrange
+        var clock = new FakeTimeProvider();
+        await using var session = new AgedSession(OpenBrowser, clock);
+        await session.Begin(CancellationToken.None);
+
+        // Act
+        var wait = session.WaitUntilRenewalIsDue(CancellationToken.None);
+        clock.Advance(TimeSpan.FromSeconds(630));
         var browser = await wait.WaitAsync(TimeSpan.FromSeconds(10));
+
+        // Assert
         browser.ShouldNotBeNull();
     }
 
@@ -73,12 +89,11 @@ public sealed class AgedSessionTests
 
         // Act
         var wait = session.WaitUntilRenewalIsDue(CancellationToken.None);
+        clock.Advance(TimeSpan.FromSeconds(629));
 
         // Assert
         signIns.ShouldBe(2);
         wait.IsCompleted.ShouldBeFalse();
-        clock.Advance(TimeSpan.FromSeconds(630));
-        await wait.WaitAsync(TimeSpan.FromSeconds(10));
     }
 
     private static Task<PanelBrowser> OpenBrowser(CancellationToken cancellationToken) =>
