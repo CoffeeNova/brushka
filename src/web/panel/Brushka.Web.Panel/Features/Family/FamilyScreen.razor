@@ -1,8 +1,78 @@
+@using Brushka.Shared.Contracts.Families
 @using Brushka.Web.Panel.Addresses
+@using Brushka.Web.Panel.Api
+@using Brushka.Web.Panel.Ui
 @attribute [Route(ScreenAddresses.Family)]
+@implements IDisposable
+@inject IFamilyClient Client
+@inject ITimeZones TimeZones
 @inject IStringLocalizer<FamilyText> Text
 
 <PageTitle>@Text["Title"]</PageTitle>
 
-<h1>@Text["Title"]</h1>
-<p>@Text["NotReady"]</p>
+<FamilyLoader @ref="_loader" NoFamily="@CreateForm" OnLoaded="@FindDevices">
+    <FamilyOverview Family="@context" ShowsDeviceHint="@(_devices is NoDevicesYet)" />
+</FamilyLoader>
+
+@code {
+    private readonly CancellationTokenSource _lifetime = new();
+    private FamilyLoader? _loader;
+    private IReadOnlyList<TimeZoneChoice>? _zones;
+    private DevicePresenceResult _devices;
+    private CreateFamilyResult _answer;
+    private string _name = string.Empty;
+    private string _timeZone = string.Empty;
+    private NameProblem _nameProblem;
+    private bool _isSaving;
+
+    public void Dispose()
+    {
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+    }
+
+    protected override void OnInitialized() => _timeZone = TimeZones.LocalId;
+
+    private async Task FindDevices(FamilyResponse family)
+    {
+        if (family.Children.Count > 0)
+            _devices = await Client.FindDevices(family.Id, _lifetime.Token);
+    }
+
+    private async Task CreateFamily()
+    {
+        if (_isSaving)
+            return;
+
+        _answer = default;
+        _nameProblem = NameCheck.Of(_name, FamilyFields.NameMaxLength);
+        if (_nameProblem is not NameProblem.None)
+            return;
+
+        _isSaving = true;
+        _answer = await Client.CreateFamily(_name.Trim(), _timeZone, CancellationToken.None);
+        if (_answer is FamilyResponse or FamilyExistsError && !_lifetime.IsCancellationRequested)
+            await _loader!.Reload();
+        _isSaving = false;
+    }
+
+    private void ChangeName(string name)
+    {
+        _name = name;
+        _nameProblem = NameProblem.None;
+    }
+
+    private RenderFragment CreateForm =>
+        @<CreateFamilyForm
+            Name="@_name"
+            NameChanged="@ChangeName"
+            NameProblem="@_nameProblem"
+            TimeZone="@_timeZone"
+            Zones="@(_zones ??= TimeZones.List())"
+            TimeZoneChanged="@(zone => _timeZone = zone)"
+            IsSaving="@_isSaving"
+            IsEmailUnconfirmed="@(_answer is EmailNotConfirmedError)"
+            IsUnavailable="@(_answer is ServiceUnavailableError)"
+            Messages="@(_answer is InvalidInputError invalid ? invalid.Messages : [])"
+            OnSubmit="@CreateFamily" />;
+}

@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json.Serialization.Metadata;
 using Brushka.Shared.Contracts.Identity.Parents;
 using Brushka.Shared.Contracts.Panel;
 using Brushka.Web.Panel.Api;
@@ -143,7 +144,8 @@ public sealed class SessionStarterTests
     {
         // Arrange
         var account = new TaskCompletionSource<ApiResponse<ParentResponse>>();
-        _api.Send<ParentResponse>(AccountRequest(), Arg.Any<CancellationToken>()).Returns(account.Task);
+        _api.Send(AccountRequest(), Arg.Any<JsonTypeInfo<ParentResponse>>(), Arg.Any<CancellationToken>())
+            .Returns(account.Task);
 
         // Act
         _ = _starter.Start(CancellationToken.None);
@@ -153,13 +155,16 @@ public sealed class SessionStarterTests
     }
 
     private void AnswerUser(ApiResponse<SignedInParentResponse> answer) =>
-        _api.Send<SignedInParentResponse>(UserRequest(), Arg.Any<CancellationToken>()).Returns(answer);
+        _api.Send(UserRequest(), Arg.Any<JsonTypeInfo<SignedInParentResponse>>(), Arg.Any<CancellationToken>())
+            .Returns(answer);
 
     private void AnswerParent(ApiResponse<ParentResponse> answer) =>
-        _api.Send<ParentResponse>(AccountRequest(), Arg.Any<CancellationToken>()).Returns(answer);
+        _api.Send(AccountRequest(), Arg.Any<JsonTypeInfo<ParentResponse>>(), Arg.Any<CancellationToken>())
+            .Returns(answer);
 
     private async Task AssertNoAccountRequest() =>
-        await _api.DidNotReceive().Send<ParentResponse>(Arg.Any<ApiRequest>(), Arg.Any<CancellationToken>());
+        await _api.DidNotReceive()
+            .Send(Arg.Any<ApiRequest>(), Arg.Any<JsonTypeInfo<ParentResponse>>(), Arg.Any<CancellationToken>());
 
     private static ApiRequest UserRequest() => ApiRequests.Matching(HttpMethod.Get, UserPath, "session.user");
 

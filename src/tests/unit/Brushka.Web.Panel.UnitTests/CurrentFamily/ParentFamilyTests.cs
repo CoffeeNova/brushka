@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json.Serialization.Metadata;
 using Brushka.Shared.Contracts.Families;
 using Brushka.Web.Panel.Api;
 using Brushka.Web.Panel.CurrentFamily;
@@ -67,7 +68,8 @@ public sealed class ParentFamilyTests
 
         // Assert
         result.Value.ShouldBeOfType<NoFamilyYet>();
-        await _api.DidNotReceive().Send<FamilyResponse>(Arg.Any<ApiRequest>(), Arg.Any<CancellationToken>());
+        await _api.DidNotReceive()
+            .Send(Arg.Any<ApiRequest>(), Arg.Any<JsonTypeInfo<FamilyResponse>>(), Arg.Any<CancellationToken>());
     }
 
     [TestCase(ListRequest)]
@@ -194,8 +196,9 @@ public sealed class ParentFamilyTests
         // Assert
         result.Value.ShouldBe(_family);
         await _api.Received(1)
-            .Send<IReadOnlyList<FamilySummaryResponse>>(
+            .Send(
                 Arg.Any<ApiRequest>(),
+                Arg.Any<JsonTypeInfo<IReadOnlyList<FamilySummaryResponse>>>(),
                 Arg.Is<CancellationToken>(token => !token.IsCancellationRequested)
             );
     }
@@ -295,14 +298,16 @@ public sealed class ParentFamilyTests
     private Task<ParentFamilyResult> Get() => _parentFamily.Get(CancellationToken.None);
 
     private Task<ApiResponse<IReadOnlyList<FamilySummaryResponse>>> RequestList() =>
-        _api.Send<IReadOnlyList<FamilySummaryResponse>>(
+        _api.Send(
             ApiRequests.Matching(HttpMethod.Get, "/api/v1/families", "families.list"),
+            Arg.Any<JsonTypeInfo<IReadOnlyList<FamilySummaryResponse>>>(),
             Arg.Any<CancellationToken>()
         );
 
     private Task<ApiResponse<FamilyResponse>> RequestFamily() =>
-        _api.Send<FamilyResponse>(
+        _api.Send(
             ApiRequests.Matching(HttpMethod.Get, $"/api/v1/families/{_familyId}", "families.get"),
+            Arg.Any<JsonTypeInfo<FamilyResponse>>(),
             Arg.Any<CancellationToken>()
         );
 
@@ -323,7 +328,11 @@ public sealed class ParentFamilyTests
 
     private async Task AssertLoads(int count) =>
         await _api.Received(count)
-            .Send<IReadOnlyList<FamilySummaryResponse>>(Arg.Any<ApiRequest>(), Arg.Any<CancellationToken>());
+            .Send(
+                Arg.Any<ApiRequest>(),
+                Arg.Any<JsonTypeInfo<IReadOnlyList<FamilySummaryResponse>>>(),
+                Arg.Any<CancellationToken>()
+            );
 
     private static ApiResponse<T> Failed<T>(string failure) =>
         failure switch

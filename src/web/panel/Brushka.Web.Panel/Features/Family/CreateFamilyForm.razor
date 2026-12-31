@@ -1,0 +1,75 @@
+@using Brushka.Shared.Contracts.Families
+@using Brushka.Web.Panel.Ui
+@inject IStringLocalizer<FamilyText> Text
+
+<h1>@Text["CreateTitle"]</h1>
+<p>@Text["CreateText"]</p>
+<form @onsubmit="OnSubmit">
+    <NameField
+        Label="@Text["FamilyName"]"
+        Value="@Name"
+        ValueChanged="@NameChanged"
+        MaxLength="@FamilyFields.NameMaxLength"
+        Problem="@NameProblem" />
+    <div class="field">
+        <label for="time-zone">@Text["TimeZone"]</label>
+        <select
+            id="time-zone"
+            value="@TimeZone"
+            aria-describedby="time-zone-hint"
+            @onchange="@(change => TimeZoneChanged.InvokeAsync(change.Value as string))">
+            @foreach (var zone in Zones)
+            {
+                <option @key="zone.Id" value="@zone.Id">@zone.Label</option>
+            }
+        </select>
+        <p id="time-zone-hint" class="field-hint">@Text["TimeZoneHint"]</p>
+    </div>
+    @if (IsEmailUnconfirmed)
+    {
+        <FormMessages Messages="@([Text["EmailNotConfirmed"]])" />
+    }
+    <FormMessages Messages="@Messages" />
+    @if (IsUnavailable)
+    {
+        <ServiceUnavailableMessage OnRetry="@OnSubmit" />
+    }
+    <button type="submit" class="primary" disabled="@IsSaving">
+        @(IsSaving ? Text["Saving"] : Text["CreateFamily"])
+    </button>
+</form>
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Name { get; set; }
+
+    [Parameter]
+    public EventCallback<string> NameChanged { get; set; }
+
+    [Parameter]
+    public NameProblem NameProblem { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string TimeZone { get; set; }
+
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<TimeZoneChoice> Zones { get; set; }
+
+    [Parameter]
+    public EventCallback<string> TimeZoneChanged { get; set; }
+
+    [Parameter]
+    public bool IsSaving { get; set; }
+
+    [Parameter]
+    public bool IsEmailUnconfirmed { get; set; }
+
+    [Parameter]
+    public bool IsUnavailable { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<string> Messages { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public EventCallback OnSubmit { get; set; }
+}

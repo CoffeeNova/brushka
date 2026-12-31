@@ -40,7 +40,7 @@ The first release is a closed beta for about 10 families in the EU. Before it, t
 |---|---|
 | Family | The group of parents, children, and PCs |
 | Child profile | A name and an avatar. No surname, birth date, or photo |
-| PC (also "device") | A Windows 11 computer connected to the family |
+| PC (also "device") | A Windows 11 computer connected to the family. The texts of the web panel always say "device", because other platforms will follow |
 | Pairing | Connecting a PC to the family with a code |
 | Windows account | A user of the PC. A parent links it to a child, or leaves it "Not managed" |
 | PC limit | How long a child may use one PC per day. Each PC of the child has its own value |
@@ -356,7 +356,7 @@ Stage 2 | Exists (plain text) | Ref E09-F01
 Stage 2 | Planned | Ref E09-F01
 
 - The whole service does not answer. The parent is not signed out and can try again.
-- Calm the parent: the PCs keep following the rules.
+- Calm the parent: the devices keep following the rules.
 
 #### WP-06 Choose your user name
 
@@ -403,7 +403,7 @@ Stage 2 | Planned | Ref E09-F07
 - The first step for a new parent. Fields: family name, time zone (already chosen from the browser, can be changed).
 - Explain why the time zone matters: it decides when a new day starts.
 - State: email not confirmed yet, so a family cannot be created.
-- After this the parent needs: add a child, connect a PC, link the Windows accounts, set a limit. Propose how to lead a new parent through these steps.
+- After this the parent needs: add a child, connect a device, link the Windows accounts, set a limit. Propose how to lead a new parent through these steps.
 
 #### WP-21 Children
 
@@ -416,7 +416,7 @@ Stage 2 | Planned | Ref E09-F07
 Stage 2 | Planned | Ref E09-F07, E13-F01
 
 - Fields: name, avatar.
-- Avatars come from a set that you draw. Parents cannot upload photos. Propose the set, about 12, for different ages and not split into "for boys" and "for girls".
+- Avatars come from a set that you draw. Parents cannot upload photos. Propose the set, about 12, for different ages and not split into "for boys" and "for girls". The first version of the screen has no choice and shows one placeholder picture; the set comes with story E09-F07-S02.
 - A hint that a nickname is enough.
 - Stage 3: the parent confirms being the legal guardian of the child.
 
@@ -424,7 +424,7 @@ Stage 2 | Planned | Ref E09-F07, E13-F01
 
 Stage 2 | Planned | Ref E09-F07
 
-- Confirmation that names the child and says what is lost for good: profile, limits, and usage history. The child's Windows accounts are no longer managed.
+- Confirmation that names the child and says what is lost for good: profile, limits, and usage history. Brushka stops limiting the child's time on all their devices.
 
 #### WP-24 Members
 

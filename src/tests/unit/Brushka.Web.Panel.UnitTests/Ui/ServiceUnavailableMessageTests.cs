@@ -22,13 +22,13 @@ public sealed class ServiceUnavailableMessageTests
     [TestCase(
         "en",
         "Service not available",
-        "The PCs keep following the rules. Check your connection and try again.",
+        "The devices keep following the rules. Check your connection and try again.",
         "Try again"
     )]
     [TestCase(
         "ru",
         "Сервис недоступен",
-        "Компьютеры продолжают соблюдать правила. Проверьте подключение и попробуйте ещё раз.",
+        "Устройства продолжают соблюдать правила. Проверьте подключение и попробуйте ещё раз.",
         "Попробовать ещё раз"
     )]
     public void Render_ShowsTextsInLanguage_WhenCultureIsSet(string culture, string title, string text, string label)
