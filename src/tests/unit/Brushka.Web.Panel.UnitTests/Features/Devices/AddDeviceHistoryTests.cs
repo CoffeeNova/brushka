@@ -97,6 +97,21 @@ public sealed class AddDeviceHistoryTests : AddDeviceTest
         AssertCodeStep(app, string.Empty);
     }
 
+    // After a reload the browser has one marked entry that Blazor does not know, and the next step adds another.
+    [Test]
+    public void Back_ShowsCode_WhenEarlierEntryIsMarkedToo()
+    {
+        // Arrange
+        var app = OpenCheck();
+        var mark = Context.Navigation.HistoryEntryState;
+
+        // Act
+        app.InvokeAsync(() => OpenMarkedEntry(mark));
+
+        // Assert
+        AssertCodeStep(app, Code);
+    }
+
     [Test]
     public void Refuse_GoesBack_WhenCheckIsOpen()
     {

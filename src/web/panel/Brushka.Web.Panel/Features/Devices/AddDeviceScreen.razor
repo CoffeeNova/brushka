@@ -83,8 +83,13 @@
         if (new Uri(change.Location).AbsolutePath != ScreenAddresses.AddDevice)
             return;
 
+        var wasMarkedEntry = _isMarkedEntry;
         _isMarkedEntry = change.HistoryEntryState == AfterCodeMark;
-        if (_isMarkedEntry || _step is EnterCode)
+
+        // Blazor does not know the state of an entry after a reload, so the next step can add a second marked entry.
+        // From one marked entry to another is then the way back too.
+        var hasOpenedStep = _isMarkedEntry && !wasMarkedEntry;
+        if (hasOpenedStep || _step is EnterCode)
             return;
 
         ShowCode();
