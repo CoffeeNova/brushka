@@ -143,14 +143,15 @@ public sealed class SignInTests : PanelTest
     {
         await browser.Panel.WaitForAddress(path, cancellationToken);
         await browser.Panel.WaitForHeading(heading);
-        await browser.Panel.WaitForText("E2E");
+        await browser.Panel.WaitForParentName("E2E");
     }
 
     private static async Task AssertHostKnowsParent(PanelBrowser browser)
     {
         var user = await browser.Panel.Send(HttpMethod.Get, PanelPaths.User);
         user.Status.ShouldBe(200);
-        user.Content.ShouldBe("""{"name":"E2E"}""");
+        var hasOnlyName = user.Content == """{"name":"E2E"}""";
+        hasOnlyName.ShouldBeTrue("The panel host returned something else than the name.");
         var account = await browser.Panel.Send(HttpMethod.Post, PanelPaths.Parents);
         account.Status.ShouldBeInRange(200, 299);
     }

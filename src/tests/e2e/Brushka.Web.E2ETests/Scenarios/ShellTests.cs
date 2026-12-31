@@ -10,12 +10,13 @@ public sealed class ShellTests : PanelTest
     private const int PhoneHeight = 800;
     private const string UnknownAddress = "/no-such-page";
 
-    [TestCase("ru-RU", "ru", "Войти")]
-    [TestCase("en-US", "en", "Sign in")]
-    [TestCase("fr-FR", "en", "Sign in")]
+    [TestCase("ru-RU", "ru", "Добро пожаловать в Brushka", "Войти")]
+    [TestCase("en-US", "en", "Welcome to Brushka", "Sign in")]
+    [TestCase("fr-FR", "en", "Welcome to Brushka", "Sign in")]
     public async Task WEB_SHL_01_OpenPanel_UsesBrowserLanguage_WhenSignedOut(
         string browserLanguage,
         string pageLanguage,
+        string title,
         string signIn
     )
     {
@@ -26,6 +27,7 @@ public sealed class ShellTests : PanelTest
         await browser.Panel.Open("/");
 
         // Assert
+        await browser.Panel.WaitForHeading(title);
         await browser.Panel.WaitForButton(signIn);
         var language = await browser.Panel.Page.Locator("html").GetAttributeAsync("lang");
         language.ShouldBe(pageLanguage);

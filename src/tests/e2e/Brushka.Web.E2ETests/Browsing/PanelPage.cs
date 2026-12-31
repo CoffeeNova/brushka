@@ -9,10 +9,14 @@ internal sealed class PanelPage
 {
     private const string SessionCookiePrefix = "__Host-Http-brushka";
 
-    // Starts every request before it awaits one.
+    // Starts every request before it awaits one. Playwright has no time limit for a script.
     private const string SendScript = """
         async requests => JSON.stringify(await Promise.all(requests.map(async ([method, path]) => {
-            const response = await fetch(path, { method, headers: { 'X-CSRF': '1' } });
+            const response = await fetch(path, {
+                method,
+                headers: { 'X-CSRF': '1' },
+                signal: AbortSignal.timeout(60000)
+            });
             return { status: response.status, content: await response.text() };
         })))
         """;
@@ -34,8 +38,6 @@ internal sealed class PanelPage
     // Only visible ones: the page always holds the hidden error bar of Blazor.
     public ILocator Message =>
         Page.Locator(".message, [role=alert]").Filter(new LocatorFilterOptions { Visible = true });
-
-    private ILocator SignOutButton => Button("Sign out");
 
     public Task Open(string path) => Page.GotoAsync($"{ClientAddress.Origin}{path}");
 
@@ -65,6 +67,9 @@ internal sealed class PanelPage
             .WaitForAsync();
 
     public Task WaitForButton(string name) => Button(name).WaitForAsync();
+
+    public Task WaitForParentName(string name) =>
+        Page.GetByRole(AriaRole.Banner).GetByText(name, new LocatorGetByTextOptions { Exact = true }).WaitForAsync();
 
     public Task WaitForText(string text) => Page.GetByText(text).WaitForAsync();
 
@@ -121,6 +126,8 @@ internal sealed class PanelPage
         var json = await Page.EvaluateAsync<string>(SendScript, requests);
         return JsonSerializer.Deserialize<IReadOnlyList<PanelReply>>(json, JsonSerializerOptions.Web)!;
     }
+
+    private ILocator SignOutButton => Button("Sign out");
 
     private ILocator Button(string name) => Page.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
 

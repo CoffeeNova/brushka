@@ -51,7 +51,8 @@ internal sealed class PanelBrowser : IAsyncDisposable
         return await Start(context, pacer, evidence);
     }
 
-    public Task SaveEvidence(TestOutcome outcome) => _evidence.Save(Context, Panel.Page, outcome);
+    public Task SaveEvidence(TestOutcome outcome) =>
+        _disposed ? Task.CompletedTask : _evidence.Save(Context, Panel.Page, outcome);
 
     public async ValueTask DisposeAsync()
     {

@@ -45,10 +45,8 @@ public sealed class AgedSessionTests
         await using var session = new AgedSession(OpenBrowser, clock);
         await session.Begin(CancellationToken.None);
 
-        // Act
+        // Act and Assert
         var wait = session.WaitUntilRenewalIsDue(CancellationToken.None);
-
-        // Assert
         clock.Advance(TimeSpan.FromSeconds(629));
         wait.IsCompleted.ShouldBeFalse();
         clock.Advance(TimeSpan.FromSeconds(1));

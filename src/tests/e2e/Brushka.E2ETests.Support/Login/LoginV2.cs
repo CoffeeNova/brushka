@@ -44,19 +44,19 @@ internal sealed class LoginV2
     {
         cancellationToken.ThrowIfCancellationRequested();
         var account = _page.GetByText(loginName, new PageGetByTextOptions { Exact = true });
-        await WaitUntilInteractive(account);
-        await account.ClickAsync();
-        await _page.GetByTestId(TestIds.Password).WaitForAsync();
+        await WaitUntilInteractive(account, "account");
+        await Act("account", () => account.ClickAsync());
+        await WaitForElement(TestIds.Password);
     }
 
     public async Task EnterLoginName(string email, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var loginName = _page.GetByTestId("username-text-input");
-        await WaitUntilInteractive(loginName);
-        await loginName.FillAsync(email);
-        await _page.GetByTestId(TestIds.Submit).ClickAsync();
-        await _page.GetByTestId(TestIds.Password).WaitForAsync();
+        var loginName = _page.GetByTestId(TestIds.LoginName);
+        await WaitUntilInteractive(loginName, TestIds.LoginName);
+        await Fill(TestIds.LoginName, email);
+        await Click(TestIds.Submit);
+        await WaitForElement(TestIds.Password);
     }
 
     public async Task<IResponse> SubmitPassword(string password, CancellationToken cancellationToken)
@@ -125,7 +125,7 @@ internal sealed class LoginV2
     {
         await OpenRegistration(cancellationToken);
         await SubmitRegistration(email, password, DefaultFirstName, cancellationToken);
-        await RegistrationError.WaitForAsync();
+        await Act("registration error", () => RegistrationError.WaitForAsync());
         var text = await RegistrationError.InnerTextAsync();
         return text.Trim();
     }
@@ -133,7 +133,7 @@ internal sealed class LoginV2
     public async Task RequestPasswordReset(CancellationToken cancellationToken)
     {
         await PacedPost("reset-button", cancellationToken);
-        await _page.GetByTestId(TestIds.PasswordSet).WaitForAsync();
+        await WaitForElement(TestIds.PasswordSet);
     }
 
     public async Task SetNewPassword(string code, string password, CancellationToken cancellationToken)
@@ -151,15 +151,15 @@ internal sealed class LoginV2
     public async Task EnterCode(string code, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        await _page.GetByTestId(TestIds.Code).FillAsync(code);
-        await _page.GetByTestId(TestIds.Submit).ClickAsync();
+        await Fill(TestIds.Code, code);
+        await Click(TestIds.Submit);
     }
 
     public async Task<string?> ErrorText(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var error = _page.GetByTestId(TestIds.Error);
-        await error.WaitForAsync();
+        await Act(TestIds.Error, () => error.WaitForAsync());
         return await error.InnerTextAsync();
     }
 
@@ -176,11 +176,32 @@ internal sealed class LoginV2
         {
             await codePage.WaitForAsync();
         }
-        catch (TimeoutException exception)
+        catch (TimeoutException)
         {
             var state = await ReadState(cancellationToken);
             var ids = string.Join(", ", state.VisibleTestIds);
-            throw new TimeoutException($"The code page did not appear. Page: {state.Path}, visible: {ids}.", exception);
+            throw new TimeoutException($"The code page did not appear. Page: {state.Path}, visible: {ids}.");
+        }
+    }
+
+    private Task Fill(string testId, string value) => Act(testId, () => _page.GetByTestId(testId).FillAsync(value));
+
+    private Task Click(string testId) => Act(testId, () => _page.GetByTestId(testId).ClickAsync());
+
+    private Task WaitForElement(string testId) => Act(testId, () => _page.GetByTestId(testId).WaitForAsync());
+
+    // Drops the exception of Playwright: its text holds typed passwords and codes, emails, and visited addresses, and
+    // the CI log is public.
+    private async Task Act(string element, Func<Task> action)
+    {
+        try
+        {
+            await action();
+        }
+        catch (Exception exception) when (exception is TimeoutException or PlaywrightException)
+        {
+            var path = new Uri(_page.Url).AbsolutePath;
+            throw new TimeoutException($"Login V2 did not respond. Element: {element}, page: {path}.");
         }
     }
 
@@ -198,16 +219,16 @@ internal sealed class LoginV2
     }
 
     // Login V2 renders its forms before its scripts run. The scripts then drop what was typed or clicked before.
-    private async Task WaitUntilInteractive(ILocator element)
+    private async Task WaitUntilInteractive(ILocator element, string name)
     {
-        await element.WaitForAsync();
-        await _page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await Act(name, () => element.WaitForAsync());
+        await Act(name, () => _page.WaitForLoadStateAsync(LoadState.NetworkIdle));
     }
 
     private async Task OpenRegistration(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        await _page.GetByTestId("register-button").ClickAsync();
+        await Click("register-button");
     }
 
     private async Task SubmitRegistration(
@@ -218,14 +239,14 @@ internal sealed class LoginV2
     )
     {
         await FillRegistration(email, firstName, cancellationToken);
-        await _page.GetByTestId(TestIds.Submit).ClickAsync();
+        await Click(TestIds.Submit);
         await SubmitRegistrationPassword(password, cancellationToken);
     }
 
     private async Task SubmitRegistrationPassword(string password, CancellationToken cancellationToken)
     {
-        await _page.GetByTestId(TestIds.Password).FillAsync(password);
-        await _page.GetByTestId("password-confirm-text-input").FillAsync(password);
+        await Fill(TestIds.Password, password);
+        await Fill("password-confirm-text-input", password);
         await CheckLegalBoxes(cancellationToken);
         await PacedPost(TestIds.Submit, cancellationToken);
     }
@@ -247,12 +268,12 @@ internal sealed class LoginV2
     private async Task FillRegistration(string email, string firstName, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var firstNameInput = _page.GetByTestId("firstname-text-input");
-        await WaitUntilInteractive(firstNameInput);
-        await firstNameInput.FillAsync(firstName);
-        await _page.GetByTestId("lastname-text-input").FillAsync("Parent");
-        await _page.GetByTestId("email-text-input").FillAsync(email);
-        await _page.GetByTestId("password-radio").ClickAsync();
+        var firstNameInput = _page.GetByTestId(TestIds.FirstName);
+        await WaitUntilInteractive(firstNameInput, TestIds.FirstName);
+        await Fill(TestIds.FirstName, firstName);
+        await Fill("lastname-text-input", "Parent");
+        await Fill("email-text-input", email);
+        await Click("password-radio");
     }
 
     private async Task CheckLegalBoxes(CancellationToken cancellationToken)
@@ -262,22 +283,22 @@ internal sealed class LoginV2
         foreach (var checkbox in checkboxes)
         {
             if (await checkbox.IsVisibleAsync())
-                await checkbox.CheckAsync();
+                await Act("legal checkbox", () => checkbox.CheckAsync());
         }
     }
 
     private async Task FillNewPassword(string code, string password, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        await _page.GetByTestId(TestIds.Code).FillAsync(code);
-        await _page.GetByTestId(TestIds.PasswordSet).FillAsync(password);
-        await _page.GetByTestId("password-set-confirm-text-input").FillAsync(password);
+        await Fill(TestIds.Code, code);
+        await Fill(TestIds.PasswordSet, password);
+        await Fill("password-set-confirm-text-input", password);
     }
 
     private async Task SubmitNewPassword(CancellationToken cancellationToken)
     {
         using var secondPost = new SecondResponseWatch(_page, IsPasswordSetPost);
-        await _page.RunAndWaitForResponseAsync(() => _page.GetByTestId(TestIds.Submit).ClickAsync(), IsPasswordSetPost);
+        await _page.RunAndWaitForResponseAsync(() => Click(TestIds.Submit), IsPasswordSetPost);
         // After a successful change, Login V2's set-password form signs in with a second post to the same URL, and
         // the proxy rate-limits that post like a password step, so the pacer has to count from it.
         if (!await secondPost.Wait(_secondPostTimeout, cancellationToken))
@@ -295,10 +316,7 @@ internal sealed class LoginV2
 
     private Task<IResponse> PostPasswordStep(string buttonId) =>
         Recorded(() =>
-            _page.RunAndWaitForResponseAsync(
-                () => _page.GetByTestId(buttonId).ClickAsync(),
-                response => IsPost(response, "/password")
-            )
+            _page.RunAndWaitForResponseAsync(() => Click(buttonId), response => IsPost(response, "/password"))
         );
 
     private async Task Paced(Func<Task> action, CancellationToken cancellationToken)
@@ -340,12 +358,14 @@ internal sealed class LoginV2
     private async Task<IResponse> Submit(string password, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        await _page.GetByTestId(TestIds.Password).FillAsync(password);
+        await Fill(TestIds.Password, password);
         return await PostPasswordStep(TestIds.Submit);
     }
 
     private static class TestIds
     {
+        public const string LoginName = "username-text-input";
+        public const string FirstName = "firstname-text-input";
         public const string Password = "password-text-input";
         public const string PasswordSet = "password-set-text-input";
         public const string Code = "code-text-input";
