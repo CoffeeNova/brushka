@@ -52,18 +52,7 @@ public sealed class SyncDeviceHandlerTests
         _syncTimes = Substitute.For<IDeviceSyncTimes>();
         _unitOfWork = Substitute.For<IUnitOfWork>();
         _logger = new FakeLogger<SyncDeviceHandler>();
-        Map(_account);
-        _timeZones.Find(_familyId, Cancellation).Returns(TimeZone);
-        _children
-            .ListExisting(_familyId, Arg.Any<IReadOnlyList<Guid>>(), Cancellation)
-            .Returns(call => [.. call.Arg<IReadOnlyList<Guid>>()]);
-        _limits
-            .List(_familyId, _deviceId, Arg.Any<IReadOnlyList<Guid>>(), Cancellation)
-            .Returns(call =>
-                [.. call.Arg<IReadOnlyList<Guid>>().Select(id => new ChildLimits(id, 3, _hour, _unlimited))]
-            );
-        Decide(new UsageDecision([], 0, []));
-        _syncTimes.Record(_deviceId, _now, Cancellation).Returns(new SyncTimeRecorded());
+        ScriptSuccessfulSync();
         _handler = CreateHandler();
     }
 
@@ -286,6 +275,22 @@ public sealed class SyncDeviceHandlerTests
             clock,
             _logger
         );
+    }
+
+    private void ScriptSuccessfulSync()
+    {
+        Map(_account);
+        _timeZones.Find(_familyId, Cancellation).Returns(TimeZone);
+        _children
+            .ListExisting(_familyId, Arg.Any<IReadOnlyList<Guid>>(), Cancellation)
+            .Returns(call => [.. call.Arg<IReadOnlyList<Guid>>()]);
+        _limits
+            .List(_familyId, _deviceId, Arg.Any<IReadOnlyList<Guid>>(), Cancellation)
+            .Returns(call =>
+                [.. call.Arg<IReadOnlyList<Guid>>().Select(id => new ChildLimits(id, 3, _hour, _unlimited))]
+            );
+        Decide(new UsageDecision([], 0, []));
+        _syncTimes.Record(_deviceId, _now, Cancellation).Returns(new SyncTimeRecorded());
     }
 
     private void Map(params MappedAccount[] accounts) =>
