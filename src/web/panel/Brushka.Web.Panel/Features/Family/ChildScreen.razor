@@ -1,200 +1,26 @@
 @using Brushka.Shared.Contracts.Families
 @using Brushka.Web.Panel.Addresses
-@using Brushka.Web.Panel.Api
-@using Brushka.Web.Panel.CurrentFamily
-@using Brushka.Web.Panel.Ui
 @attribute [Route(ScreenAddresses.ChildRoute)]
-@implements IDisposable
-@inject IParentFamily ParentFamily
-@inject IFamilyClient Client
-@inject NavigationManager Navigation
 @inject IStringLocalizer<FamilyText> Text
 
 <PageTitle>@Text["Title"]</PageTitle>
 
-@CurrentView()
+@* Blazor keeps this screen when the parent jumps between children in the browser's history. The key drops the input and any late answer of the child that was left. *@
+<FamilyLoader @key="ChildId">
+    @if (FindChild(context) is { } child)
+    {
+        <ChildEditor FamilyId="@context.Id" Child="@child" />
+    }
+    else
+    {
+        <ProfileGone />
+    }
+</FamilyLoader>
 
 @code {
-    private readonly CancellationTokenSource _lifetime = new();
-    private Guid? _shownChildId;
-    private ParentFamilyResult _family;
-    private RenameChildResult _renamed;
-    private RemoveChildResult _removed;
-    private string _name = string.Empty;
-    private NameProblem _nameProblem;
-    private ElementReference _removeButton;
-    private bool _isSaving;
-    private bool _isConfirming;
-    private bool _focusesRemoveButton;
-
     [Parameter]
     public Guid ChildId { get; set; }
 
-    public void Dispose()
-    {
-        _lifetime.Cancel();
-        _lifetime.Dispose();
-    }
-
-    // Blazor keeps this component when the parent jumps from one child to another in the browser's history.
-    protected override async Task OnParametersSetAsync()
-    {
-        if (_shownChildId == ChildId)
-            return;
-
-        _shownChildId = ChildId;
-        ForgetInput();
-        await LoadFamily();
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (!_focusesRemoveButton)
-            return;
-
-        _focusesRemoveButton = false;
-        await _removeButton.FocusAsync();
-    }
-
-    private void ForgetInput()
-    {
-        _renamed = default;
-        _removed = default;
-        _name = string.Empty;
-        _nameProblem = NameProblem.None;
-        _isSaving = false;
-        _isConfirming = false;
-    }
-
-    private async Task Retry()
-    {
-        _family = default;
-        await LoadFamily();
-    }
-
-    private async Task LoadFamily()
-    {
-        _family = await ParentFamily.Get(_lifetime.Token);
-        if (_family is NoFamilyYet)
-            OpenFamily();
-        if (_family is FamilyResponse family)
-            _name = FindChild(family)?.DisplayName ?? string.Empty;
-    }
-
-    private async Task Rename(Guid familyId, FamilyChildResponse child)
-    {
-        if (_isSaving)
-            return;
-
-        _renamed = default;
-        _nameProblem = NameCheck.Of(_name, ChildName.MaxLength);
-        if (_nameProblem is not NameProblem.None)
-            return;
-
-        _isSaving = true;
-        var renamed = await Client.RenameChild(familyId, child, _name.Trim(), CancellationToken.None);
-        if (HasLeft(child.Id))
-            return;
-
-        _renamed = renamed;
-        _isSaving = false;
-        if (_renamed is ChildProfileResponse)
-            OpenFamily();
-    }
-
-    private async Task Remove(Guid familyId, Guid childId)
-    {
-        if (_isSaving)
-            return;
-
-        _removed = default;
-        _isSaving = true;
-        var removed = await Client.RemoveChild(familyId, childId, CancellationToken.None);
-        if (HasLeft(childId))
-            return;
-
-        _removed = removed;
-        _isSaving = false;
-        if (_removed is ChildRemoved)
-            OpenFamily();
-    }
-
-    private bool HasLeft(Guid childId) => _lifetime.IsCancellationRequested || childId != ChildId;
-
-    private void AskToRemove()
-    {
-        _renamed = default;
-        _nameProblem = NameProblem.None;
-        _isConfirming = true;
-    }
-
-    private void KeepChild()
-    {
-        _removed = default;
-        _isConfirming = false;
-        _focusesRemoveButton = true;
-    }
-
-    private void ChangeName(string name)
-    {
-        _name = name;
-        _nameProblem = NameProblem.None;
-    }
-
-    private void OpenFamily() =>
-        Navigation.NavigateTo(ScreenAddresses.Family, new NavigationOptions { ReplaceHistoryEntry = true });
-
     private FamilyChildResponse? FindChild(FamilyResponse family) =>
         family.Children.FirstOrDefault(child => child.Id == ChildId);
-
-    private RenderFragment? CurrentView() =>
-        _family switch
-        {
-            FamilyResponse family => ChildView(family),
-            NoFamilyYet or SessionLostError => null,
-            ServiceUnavailableError => @<ServiceUnavailableMessage OnRetry="@Retry" />,
-            null => @<LoadingMessage />,
-        };
-
-    private RenderFragment ChildView(FamilyResponse family)
-    {
-        if (_renamed is ChildNotFoundError || FindChild(family) is not { } child)
-            return Gone;
-
-        return _isConfirming ? Confirmation(family.Id, child) : Form(family.Id, child);
-    }
-
-    private RenderFragment Gone =>
-        @<text>
-            <h1>@Text["ProfileGone"]</h1>
-            <BackLink />
-        </text>;
-
-    private RenderFragment Confirmation(Guid familyId, FamilyChildResponse child) =>
-        @<RemoveChildConfirmation
-            Name="@child.DisplayName"
-            IsSaving="@_isSaving"
-            IsUnavailable="@(_removed is ServiceUnavailableError)"
-            OnConfirm="@(() => Remove(familyId, child.Id))"
-            OnCancel="@KeepChild" />;
-
-    private RenderFragment Form(Guid familyId, FamilyChildResponse child) =>
-        @<text>
-            <BackLink />
-            <h1 class="name">@child.DisplayName</h1>
-            <ChildForm
-                Name="@_name"
-                NameChanged="@ChangeName"
-                NameProblem="@_nameProblem"
-                SubmitLabel="@Text["Save"]"
-                IsSaving="@_isSaving"
-                IsUnavailable="@(_renamed is ServiceUnavailableError)"
-                Messages="@(_renamed is InvalidInputError invalid ? invalid.Messages : [])"
-                OnSubmit="@(() => Rename(familyId, child))" />
-            <div class="removal">
-                <button type="button" @ref="_removeButton" disabled="@_isSaving" @onclick="AskToRemove">
-                    @Text["RemoveChild"]
-                </button>
-            </div>
-        </text>;
 }

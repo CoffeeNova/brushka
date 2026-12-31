@@ -12,7 +12,7 @@
         @oninput="@(change => ValueChanged.InvokeAsync(change.Value as string ?? string.Empty))" />
     @if (Hint is not null)
     {
-        <p id="@HintId" class="hint">@Hint</p>
+        <p id="@HintId" class="field-hint">@Hint</p>
     }
     @if (HasProblem)
     {

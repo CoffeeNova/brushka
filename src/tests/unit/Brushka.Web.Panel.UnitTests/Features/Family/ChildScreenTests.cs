@@ -117,6 +117,27 @@ public sealed class ChildScreenTests
     }
 
     [Test]
+    public void Submit_KeepsNewInput_WhenParentReturnsBeforeSaveAnswers()
+    {
+        // Arrange
+        _context.SetFamily(_family with { Children = [_child, _adam] });
+        var answer = new TaskCompletionSource<RenameChildResult>();
+        Rename().Returns(answer.Task);
+        var app = Open();
+        Submit(app, "Max");
+        OpenAdam(app);
+        app.InvokeAsync(() => _context.Navigation.NavigateTo($"/family/children/{_child.Id}"));
+        app.Find("input").Input("Tom");
+
+        // Act
+        app.InvokeAsync(() => answer.SetResult(new ChildProfileResponse(_child.Id, "Max", "old-key")));
+
+        // Assert
+        _context.Navigation.Uri.ShouldEndWith(_child.Id.ToString());
+        app.Find("input").GetAttribute("value").ShouldBe("Tom");
+    }
+
+    [Test]
     public void Submit_RenamesChild_WhenNameIsValid()
     {
         // Arrange

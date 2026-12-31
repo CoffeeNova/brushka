@@ -95,20 +95,6 @@ public sealed class NameFieldTests
         field.Find("input").HasAttribute("maxlength").ShouldBeFalse();
     }
 
-    [TestCase("en", "Loading")]
-    [TestCase("ru", "Загрузка")]
-    public void Render_ShowsLoading_WhenCultureIsSet(string culture, string text)
-    {
-        // Arrange
-        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
-
-        // Act
-        var message = _context.Render<LoadingMessage>();
-
-        // Assert
-        message.Find("[role=status]").TextContent.ShouldBe(text);
-    }
-
     private IRenderedComponent<NameField> Render(NameProblem problem, string? hint = null) =>
         _context.Render<NameField>(parameters =>
             parameters

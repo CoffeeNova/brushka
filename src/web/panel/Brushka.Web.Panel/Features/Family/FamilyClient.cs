@@ -9,7 +9,6 @@ namespace Brushka.Web.Panel.Features.Family;
 
 internal sealed class FamilyClient : IFamilyClient
 {
-    private const string FamiliesPath = "/api/v1/families";
     private const string EmailVerificationRequired = "email-verification-required";
 
     private readonly IApiClient _api;
@@ -28,7 +27,7 @@ internal sealed class FamilyClient : IFamilyClient
     )
     {
         var body = new CreateFamilyRequest(name, timeZone);
-        var request = ApiRequest.Create(HttpMethod.Post, FamiliesPath, "families.create") with
+        var request = ApiRequest.Create(HttpMethod.Post, FamilyApiPaths.Families, "families.create") with
         {
             Content = ApiContent.Json(body, PanelJsonContext.Default.CreateFamilyRequest),
         };
@@ -104,7 +103,7 @@ internal sealed class FamilyClient : IFamilyClient
 
     public async Task<DevicePresenceResult> FindDevices(Guid familyId, CancellationToken cancellationToken)
     {
-        var request = ApiRequest.Create(HttpMethod.Get, $"{FamiliesPath}/{familyId}/devices", "devices.list");
+        var request = ApiRequest.Create(HttpMethod.Get, $"{FamilyApiPaths.Family(familyId)}/devices", "devices.list");
         var answer = await _api.Send(request, PanelJsonContext.Default.IReadOnlyListDeviceResponse, cancellationToken);
         return answer switch
         {
@@ -147,7 +146,7 @@ internal sealed class FamilyClient : IFamilyClient
     private static ApiContent ProfileContent(ChildProfileRequest profile) =>
         ApiContent.Json(profile, PanelJsonContext.Default.ChildProfileRequest);
 
-    private static string ChildrenPath(Guid familyId) => $"{FamiliesPath}/{familyId}/children";
+    private static string ChildrenPath(Guid familyId) => $"{FamilyApiPaths.Family(familyId)}/children";
 
     private static string ChildPath(Guid familyId, Guid childId) => $"{ChildrenPath(familyId)}/{childId}";
 }

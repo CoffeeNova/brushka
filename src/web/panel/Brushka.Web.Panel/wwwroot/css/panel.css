@@ -85,6 +85,29 @@ button,
     color: var(--color-on-accent);
 }
 
+.field-hint {
+    margin: var(--space-1) 0 0;
+    color: var(--color-on-surface-variant);
+    font-size: var(--font-label-size);
+    line-height: var(--font-label-line-height);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+.actions button {
+    flex: 1 1 auto;
+}
+
+@media (min-width: 768px) {
+    .actions button {
+        flex: none;
+    }
+}
+
 button:disabled {
     opacity: 0.6;
     cursor: default;

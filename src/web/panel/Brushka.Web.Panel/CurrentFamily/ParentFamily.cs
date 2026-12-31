@@ -7,8 +7,6 @@ namespace Brushka.Web.Panel.CurrentFamily;
 // No lock: the browser runs the panel on one thread.
 internal sealed class ParentFamily : IParentFamily
 {
-    private const string FamiliesPath = "/api/v1/families";
-
     private readonly IApiClient _api;
     private ParentFamilyResult? _kept;
     private Task<ParentFamilyResult>? _load;
@@ -47,7 +45,7 @@ internal sealed class ParentFamily : IParentFamily
 
     private async Task<ParentFamilyResult> LoadFirstFamily(CancellationToken cancellationToken)
     {
-        var request = ApiRequest.Create(HttpMethod.Get, FamiliesPath, "families.list");
+        var request = ApiRequest.Create(HttpMethod.Get, FamilyApiPaths.Families, "families.list");
         var answer = await _api.Send(
             request,
             PanelJsonContext.Default.IReadOnlyListFamilySummaryResponse,
@@ -69,7 +67,7 @@ internal sealed class ParentFamily : IParentFamily
     // The family can disappear after the list was read. The next try starts from the list again.
     private async Task<ParentFamilyResult> LoadFamily(Guid familyId, CancellationToken cancellationToken)
     {
-        var request = ApiRequest.Create(HttpMethod.Get, $"{FamiliesPath}/{familyId}", "families.get");
+        var request = ApiRequest.Create(HttpMethod.Get, FamilyApiPaths.Family(familyId), "families.get");
         var answer = await _api.Send(request, PanelJsonContext.Default.FamilyResponse, cancellationToken);
         return answer switch
         {

@@ -57,6 +57,19 @@ public sealed class FamilyScreenTests
     }
 
     [Test]
+    public void Open_ListsNoTimeZones_WhenParentHasFamily()
+    {
+        // Arrange
+        _context.SetFamily(_family);
+
+        // Act
+        Open();
+
+        // Assert
+        _context.TimeZones.DidNotReceive().List();
+    }
+
+    [Test]
     public void Open_ShowsRetry_WhenFamilyIsUnavailable()
     {
         // Arrange

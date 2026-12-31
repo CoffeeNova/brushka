@@ -43,9 +43,7 @@ public sealed class NavigationTests
         _context.Open("/", new SignedIn("Anna"));
 
         // Assert
-        var newest = _context.Navigation.History.First();
-        newest.Uri.ShouldBe("/family");
-        newest.Options.ReplaceHistoryEntry.ShouldBeTrue();
+        _context.AssertReplacedBy("/family");
     }
 
     [Test]

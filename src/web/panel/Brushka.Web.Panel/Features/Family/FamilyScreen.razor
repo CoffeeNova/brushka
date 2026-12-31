@@ -1,27 +1,24 @@
 @using Brushka.Shared.Contracts.Families
 @using Brushka.Web.Panel.Addresses
 @using Brushka.Web.Panel.Api
-@using Brushka.Web.Panel.CurrentFamily
 @using Brushka.Web.Panel.Ui
 @attribute [Route(ScreenAddresses.Family)]
 @implements IDisposable
-@inject IParentFamily ParentFamily
 @inject IFamilyClient Client
 @inject ITimeZones TimeZones
 @inject IStringLocalizer<FamilyText> Text
 
 <PageTitle>@Text["Title"]</PageTitle>
 
-@CurrentView()
+<FamilyLoader @ref="_loader" NoFamily="@CreateForm" OnLoaded="@FindDevices">
+    <FamilyOverview Family="@context" ShowsDeviceHint="@(_devices is NoDevicesYet)" />
+</FamilyLoader>
 
 @code {
-    private const int NameMaxLength = 60;
-
     private readonly CancellationTokenSource _lifetime = new();
-    private ParentFamilyResult _family;
+    private FamilyLoader? _loader;
     private DevicePresenceResult _devices;
     private CreateFamilyResult _answer;
-    private IReadOnlyList<TimeZoneChoice> _zones = [];
     private string _name = string.Empty;
     private string _timeZone = string.Empty;
     private NameProblem _nameProblem;
@@ -33,28 +30,12 @@
         _lifetime.Dispose();
     }
 
-    protected override async Task OnInitializedAsync()
-    {
-        _zones = TimeZones.List();
-        _timeZone = TimeZones.LocalId;
-        await LoadFamily();
-    }
+    protected override void OnInitialized() => _timeZone = TimeZones.LocalId;
 
-    private async Task Retry()
+    private async Task FindDevices(FamilyResponse family)
     {
-        _family = default;
-        await LoadFamily();
-    }
-
-    private async Task LoadFamily()
-    {
-        _family = await ParentFamily.Get(_lifetime.Token);
-        if (_family is not FamilyResponse { Children.Count: > 0 } family)
-            return;
-
-        // The family is shown before the answer about its devices arrives.
-        StateHasChanged();
-        _devices = await Client.FindDevices(family.Id, _lifetime.Token);
+        if (family.Children.Count > 0)
+            _devices = await Client.FindDevices(family.Id, _lifetime.Token);
     }
 
     private async Task CreateFamily()
@@ -63,14 +44,14 @@
             return;
 
         _answer = default;
-        _nameProblem = NameCheck.Of(_name, NameMaxLength);
+        _nameProblem = NameCheck.Of(_name, FamilyFields.NameMaxLength);
         if (_nameProblem is not NameProblem.None)
             return;
 
         _isSaving = true;
         _answer = await Client.CreateFamily(_name.Trim(), _timeZone, CancellationToken.None);
         if (_answer is FamilyResponse or FamilyExistsError && !_lifetime.IsCancellationRequested)
-            await LoadFamily();
+            await _loader!.Reload();
         _isSaving = false;
     }
 
@@ -80,26 +61,14 @@
         _nameProblem = NameProblem.None;
     }
 
-    private RenderFragment? CurrentView() =>
-        _family switch
-        {
-            FamilyResponse family =>
-                @<FamilyOverview Family="@family" ShowsDeviceHint="@(_devices is NoDevicesYet)" />,
-            NoFamilyYet => CreateForm,
-            SessionLostError => null,
-            ServiceUnavailableError => @<ServiceUnavailableMessage OnRetry="@Retry" />,
-            null => @<LoadingMessage />,
-        };
-
     private RenderFragment CreateForm =>
         @<CreateFamilyForm
             Name="@_name"
             NameChanged="@ChangeName"
             NameProblem="@_nameProblem"
-            NameMaxLength="@NameMaxLength"
+            NameMaxLength="@FamilyFields.NameMaxLength"
             TimeZone="@_timeZone"
             TimeZoneChanged="@(zone => _timeZone = zone)"
-            Zones="@_zones"
             IsSaving="@_isSaving"
             IsEmailUnconfirmed="@(_answer is EmailNotConfirmedError)"
             IsUnavailable="@(_answer is ServiceUnavailableError)"
