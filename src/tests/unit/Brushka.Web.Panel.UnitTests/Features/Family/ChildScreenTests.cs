@@ -13,6 +13,7 @@ public sealed class ChildScreenTests
     private const string Gone = "This profile no longer exists.";
 
     private static readonly FamilyChildResponse _child = new(Guid.NewGuid(), "<b>Mia</b>", "old-key");
+    private static readonly FamilyChildResponse _adam = new(Guid.NewGuid(), "Adam");
     private static readonly FamilyResponse _family = new(Guid.NewGuid(), "Smith", "Europe/Berlin", [], [_child]);
 
     private PanelContext _context;
@@ -76,6 +77,43 @@ public sealed class ChildScreenTests
         // Assert
         app.Find("input").GetAttribute("value").ShouldBe("<b>Mia</b>");
         app.FindAll("main [role=alert]").ShouldBeEmpty();
+    }
+
+    [Test]
+    public void Open_ShowsOtherChild_WhenOnlyTheIdChanges()
+    {
+        // Arrange
+        _context.SetFamily(_family with { Children = [_child, _adam] });
+        var app = Open();
+        app.Find("input").Input("Max");
+        Click(app, "Remove child");
+
+        // Act
+        OpenAdam(app);
+
+        // Assert
+        app.Find("main h1").TextContent.ShouldBe("Adam");
+        app.Find("input").GetAttribute("value").ShouldBe("Adam");
+    }
+
+    [Test]
+    public void Submit_StaysOnOtherChild_WhenParentLeftDuringSave()
+    {
+        // Arrange
+        _context.SetFamily(_family with { Children = [_child, _adam] });
+        var answer = new TaskCompletionSource<RenameChildResult>();
+        Rename().Returns(answer.Task);
+        var app = Open();
+        Submit(app, "Max");
+        OpenAdam(app);
+
+        // Act
+        app.InvokeAsync(() => answer.SetResult(new ServiceUnavailableError()));
+
+        // Assert
+        _context.Navigation.Uri.ShouldEndWith(_adam.Id.ToString());
+        app.FindAll("main [role=alert]").ShouldBeEmpty();
+        app.Find("main button[type=submit]").HasAttribute("disabled").ShouldBeFalse();
     }
 
     [Test]
@@ -307,6 +345,9 @@ public sealed class ChildScreenTests
     }
 
     private IRenderedComponent<App> Open() => _context.Open($"/family/children/{_child.Id}", new SignedIn("Anna"));
+
+    private void OpenAdam(IRenderedComponent<App> app) =>
+        app.InvokeAsync(() => _context.Navigation.NavigateTo($"/family/children/{_adam.Id}"));
 
     private Task<RenameChildResult> Rename() =>
         _context.FamilyClient.RenameChild(

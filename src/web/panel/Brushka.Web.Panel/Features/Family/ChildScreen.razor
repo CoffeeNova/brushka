@@ -16,6 +16,7 @@
 
 @code {
     private readonly CancellationTokenSource _lifetime = new();
+    private Guid? _shownChildId;
     private ParentFamilyResult _family;
     private RenameChildResult _renamed;
     private RemoveChildResult _removed;
@@ -35,7 +36,16 @@
         _lifetime.Dispose();
     }
 
-    protected override async Task OnInitializedAsync() => await LoadFamily();
+    // Blazor keeps this component when the parent jumps from one child to another in the browser's history.
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_shownChildId == ChildId)
+            return;
+
+        _shownChildId = ChildId;
+        ForgetInput();
+        await LoadFamily();
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -44,6 +54,16 @@
 
         _focusesRemoveButton = false;
         await _removeButton.FocusAsync();
+    }
+
+    private void ForgetInput()
+    {
+        _renamed = default;
+        _removed = default;
+        _name = string.Empty;
+        _nameProblem = NameProblem.None;
+        _isSaving = false;
+        _isConfirming = false;
     }
 
     private async Task Retry()
@@ -72,24 +92,34 @@
             return;
 
         _isSaving = true;
-        _renamed = await Client.RenameChild(familyId, child, _name.Trim(), CancellationToken.None);
+        var renamed = await Client.RenameChild(familyId, child, _name.Trim(), CancellationToken.None);
+        if (HasLeft(child.Id))
+            return;
+
+        _renamed = renamed;
         _isSaving = false;
-        if (_renamed is ChildProfileResponse && !_lifetime.IsCancellationRequested)
+        if (_renamed is ChildProfileResponse)
             OpenFamily();
     }
 
-    private async Task Remove(Guid familyId)
+    private async Task Remove(Guid familyId, Guid childId)
     {
         if (_isSaving)
             return;
 
         _removed = default;
         _isSaving = true;
-        _removed = await Client.RemoveChild(familyId, ChildId, CancellationToken.None);
+        var removed = await Client.RemoveChild(familyId, childId, CancellationToken.None);
+        if (HasLeft(childId))
+            return;
+
+        _removed = removed;
         _isSaving = false;
-        if (_removed is ChildRemoved && !_lifetime.IsCancellationRequested)
+        if (_removed is ChildRemoved)
             OpenFamily();
     }
+
+    private bool HasLeft(Guid childId) => _lifetime.IsCancellationRequested || childId != ChildId;
 
     private void AskToRemove()
     {
@@ -145,7 +175,7 @@
             Name="@child.DisplayName"
             IsSaving="@_isSaving"
             IsUnavailable="@(_removed is ServiceUnavailableError)"
-            OnConfirm="@(() => Remove(familyId))"
+            OnConfirm="@(() => Remove(familyId, child.Id))"
             OnCancel="@KeepChild" />;
 
     private RenderFragment Form(Guid familyId, FamilyChildResponse child) =>

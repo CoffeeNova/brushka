@@ -115,6 +115,7 @@ Acceptance criteria:
 - Only theme tokens are used, no literal colors or sizes.
 - Logo, browser icon, and loading screen are in place.
 - The sign-in pages of the identity provider have the approved logo, colors, and font through its branding settings ([ADR-0024](../../architecture/decisions/0024-external-identity-provider.md)).
+- A screen reader announces the heading of a page also when the page loads the family first, and when a form is replaced by another view. Blazor moves the focus before that heading exists, so nothing is announced today (found in E09-F07-S01).
 
 ### E09-F01-S03 Common base for the panel's screens
 Milestone: M1 | Status: Done | Depends on: E09-F01-S01, E03-F02-S01
@@ -169,7 +170,7 @@ Checked on 2026-12-31, with Playwright on Windows:
 - Chrome 149 on the Android emulator: the three forms in portrait and landscape with the open keyboard. The focused field is visible, and the submit button can be reached by scrolling.
 - The text for an unconfirmed email was checked with a scripted `403`, because the provider asks for the emailed code before it finishes a sign-in.
 - A type that is missing in `PanelJsonContext` fails the build (`CS1061`), shown with a planted type.
-- Follow-up for E09-F01-S02: when a page has to load the family first, its heading appears after Blazor moved the focus, so a screen reader does not announce it.
+- Known limit: when the parent leaves a form during a running save, the page of the family shows the state from before the save until it is opened again. Live updates (E11-F01) remove this.
 
 ### E09-F07-S02 Avatars of children
 Milestone: M2 | Status: Todo | Depends on: E09-F07-S01, E07-F09-S02
