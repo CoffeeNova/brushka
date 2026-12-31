@@ -124,7 +124,8 @@
         if (answer is FamilyNotFoundError)
             await ReloadFamily();
         _isBusy = false;
-        ShowPreview(answer);
+        if (!HasLeft)
+            ShowPreview(answer);
     }
 
     private void ShowPreview(PreviewPairingResult answer)

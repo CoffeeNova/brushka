@@ -361,6 +361,40 @@ public sealed class AddDeviceHistoryTests : AddDeviceTest
     }
 
     [Test]
+    public void Confirmation_LeavesHistoryAlone_WhenCodeIsRefusedAfterBack()
+    {
+        // Arrange
+        var answer = new TaskCompletionSource<ConfirmPairingResult>();
+        Confirm().Returns(answer.Task);
+        var app = OpenConfirmed();
+        GoBack(app);
+
+        // Act
+        app.InvokeAsync(() => answer.SetResult(new CodeRefusedError()));
+
+        // Assert
+        app.Find("main [role=alert]").TextContent.ShouldStartWith("The code does not work.");
+        Context.JSInterop.VerifyNotInvoke(BackCall);
+    }
+
+    [Test]
+    public void Preview_StaysOnOtherPage_WhenParentLeft()
+    {
+        // Arrange
+        var answer = new TaskCompletionSource<PreviewPairingResult>();
+        Preview().Returns(answer.Task);
+        var app = OpenCheck();
+        app.InvokeAsync(() => Context.Navigation.NavigateTo("/rules"));
+
+        // Act
+        app.InvokeAsync(() => answer.SetResult(NewPreview(StartedAt)));
+
+        // Assert
+        Heading(app).ShouldBe("Rules");
+        Context.Navigation.Uri.ShouldEndWith("/rules");
+    }
+
+    [Test]
     public void Confirmation_StaysOnOtherPage_WhenParentLeft()
     {
         // Arrange

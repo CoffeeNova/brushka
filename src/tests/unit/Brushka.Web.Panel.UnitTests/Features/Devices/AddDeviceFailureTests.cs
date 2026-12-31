@@ -173,6 +173,25 @@ public sealed class AddDeviceFailureTests : AddDeviceTest
     }
 
     [Test]
+    public void Retry_SendsSameInput_WhenFamilyWasUnavailable()
+    {
+        // Arrange
+        Context.SetFamily(Family, new ServiceUnavailableError(), Family);
+        Confirm().Returns(new FamilyNotFoundError(), NewDevice("Den"));
+        var app = OpenConfirmed();
+        app.FindAll("main h1").ShouldBeEmpty();
+        Press(app, TryAgain);
+        Heading(app).ShouldBe("Connecting \"Den\"");
+
+        // Act
+        Press(app, TryAgain);
+
+        // Assert
+        Context.DeviceClient.Received(2).ConfirmPairing(Family.Id, Code, "Den", Arg.Any<CancellationToken>());
+        Heading(app).ShouldContain("Done!");
+    }
+
+    [Test]
     public void RetryCode_SendsNewFamily_WhenParentHasAnotherOne()
     {
         // Arrange
