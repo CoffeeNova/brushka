@@ -168,6 +168,7 @@ English, with the Russian meaning. The developer may polish the wording, but not
 - OS and client version are chosen by the PC, so they are marked as not verified. All values are written as text, never as `MarkupString`.
 - The code and the name reach no log of the browser: `Api` logs only the operation.
 - The code of a link reaches the panel host as a query, and once more as the return address of a sign-in. The host does not log queries. One integration test proves it for the sign-in. Whether the ingress of Container Apps logs addresses is not verified; E01-F05 checks it. Damage from a leaked code is small: it works for 10 minutes, only for a parent with a verified account, and connects the PC to the wrong family, which the PC then shows (E07-F07-S01).
+- Accepted by the owner (2026-12-31), found by the security audit of this design: a child with a standard account can write a program that starts a pairing with its own key and draws a copy of the pairing window with a real code. When the parent confirms it, the panel shows a connected device while nothing limits the time on the PC. The check does not say that a real code appears only in an administrator's session, and "Done" does not ask the parent to look there. Reason: the case is rare and strange enough that a parent is expected to notice it, so more text on the screens is not worth it.
 - Cross-family access is refused by the API and tested there. The panel sends only the family of `IParentFamily`.
 
 ## Acceptance criteria and tests
@@ -205,7 +206,7 @@ Checked by the developer agent and recorded in the notes of the story:
 - `docs/backlog/epics/E12-distribution.md`, E12-F05: replaces the placeholder in the install instructions.
 - `docs/backlog/epics/E01-platform.md`, notes on E01-F05: check whether the ingress logs addresses with a query, because the link of a PC holds a pairing code.
 - `docs/architecture/overview.md` section 8.1: the link with the code in steps 2 and 3, and that its form stays valid for installed clients.
-- `docs/architecture/security-and-privacy.md` section 4, pairing codes: the link, what reaches the host, the check that is never skipped.
+- `docs/architecture/security-and-privacy.md` section 4, pairing codes: the link, what reaches the host, the check that is never skipped, and the accepted risk of a copied pairing window.
 - `docs/architecture/decisions/0032-web-panel-structure.md`: a screen with steps keeps them in one address and in the history, and why.
 - `docs/design/ui-design-brief.md`, WP-41: one page for instructions and code, no name field after an unfinished attempt, the example of the name.
 - `docs/operations/test-scenarios/e2e/web/devices.md`: new, `WEB-DEV-01` and on: connect by hand, connect from a link with a sign-in in between, wrong code, "No" on the check, provider outage with attempts, "Back". Status `Planned: E15-F03-S01`.
