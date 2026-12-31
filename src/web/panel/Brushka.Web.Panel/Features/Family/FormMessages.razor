@@ -1,0 +1,14 @@
+@if (Messages.Count > 0)
+{
+    <div class="messages" role="alert">
+        @foreach (var message in Messages)
+        {
+            <p>@message</p>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<string> Messages { get; set; }
+}

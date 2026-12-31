@@ -13,7 +13,7 @@ globs:
 - A feature never uses another feature; link by address. `Ui` never uses `Api`, `Features`, or `Brushka.Shared.Contracts`.
 - Components never use `HttpClient`: call the feature's typed client, which returns expected failures as a `union`. Never handle `401` in a feature: `Session` shows the welcome page, and only its buttons start a sign-in. Never redirect to a sign-in or retry a request automatically.
 - Addresses of screens come from `ScreenAddresses`, routes too: `@attribute [Route(ScreenAddresses.Family)]`, never `@page`.
-- The parent's family and its children come from `IParentFamily`, never from a request of the feature. Call `ReportChange` after every request that changes the family and succeeded, ended as `ServiceUnavailableError`, or was cancelled: the API may have applied it.
+- The parent's family and its children come from `IParentFamily`, never from a request of the feature. Call `ReportChange` in a `finally` after every request that changes the family, whatever its result: the API may have applied it. Send such a request with `CancellationToken.None`.
 - Errors on a screen: nothing for `SessionLostError`; `ServiceUnavailableMessage` for `ServiceUnavailableError`, whose `Extensions` can be empty; `FieldErrors` with an empty name next to the form.
 - No Mediator, Fluxor, or project per feature in the panel.
 - UI uses theme tokens (CSS custom properties) only, no literal colors or sizes. Theme switch must work without reload.
@@ -23,7 +23,10 @@ globs:
 - Panel host folders depend in one direction (ADR-0016, Host structure): calls to the identity provider go into `Provider`, the cookie session into `Sessions`. Values that the host and the panel share go into `Brushka.Shared.Contracts.Panel`.
 - Run the panel only through `Brushka.Web.Host`; it has no launch profile of its own.
 - No token, code, cookie, name, email, or `sub` in the host's logs. A new component that logs tokens, parents' addresses, or request addresses with a query gets a limit in `WebHostBootstrap`. `ProviderHttpLogger` has none on purpose: it logs only the provider's host and path (ADR-0016, Token renewal).
+- Every type that the panel sends or reads as JSON is in `Api/PanelJsonContext`; pass its `JsonTypeInfo`. Never call a `JsonSerializer` method that takes options or finds the type at run time.
+- Names that a parent types go through `NameField` and `NameCheck` of `Ui`. Send the trimmed name.
 - No inline scripts (CSP). No third-party analytics or trackers.
 - All strings through resource files (English and Russian): one marker class per folder, for example `FamilyText` with `FamilyText.resx` and `FamilyText.ru.resx`. Inject `IStringLocalizer<FamilyText>` always under the name `Text`; a test finds the keys by it.
+- Texts say "device" and name no platform (owner decision of 2026-12-31). A text that is useless without the platform goes into the exception list of `TextFileTests`.
 - In `@code` use a private static property instead of a private `static readonly` field (ADR-0015).
 - Live updates via SignalR nudges, then re-fetch through REST.

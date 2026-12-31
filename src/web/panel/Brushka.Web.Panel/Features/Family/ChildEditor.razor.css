@@ -1,0 +1,13 @@
+.name {
+    overflow-wrap: anywhere;
+}
+
+.removal {
+    margin-top: var(--space-6);
+    padding-top: var(--space-5);
+    border-top: var(--border-thin) solid var(--color-outline);
+}
+
+.removal button {
+    color: var(--color-danger);
+}

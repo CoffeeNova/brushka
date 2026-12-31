@@ -1,0 +1,26 @@
+@using Brushka.Shared.Contracts.Families
+@using Brushka.Web.Panel.Addresses
+@attribute [Route(ScreenAddresses.ChildRoute)]
+@inject IStringLocalizer<FamilyText> Text
+
+<PageTitle>@Text["Title"]</PageTitle>
+
+@* Blazor keeps this screen when the parent jumps between children in the browser's history. The key drops the input and any late answer of the child that was left. *@
+<FamilyLoader @key="ChildId">
+    @if (FindChild(context) is { } child)
+    {
+        <ChildEditor FamilyId="@context.Id" Child="@child" />
+    }
+    else
+    {
+        <ProfileGone />
+    }
+</FamilyLoader>
+
+@code {
+    [Parameter]
+    public Guid ChildId { get; set; }
+
+    private FamilyChildResponse? FindChild(FamilyResponse family) =>
+        family.Children.FirstOrDefault(child => child.Id == ChildId);
+}

@@ -1,0 +1,41 @@
+@using Brushka.Shared.Contracts.Families
+@using Brushka.Web.Panel.Addresses
+@inject IStringLocalizer<FamilyText> Text
+
+<h1>@Text["FamilyTitle", Family.Name]</h1>
+<h2>@Text["Children"]</h2>
+@if (Family.Children.Count == 0)
+{
+    <p>@Text["NoChildren"]</p>
+}
+else
+{
+    <ul>
+        @foreach (var child in Family.Children)
+        {
+            <li @key="child.Id">
+                <a class="child" href="@ScreenAddresses.Child(child.Id)">
+                    <ChildPicture />
+                    <span class="name">@child.DisplayName</span>
+                </a>
+            </li>
+        }
+    </ul>
+}
+<a class="button @(Family.Children.Count == 0 ? "primary" : null)" href="@ScreenAddresses.NewChild">@Text["AddChild"]</a>
+@if (ShowsDeviceHint)
+{
+    <section class="hint">
+        <h2>@Text["DeviceHintTitle"]</h2>
+        <p>@Text["DeviceHintText"]</p>
+        <a class="button primary" href="@ScreenAddresses.Devices">@Text["GoToDevices"]</a>
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public required FamilyResponse Family { get; set; }
+
+    [Parameter]
+    public bool ShowsDeviceHint { get; set; }
+}

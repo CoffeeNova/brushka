@@ -1,0 +1,59 @@
+@using Brushka.Shared.Contracts.Families
+@using Brushka.Web.Panel.Api
+@using Brushka.Web.Panel.CurrentFamily
+@using Brushka.Web.Panel.Ui
+@implements IDisposable
+@inject IParentFamily ParentFamily
+@inject NavigationManager Navigation
+
+@CurrentView()
+
+@code {
+    private readonly CancellationTokenSource _lifetime = new();
+    private ParentFamilyResult _family;
+
+    [Parameter, EditorRequired]
+    public required RenderFragment<FamilyResponse> ChildContent { get; set; }
+
+    // Without it, a parent who has no family yet is sent to the section Family.
+    [Parameter]
+    public RenderFragment? NoFamily { get; set; }
+
+    [Parameter]
+    public EventCallback<FamilyResponse> OnLoaded { get; set; }
+
+    public void Dispose()
+    {
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+    }
+
+    public async Task Reload()
+    {
+        _family = await ParentFamily.Get(_lifetime.Token);
+        if (_family is NoFamilyYet && NoFamily is null)
+            Navigation.ReplaceWithFamily();
+        // The family is shown before the screen's own work on it ends.
+        StateHasChanged();
+        if (_family is FamilyResponse family)
+            await OnLoaded.InvokeAsync(family);
+    }
+
+    protected override async Task OnInitializedAsync() => await Reload();
+
+    private async Task Retry()
+    {
+        _family = default;
+        await Reload();
+    }
+
+    private RenderFragment? CurrentView() =>
+        _family switch
+        {
+            FamilyResponse family => ChildContent(family),
+            NoFamilyYet => NoFamily,
+            SessionLostError => null,
+            ServiceUnavailableError => @<ServiceUnavailableMessage OnRetry="@Retry" />,
+            null => @<LoadingMessage />,
+        };
+}
