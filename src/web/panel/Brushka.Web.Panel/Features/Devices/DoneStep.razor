@@ -1,7 +1,8 @@
 @using Brushka.Web.Panel.Addresses
+@using Brushka.Web.Panel.Ui
 @inject IStringLocalizer<DevicesText> Text
 
-<StepHeading>@Text["DoneTitle", Name]</StepHeading>
+<FocusedHeading>@Text["DoneTitle", Name]</FocusedHeading>
 <p>@Text["DoneNext"]</p>
 <p>@Text["ChildPlaceholder"]</p>
 <div class="actions">

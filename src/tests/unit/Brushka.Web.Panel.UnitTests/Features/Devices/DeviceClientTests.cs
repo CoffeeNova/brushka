@@ -18,6 +18,7 @@ public sealed class DeviceClientTests
     private const string BadOther = "400 other";
     private const string BadWithoutTexts = "400 without texts";
     private const string Forbidden = "403";
+    private const string UnconfirmedEmail = "403 email";
     private const string NotFound = "404";
     private const string TooMany = "429";
     private const string LostSession = "lost session";
@@ -73,6 +74,7 @@ public sealed class DeviceClientTests
     [TestCase(BadOther, typeof(ServiceUnavailableError))]
     [TestCase(BadWithoutTexts, typeof(ServiceUnavailableError))]
     [TestCase(Forbidden, typeof(ServiceUnavailableError))]
+    [TestCase(UnconfirmedEmail, typeof(EmailNotConfirmedError))]
     [TestCase(NotFound, typeof(FamilyNotFoundError))]
     [TestCase(TooMany, typeof(TooManyRequestsError))]
     [TestCase(LostSession, typeof(SessionLostError))]
@@ -96,6 +98,7 @@ public sealed class DeviceClientTests
     [TestCase(BadOther, typeof(ServiceUnavailableError))]
     [TestCase(BadWithoutTexts, typeof(ServiceUnavailableError))]
     [TestCase(Forbidden, typeof(ServiceUnavailableError))]
+    [TestCase(UnconfirmedEmail, typeof(EmailNotConfirmedError))]
     [TestCase(NotFound, typeof(FamilyNotFoundError))]
     [TestCase(TooMany, typeof(TooManyRequestsError))]
     [TestCase(LostSession, typeof(SessionLostError))]
@@ -190,7 +193,8 @@ public sealed class DeviceClientTests
             BadCodeAndName => Refusal("name", "userCode"),
             BadOther => Refusal("familyId"),
             BadWithoutTexts => new RequestRefusedError(HttpStatusCode.BadRequest, null),
-            Forbidden => new RequestRefusedError(HttpStatusCode.Forbidden, "email-verification-required"),
+            Forbidden => new RequestRefusedError(HttpStatusCode.Forbidden, "parent-account-required"),
+            UnconfirmedEmail => new RequestRefusedError(HttpStatusCode.Forbidden, "email-verification-required"),
             NotFound => new RequestRefusedError(HttpStatusCode.NotFound, null),
             TooMany => new RequestRefusedError(HttpStatusCode.TooManyRequests, null),
             LostSession => new SessionLostError(),

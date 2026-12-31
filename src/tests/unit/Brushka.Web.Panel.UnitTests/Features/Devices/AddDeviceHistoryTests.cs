@@ -43,6 +43,21 @@ public sealed class AddDeviceHistoryTests : AddDeviceTest
         AssertCodeStep(app, Code);
     }
 
+    [TestCase("/devices/add/")]
+    [TestCase("/Devices/add")]
+    public void Back_ShowsCode_WhenAddressIsSpelledDifferently(string address)
+    {
+        // Arrange
+        var app = Open(address);
+        SubmitCode(app, Code);
+
+        // Act
+        app.InvokeAsync(() => Context.Navigation.NavigateTo(address));
+
+        // Assert
+        AssertCodeStep(app, Code);
+    }
+
     [Test]
     public void Back_ShowsCode_WhenNameIsOpen()
     {
@@ -198,14 +213,11 @@ public sealed class AddDeviceHistoryTests : AddDeviceTest
     [Test]
     public void Open_ShowsCode_WhenEntryIsMarked()
     {
-        // Arrange
+        // Act
         var app = OpenOnMarkedEntry();
 
-        // Act
-        var heading = Heading(app);
-
         // Assert
-        heading.ShouldBe("Add a device");
+        Heading(app).ShouldBe("Add a device");
     }
 
     [Test]

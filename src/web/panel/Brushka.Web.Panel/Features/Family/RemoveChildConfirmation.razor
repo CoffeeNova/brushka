@@ -1,7 +1,7 @@
 @using Brushka.Web.Panel.Ui
 @inject IStringLocalizer<FamilyText> Text
 
-<h1 @ref="_heading" tabindex="-1">@Text["RemoveTitle", Name]</h1>
+<FocusedHeading>@Text["RemoveTitle", Name]</FocusedHeading>
 <p>@Text["RemoveLosses"]</p>
 <p>@Text["RemoveEffect"]</p>
 @if (IsUnavailable)
@@ -16,8 +16,6 @@
 </div>
 
 @code {
-    private ElementReference _heading;
-
     [Parameter, EditorRequired]
     public required string Name { get; set; }
 
@@ -32,11 +30,4 @@
 
     [Parameter, EditorRequired]
     public EventCallback OnCancel { get; set; }
-
-    // The pressed button is gone, so a keyboard and a screen reader would start at the top of the page.
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-            await _heading.FocusAsync();
-    }
 }

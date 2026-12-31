@@ -1,8 +1,8 @@
 @using System.Globalization
-@inject TimeProvider Time
+@using Brushka.Web.Panel.Ui
 @inject IStringLocalizer<DevicesText> Text
 
-<StepHeading>@Text["CheckTitle"]</StepHeading>
+<FocusedHeading>@Text["CheckTitle"]</FocusedHeading>
 <p>@Text["CheckCode"]</p>
 <p class="code">@Code</p>
 <p>@StartedText()</p>
@@ -21,6 +21,12 @@
     public required DateTimeOffset StartedAt { get; set; }
 
     [Parameter, EditorRequired]
+    public required DateTimeOffset Now { get; set; }
+
+    [Parameter, EditorRequired]
+    public required TimeZoneInfo TimeZone { get; set; }
+
+    [Parameter, EditorRequired]
     public required string OsVersion { get; set; }
 
     [Parameter, EditorRequired]
@@ -32,13 +38,16 @@
     [Parameter, EditorRequired]
     public EventCallback OnRefuse { get; set; }
 
+    // A code and then its claim live 10 minutes each, so an older start means a wrong clock.
+    private static TimeSpan OldestStart => TimeSpan.FromMinutes(20);
+
     private string StartedText()
     {
-        var time = TimeZoneInfo.ConvertTime(StartedAt, Time.LocalTimeZone).ToString("t", CultureInfo.CurrentCulture);
-        var age = Time.GetUtcNow() - StartedAt;
+        var time = TimeZoneInfo.ConvertTime(StartedAt, TimeZone).ToString("t", CultureInfo.CurrentCulture);
+        var age = Now - StartedAt;
 
-        // Negative when the clock of the phone is behind: an age would be wrong.
-        if (age < TimeSpan.Zero)
+        // Negative when the clock of the phone is behind.
+        if (age < TimeSpan.Zero || age > OldestStart)
             return Text["Started", time];
 
         var minutes = (int)age.TotalMinutes;

@@ -112,8 +112,11 @@
   <data name="AttemptsLeft" xml:space="preserve">
     <value>Осталось попыток: {0}.</value>
   </data>
-  <data name="StillRunning" xml:space="preserve">
-    <value>Возможно, предыдущая попытка ещё не закончилась. Подождите минуту и попробуйте ещё раз.</value>
+  <data name="WaitAndRetry" xml:space="preserve">
+    <value>Слишком много попыток. Подождите несколько минут и попробуйте ещё раз.</value>
+  </data>
+  <data name="EmailNotConfirmed" xml:space="preserve">
+    <value>Подтвердите адрес электронной почты, затем выйдите и войдите снова.</value>
   </data>
   <data name="TryAgain" xml:space="preserve">
     <value>Попробовать ещё раз</value>

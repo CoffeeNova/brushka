@@ -132,6 +132,8 @@ public sealed class AddDeviceScreenTests : AddDeviceTest
     [TestCase(-30, "Pairing started at 14:34 (just now).")]
     [TestCase(-60, "Pairing started at 14:34 (1 min ago).")]
     [TestCase(120, "Pairing started at 14:37.", Description = "the clock of the phone is behind")]
+    [TestCase(-1200, "Pairing started at 14:15 (20 min ago).")]
+    [TestCase(-7200, "Pairing started at 12:35.", Description = "the clock of the phone is ahead")]
     public void Check_ShowsAge_WhenClockDiffers(int seconds, string expected)
     {
         // Arrange

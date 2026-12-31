@@ -11,6 +11,8 @@ public sealed class AddDeviceFailureTests : AddDeviceTest
     private const string TryAgain = "Try again";
     private const string Unavailable = "Service not available";
     private const string Attempts = "Attempts left";
+    private const string Wait = "Too many attempts. Wait a few minutes and try again.";
+    private const string ConfirmEmail = "Confirm your email address, then sign out and sign in again.";
 
     [Test]
     public void Open_ShowsRetry_WhenFamilyIsUnavailable()
@@ -173,15 +175,28 @@ public sealed class AddDeviceFailureTests : AddDeviceTest
     }
 
     [Test]
+    public void Reload_BringsStepBack_WhenFamilyWasUnavailable()
+    {
+        // Arrange
+        Context.SetFamily(Family, new ServiceUnavailableError(), Family);
+        Confirm().Returns(new FamilyNotFoundError());
+        var app = OpenConfirmed();
+
+        // Act
+        Press(app, TryAgain);
+
+        // Assert
+        Heading(app).ShouldBe("Connecting \"Den\"");
+    }
+
+    [Test]
     public void Retry_SendsSameInput_WhenFamilyWasUnavailable()
     {
         // Arrange
         Context.SetFamily(Family, new ServiceUnavailableError(), Family);
         Confirm().Returns(new FamilyNotFoundError(), NewDevice("Den"));
         var app = OpenConfirmed();
-        app.FindAll("main h1").ShouldBeEmpty();
         Press(app, TryAgain);
-        Heading(app).ShouldBe("Connecting \"Den\"");
 
         // Act
         Press(app, TryAgain);
@@ -284,7 +299,7 @@ public sealed class AddDeviceFailureTests : AddDeviceTest
     }
 
     [Test]
-    public void SubmitName_AsksToWait_WhenRequestIsBusy()
+    public void SubmitName_KeepsNameField_WhenFirstConfirmationIsLimited()
     {
         // Arrange
         Confirm().Returns(new TooManyRequestsError());
@@ -293,9 +308,54 @@ public sealed class AddDeviceFailureTests : AddDeviceTest
         var app = OpenConfirmed();
 
         // Assert
-        MainText(app).ShouldContain("The previous attempt may still be running. Wait a minute and try again.");
-        Button(app, TryAgain).HasAttribute("disabled").ShouldBeFalse();
+        app.Find("main [role=alert]").TextContent.Trim().ShouldBe(Wait);
+        app.Find("main input").GetAttribute("value").ShouldBe("Den");
         AssertCalls(previews: 1, confirmations: 1);
+    }
+
+    [Test]
+    public void Retry_AsksToWait_WhenRetryIsLimited()
+    {
+        // Arrange
+        Confirm().Returns(new PairingUnfinishedError(2), new TooManyRequestsError());
+        var app = OpenConfirmed();
+
+        // Act
+        Press(app, TryAgain);
+
+        // Assert
+        MainText(app).ShouldContain(Wait);
+        app.FindAll("main input").ShouldBeEmpty();
+        Button(app, TryAgain).HasAttribute("disabled").ShouldBeFalse();
+    }
+
+    [Test]
+    public void SubmitCode_AsksToConfirmEmail_WhenEmailIsUnconfirmed()
+    {
+        // Arrange
+        Preview().Returns(new EmailNotConfirmedError());
+
+        // Act
+        var app = OpenCheck();
+
+        // Assert
+        app.Find("main [role=alert]").TextContent.Trim().ShouldBe(ConfirmEmail);
+        app.Find("main input").HasAttribute("aria-invalid").ShouldBeFalse();
+        AssertCodeStep(app, Code);
+    }
+
+    [Test]
+    public void SubmitName_AsksToConfirmEmail_WhenEmailIsUnconfirmed()
+    {
+        // Arrange
+        Confirm().Returns(new EmailNotConfirmedError());
+
+        // Act
+        var app = OpenConfirmed();
+
+        // Assert
+        app.Find("main [role=alert]").TextContent.Trim().ShouldBe(ConfirmEmail);
+        app.Find("main input").GetAttribute("value").ShouldBe("Den");
     }
 
     [Test]

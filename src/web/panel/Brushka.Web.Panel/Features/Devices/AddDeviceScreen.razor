@@ -11,6 +11,7 @@
 @inject IParentFamily ParentFamily
 @inject NavigationManager Navigation
 @inject IJSRuntime Browser
+@inject TimeProvider Time
 @inject IStringLocalizer<DevicesText> Text
 @inject ILogger<AddDeviceScreen> Log
 
@@ -21,7 +22,6 @@
 @code {
     private const string CodeQuery = "code";
 
-    // Marks the one history entry that all steps after the code share.
     private const string AfterCodeMark = "after-code";
 
     private readonly CancellationTokenSource _lifetime = new();
@@ -29,6 +29,7 @@
     private AddDeviceStep _step = new EnterCode();
     private string _code = string.Empty;
     private CodeProblem _codeProblem;
+    private IReadOnlyList<string> _codeMessages = [];
     private string _name = string.Empty;
     private NameProblem _nameProblem;
     private IReadOnlyList<string> _nameMessages = [];
@@ -75,7 +76,7 @@
 
     private void FollowHistory(object? sender, LocationChangedEventArgs change)
     {
-        if (new Uri(change.Location).AbsolutePath != ScreenAddresses.AddDevice)
+        if (!IsThisScreen(change.Location))
             return;
 
         var wasMarkedEntry = _isMarkedEntry;
@@ -88,9 +89,14 @@
             return;
 
         ShowCode();
-        // Blazor does not render the screen again when only the state of the history entry changes.
         _ = InvokeAsync(StateHasChanged);
     }
+
+    // The router ignores the case and a final slash, so a typed address can have both.
+    private static bool IsThisScreen(string location) =>
+        new Uri(location)
+            .AbsolutePath.TrimEnd('/')
+            .Equals(ScreenAddresses.AddDevice, StringComparison.OrdinalIgnoreCase);
 
     private async Task<ParentFamilyResult> ReloadFamily()
     {
@@ -135,6 +141,7 @@
             PairingPreviewResponse preview => () => ShowAfterCode(new CheckDevice(preview)),
             CodeRefusedError => () => _codeProblem = CodeProblem.Refused,
             TooManyRequestsError => () => _codeProblem = CodeProblem.TooManyAttempts,
+            EmailNotConfirmedError => () => _codeMessages = [Text["EmailNotConfirmed"]],
             FamilyNotFoundError or ServiceUnavailableError => () => _isUnavailable = true,
             SessionLostError => () => { },
             null => throw new UnreachableException(),
@@ -181,7 +188,8 @@
             NameRefusedError refused => () => RefuseName(refused),
             PairingUnfinishedError { RemainingAttempts: 0 } => EndAttempts,
             PairingUnfinishedError left => () => Keep(pairing, Text["AttemptsLeft", left.RemainingAttempts]),
-            TooManyRequestsError => () => Keep(pairing, Text["StillRunning"]),
+            TooManyRequestsError => () => Postpone(pairing, Text["WaitAndRetry"]),
+            EmailNotConfirmedError => () => Postpone(pairing, Text["EmailNotConfirmed"]),
             FamilyNotFoundError or ServiceUnavailableError => () => Keep(pairing, null),
             SessionLostError => () => { },
             null => throw new UnreachableException(),
@@ -218,6 +226,19 @@
         ShowAfterCode(new NoAttemptsLeft());
     }
 
+    // The API refused before it could store the name, so only an earlier confirmation of the code fixes it.
+    private void Postpone(UnfinishedPairing pairing, string message)
+    {
+        if (_unfinished?.Code == pairing.Code)
+        {
+            Keep(pairing, message);
+            return;
+        }
+
+        _nameMessages = [message];
+        ShowAfterCode(new NameDevice());
+    }
+
     private void Keep(UnfinishedPairing pairing, string? description)
     {
         _unfinished = pairing with { Description = description };
@@ -242,7 +263,6 @@
         await LeaveMarkedEntry();
     }
 
-    // Replacing the entry instead would leave two code steps in a row, and "Back" would seem to do nothing.
     private async Task LeaveMarkedEntry()
     {
         if (!_isMarkedEntry)
@@ -281,6 +301,7 @@
     private void ClearMessages()
     {
         _codeProblem = CodeProblem.None;
+        _codeMessages = [];
         _isUnavailable = false;
         _nameProblem = NameProblem.None;
         _nameMessages = [];
@@ -315,6 +336,7 @@
             Code="@_code"
             CodeChanged="@ChangeCode"
             Problem="@_codeProblem"
+            Messages="@_codeMessages"
             ShowsInstructions="@_showsInstructions"
             IsBusy="@_isBusy"
             IsUnavailable="@_isUnavailable"
@@ -325,6 +347,8 @@
         @<CheckStep
             Code="@_code"
             StartedAt="@preview.StartedAt"
+            Now="@Time.GetUtcNow()"
+            TimeZone="@Time.LocalTimeZone"
             OsVersion="@preview.OsVersion"
             ClientVersion="@preview.ClientVersion"
             OnConfirm="@(() => ShowAfterCode(new NameDevice()))"

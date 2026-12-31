@@ -12,6 +12,7 @@ internal sealed class DeviceClient : IDeviceClient
     private const string UserCodeField = "userCode";
     private const string NameField = "name";
     private const string RemainingAttempts = "remainingAttempts";
+    private const string EmailVerificationRequired = "email-verification-required";
 
     private readonly IApiClient _api;
 
@@ -71,6 +72,8 @@ internal sealed class DeviceClient : IDeviceClient
             { Status: HttpStatusCode.BadRequest } when RefusesCode(refusal) => new CodeRefusedError(),
             { Status: HttpStatusCode.NotFound } => new FamilyNotFoundError(),
             { Status: HttpStatusCode.TooManyRequests } => new TooManyRequestsError(),
+            { Status: HttpStatusCode.Forbidden, ProblemType: EmailVerificationRequired } =>
+                new EmailNotConfirmedError(),
             _ => new ServiceUnavailableError(),
         };
 
@@ -82,6 +85,8 @@ internal sealed class DeviceClient : IDeviceClient
                 new NameRefusedError(texts),
             { Status: HttpStatusCode.NotFound } => new FamilyNotFoundError(),
             { Status: HttpStatusCode.TooManyRequests } => new TooManyRequestsError(),
+            { Status: HttpStatusCode.Forbidden, ProblemType: EmailVerificationRequired } =>
+                new EmailNotConfirmedError(),
             _ => new ServiceUnavailableError(),
         };
 

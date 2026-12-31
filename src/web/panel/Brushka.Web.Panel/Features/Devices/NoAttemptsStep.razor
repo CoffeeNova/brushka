@@ -1,6 +1,7 @@
+@using Brushka.Web.Panel.Ui
 @inject IStringLocalizer<DevicesText> Text
 
-<StepHeading>@Text["NoAttemptsTitle"]</StepHeading>
+<FocusedHeading>@Text["NoAttemptsTitle"]</FocusedHeading>
 <p>@Text["NoAttemptsText"]</p>
 <button type="button" class="primary" @onclick="OnEnterNewCode">@Text["EnterNewCode"]</button>
 

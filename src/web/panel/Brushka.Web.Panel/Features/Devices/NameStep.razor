@@ -2,7 +2,7 @@
 @using Brushka.Web.Panel.Ui
 @inject IStringLocalizer<DevicesText> Text
 
-<StepHeading>@Text["NameTitle"]</StepHeading>
+<FocusedHeading>@Text["NameTitle"]</FocusedHeading>
 <form @onsubmit="OnSubmit">
     <NameField
         Label="@Text["DeviceName"]"

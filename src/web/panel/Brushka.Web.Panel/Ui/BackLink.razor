@@ -1,0 +1,9 @@
+<a class="back" href="@Address">@Label</a>
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Address { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string Label { get; set; }
+}

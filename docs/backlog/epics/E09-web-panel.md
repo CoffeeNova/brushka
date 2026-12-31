@@ -212,6 +212,8 @@ Owner decisions of 2026-12-31:
 
 Behavior that is easy to miss:
 - The API keeps the name of the first confirmation and ignores a later one. After an unfinished confirmation the name can therefore not be changed, and the same code returns to that step without a new preview.
+- A `429` or an unconfirmed email is refused before the API stores the name. On the first confirmation of a code the name field therefore stays.
+- The check shows only the start time, without an age, when the clock of the phone is behind or the age would be over 20 minutes.
 - A reload on a later step shows the code step. The next "Back" can stay on it once, because the history already has a marked entry.
 - When the family cannot be loaded again after a `404`, the message for an unavailable service replaces the step. "Try again" brings the step back with its input.
 
