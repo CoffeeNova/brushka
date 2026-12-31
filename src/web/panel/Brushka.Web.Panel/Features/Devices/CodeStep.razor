@@ -67,7 +67,7 @@
             CodeProblem.None => (string?)null,
             CodeProblem.Malformed => Text["CodeMalformed"],
             CodeProblem.Refused => Text["CodeRefused"],
-            CodeProblem.TooManyAttempts => Text["TooManyAttempts"],
+            CodeProblem.TooManyAttempts => Text["WaitAndRetry"],
             _ => throw new InvalidOperationException($"Unknown code problem {Problem}."),
         };
 }

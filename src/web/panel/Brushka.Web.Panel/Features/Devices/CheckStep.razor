@@ -39,7 +39,7 @@
     public EventCallback OnRefuse { get; set; }
 
     // A code and then its claim live 10 minutes each, so an older start means a wrong clock.
-    private static TimeSpan OldestStart => TimeSpan.FromMinutes(20);
+    private static TimeSpan MaxAge => TimeSpan.FromMinutes(20);
 
     private string StartedText()
     {
@@ -47,7 +47,7 @@
         var age = Now - StartedAt;
 
         // Negative when the clock of the phone is behind.
-        if (age < TimeSpan.Zero || age > OldestStart)
+        if (age < TimeSpan.Zero || age > MaxAge)
             return Text["Started", time];
 
         var minutes = (int)age.TotalMinutes;

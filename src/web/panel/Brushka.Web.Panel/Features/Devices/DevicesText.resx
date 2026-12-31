@@ -51,9 +51,6 @@
   <data name="CodeRefused" xml:space="preserve">
     <value>The code does not work. Check that the device still shows the same code: it changes every 10 minutes.</value>
   </data>
-  <data name="TooManyAttempts" xml:space="preserve">
-    <value>Too many attempts. Wait 10 minutes and try again.</value>
-  </data>
   <data name="Next" xml:space="preserve">
     <value>Next</value>
   </data>

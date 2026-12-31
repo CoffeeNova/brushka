@@ -53,7 +53,7 @@ public sealed class AddDeviceFailureTests : AddDeviceTest
         var app = OpenCheck();
 
         // Assert
-        app.Find("main [role=alert]").TextContent.ShouldBe("Too many attempts. Wait 10 minutes and try again.");
+        app.Find("main [role=alert]").TextContent.ShouldBe(Wait);
         AssertCodeStep(app, Code);
         AssertCalls(previews: 1, confirmations: 0);
     }

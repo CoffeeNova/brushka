@@ -9,8 +9,6 @@ namespace Brushka.Web.Panel.Features.Family;
 
 internal sealed class FamilyClient : IFamilyClient
 {
-    private const string EmailVerificationRequired = "email-verification-required";
-
     private readonly IApiClient _api;
     private readonly IParentFamily _parentFamily;
 
@@ -131,8 +129,7 @@ internal sealed class FamilyClient : IFamilyClient
         refusal switch
         {
             { Status: HttpStatusCode.Conflict } => new FamilyExistsError(),
-            { Status: HttpStatusCode.Forbidden, ProblemType: EmailVerificationRequired } =>
-                new EmailNotConfirmedError(),
+            { IsEmailUnconfirmed: true } => new EmailNotConfirmedError(),
             _ when InvalidInput(refusal) is { } invalid => invalid,
             _ => new ServiceUnavailableError(),
         };

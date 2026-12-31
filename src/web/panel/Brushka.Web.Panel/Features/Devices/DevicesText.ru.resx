@@ -51,9 +51,6 @@
   <data name="CodeRefused" xml:space="preserve">
     <value>Код не подходит. Проверьте, что на экране устройства сейчас тот же код: он меняется каждые 10 минут.</value>
   </data>
-  <data name="TooManyAttempts" xml:space="preserve">
-    <value>Слишком много попыток. Подождите 10 минут и попробуйте снова.</value>
-  </data>
   <data name="Next" xml:space="preserve">
     <value>Далее</value>
   </data>
