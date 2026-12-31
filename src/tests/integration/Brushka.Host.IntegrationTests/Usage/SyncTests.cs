@@ -1,9 +1,11 @@
+using System.Net;
 using System.Text.Json.Nodes;
 using Brushka.Host.IntegrationTests.Devices;
 using Brushka.Host.IntegrationTests.Families;
 using Brushka.Host.IntegrationTests.Identity.Devices;
 using Brushka.Host.IntegrationTests.Migrations;
 using Brushka.Host.IntegrationTests.Policies;
+using Brushka.Shared.Contracts.Devices;
 using Brushka.Shared.Contracts.Policies;
 using Brushka.Shared.Contracts.Sync;
 using Brushka.Usage.Domain.Intervals;
@@ -206,6 +208,23 @@ public sealed class SyncTests
         await AssertNothingStored(sibling);
     }
 
+    [Test]
+    public async Task PostSync_StoresServerTime_WhenNothingIsUploaded()
+    {
+        // Arrange
+        var pc = await CreatePc();
+        var other = await RegisteredDevices.Register(_host, pc.Child.FamilyId);
+
+        // Act
+        var state = await SyncApi.Sync(_host, pc.Token);
+
+        // Assert
+        var devices = await ListDevices(pc.Child);
+        var synced = devices.Single(device => device.Id == pc.Account.DeviceId);
+        synced.LastSyncAt.ShouldNotBeNull().ShouldBe(state.ServerTime, TimeSpan.FromMilliseconds(1));
+        devices.Single(device => device.Id == other.DeviceId).LastSyncAt.ShouldBeNull();
+    }
+
     private static void AssertLimits(SyncChild child, Guid childId, int version, int? device, int? shared)
     {
         child.ChildId.ShouldBe(childId);
@@ -246,6 +265,14 @@ public sealed class SyncTests
     {
         var (owner, _, childId) = pc.Child;
         await PolicyApi.Save(_host, owner, childId, PolicyApi.Body(shared, (pc.Account.DeviceId, device)));
+    }
+
+    private async Task<DeviceResponse[]> ListDevices(PolicyChild child)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, AccountApi.DevicesPath(child.FamilyId));
+        using var response = await _host.Send(request, child.Owner.Token);
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        return await FamilyApi.Read<DeviceResponse[]>(response);
     }
 
     private Task<IReadOnlyList<UsageInterval>> Intervals(PolicyChild child) =>

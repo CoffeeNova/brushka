@@ -50,3 +50,18 @@ Steps:
 - And `accounts` holds the SID with the second child's ID
 
 Observation: HTTP responses from the API.
+
+### SRV-SYN-04 The parent sees when a PC synced last
+
+Status: Automated: SRV_SYN_04_PostSync_ShowsSyncTime_WhenPcSyncsFirstTime
+Source: E04-F03-S01
+
+Preconditions:
+- The PC has not synced yet, and `GET /api/v1/families/{familyId}/devices` returns `lastSyncAt: null` for it.
+
+Steps:
+- When the PC sends `POST /api/v1/devices/me/sync` without intervals
+- Then the response is `200 OK`
+- And when the parent reads the device list again, the PC has a `lastSyncAt`
+
+Observation: HTTP responses from the API.
