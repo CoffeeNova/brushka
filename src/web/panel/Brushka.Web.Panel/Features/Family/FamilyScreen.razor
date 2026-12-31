@@ -17,6 +17,7 @@
 @code {
     private readonly CancellationTokenSource _lifetime = new();
     private FamilyLoader? _loader;
+    private IReadOnlyList<TimeZoneChoice>? _zones;
     private DevicePresenceResult _devices;
     private CreateFamilyResult _answer;
     private string _name = string.Empty;
@@ -66,8 +67,8 @@
             Name="@_name"
             NameChanged="@ChangeName"
             NameProblem="@_nameProblem"
-            NameMaxLength="@FamilyFields.NameMaxLength"
             TimeZone="@_timeZone"
+            Zones="@(_zones ??= TimeZones.List())"
             TimeZoneChanged="@(zone => _timeZone = zone)"
             IsSaving="@_isSaving"
             IsEmailUnconfirmed="@(_answer is EmailNotConfirmedError)"

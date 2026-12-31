@@ -68,7 +68,8 @@ public sealed class ParentFamilyTests
 
         // Assert
         result.Value.ShouldBeOfType<NoFamilyYet>();
-        await _api.DidNotReceive().Send(Arg.Any<ApiRequest>(), Arg.Any<CancellationToken>());
+        await _api.DidNotReceive()
+            .Send(Arg.Any<ApiRequest>(), Arg.Any<JsonTypeInfo<FamilyResponse>>(), Arg.Any<CancellationToken>());
     }
 
     [TestCase(ListRequest)]

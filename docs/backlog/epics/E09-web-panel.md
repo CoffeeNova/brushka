@@ -199,6 +199,9 @@ Notes (from E04-F01-S02):
 - Apply the device name rules (no control, format, or separator characters) in the form before sending.
 - The API has no per-network limit for preview and confirm because it sees the panel host's address. Once the panel host forwards the client address through a trusted proxy, bring the per-network limit back (see E01-F05).
 
+Notes (from E09-F07-S01):
+- The page needs the family like the Family screens do. Do not copy `FamilyLoader` or `ReplaceWithFamily` from `Features/Family`: move both to `CurrentFamily`, and let `CurrentFamily` use `Ui` and `Addresses` in the folder table of [ADR-0032](../../architecture/decisions/0032-web-panel-structure.md) and in its architecture test.
+
 ### E09-F06-S02 Device list and account mapping
 Milestone: M1 | Status: Todo | Depends on: E09-F06-S01, E04-F02-S01, E04-F03-S01
 

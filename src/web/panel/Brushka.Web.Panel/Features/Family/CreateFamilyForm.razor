@@ -1,5 +1,5 @@
+@using Brushka.Shared.Contracts.Families
 @using Brushka.Web.Panel.Ui
-@inject ITimeZones TimeZones
 @inject IStringLocalizer<FamilyText> Text
 
 <h1>@Text["CreateTitle"]</h1>
@@ -9,7 +9,7 @@
         Label="@Text["FamilyName"]"
         Value="@Name"
         ValueChanged="@NameChanged"
-        MaxLength="@NameMaxLength"
+        MaxLength="@FamilyFields.NameMaxLength"
         Problem="@NameProblem" />
     <div class="field">
         <label for="time-zone">@Text["TimeZone"]</label>
@@ -18,7 +18,7 @@
             value="@TimeZone"
             aria-describedby="time-zone-hint"
             @onchange="@(change => TimeZoneChanged.InvokeAsync(change.Value as string))">
-            @foreach (var zone in _zones)
+            @foreach (var zone in Zones)
             {
                 <option @key="zone.Id" value="@zone.Id">@zone.Label</option>
             }
@@ -40,8 +40,6 @@
 </form>
 
 @code {
-    private IReadOnlyList<TimeZoneChoice> _zones = [];
-
     [Parameter, EditorRequired]
     public required string Name { get; set; }
 
@@ -52,10 +50,10 @@
     public NameProblem NameProblem { get; set; }
 
     [Parameter, EditorRequired]
-    public required int NameMaxLength { get; set; }
+    public required string TimeZone { get; set; }
 
     [Parameter, EditorRequired]
-    public required string TimeZone { get; set; }
+    public required IReadOnlyList<TimeZoneChoice> Zones { get; set; }
 
     [Parameter]
     public EventCallback<string> TimeZoneChanged { get; set; }
@@ -74,6 +72,4 @@
 
     [Parameter, EditorRequired]
     public EventCallback OnSubmit { get; set; }
-
-    protected override void OnInitialized() => _zones = TimeZones.List();
 }

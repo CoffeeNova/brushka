@@ -33,8 +33,9 @@ One project with vertical slices. A screen, its components, its API client, and 
 
 ### Components and API calls
 
-- A screen (a component with a route) loads its data through the feature's typed client, for example `IFamilyClient`. Components never use `HttpClient`. Child components get values as parameters and report through `EventCallback`.
-- State lives in the screen. State that several screens of one feature need is a service of that feature.
+- A screen (a component with a route) loads its data through the feature's typed client, for example `IFamilyClient`. Components never use `HttpClient`. Child components get values as parameters and report through `EventCallback`, except those of the next point.
+- Two kinds of components without a route may use services and hold state: a loader that several screens share (`FamilyLoader`), and an editor of one item that the screen renders with `@key` on the item's ID (`ChildEditor`, keyed through the loader around it), so that input and late answers of another item are dropped.
+- All other state lives in the screen. State that several screens of one feature need is a service of that feature.
 - The only state that features share is the parent's family, in `CurrentFamily` (owner decision of 2026-12-28): almost every request needs the family's ID, and devices and rules need its children. It is loaded when a screen first asks for it. A feature that changes the family tells `CurrentFamily` to load it again and never edits the shared copy. It does so after every write, whatever the result, also when the call ends with an exception: the API may have applied the change, and a refusal can mean that the shared copy is old.
 - `CurrentFamily` never keeps a failure, so the next screen that asks loads again. A load that started before a reported change may still answer the callers that already wait for it. No later caller gets the old family, even when the new load fails.
 - Accepted limit (owner decision of 2026-12-28): a change made in another browser or by the other parent is visible only after a page load, until live updates exist.
