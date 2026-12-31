@@ -16,7 +16,7 @@ public sealed class AddDeviceFailureTests : AddDeviceTest
     public void Open_ShowsRetry_WhenFamilyIsUnavailable()
     {
         // Arrange
-        Context.SetFamily(new ServiceUnavailableError(), _family);
+        Context.SetFamily(new ServiceUnavailableError(), Family);
         var app = Open();
 
         // Act
@@ -75,7 +75,7 @@ public sealed class AddDeviceFailureTests : AddDeviceTest
     public void RetryCode_SendsPreviewOnce_WhenServiceWasUnavailable()
     {
         // Arrange
-        Preview().Returns(new ServiceUnavailableError(), NewPreview(_startedAt));
+        Preview().Returns(new ServiceUnavailableError(), NewPreview(StartedAt));
         var app = OpenCheck();
 
         // Act
@@ -116,7 +116,7 @@ public sealed class AddDeviceFailureTests : AddDeviceTest
     public void SubmitCode_OpensFamily_WhenFamilyIsGone()
     {
         // Arrange
-        Context.SetFamily(_family, new NoFamilyYet());
+        Context.SetFamily(Family, new NoFamilyYet());
         Preview().Returns(new FamilyNotFoundError());
 
         // Act
@@ -131,7 +131,7 @@ public sealed class AddDeviceFailureTests : AddDeviceTest
     public void SubmitName_OpensFamily_WhenFamilyIsGone()
     {
         // Arrange
-        Context.SetFamily(_family, new NoFamilyYet());
+        Context.SetFamily(Family, new NoFamilyYet());
         Confirm().Returns(new FamilyNotFoundError());
 
         // Act
@@ -177,8 +177,8 @@ public sealed class AddDeviceFailureTests : AddDeviceTest
     {
         // Arrange
         var other = new FamilyResponse(Guid.NewGuid(), "Jones", "Europe/Berlin", [], []);
-        Context.SetFamily(_family, other);
-        Preview().Returns(new FamilyNotFoundError(), NewPreview(_startedAt));
+        Context.SetFamily(Family, other);
+        Preview().Returns(new FamilyNotFoundError(), NewPreview(StartedAt));
         var app = OpenCheck();
 
         // Act
@@ -226,7 +226,7 @@ public sealed class AddDeviceFailureTests : AddDeviceTest
         SubmitName(app, "Max");
 
         // Assert
-        Context.DeviceClient.Received(1).ConfirmPairing(_family.Id, Code, "Max", Arg.Any<CancellationToken>());
+        Context.DeviceClient.Received(1).ConfirmPairing(Family.Id, Code, "Max", Arg.Any<CancellationToken>());
         Heading(app).ShouldContain("Max");
     }
 
@@ -290,7 +290,7 @@ public sealed class AddDeviceFailureTests : AddDeviceTest
         Press(app, TryAgain);
 
         // Assert
-        Context.DeviceClient.Received(2).ConfirmPairing(_family.Id, Code, "Den", Arg.Any<CancellationToken>());
+        Context.DeviceClient.Received(2).ConfirmPairing(Family.Id, Code, "Den", Arg.Any<CancellationToken>());
         Heading(app).ShouldBe("Done! The device \"Den\" is connected.");
     }
 

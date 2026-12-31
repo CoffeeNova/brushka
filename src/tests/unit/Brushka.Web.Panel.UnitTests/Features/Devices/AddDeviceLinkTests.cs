@@ -88,7 +88,7 @@ public sealed class AddDeviceLinkTests : AddDeviceTest
     public void Retry_KeepsCode_WhenFamilyWasUnavailable()
     {
         // Arrange
-        Context.SetFamily(new ServiceUnavailableError(), _family);
+        Context.SetFamily(new ServiceUnavailableError(), Family);
         var app = Open(Link);
 
         // Act

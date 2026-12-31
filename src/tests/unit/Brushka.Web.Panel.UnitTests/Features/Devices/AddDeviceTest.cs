@@ -19,8 +19,8 @@ public abstract class AddDeviceTest
     private protected const string No = "No";
     private protected const string AddAnother = "Add another device";
 
-    private protected static readonly FamilyResponse _family = new(Guid.NewGuid(), "Smith", "Europe/Berlin", [], []);
-    private protected static readonly DateTimeOffset _startedAt = new(2026, 12, 31, 13, 32, 0, TimeSpan.Zero);
+    private protected static readonly FamilyResponse Family = new(Guid.NewGuid(), "Smith", "Europe/Berlin", [], []);
+    private protected static readonly DateTimeOffset StartedAt = new(2026, 12, 31, 13, 32, 0, TimeSpan.Zero);
 
     private protected PanelContext Context { get; private set; }
 
@@ -28,8 +28,8 @@ public abstract class AddDeviceTest
     public void CreateContext()
     {
         Context = new PanelContext();
-        Context.SetFamily(_family);
-        Preview().Returns(NewPreview(_startedAt));
+        Context.SetFamily(Family);
+        Preview().Returns(NewPreview(StartedAt));
         Confirm().Returns(NewDevice("Den"));
     }
 

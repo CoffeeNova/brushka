@@ -87,7 +87,7 @@ public sealed class AddDeviceScreenTests : AddDeviceTest
         SubmitCode(app, " bcdf ghjk ");
 
         // Assert
-        Context.DeviceClient.Received(1).PreviewPairing(_family.Id, Code, Arg.Any<CancellationToken>());
+        Context.DeviceClient.Received(1).PreviewPairing(Family.Id, Code, Arg.Any<CancellationToken>());
         AssertCalls(previews: 1, confirmations: 0);
         Heading(app).ShouldBe("Is this device in front of you?");
         string[] texts = [Code, "14:32", "3 min ago", "Windows 11 (26300)", "0.1.0", "We cannot verify this."];
@@ -184,7 +184,7 @@ public sealed class AddDeviceScreenTests : AddDeviceTest
         SubmitName(app, " Den ");
 
         // Assert
-        Context.DeviceClient.Received(1).ConfirmPairing(_family.Id, Code, "Den", Arg.Any<CancellationToken>());
+        Context.DeviceClient.Received(1).ConfirmPairing(Family.Id, Code, "Den", Arg.Any<CancellationToken>());
         AssertCalls(previews: 1, confirmations: 1);
         Heading(app).ShouldBe("Done! The device \"Stored\" is connected.");
         MainText(app).ShouldContain("Its time is not limited yet.");
@@ -246,7 +246,7 @@ public sealed class AddDeviceScreenTests : AddDeviceTest
     public void Check_ShowsText_WhenVersionHoldsMarkup()
     {
         // Arrange
-        Preview().Returns(NewPreview(_startedAt) with { OsVersion = "<i>x</i>" });
+        Preview().Returns(NewPreview(StartedAt) with { OsVersion = "<i>x</i>" });
 
         // Act
         var app = OpenCheck();

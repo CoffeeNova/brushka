@@ -230,7 +230,7 @@ public sealed class AddDeviceHistoryTests : AddDeviceTest
         var answer = new TaskCompletionSource<ConfirmPairingResult>();
         var token = CancellationToken.None;
         Context
-            .DeviceClient.ConfirmPairing(_family.Id, Code, "Den", Arg.Do<CancellationToken>(sent => token = sent))
+            .DeviceClient.ConfirmPairing(Family.Id, Code, "Den", Arg.Do<CancellationToken>(sent => token = sent))
             .Returns(answer.Task);
         var app = OpenConfirmed();
         GoBack(app);
@@ -308,7 +308,7 @@ public sealed class AddDeviceHistoryTests : AddDeviceTest
         Press(app, TryAgain);
 
         // Assert
-        Context.DeviceClient.Received(2).ConfirmPairing(_family.Id, Code, "Den", Arg.Any<CancellationToken>());
+        Context.DeviceClient.Received(2).ConfirmPairing(Family.Id, Code, "Den", Arg.Any<CancellationToken>());
         Heading(app).ShouldContain("Done!");
     }
 
@@ -401,7 +401,7 @@ public sealed class AddDeviceHistoryTests : AddDeviceTest
         // Arrange
         var answer = new TaskCompletionSource<ConfirmPairingResult>();
         Confirm().Returns(answer.Task);
-        Context.SetFamily(_family, new NoFamilyYet());
+        Context.SetFamily(Family, new NoFamilyYet());
         var app = OpenConfirmed();
         GoBack(app);
 
