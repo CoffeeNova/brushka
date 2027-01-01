@@ -15,7 +15,7 @@ Priority inside a release: `Must`, `Should`, `Could`. A beta ships with all `Mus
 | Epic | Title | Goal |
 |---|---|---|
 | [E01](epics/E01-platform.md) | Platform foundation | Repository, CI/CD, infrastructure, backups, observability |
-| [E02](epics/E02-identity.md) | Identity and access | Parent accounts, external login, recovery, OAuth server |
+| [E02](epics/E02-identity.md) | Identity and access | Parent accounts and device identities at the external provider, external login, recovery |
 | [E03](epics/E03-family.md) | Family management | Families, children, co-parents, PINs |
 | [E04](epics/E04-devices.md) | Device enrollment | Pairing PCs, mapping Windows accounts to children |
 | [E05](epics/E05-policies.md) | Screen time policies | Rules, device and shared limits, grants, requests, shared policy engine |
@@ -37,14 +37,15 @@ Post-MVP epics: [post-mvp.md](epics/post-mvp.md).
 | Milestone | Content | Done when |
 |---|---|---|
 | M0 Foundation | E01-F01, E01-F03, E01-F04, E02-F05 spike on OpenIddict flows | Skeleton builds in CI |
-| M1 Walking skeleton | Thin slice through E02, E03, E04, E05, E06, E07: register, create family, pair a PC, map an account, set a daily limit, PC enforces with a basic overlay | One real PC is controlled end to end from the web panel on a dev environment |
+| M1 Walking skeleton | Thin slice through E02, E03, E04, E05, E06, E07: register, create family, pair a PC, map an account, set a daily limit, PC enforces with a basic overlay. Runs on the local dev stack, with the temporary look | The Windows 11 test VM is controlled end to end from the web panel of the local dev stack |
+| M1.5 Dev deployment | E01-F05 and E01-F06 for `dev`, the place of the identity provider (E02-F05-S07, S08), the email provider (E11-F02-S02), the decision where prod runs (E01-F05-S01) | The M1 scenario passes against `dev` in Azure |
 | M2 Feature complete | All remaining `Must` features | Every MVP `Must` feature accepted |
 | M3 Beta hardening | E08 bypass test suite, E12 updates, E13 privacy, E01 hosting cost spike (E01-F02) before production deploy, backups, monitoring | Bypass checklist passes, hosting cost within budget or escalated to owner, restore test passes, auto-update tested from N-1 to N |
 | M4 Beta launch | E14 onboarding of families | First families onboarded |
 
 ## Stories
 
-Stories are written per milestone, just before the milestone starts. Current coverage: **M0 and M1**.
+Stories are written per milestone, just before the milestone starts. Current coverage: **M0, M1, and M1.5**. M2 and M3 have single stories only.
 
 Story format (in the epic file, under `## Stories`):
 
@@ -60,7 +61,7 @@ Acceptance criteria:
 Notes: constraints, hints, out of scope.
 ```
 
-Statuses: `Todo`, `In progress`, `Blocked`, `Done`, `Superseded by <ID>` (closed without merging, the named story replaces it). A story is sized to 1-3 days of work for one developer with AI agents; split it if larger.
+Statuses: `Todo`, `In progress`, `Blocked`, `Done`, `Superseded by <ID>` (closed without merging, the named story replaces it), `Dropped` (will not be built and nothing replaces it; the story says why). A story is sized to 1-3 days of work for one developer with AI agents; split it if larger.
 
 ### M0 story order (14 stories)
 
@@ -70,18 +71,29 @@ Statuses: `Todo`, `In progress`, `Blocked`, `Done`, `Superseded by <ID>` (closed
 
 E01-F02-S01 (hosting cost and sizing spike) moved to M3: it needs the SignalR hub and the sync endpoint and must finish before prod is created ([ADR-0018](../architecture/decisions/0018-azure-container-apps-shared-vm-postgresql.md)).
 
-### M1 story order (66 stories, walking skeleton)
+### M1 story order (68 stories, walking skeleton)
 
 Three tracks; within a track follow the order, across tracks follow the `Depends on` fields.
 
-1. Server: E01-F04-S07, E10-F01-S01, E03-F01-S02, E02-F01-S01, E15-F01-S01, E01-F01-S06, E02-F01-S02, E02-F05-S05, E02-F05-S02, E02-F05-S06, E02-F01-S06, E02-F05-S03, E02-F05-S04, E02-F01-S08, E03-F01-S01, E02-F02-S01, E02-F02-S03, E03-F02-S01, E05-F01-S01, E04-F01-S01, E04-F01-S02, E04-F02-S01, E01-F01-S09, E05-F02-S01, E01-F03-S08, E01-F03-S09, E06-F06-S01, E05-F02-S02, E04-F03-S01, E15-F02-S01, E02-F05-S07, E01-F01-S08. Parents sign in through an external provider since [ADR-0024](../architecture/decisions/0024-external-identity-provider.md); E02-F05-S07 decides where it runs before the first deployment that needs sign-in.
+1. Server: E01-F04-S07, E10-F01-S01, E03-F01-S02, E02-F01-S01, E15-F01-S01, E01-F01-S06, E02-F01-S02, E02-F05-S05, E02-F05-S02, E02-F05-S06, E02-F01-S06, E02-F05-S03, E02-F05-S04, E02-F01-S08, E03-F01-S01, E02-F02-S01, E02-F02-S03, E03-F02-S01, E05-F01-S01, E04-F01-S01, E04-F01-S02, E04-F02-S01, E01-F01-S09, E04-F01-S04, E05-F02-S01, E01-F01-S12, E01-F03-S08, E01-F03-S09, E06-F06-S01, E05-F02-S02, E04-F03-S01, E15-F02-S01, E01-F01-S08, E01-F01-S11, E01-F01-S13, E01-F01-S14.
 2. Web panel: E09-F11-S01, E09-F11-S02, E09-F11-S03, E09-F01-S01, E01-F03-S10, E09-F01-S03, E09-F07-S01, E09-F06-S01, E09-F06-S02, E09-F03-S01, E15-F03-S01, E15-F03-S02.
-3. Windows: E06-F01-S01, E06-F01-S02, E01-F03-S04, E06-F05-S01, E06-F01-S04, E06-F02-S01, E06-F08-S01, E07-F01-S01, E07-F09-S01, E07-F07-S01, E04-F01-S03, E04-F02-S02, E06-F03-S01, E06-F01-S07, E06-F03-S02, E06-F06-S02, E07-F04-S01, E06-F04-S01, E07-F09-S02, E07-F09-S03.
-4. Finish: E01-F03-S05 (M1 end-to-end scenario).
+3. Windows: E06-F01-S01, E06-F01-S02, E01-F03-S04, E06-F05-S01, E06-F01-S04, E06-F02-S01, E06-F08-S01, E07-F01-S01, E07-F09-S01, E07-F07-S01, E04-F01-S03, E04-F02-S02, E06-F03-S01, E06-F01-S07, E06-F03-S02, E06-F06-S02, E07-F04-S01, E06-F04-S01.
+4. Finish: E01-F03-S11 (the test VM reaches the local dev stack), E01-F03-S05 (M1 end-to-end scenario).
+
+Owner decision of 2027-01-01: M1 is accepted on the local dev stack. The deployment to `dev` is M1.5, and the design stories E07-F09-S02 and E07-F09-S03 moved to M2, because M1 screens do not wait for the design.
 
 ### M1 acceptance scenario
 
-On the dev environment: a parent registers, verifies email (dev mail catcher), creates a family and a child, pairs a Windows 11 test VM with a code, maps a standard Windows account to the child, sets today's limit to 2 minutes. The child signs in on the VM, after 2 minutes the overlay appears; killing the agent leads to logoff within the grace period; disconnecting the network does not stop enforcement; usage appears in the database after reconnect.
+On the local dev stack: a parent registers, verifies email (dev mail catcher), creates a family and a child, pairs a Windows 11 test VM with a code, maps a standard Windows account to the child, sets today's limit to 2 minutes. The child signs in on the VM, after 2 minutes the overlay appears; killing the agent leads to logoff within the grace period; disconnecting the network does not stop enforcement; usage appears in the database after reconnect.
+
+### M1.5 story order (11 stories, dev deployment)
+
+1. Decisions: E01-F05-S01 (where prod runs), E02-F05-S07 (where the identity provider runs), E11-F02-S02 (email provider).
+2. Environment: E01-F05-S02, E01-F05-S03, E01-F05-S04, E01-F05-S05, E02-F05-S08.
+3. Deployment: E01-F06-S01, E01-F05-S06.
+4. Finish: E01-F06-S03 (the M1 scenario against `dev`).
+
+E01-F05-S02 and E01-F05-S03 do not wait for the decisions: development and testing are what the current subscription is for. E01-F05-S04 needs the address of the identity provider, so it waits for E02-F05-S07 and, through it, for E01-F05-S01.
 
 ## MVP scope summary
 

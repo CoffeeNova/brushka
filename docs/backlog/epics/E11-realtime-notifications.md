@@ -7,7 +7,7 @@ Architecture: [ADR-0004](../../architecture/decisions/0004-self-hosted-signalr.m
 | ID | Feature | Description | Release | Priority | Depends on |
 |---|---|---|---|---|---|
 | E11-F01 | SignalR hub | `/hubs/family`, token auth for parents and devices (both with tokens from the identity provider, [ADR-0024](../../architecture/decisions/0024-external-identity-provider.md)), groups per family and per device, nudges from integration events, scope checks | MVP | Must | E02-F05 |
-| E11-F02 | Transactional email | Provider selection (free tier, EU processing), templates in `en-US`, `ru-RU`, `es-ES`, `pt-BR`, `zh-Hans`, `it-IT`, `fr-FR` (owner decision in E02-F01-S02, which adds the SMTP sender and the verification and "account already exists" templates; this feature tunes the global send cap to the provider): verification, reset, invitation, tamper alert, time request | MVP | Must | E01-F01 |
+| E11-F02 | Transactional email | Provider selection (free tier, EU processing), templates in `en-US`, `ru-RU`, `es-ES`, `pt-BR`, `zh-Hans`, `it-IT`, `fr-FR` (owner decision in E02-F01-S02, which added the SMTP sender), and the global send cap tuned to the provider. Our emails: invitation, tamper alert, silent device, time request. The emails for verification and password reset are sent by the identity provider, through the same email provider ([ADR-0024](../../architecture/decisions/0024-external-identity-provider.md)) | MVP | Must | E01-F01 |
 | E11-F03 | Notification preferences | Per parent: which events trigger email | MVP | Should | E11-F02 |
 
 E11-F01 note (family scope, E03-F01-S02): the family scope middleware runs for HTTP requests only, so a hub invocation gets an anonymous caller context and every family-scoped query returns nothing (fail closed). The hub must resolve the caller through `ICallerResolver` from `Brushka.Families.Contracts` per connection or per invocation.
@@ -17,6 +17,10 @@ E11-F01 note (panel sign-out, E09-F11-S01): the panel host checks the session on
 E11-F01 note (Content Security Policy, E09-F01-S01): the panel's policy has `connect-src 'self'`. Check in Safari that it allows the WebSocket to the panel's own origin ([ADR-0016](../../architecture/decisions/0016-web-panel-bff.md#content-security-policy)).
 
 E11-F01 note (family in the panel, E09-F01-S03): until live updates exist, the panel loads the family once per page load, so a child added by the other parent stays invisible. On a nudge, `CurrentFamily` must load again and the open screen must update. This needs an event on `IParentFamily` and a change of [ADR-0032](../../architecture/decisions/0032-web-panel-structure.md), whose folder table does not connect `Live` and `CurrentFamily`.
+
+E11-F01 note (hub contract, E01-F04-S07): the OpenAPI check does not cover hub messages, and installed clients are older than the server. Decide how a breaking change of a nudge is found before it ships, for example by a test over recorded messages.
+
+E11-F02 note: the templates for verification and "account already exists" have no caller since E02-F01-S06; remove them or say why they stay. The language of an email comes from E02-F01-S10.
 
 ## Stories
 
@@ -49,3 +53,16 @@ Notes: findings come from the Mailpit HTML Check of a verification email on 2026
 - The layout keeps obsolete HTML attributes (`bgcolor`, `align`, `cellpadding`, `cellspacing`, `border`) on purpose, because email clients need them. `Html.Obsolete` is off for the email templates in `.editorconfig` (ADR-0015), because templates are sent as written, comments included.
 - Phone width was checked with a headless Edge screenshot of the rendered email in a 360 px wide `iframe`, not in Mailpit's preview: no sideways scrolling, the whole URL readable on several lines, the button intact, also with every `<wbr>` removed.
 - Follow-up: check the emails in real Gmail and Outlook once E11-F02 has chosen an email provider.
+
+### E11-F02-S02 Choose the email provider
+Milestone: M1.5 | Status: Todo | Depends on: none
+
+On `dev` the identity provider must send the code for a new account to a real mailbox. Our own emails use the same provider later.
+
+Acceptance criteria:
+- At least three providers are compared: price for the beta, sending limits, EU processing and processor agreement, SMTP with TLS, own sender domain, and how bounces are seen.
+- The owner decides. `cost-model.md` and the list of sub-processors for the privacy notice (E13-F01) record it.
+- A test email from the chosen provider reaches Gmail and Outlook, not the spam folder, with SPF, DKIM, and DMARC of our domain set up. The layout of E11-F02-S01 is checked in both.
+- The number of emails that one person can trigger is limited, also for the emails of the identity provider, so that nobody can use up the daily limit.
+
+Notes: a paid plan needs the owner's approval. The sender domain is needed earlier than the prod domains.

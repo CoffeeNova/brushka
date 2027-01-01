@@ -16,15 +16,11 @@ Architecture: [ADR-0024](../../architecture/decisions/0024-external-identity-pro
 | E02-F08 | MFA required | Enforce MFA for all parents (provider setting) | Public | Must | E02-F07 |
 | E02-F09 | Apple and other providers | Additional external login providers | Post-MVP | Should | E02-F04 |
 
-Notes on [ADR-0024](../../architecture/decisions/0024-external-identity-provider.md) (owner decisions of 2026-12-09 and 2026-12-10): parents and devices authenticate with Zitadel, developed locally first; the integration stays provider-neutral so a built-in or hosted provider can replace it. Stories that only make sense for the built-in provider are `Blocked` with the reason "built-in provider only" and come back if a built-in provider is used again. The notes below from 2026-12-06 and 2026-12-07 about the verification email limit and E02-F04 linking apply to the built-in provider; the wish for throttling per client and an edge protection stays.
+Notes on [ADR-0024](../../architecture/decisions/0024-external-identity-provider.md) (owner decisions of 2026-12-09 and 2026-12-10): parents and devices authenticate with Zitadel, developed locally first; the integration stays provider-neutral so a built-in or hosted provider can replace it. Stories that only make sense for the built-in provider are `Dropped` (2027-01-01); their text is a starting point if a built-in provider is ever used.
 
 Notes on E02-F02 rate limiting (owner decision of 2026-12-06): stays in M2. Later the owner wants throttling per client (not only per IP), and to evaluate a CDN or edge protection in front of the API; a CDN needs an ADR and a `cost-model.md` update (budget rule in `AGENTS.md`).
 
-Notes on E02-F02 rate limiting (owner decision of 2026-12-07): E02-F01-S02 limits verification emails to 3 per account per 10 minutes, which lets a stranger who keeps registering an email lock its owner out of verification (residual risk in [security-and-privacy](../../architecture/security-and-privacy.md) section 4). E02-F02-S02 must switch that limit to a key of account plus client IP (trusted forwarded header, hashed IP kept only for the window). E02-F02-S02 must ship before any environment is open to external users: until then, the per-account limit and the global email cap of E02-F01-S02 are the only protection against email abuse.
-
 Notes on E02-F03 (owner decision of 2026-12-17): the set-password form's second post gets `429` from the proxy, so a parent sees `Could not verify password` after a successful reset. Adjust the proxy rule for `/password/set`; E02-F02-S03 does not change it or pin the error.
-
-Notes on E02-F04 (from E02-F01-S02): linking an external login to an unverified account must mark the email verified (the provider reports a verified matching email), so the cleanup job never deletes an account that has an external login.
 
 Follow-up blocking E02-F06 and any other caller of `IIdentityProviderAccounts.EndSessions`: investigate and resolve session revocation consistency before shipping a caller. Zitadel's [session search](https://github.com/zitadel/zitadel/blob/v4.22.0/internal/query/session.go) reads a projection, and [projections can lag](https://zitadel.com/docs/concepts/eventstore/implementation); an empty search can therefore miss a recently created session. The search also [filters out sessions the caller may not read](https://github.com/zitadel/zitadel/blob/v4.22.0/internal/query/session.go), so a service account without the needed permission gets an empty result that looks like success; the follow-up must cover how the adapter detects a missing permission. Establish the provider guarantees, agree a design with the owner, and verify it against the real provider. The current adapter has no production callers.
 
@@ -111,9 +107,9 @@ Notes: decisions: [ADR-0022](../../architecture/decisions/0022-scheduled-jobs-as
 - Removed by E02-F01-S06 on 2026-12-11 (owner decision, [ADR-0024](../../architecture/decisions/0024-external-identity-provider.md)): email verification is the parent identity provider's. The confirm page, pending registrations, send log, and cleanup job are gone; the code is in git history. The Notifications module stays without callers (owner decision).
 
 ### E02-F01-S03 Spike: registration minimum response time on Azure
-Milestone: M2 | Status: Blocked | Depends on: E01-F06, E02-F01-S01
+Milestone: M2 | Status: Dropped | Depends on: E01-F06, E02-F01-S01
 
-Blocked: built-in provider only ([ADR-0024](../../architecture/decisions/0024-external-identity-provider.md)).
+Dropped on 2027-01-01: built-in provider only, and that code was removed by E02-F01-S06 ([ADR-0024](../../architecture/decisions/0024-external-identity-provider.md)).
 
 Choose the minimum response time that hides whether an account exists on the real hosting.
 
@@ -126,9 +122,9 @@ Acceptance criteria:
 Notes: local numbers are in the E02-F01-S01 notes. Since E02-F01-S02 the new-email path also writes a pending registration and a send-log row and takes an advisory lock, while the verified-email path writes only a send-log row; the floor must cover the difference. Measurement code goes into the git-ignored `.scratch/` and is not committed; only the findings are ([ADR-0021](../../architecture/decisions/0021-repository-layout.md)). The floor must also cover work that only the new-email path does: `UserManager.CreateAsync` runs the password policy again, and Identity's user validator runs two extra `SELECT` queries (by user name and by email) before the `INSERT`.
 
 ### E02-F01-S04 Verify competing registrations by code
-Milestone: M2 | Status: Blocked | Depends on: E02-F01-S02, E02-F02-S01
+Milestone: M2 | Status: Dropped | Depends on: E02-F01-S02, E02-F02-S01
 
-Blocked: built-in provider only ([ADR-0024](../../architecture/decisions/0024-external-identity-provider.md)).
+Dropped on 2027-01-01: built-in provider only, and that code was removed by E02-F01-S06 ([ADR-0024](../../architecture/decisions/0024-external-identity-provider.md)).
 
 Closes the residual risk of E02-F01-S02: when an email has several pending registrations, the owner can confirm a stranger's link and activate the stranger's password.
 
@@ -141,9 +137,9 @@ Acceptance criteria:
 Notes: Deferred.
 
 ### E02-F01-S05 JSON endpoint for email verification
-Milestone: M2 | Status: Blocked | Depends on: E02-F01-S02, E09-F11 (or the first client that needs to confirm a token without the API page)
+Milestone: M2 | Status: Dropped | Depends on: E02-F01-S02, E09-F11 (or the first client that needs to confirm a token without the API page)
 
-Blocked: built-in provider only ([ADR-0024](../../architecture/decisions/0024-external-identity-provider.md)).
+Dropped on 2027-01-01: built-in provider only, and that code was removed by E02-F01-S06 ([ADR-0024](../../architecture/decisions/0024-external-identity-provider.md)).
 
 Acceptance criteria:
 - First check whether a client needs it. The panel may just link to the API's confirm page; if so, close the story without building anything and record why.
@@ -212,11 +208,11 @@ Acceptance criteria:
 Notes: shipped in the same pull request as E02-F05-S06 (#23), merged on 2026-12-12 with the `api-breaking-approved` label.
 
 ### E02-F01-S07 Custom registration page
-Milestone: M2 | Priority: Should | Status: Blocked | Depends on: E02-F05-S02
+Milestone: M2 | Priority: Should | Status: Superseded by E02-F01-S09 | Depends on: E02-F05-S02
 
 Provide a registration page consistent with the product design using Zitadel branding or a maintained Login V2 fork.
 
-Notes: owner decision of 2026-12-14: registration stays on the Zitadel Login V2 page, so the login-instead-of-names criterion is blocked. Login V2 requires first and last name, and branding cannot hide them. A fork is rejected. A custom registration page with the login only is the remaining option; it would call Zitadel through a narrow endpoint of the API (the key stays in the API) and needs ADR-0016, ADR-0017, and ADR-0024 updates. Google and Microsoft sign-up gives Zitadel the same names from the provider.
+Notes: superseded on 2027-01-01. E02-F01-S09 asks for the login after the first sign-in, and E09-F01-S02 brands the sign-in pages. Owner decision of 2026-12-14: registration stays on the Zitadel Login V2 page, so the login-instead-of-names criterion is blocked. Login V2 requires first and last name, and branding cannot hide them. A fork is rejected. A custom registration page with the login only is the remaining option; it would call Zitadel through a narrow endpoint of the API (the key stays in the API) and needs ADR-0016, ADR-0017, and ADR-0024 updates. Google and Microsoft sign-up gives Zitadel the same names from the provider.
 
 Acceptance criteria:
 - The owner chooses between provider branding and a Login V2 fork; document the choice and its upgrade and maintenance costs.
@@ -259,6 +255,20 @@ Notes:
 - Not verified: whether Zitadel lets the user change the username in its own settings.
 - The login is visible to family members as the copy from E02-F01-S08, so a login shown in the panel is never the email.
 - A login received before the parent's first choice is not trusted: a stranger who registered the email first may have chosen it. E02-F02-S03 records this residual risk.
+
+### E02-F01-S10 Keep the language of a parent
+Milestone: M2 | Status: Todo | Depends on: E02-F01-S08
+
+Our emails (invitation, alert, request for more time) are planned in seven languages, but we store no language of a parent, so the sender cannot choose one.
+
+Acceptance criteria:
+- A parent has a stored language from the list of product languages. It is set at the first sign-in without a question and can be changed (the screen is E09-F08).
+- Other modules read it by parent ID through Identity `Contracts`.
+- A missing or unknown language gives English (test).
+- An invitation to someone without an account has a defined language.
+- [Security and privacy](../../architecture/security-and-privacy.md) section 7 names the stored language.
+
+Notes: decide the source in design: the standard OIDC claim `locale`, or the language of the browser that the panel sends. The panel has only English and Russian, the emails seven, so the two choices are not the same. Do it before the first email template of E11-F02.
 
 ### E02-F05-S03 Device machine identities
 Milestone: M1 | Status: Done | Depends on: E02-F05-S06
@@ -337,14 +347,25 @@ Notes:
 - The API refusal to create a family for an unverified email is covered by `UnverifiedParentFamilyEndpointsTests.PostFamilies_ReturnsForbidden_WhenEmailIsUnverified` in `Brushka.Host.IntegrationTests`; no e2e test is needed for it.
 
 ### E02-F05-S07 Choose where the parent identity provider runs
-Milestone: M1 | Status: Todo | Depends on: E02-F05-S02, E01-F05
+Milestone: M1.5 | Status: Todo | Depends on: E02-F05-S02, E01-F05-S01
 
-Decide how `dev` and `prod` get the parent identity provider before the first deployment that needs sign-in (at the latest the M1 end-to-end scenario, E01-F03-S05).
+Decide how `dev` and `prod` get the parent identity provider before the first deployment that needs sign-in (E01-F05-S04). This story only decides; E02-F05-S08 deploys.
 
 Acceptance criteria:
-- Options compared with the spike numbers and current prices: Zitadel on the owner's VM, Zitadel in Container Apps, Zitadel Cloud, another hosted provider, a built-in provider. Criteria: monthly cost against the budget, VM memory and CPU headroom, separation of `dev` and `prod`, patching (VM changes run only by runbook), GDPR (erasure, sub-processors, EU hosting), exit path.
-- The owner decides. ADR-0024, `cost-model.md`, `security-and-privacy.md`, and `deployment.md` record the choice, and follow-up stories for the deployment (runbook or Bicep, DNS and TLS, secrets) are added.
-- For self-hosted Zitadel: a request from outside shows that the reverse proxy sees the real client IP, which the per-IP rate limit needs.
-- Only the required OIDC endpoints and Login V2 are public at the reverse proxy; all other Zitadel paths are closed to external clients and checked from outside.
+- Options compared with the spike numbers and current prices: Zitadel on the owner's VM, Zitadel in Container Apps, Zitadel Cloud, another hosted provider, a built-in provider. Criteria: monthly cost against the budget, VM memory and CPU headroom, separation of `dev` and `prod`, patching (VM changes run only by runbook), GDPR (erasure, sub-processors, EU hosting), backup and restore, exit path.
+- The owner decides. ADR-0024, `cost-model.md`, `security-and-privacy.md`, and `deployment.md` record the choice, and E02-F05-S08 is corrected to fit it.
 
 Notes: numbers and options in [cost-model](../../architecture/cost-model.md) section 1 and ADR-0024.
+
+### E02-F05-S08 Identity provider for dev
+Milestone: M1.5 | Status: Todo | Depends on: E02-F05-S07, E01-F05-S03, E11-F02-S02
+
+Acceptance criteria:
+- The provider runs for `dev` where E02-F05-S07 decided, with the baseline of [ADR-0024](../../architecture/decisions/0024-external-identity-provider.md), its own domain, and TLS. The setup is repeatable from files and a runbook.
+- A parent registers with a real mailbox, gets the code by email, and signs in to the panel on `dev`. A PC gets a token.
+- The secrets of the provider, the `web-panel` client secret, and the key of the API's service account are in the secret store of `dev` and never in a log.
+- For self-hosted Zitadel: a request from outside shows that the reverse proxy sees the real client address, which the rate limit per address needs. Only the required OpenID Connect endpoints and Login V2 are public, and every other path is closed, checked from outside.
+- For self-hosted Zitadel: its database and masterkey can be restored on an empty host, and sign-in works afterwards (checked once). Regular backups of prod are E01-F07.
+- The runbook says how to update the provider after a security advisory.
+
+Notes: prod repeats the runbook in E01-F05-S07.
