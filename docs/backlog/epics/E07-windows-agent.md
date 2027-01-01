@@ -93,7 +93,7 @@ Acceptance criteria:
 Notes: found in the manual check of E07-F07-S01: at a custom 200% on 1920x1080 the note about a renewed code pushes the lower half of "Open in browser" behind the taskbar. Windows offers at most 175% there.
 
 ### E07-F07-S01 Pairing UI
-Milestone: M1 | Status: In progress | Depends on: E07-F01-S01
+Milestone: M1 | Status: Done | Depends on: E07-F01-S01
 
 Acceptance criteria:
 - On an unpaired PC the agent opens a window in every Windows account with the code, a QR code, and the button "Open in browser" for the same link, `<panel>/devices/add?code=XXXX-XXXX`. It opens by itself at the start of the agent and after a reset, and otherwise stays as the user left it.
@@ -109,7 +109,7 @@ Notes:
 - The window does not show the address as text, because nobody should type it. This replaces the earlier criterion.
 - The QR code stays dark on light in every theme, because a phone may not read an inverted code. It takes its colors from the surface tokens, so the work that adds a dark theme has to give it fixed ones.
 - `Net.Codecrete.QrCodeGenerator` (MIT) gives the modules of the QR code and the window draws them. QRCoder was rejected, because it brings `System.Drawing.Common` for some targets.
-- Before the status becomes Done, a person has to run the [pairing checklist](../../operations/test-scenarios/windows-pairing.md). Case 10 decides whether the elevated process is safe.
+- The [pairing checklist](../../operations/test-scenarios/windows-pairing.md) passed on the test VM and with a phone. Case 10 showed that the elevated process gets no variable of the standard account.
 
 ### E07-F04-S01 Time-is-up overlay
 Milestone: M1 | Status: Todo | Depends on: E07-F01-S01
