@@ -18,6 +18,9 @@ internal sealed class WindowsAgentPipes : IAgentPipes
         return Create(name, identity.User!);
     }
 
+    public CreatePipeResult CreateForAdministrators(string name) =>
+        Create(name, Known(WellKnownSidType.BuiltinAdministratorsSid));
+
     private static CreatePipeResult Create(string name, SecurityIdentifier user)
     {
         try

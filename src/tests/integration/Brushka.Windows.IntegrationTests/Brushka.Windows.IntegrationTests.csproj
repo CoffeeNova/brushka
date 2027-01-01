@@ -12,4 +12,8 @@
     <PackageReference Include="Microsoft.Extensions.Diagnostics.Testing" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
   </ItemGroup>
+  <!-- Shared source: this project references no other test project. -->
+  <ItemGroup>
+    <Compile Include="..\..\unit\Brushka.Windows.UnitTests\Agents\RecordingTimeProvider.cs" LinkBase="Shared" />
+  </ItemGroup>
 </Project>

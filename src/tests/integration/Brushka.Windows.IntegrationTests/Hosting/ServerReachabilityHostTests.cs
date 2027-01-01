@@ -28,7 +28,7 @@ public class ServerReachabilityHostTests
     public async Task StartAsync_Throws_WhenServerAddressIsMissing()
     {
         // Arrange
-        await _folders.WriteAppSettings("{}", Token);
+        await _folders.WriteAppSettings($"{{ {ServiceHostFolders.PairingSection} }}", Token);
         using var host = Build([], out _);
 
         // Act
@@ -128,7 +128,8 @@ public class ServerReachabilityHostTests
 
     private static CancellationToken Token => TestContext.CurrentContext.CancellationToken;
 
-    private static string Server(string baseUrl) => $$"""{ "Server": { "BaseUrl": "{{baseUrl}}" } }""";
+    private static string Server(string baseUrl) =>
+        $$"""{ "Server": { "BaseUrl": "{{baseUrl}}" }, {{ServiceHostFolders.PairingSection}} }""";
 
     private IHost Build(string[] args, out FakeLogCollector collector, StubServerHandler? stub = null)
     {

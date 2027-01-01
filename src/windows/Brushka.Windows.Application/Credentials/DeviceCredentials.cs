@@ -35,6 +35,12 @@ internal sealed class DeviceCredentials : IDeviceCredentials
             stored.Replace(protectedKey, _time.GetUtcNow());
     }
 
+    public async Task Delete(CancellationToken cancellationToken)
+    {
+        if (await FindStored(cancellationToken) is { } stored)
+            _credentials.Remove(stored);
+    }
+
     public async Task<LoadDeviceCredentialResult> Load(CancellationToken cancellationToken)
     {
         var stored = await FindStored(cancellationToken);

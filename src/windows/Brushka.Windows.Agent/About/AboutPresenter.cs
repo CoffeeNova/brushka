@@ -1,25 +1,17 @@
+using Brushka.Windows.Agent.Windowing;
+
 namespace Brushka.Windows.Agent.About;
 
 internal sealed class AboutPresenter : IAboutPresenter
 {
     private readonly IAboutWindowFactory _windows;
-    private IAboutWindow? _open;
+    private readonly ISingleWindow<IAboutWindow> _window;
 
-    public AboutPresenter(IAboutWindowFactory windows)
+    public AboutPresenter(IAboutWindowFactory windows, ISingleWindow<IAboutWindow> window)
     {
         _windows = windows;
+        _window = window;
     }
 
-    public void Show()
-    {
-        if (_open is not null)
-        {
-            _open.Activate();
-            return;
-        }
-
-        _open = _windows.Create();
-        _open.Closed += (_, _) => _open = null;
-        _open.Show();
-    }
+    public void Show() => _window.Show(_windows.Create);
 }

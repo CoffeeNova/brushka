@@ -7,5 +7,7 @@ public interface IDeviceCredentials
     /// </summary>
     Task Save(DeviceCredential credential, CancellationToken cancellationToken);
 
+    Task Delete(CancellationToken cancellationToken);
+
     Task<LoadDeviceCredentialResult> Load(CancellationToken cancellationToken);
 }

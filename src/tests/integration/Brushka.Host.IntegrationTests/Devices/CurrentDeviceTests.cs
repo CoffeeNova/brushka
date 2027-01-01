@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json.Nodes;
 using Brushka.Host.IntegrationTests.Families;
 using Brushka.Host.IntegrationTests.Identity.Devices;
+using Brushka.Shared.Contracts.Families;
 
 namespace Brushka.Host.IntegrationTests.Devices;
 
@@ -41,6 +42,7 @@ public sealed class CurrentDeviceTests
         body["osVersion"]!.GetValue<string>().ShouldBe(RegisteredDevices.OsVersion);
         body["clientVersion"]!.GetValue<string>().ShouldBe(RegisteredDevices.ClientVersion);
         body["createdAt"].ShouldNotBeNull();
+        body["familyName"]!.GetValue<string>().ShouldBe("Smith");
     }
 
     [Test]
@@ -110,6 +112,38 @@ public sealed class CurrentDeviceTests
         var secondId = await ReadDeviceId(second.Token);
         firstId.ShouldBe(first.DeviceId);
         secondId.ShouldBe(second.DeviceId);
+    }
+
+    [Test]
+    public async Task GetDevicesMe_ReturnsOnlyOwnFamilyName_WhenOtherFamilyHasDevice()
+    {
+        // Arrange
+        var first = await RegisterInFamily("First family");
+        var second = await RegisterInFamily("Second family");
+
+        // Act
+        var firstBody = await ReadDevice(first);
+        var secondBody = await ReadDevice(second);
+
+        // Assert
+        firstBody["familyName"]!.GetValue<string>().ShouldBe("First family");
+        secondBody["familyName"]!.GetValue<string>().ShouldBe("Second family");
+    }
+
+    [Test]
+    public async Task GetDevicesMe_LogsNoFamilyName_WhenRequestIsValid()
+    {
+        // Arrange
+        const string Name = "PrivateFamily 638";
+        var token = await RegisterInFamily(Name);
+        _host.ClearLogs();
+
+        // Act
+        var body = await ReadDevice(token);
+
+        // Assert
+        body["familyName"]!.GetValue<string>().ShouldBe(Name);
+        _host.ShouldNotLogAny([Name]);
     }
 
     [Test]
@@ -250,6 +284,16 @@ public sealed class CurrentDeviceTests
         response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
         _host.ShouldNotLogAny([Os, ClientVersion]);
         _host.LogTexts().ShouldContain(text => text.Contains(device.DeviceId.ToString(), StringComparison.Ordinal));
+    }
+
+    private async Task<string> RegisterInFamily(string name)
+    {
+        var owner = await _host.CreateParent();
+        using var response = await FamilyApi.PostFamily(_host, owner, name, "Europe/Berlin");
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+        var family = await FamilyApi.Read<FamilyResponse>(response);
+        var device = await RegisteredDevices.Register(_host, family.Id);
+        return device.Token;
     }
 
     private async Task UseQuota(string token)

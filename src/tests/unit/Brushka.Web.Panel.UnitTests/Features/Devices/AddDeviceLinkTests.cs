@@ -33,7 +33,7 @@ public sealed class AddDeviceLinkTests : AddDeviceTest
 
         // Assert
         AssertCodeStep(app, string.Empty);
-        app.FindAll("main li").Count.ShouldBe(3);
+        app.FindAll("main li").Count.ShouldBe(2);
         app.FindAll("main [role=alert]").ShouldBeEmpty();
         Context.AssertReplacedBy(Address);
     }
@@ -82,7 +82,7 @@ public sealed class AddDeviceLinkTests : AddDeviceTest
 
         // Assert
         AssertCodeStep(app, string.Empty);
-        app.FindAll("main li").Count.ShouldBe(3);
+        app.FindAll("main li").Count.ShouldBe(2);
     }
 
     [Test]

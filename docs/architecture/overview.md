@@ -159,7 +159,7 @@ Local storage ([ADR-0030](decisions/0030-windows-client-local-storage.md)): SQLi
 
 Paths: binaries and the `appsettings.json` of the build live in `%ProgramFiles%\Brushka\`, in separate subfolders `service\` and `agent\`, because each is published with its own dependencies (both written by the installer only, so the agent path check can trust them). The data root is the third subfolder, `%ProgramFiles%\Brushka\data\`. Machine-level overrides are in `appsettings.machine.json` there (optional, written by an administrator), logs in its `logs\` folder (written by the service), next to the SQLite file. The data root comes from `Environment.SpecialFolder.ProgramFiles`, not from configuration, so no configuration file can redirect logs or the database. `%ProgramData%` is not used, because standard users can create entries there. Per-user folders such as `%LOCALAPPDATA%` are not used: the child can write them and they belong to one profile, while the service serves the whole machine.
 
-Configuration sources, in order: `appsettings.json`, `appsettings.{Environment}.json` (optional, the environment is `Production` unless `--environment` is given), `appsettings.machine.json`, then command-line arguments. Environment variables and user secrets are not read, because a user can influence them. The service reaches the server at `Server:BaseUrl`, which is required and must be `https` outside `Development` ([ADR-0029](decisions/0029-windows-client-server-connection.md)).
+Configuration sources, in order: `appsettings.json`, `appsettings.{Environment}.json` (optional, the environment is `Production` unless `--environment` is given), `appsettings.machine.json`, then command-line arguments. Environment variables and user secrets are not read, because a user can influence them. The service reaches the server at `Server:BaseUrl`, and builds the link for the parent from `Pairing:ConfirmationPage`, the page of the panel that confirms a PC. Both are required and must be `https` outside `Development` ([ADR-0029](decisions/0029-windows-client-server-connection.md)).
 
 Session tracking ([ADR-0005](decisions/0005-windows-client-service-agent.md)): the service keeps in memory which Windows sessions have a signed-in user, their SID, which one is the active console session, and which are locked. A session change notification is only a signal: each one, and a periodic timer, makes the service read the full state from Windows, so the order of notifications does not matter and a lost one is repaired. The interval is `Sessions:RefreshInterval` (default 30 seconds, 5 seconds with `--console`, which gets no notifications; valid from 1 second to 1 minute). An unknown lock state keeps the last known one for 2 minutes, then counts as locked.
 
@@ -169,7 +169,7 @@ Time and day ([ADR-0010](decisions/0010-offline-first-sync.md)): the service com
 
 Agent launch ([ADR-0005](decisions/0005-windows-client-service-agent.md)): the service starts one agent in every session with a signed-in user, as that user, from the `agent\` folder. An agent that exits is started again after 1, 2, 5, and then every 10 seconds; after a run of 60 seconds the delays start from 1 second again. The agent ends with its session and with the service, and agents left by a crashed service are ended before the first start. An agent that stops sending heartbeats is ended and started again; after an agent left because its session is ending, the next start waits 30 seconds. With `--console` the service starts no agents.
 
-IPC ([ADR-0005](decisions/0005-windows-client-service-agent.md), agent channel): one named pipe per agent start, with a random name and an ACL for SYSTEM and the user of the session, carrying versioned JSON lines. The service accepts only the process it started. Verifying the executable path and Authenticode signature of the agent is still to come (see open question on code signing in [cost-model.md](cost-model.md)).
+IPC ([ADR-0005](decisions/0005-windows-client-service-agent.md), agent channel): one named pipe per agent start, with a random name and an ACL for SYSTEM and the user of the session, carrying versioned JSON lines. The service accepts only the process it started. Verifying the executable path and Authenticode signature of the agent is still to come (see open question on code signing in [cost-model.md](cost-model.md)). A second pipe, for administrators only, takes the request to reset the pairing from an elevated process of the agent program.
 
 ### 6.6 Theming ([ADR-0009](decisions/0009-design-tokens-theming.md))
 
@@ -225,11 +225,15 @@ Allowed time windows apply on every PC of the child; extra time grants apply as 
 
 ### 8.1 Device pairing (machine identity at the identity provider, [ADR-0024](decisions/0024-external-identity-provider.md))
 
-1. Parent installs the client on the PC (requires admin rights, the parent's account).
-2. The service generates an RSA key pair, starts pairing at the API with the public key, and the installer or agent shows a short code and a link to the web panel, also as a QR code: `<panel>/devices/add?code=XXXX-XXXX`. Installed clients depend on this form of the link, so it stays valid when the panel changes.
+1. Parent installs the client on the PC. This requires administrator rights, and works from any Windows account with UAC.
+2. The service generates an RSA key pair, starts pairing at the API with the public key, and sends its pairing status to the agents. While the PC is not paired, the agent in every Windows account shows a short code, and the link to the web panel as a QR code and a button: `<panel>/devices/add?code=XXXX-XXXX`. Installed clients depend on this form of the link, so it stays valid when the panel changes.
 3. Parent opens the link, which fills in the code, or opens the page in the panel and types the code. Without a session the parent signs in first and returns to the link. The parent then checks the preview (start time, OS and client version reported by the PC), names the device, confirms the family.
 4. The API creates the device and registers the public key as the device's machine identity at the identity provider, with the family as metadata. The service gets short-lived access tokens from the provider with its key (JWT profile grant); the private key is protected with DPAPI and never leaves the PC.
 5. The service uploads the list of local Windows accounts (SID, name, is-admin). The parent links accounts to child profiles; all other accounts stay unmanaged and are not limited. The web panel warns if a mapped child account is an administrator.
+
+The agent then shows the family name, which the service reads with the PC's own token (`GET /api/v1/devices/me`), so that a parent notices a wrong family.
+
+To connect a paired PC again, an administrator confirms UAC in the tray menu. The service deletes all data of the family on the PC and starts a new pairing ([ADR-0005](decisions/0005-windows-client-service-agent.md)). The old family keeps the PC in its list until a parent removes it there.
 
 ### 8.2 Policy change (push as nudge, [ADR-0010](decisions/0010-offline-first-sync.md))
 

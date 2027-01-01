@@ -25,6 +25,7 @@ public sealed class DeviceTests : FamilyApiTest
         firstRecord.OsVersion.ShouldBe("Windows 11");
         firstRecord.ClientVersion.ShouldBe("1.0");
         firstRecord.CreatedAt.ShouldBe(DateTimeOffset.UtcNow, TimeSpan.FromMinutes(2));
+        firstRecord.FamilyName.ShouldBe("Smith");
         secondRecord.Id.ShouldBe(second.DeviceId);
     }
 
@@ -127,12 +128,12 @@ public sealed class DeviceTests : FamilyApiTest
 
     private static object Versions(string osVersion, string clientVersion) => new { osVersion, clientVersion };
 
-    private static async Task<DeviceResponse> GetRecord(PairedPc paired, CancellationToken cancellationToken)
+    private static async Task<CurrentDeviceResponse> GetRecord(PairedPc paired, CancellationToken cancellationToken)
     {
         var token = await paired.Pc.AccessToken(cancellationToken);
         var reply = await Api.Get(ApiPaths.CurrentDevice, token, cancellationToken);
         reply.Status.ShouldBe(HttpStatusCode.OK);
-        return reply.Read<DeviceResponse>();
+        return reply.Read<CurrentDeviceResponse>();
     }
 
     private static async Task<ApiReply> Report(

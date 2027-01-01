@@ -1,5 +1,8 @@
 using Brushka.Windows.Application.Agents;
+using Brushka.Windows.Application.Broadcasting;
+using Brushka.Windows.Application.Pairing;
 using Brushka.Windows.Application.Time;
+using Brushka.Windows.Contracts.Pairing;
 using Microsoft.Extensions.Logging.Testing;
 
 namespace Brushka.Windows.UnitTests.Agents;
@@ -22,6 +25,7 @@ public sealed class AgentChannelFactoryTests
         _factory = new AgentChannelFactory(
             _pipes,
             Substitute.For<IUnbiasedClock>(),
+            new PairingState(new LatestValueBroadcaster<PairingStatus>()),
             TimeProvider.System,
             new FakeLogger<AgentChannel>()
         );

@@ -424,7 +424,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DeviceResponse"
+                  "$ref": "#/components/schemas/CurrentDeviceResponse"
                 }
               }
             }
@@ -1308,6 +1308,51 @@
           "timeZone": {
             "maxLength": 64,
             "minLength": 0,
+            "type": "string"
+          }
+        }
+      },
+      "CurrentDeviceResponse": {
+        "required": [
+          "id",
+          "name",
+          "platform",
+          "osVersion",
+          "clientVersion",
+          "createdAt",
+          "lastSyncAt",
+          "familyName"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "osVersion": {
+            "type": "string"
+          },
+          "clientVersion": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastSyncAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "familyName": {
             "type": "string"
           }
         }
