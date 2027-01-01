@@ -8,6 +8,5 @@ public union ResetPairingResult(PairingWasReset, LocalDatabaseError);
 
 public interface IPairingReset
 {
-    /// <summary>Deletes all family data of this PC and asks for a new pairing. An error changes nothing.</summary>
     Task<ResetPairingResult> Reset(CancellationToken cancellationToken);
 }

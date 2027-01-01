@@ -12,5 +12,4 @@ public sealed record AgentHello(int ProtocolVersion) : AgentMessage;
 
 public sealed record AgentHeartbeat : AgentMessage;
 
-/// <summary>Asks for new codes after they have stopped.</summary>
 public sealed record AgentStartPairing : AgentMessage;
