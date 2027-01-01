@@ -34,3 +34,13 @@ Case 10, environment of the elevated process. If it fails, a child can run code 
 
 | Date | Windows build | Commit | Case | Result |
 |---|---|---|---|---|
+| 2027-01-01 | 26300.9457 | 61e62f3 | 1 | Partly: no text cut off in French at 100% and 175% on 1920x1080, the most Windows offers there. At a custom 200% the note about a renewed code pushes the lower half of the button behind the taskbar. "Connected" was not seen in French. The language was set in the agent process, not as the Windows display language |
+| 2027-01-01 | 26300.9457 | 61e62f3 | 2 | Pass |
+| 2027-01-01 | 26300.9457 | 61e62f3 | 3 | Not run with a phone. A QR decoder read the link with the shown code from screenshots at 100%, 175%, and 200% |
+| 2027-01-01 | 26300.9457 | 61e62f3 | 4 | Pass |
+| 2027-01-01 | 26300.9457 | 61e62f3 | 5 | Pass |
+| 2027-01-01 | 26300.9457 | 61e62f3 | 6 | Pass |
+| 2027-01-01 | 26300.9457 | 61e62f3 | 7 | Pass. With a refused delete in the database nothing was deleted, and "Try again" worked afterwards |
+| 2027-01-01 | 26300.9457 | 61e62f3 | 8 | Pass |
+| 2027-01-01 | 26300.9457 | 61e62f3 | 9 | Pass, installed Release build, from the tray. The pairing window opened in both signed-in accounts |
+| 2027-01-01 | 26300.9457 | 61e62f3 | 10 | Pass, installed Release build, variables of the account and of the process alone. The agent of the standard account loaded the test assembly, the elevated process did not |
