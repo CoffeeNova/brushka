@@ -59,6 +59,10 @@ internal static class PanelBootstrap
 
         private void AddDevices() => services.AddTransient<IDeviceClient, DeviceClient>();
 
-        private void AddRules() => services.AddTransient<IRulesClient, RulesClient>();
+        private void AddRules()
+        {
+            services.AddTransient<IRulesClient, RulesClient>();
+            services.AddSingleton<IDurationText, DurationText>();
+        }
     }
 }

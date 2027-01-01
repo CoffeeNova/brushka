@@ -18,4 +18,163 @@
   <data name="NotReady" xml:space="preserve">
     <value>This page is not ready yet.</value>
   </data>
+  <data name="CreateFamilyFirst" xml:space="preserve">
+    <value>Create a family first.</value>
+  </data>
+  <data name="AddChildFirst" xml:space="preserve">
+    <value>Add a child first.</value>
+  </data>
+  <data name="GoToFamily" xml:space="preserve">
+    <value>Go to family</value>
+  </data>
+  <data name="AllChildren" xml:space="preserve">
+    <value>All children</value>
+  </data>
+  <data name="UsedOnAllDevices" xml:space="preserve">
+    <value>Used today on all devices: {0}</value>
+  </data>
+  <data name="LeftToday" xml:space="preserve">
+    <value>{0} left today</value>
+  </data>
+  <data name="NoTimeLeft" xml:space="preserve">
+    <value>No time left today</value>
+  </data>
+  <data name="NoLimitToday" xml:space="preserve">
+    <value>No limit today</value>
+  </data>
+  <data name="UsedToday" xml:space="preserve">
+    <value>Used today: {0}</value>
+  </data>
+  <data name="TimeUnknown" xml:space="preserve">
+    <value>Today's time is not known.</value>
+  </data>
+  <data name="HoursAndMinutes" xml:space="preserve">
+    <value>{0} h {1} min</value>
+  </data>
+  <data name="OnlyHours" xml:space="preserve">
+    <value>{0} h</value>
+  </data>
+  <data name="OnlyMinutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="LessThanMinute" xml:space="preserve">
+    <value>less than a minute</value>
+  </data>
+  <data name="NoLimit" xml:space="preserve">
+    <value>No limit</value>
+  </data>
+  <data name="NotAllowed" xml:space="preserve">
+    <value>Not allowed</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>today</value>
+  </data>
+  <data name="Monday" xml:space="preserve">
+    <value>Monday</value>
+  </data>
+  <data name="Tuesday" xml:space="preserve">
+    <value>Tuesday</value>
+  </data>
+  <data name="Wednesday" xml:space="preserve">
+    <value>Wednesday</value>
+  </data>
+  <data name="Thursday" xml:space="preserve">
+    <value>Thursday</value>
+  </data>
+  <data name="Friday" xml:space="preserve">
+    <value>Friday</value>
+  </data>
+  <data name="Saturday" xml:space="preserve">
+    <value>Saturday</value>
+  </data>
+  <data name="Sunday" xml:space="preserve">
+    <value>Sunday</value>
+  </data>
+  <data name="MondayShort" xml:space="preserve">
+    <value>Mon</value>
+  </data>
+  <data name="TuesdayShort" xml:space="preserve">
+    <value>Tue</value>
+  </data>
+  <data name="WednesdayShort" xml:space="preserve">
+    <value>Wed</value>
+  </data>
+  <data name="ThursdayShort" xml:space="preserve">
+    <value>Thu</value>
+  </data>
+  <data name="FridayShort" xml:space="preserve">
+    <value>Fri</value>
+  </data>
+  <data name="SaturdayShort" xml:space="preserve">
+    <value>Sat</value>
+  </data>
+  <data name="SundayShort" xml:space="preserve">
+    <value>Sun</value>
+  </data>
+  <data name="ChooseDevice" xml:space="preserve">
+    <value>Device</value>
+  </data>
+  <data name="NoDevices" xml:space="preserve">
+    <value>To set a limit, first choose which device the child uses.</value>
+  </data>
+  <data name="GoToDevices" xml:space="preserve">
+    <value>Go to devices</value>
+  </data>
+  <data name="FormTitle" xml:space="preserve">
+    <value>{0}: limit</value>
+  </data>
+  <data name="WhichDays" xml:space="preserve">
+    <value>Which days</value>
+  </data>
+  <data name="SelectAllDays" xml:space="preserve">
+    <value>Select all days</value>
+  </data>
+  <data name="TimePerDay" xml:space="preserve">
+    <value>Time per day</value>
+  </data>
+  <data name="Hours" xml:space="preserve">
+    <value>Hours</value>
+  </data>
+  <data name="Minutes" xml:space="preserve">
+    <value>Minutes</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Saving" xml:space="preserve">
+    <value>Saving</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ZeroHint" xml:space="preserve">
+    <value>The device cannot be used on this day.</value>
+  </data>
+  <data name="NoDayChosen" xml:space="preserve">
+    <value>Choose at least one day.</value>
+  </data>
+  <data name="TimeEmpty" xml:space="preserve">
+    <value>Enter the time or choose "No limit".</value>
+  </data>
+  <data name="NotWholeNumbers" xml:space="preserve">
+    <value>Use whole numbers: hours from 0 to 24, minutes from 0 to 59.</value>
+  </data>
+  <data name="TooLong" xml:space="preserve">
+    <value>A day has at most 24 hours.</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Saved. The device applies the limit when it is in contact.</value>
+  </data>
+  <data name="DataChanged" xml:space="preserve">
+    <value>The data changed in the meantime. Your input is still here: check it and save again.</value>
+  </data>
+  <data name="ProfileGone" xml:space="preserve">
+    <value>This profile no longer exists.</value>
+  </data>
+  <data name="DeviceNotUsed" xml:space="preserve">
+    <value>The child no longer uses this device.</value>
+  </data>
+  <data name="BackToLimits" xml:space="preserve">
+    <value>Back to limits</value>
+  </data>
 </root>
