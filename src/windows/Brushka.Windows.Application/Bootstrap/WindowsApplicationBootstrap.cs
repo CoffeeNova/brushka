@@ -74,6 +74,7 @@ public static class WindowsApplicationBootstrap
             services.AddSingleton<IConfirmationLinks, ConfirmationLinks>();
             services.AddSingleton<IPairingState, PairingState>();
             services.AddSingleton<IPairingReset, PairingReset>();
+            services.AddSingleton<IResetListener, ResetListener>();
             services.AddScoped<IFamilyDataRemoval, FamilyDataRemoval>();
             services.AddSingleton<ICredentialProtection, CredentialProtection>();
             services.AddScoped<IDeviceCredentials, DeviceCredentials>();

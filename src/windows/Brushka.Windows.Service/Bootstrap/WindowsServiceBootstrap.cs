@@ -101,6 +101,7 @@ internal static class WindowsServiceBootstrap
             else
                 builder.Services.AddHostedService<DevelopmentAgentChannel>();
 
+            builder.Services.AddHostedService<ResetListening>();
             builder.Services.AddHostedService<ServerReachabilityCheck>();
         }
 

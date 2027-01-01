@@ -118,6 +118,20 @@ public class ServiceHostFactoryTests
         services.ShouldContain("PairingStartup");
     }
 
+    [TestCase]
+    [TestCase("--console")]
+    public void CreateBuilder_HasResetListening_WhenHostIsBuilt(params string[] args)
+    {
+        // Arrange
+        using var host = ServiceHostFactory.CreateBuilder(args, _folders.Paths).Build();
+
+        // Act
+        var services = HostedServiceNames(host);
+
+        // Assert
+        services.ShouldContain("ResetListening");
+    }
+
     [Test]
     public void CreateBuilder_HasNoAgentSupervision_WhenRunModeIsConsole()
     {
