@@ -12,27 +12,11 @@ Architecture: [overview](../../architecture/overview.md), [deployment](../../arc
 | E01-F04 | CI pipeline | Build, unit and integration tests (Testcontainers), formatting check, code inspection gate, vulnerability scan, multi-arch images to GitHub Container Registry, OpenAPI contract check | MVP | Must | E01-F01 |
 | E01-F05 | Azure infrastructure | Bicep for `brushka-dev` and `brushka-prod` in North Europe (Container Apps environment, apps, jobs including the hourly `cleanup` job of E02-F01-S02 per ADR-0022, Key Vault, managed identity, Log Analytics, Application Insights, backup storage in prod), budgets; runbook for `proxy_group` and the VM (NSG rules, DNS label, PostgreSQL compose in `deploy/vm/`, CA and certificates, databases and roles) per ADR-0018. Verify that the environment's outbound IPs fall inside the NSG service tag `AzureCloud.NorthEurope` (widen to `AzureCloud` if not) and check the ingestion of the existing `DefaultWorkspace-...-NEU`, which shares the free 5 GB log allowance. Only dev is provisioned at first; the prod resource group is deployed before the first external family joins, after E01-F02-S01, never earlier | MVP | Must | E01-F04 |
 | E01-F06 | Deployment pipeline | CD workflow with per-environment federated credentials and GitHub environments, `migrate` job before the app update, the `cleanup` job updated before `api` and rolled back after it (ADR-0031), smoke test, promotion of the same tag from dev to prod with owner approval, rollback by image tag or revision without down migrations (ADR-0002); `web` and `api` deploy and roll back independently (ADR-0017) | MVP | Must | E01-F04, E01-F05 |
-| E01-F07 | Backups and restore | Nightly `backup` job in prod: encrypted `pg_dump` to Blob Storage, 14-day lifecycle plus 7-day soft delete (fully gone within 21 days); monthly restore test into `brushka_restore_test`, never into dev | MVP | Must | E01-F05 |
+| E01-F07 | Backups and restore | Nightly `backup` job in prod: encrypted `pg_dump` to Blob Storage, 14-day lifecycle plus 7-day soft delete (fully gone within 21 days); monthly restore test into `brushka_restore_test`, never into dev. When we host the identity provider ourselves (E02-F05-S07), its database is backed up and restored the same way, and its masterkey has an offline copy: without them parents and PCs cannot sign in after a loss | MVP | Must | E01-F05, E02-F05 |
 | E01-F08 | Observability | OpenTelemetry SDK with the exporter chosen in the host composition, Application Insights with daily caps, structured logs without personal data, health probes, free external uptime monitor, alert email to owner, client error reports endpoint | MVP | Must | E01-F06 |
 | E01-F09 | Operations runbooks | Deploy, rollback, restore, rotate secrets and certificates, VM-side and `proxy_group` setup, move to another cloud, account recovery support process | MVP | Should | E01-F06, E01-F07 |
 
-Notes on E01-F05 (from E02-F01-S02, [ADR-0022](../../architecture/decisions/0022-scheduled-jobs-as-container-jobs.md)): the `migrate` and `cleanup` jobs run the API image and validate all start-validated options, so each needs the API's settings without defaults too: `IdentityProvider__Authority`, `IdentityProvider__Audience`, `IdentityProvider__ParentClientId`, `Notifications__Smtp__Host`, `Notifications__Smtp__SenderAddress` (and the SMTP password from Key Vault). Set `Notifications__Smtp__Port` and `Notifications__Smtp__Security` explicitly in production: the defaults are the Mailpit port 1025 with StartTls. The pairing cleanup job needs a database role that can delete eligible rows; test a non-zero exit when the job cannot reach the database.
-
-Notes on E01-F05 (from E04-F01-S01): set `Devices__Pairing__MaxPending` for the API and jobs (default 2000). Configure `Proxy:TrustedNetworks` for `api`, preferring the Container Apps infrastructure range; use `0.0.0.0/0` only as a fallback. Confirm the ingress hop count and that the container cannot be reached around the ingress. Verify on `dev` that the limiter sees the client IP and ignores a client-sent `X-Forwarded-For`.
-
-Notes on E01-F05 (from E04-F01-S02): bring back a per-network failed-attempt limit for pairing preview and confirm once the panel host forwards the client address through a trusted proxy. Until then the API sees the panel host's address, so a network partition would be one bucket shared by all parents. Also confirm the hourly cleanup job can reach the identity provider, because the pairing compensation calls it.
-
-Notes on E01-F05 (from E04-F01-S04, [ADR-0022](../../architecture/decisions/0022-scheduled-jobs-as-container-jobs.md)): set `replicaTimeout` 1800 and `replicaRetryLimit` 0 on the `cleanup` job, and alert on failed `cleanup` executions. A run fails when any job or any pairing release failed, so every hourly run with pairings to release fails during an identity provider outage.
-
-Notes on E01-F05 (from E01-F01-S09, [ADR-0031](../../architecture/decisions/0031-transactional-outbox.md)): the `cleanup` job also delivers integration events, so its database role needs the data rights of the application role in every publishing and subscribing schema, and its image must never be older than that of `api`. Until the scheduled job exists in `dev`, failed events are not retried there.
-
-Notes on E01-F05 (from E09-F06-S01): check whether the ingress of Container Apps logs request addresses with their query. The link that a PC shows holds a pairing code (`/devices/add?code=...`), and the panel host itself logs no queries. If the ingress does, turn it off or remove the query.
-
-Notes on E01-F05 (from E09-F11-S02, [ADR-0016](../../architecture/decisions/0016-web-panel-bff.md#session-keys)):
-- `web` gets a user-assigned managed identity of its own, and rights on single secrets instead of the whole vault, so that `api` cannot reach the session keys and `web` cannot reach the secrets of the API (approved by the owner). `web` lists, reads, and adds versions of `panel-session-keys`. Work out how to scope the roles, also while the secret does not exist yet, and check both refusals.
-- Set `SessionKeys__VaultUri` and `SessionKeys__ManagedIdentityClientId` on `web`; it does not start without them. Probes: `/health/live` and `/health/ready`. When Key Vault is unavailable the start takes up to about a minute before it fails, so the startup probe must allow that.
-- Set `Proxy__TrustedNetworks__0` on `web` as on `api`, and check the forwarded address over both hops: the ingress [appends an address to `X-Forwarded-For`](https://learn.microsoft.com/en-us/azure/container-apps/ingress-overview). If `web` calls `api` through its ingress, the API may receive "parent, host", and its limit of one hop would yield the host (hypothesis, measure it on `dev`). The API then needs a second trusted hop.
-- Check that the real Key Vault answers like the emulator in the tests when the secret does not exist (the first start creates a key), and that a restart keeps a session. Also run the [emergency step](../../operations/server-development.md#end-all-panel-sessions) once: the emulator cannot disable a secret version, so only a unit test covers that disabled versions are skipped.
+Notes on E01-F05: the notes collected from other stories are now the criteria of E01-F05-S02 to E01-F05-S06. Where prod runs is open until E01-F05-S01, because the current subscription does not allow production.
 
 Notes on running two or more `api` replicas (from E04-F01-S02, owner decision of 2026-12-22): move the rate limit counters to a store shared by all replicas before adding the second one. All limits are in memory per instance (pairing start, poll, preview, confirm, and device client reports), so N replicas allow up to N times each limit. No story is needed while prod runs one replica ([scaling stages](../../architecture/deployment.md#6-scaling-stages)).
 
@@ -310,7 +294,7 @@ Notes:
 - Do it before E04-F01-S03 and E09-F07-S01: they add callers of the API clients, which makes the renames larger.
 
 ### E01-F02-S01 Hosting cost and sizing spike
-Milestone: M3 | Status: Todo | Depends on: E01-F05 (dev environment), E01-F06 (deploy to dev), E11-F01, E06-F06-S01, E09-F11-S02
+Milestone: M3 | Status: Todo | Depends on: E01-F05-S01, E01-F05-S05, E01-F06-S01, E11-F01, E06-F06-S01, E09-F11-S02
 
 Measure what the prod topology of [ADR-0018](../../architecture/decisions/0018-azure-container-apps-shared-vm-postgresql.md) costs and needs before prod is created, or escalate early.
 
@@ -320,7 +304,7 @@ Acceptance criteria:
 - Recorded in `docs/architecture/cost-model.md` section 3: billed Container Apps meters per day (active versus idle vCPU and memory), peak API memory, p95 API latency including the database round trip, panel cold start time.
 - Outcome recorded: projected prod plus dev at most $20/month goes ahead; otherwise options for the owner (App Service B1 fallback or a change to the client connection model). `api` in dev is set back to min 0 afterwards.
 
-Notes: spike code lives in the git-ignored `.scratch/` and is not committed; only the findings are ([ADR-0021](../../architecture/decisions/0021-repository-layout.md)). Must finish before prod is created. Replaces the earlier 1 GiB VM memory spike (ADR-0003, superseded).
+Notes: spike code lives in the git-ignored `.scratch/` and is not committed; only the findings are ([ADR-0021](../../architecture/decisions/0021-repository-layout.md)). Must finish before prod is created. If E01-F05-S01 moves prod to another platform, this story measures that platform. Replaces the earlier 1 GiB VM memory spike (ADR-0003, superseded).
 
 ### E01-F03-S01 Development compose stack
 Milestone: M0 | Status: Done | Depends on: E01-F01-S02
@@ -367,9 +351,9 @@ Notes: the dev config comes through `--environment Development` and `appsettings
 Milestone: M1 | Status: Todo | Depends on: all other M1 stories
 
 Acceptance criteria:
-- The M1 acceptance scenario in [backlog README](../README.md) is written as a step-by-step manual test in `docs/operations/test-scenarios/m1-walking-skeleton.md` and passes on a Windows 11 VM against the dev environment.
+- The M1 acceptance scenario in [backlog README](../README.md) is written as a step-by-step manual test in `docs/operations/test-scenarios/m1-walking-skeleton.md` and passes on the Windows 11 test VM against the local dev stack (owner decision of 2027-01-01).
 
-Notes: the server and panel parts of the path are written as e2e scenarios story by story ([catalog](../../operations/test-scenarios/e2e/README.md), E15) and automated there; Windows steps are covered only by this manual test.
+Notes: the server and panel parts of the path are written as e2e scenarios story by story ([catalog](../../operations/test-scenarios/e2e/README.md), E15) and automated there; Windows steps are covered only by this manual test. The same scenario runs against `dev` in E01-F06-S03.
 
 ### E01-F03-S06 API run profiles and local secrets
 Milestone: M0 | Status: Done | Depends on: E01-F03-S02
@@ -455,6 +439,20 @@ Notes:
 - Limit of the criterion about other tabs: to find its own tab, the script gets the titles and addresses of open tabs of the panel and Zitadel from the page tool. It does not print them. It never gets the content of these tabs, and a touch needs a proof from Android that the tab of the check is on the screen.
 - Guide with the measured sizes and times: [check the panel on Android](../../operations/android-check.md). Skill: `android-check`.
 - An iPhone simulator is not possible on Windows: it is part of Xcode. WebKit in Playwright covers the engine of Safari, real Safari is checked after the deployment to `dev`.
+
+### E01-F03-S11 The test VM reaches the local dev stack
+Milestone: M1 | Status: Todo | Depends on: E01-F03-S04, E04-F01-S03
+
+The M1 scenario needs the installed Windows service on the [test VM](../../operations/windows-test-vm.md) to work with the API and the identity provider on the development PC.
+
+Acceptance criteria:
+- The installed service on the VM pairs, gets a token from Zitadel, and syncs with the API of the local dev stack.
+- The API, the panel, and the PC see the same issuer address of Zitadel, and signing in to the panel on the development PC still works.
+- The ports are open only to the virtual network of the VM, not to the local network, and a documented step closes them again.
+- The rule that `Server:BaseUrl` is `https` outside `Development` is not weakened.
+- The [test VM guide](../../operations/windows-test-vm.md) describes the setup and the way back.
+
+Notes: today every port of the dev compose listens on `127.0.0.1` only, the local addresses are `http://localhost`, and the VM runs without a network adapter. Choose in design between the `Development` environment for the installed service and local `https`.
 
 ### E01-F04-S01 Pull request build
 Milestone: M0 | Status: Done | Depends on: E01-F01-S03
@@ -570,3 +568,127 @@ Notes:
   - Job duration 29 to 48 s.
 - Adding or removing the label starts a new run by itself; no manual rerun is needed.
 - Owner action after merge: add `API contract` to the required status checks of the `Protect main` ruleset.
+
+### E01-F04-S08 Automatic updates of dependencies and base images
+Milestone: M2 | Status: Todo | Depends on: E01-F04-S04, E01-F04-S05
+
+Packages, GitHub Actions, and base images are pinned, and nothing tells us about new versions. [Deployment](../../architecture/deployment.md) promises a weekly refresh of the base images that does not exist yet.
+
+Acceptance criteria:
+- A scheduled tool opens pull requests for NuGet packages, GitHub Actions (commit SHA with its version comment), and the digests of base images and compose images.
+- Security updates come without waiting for the schedule. Other updates are grouped, so that they do not flood the owner.
+- Every update passes the same checks as other pull requests, the license check included. Nothing is merged without the owner.
+- Packages pinned on purpose stay pinned, with the reason next to the rule (for example NSubstitute, [ADR-0011](../../architecture/decisions/0011-license-agpl.md)).
+- Deployment describes what is updated and how often.
+
+Notes: compare Dependabot and Renovate in design. Zitadel updates stay manual: the adapter and its fixtures depend on the version ([ADR-0024](../../architecture/decisions/0024-external-identity-provider.md)).
+
+### E01-F05-S01 Spike: where prod runs
+Milestone: M1.5 | Status: Todo | Depends on: none
+
+[ADR-0018](../../architecture/decisions/0018-azure-container-apps-shared-vm-postgresql.md) puts prod into a Visual Studio Professional subscription. Its credit is [for development and testing only](https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0059p/): production must run on a regular subscription, and Microsoft may suspend an instance that is used for production or runs for more than 120 hours without a break. Find a place for prod that is allowed and affordable.
+
+Acceptance criteria:
+- The terms are read at the source and recorded with links: what counts as production (also for a free closed beta), and whether the PostgreSQL container on the owner's VM may serve prod while the VM stays in this subscription.
+- Options are compared with current prices, each with the database, the identity provider, and backups: a separate pay-as-you-go subscription with the topology of ADR-0018, a smaller Azure setup, and at least two hosts outside Azure with data centers in the EU.
+- Criteria: monthly cost in real money, allowed use, GDPR (EU hosting, processor agreement), effort to operate and patch, what happens when a spending limit is reached, effort to move `dev` and the existing code, exit path.
+- The owner decides, including the budget: the limit of $20 per month was set for the credit, not for real money.
+- ADR-0018 is updated or replaced. `cost-model.md`, `deployment.md`, `overview.md`, and `security-and-privacy.md` record the result, and E01-F05-S07 and E01-F02-S01 are corrected.
+
+Notes: owner decision of 2027-01-01. `dev` stays in the current subscription. The server is portable ([deployment](../../architecture/deployment.md#5-moving-to-another-cloud)), so a host outside Azure is a real option; the known Azure parts are listed there.
+
+### E01-F05-S02 Base resources of dev
+Milestone: M1.5 | Status: Todo | Depends on: E01-F04-S05
+
+Acceptance criteria:
+- Bicep in `deploy/azure/` creates the resource group content of `brushka-dev`: the Container Apps environment without own VNet, Key Vault, Log Analytics and Application Insights with the daily cap, and the two managed identities. A second run changes nothing.
+- The budgets of the [cost model](../../architecture/cost-model.md) exist and alert the owner.
+- The steps outside the resource group (provider registration, budgets, role assignments) are a runbook in `docs/operations/`.
+- The ingestion of the existing `DefaultWorkspace-...-NEU`, which shares the free 5 GB, is checked and recorded.
+
+Notes: parameters keep `dev` and prod apart, but nothing is written only for prod before E01-F05-S01.
+
+### E01-F05-S03 PostgreSQL for dev on the VM
+Milestone: M1.5 | Status: Todo | Depends on: E01-F05-S02
+
+Acceptance criteria:
+- A runbook and the compose file in `deploy/vm/` set up PostgreSQL as [deployment](../../architecture/deployment.md) section 1 describes: TLS 1.3, one client certificate and password per role, private CA, memory limit, NSG rules, and DNS label.
+- The database `brushka_dev` has an owner role for `migrate` and an application role. The role of the `cleanup` job has the data rights of the application role in every publishing and subscribing schema, because the job delivers integration events ([ADR-0031](../../architecture/decisions/0031-transactional-outbox.md)).
+- Checked from outside: a connection without a certificate, with the certificate of another role, or without TLS is refused.
+- The outbound addresses of the Container Apps environment fall into the service tag `AzureCloud.NorthEurope`. If they do not, the rule is widened to `AzureCloud` and the result is recorded.
+- The owner's workloads on the VM still work, and memory and CPU before and after are recorded.
+
+Notes: changes on the VM are made only by this runbook. `brushka_prod` is not created here.
+
+### E01-F05-S04 Apps and secrets of dev
+Milestone: M1.5 | Status: Todo | Depends on: E01-F05-S03, E02-F05-S07
+
+Acceptance criteria:
+- Bicep creates `api` and `web` with size, scaling, and probes (`/health/live`, `/health/ready`) from [deployment](../../architecture/deployment.md). Secrets come from Key Vault and are in no file, log, or output.
+- `web` has its own managed identity with rights on single secrets. `api` cannot read the session keys, and `web` cannot read the secrets of the API (both refusals are checked, approved by the owner).
+- `web` lists, reads, and adds versions of `panel-session-keys` and has `SessionKeys__VaultUri` and `SessionKeys__ManagedIdentityClientId`. Its startup probe allows a start of about one minute, the time it takes to fail when Key Vault is unavailable.
+- With the real Key Vault, the first start creates a key when the secret does not exist, a restart keeps a session, and the [emergency step](../../operations/server-development.md#end-all-panel-sessions) ends all sessions, disabled versions included ([ADR-0016](../../architecture/decisions/0016-web-panel-bff.md#session-keys)).
+- `Devices__Pairing__MaxPending` and the SMTP settings are set explicitly. `Notifications__Smtp__Port` and `Notifications__Smtp__Security` must not keep their defaults, which are those of Mailpit.
+
+Notes: work out how to scope the roles of `web` while the secret does not exist yet. The checks with a session need sign-in, so they finish after E02-F05-S08.
+
+### E01-F05-S05 Migrate and cleanup jobs of dev
+Milestone: M1.5 | Status: Todo | Depends on: E01-F05-S04
+
+Acceptance criteria:
+- Bicep creates `migrate` (manual) and `cleanup` (hourly) from the API image ([ADR-0022](../../architecture/decisions/0022-scheduled-jobs-as-container-jobs.md)).
+- Both have the API settings without defaults, because they validate them: `IdentityProvider__Authority`, `IdentityProvider__Audience`, `IdentityProvider__ParentClientId`, `Notifications__Smtp__Host`, `Notifications__Smtp__SenderAddress`, and the SMTP password. They also have `Devices__Pairing__MaxPending`.
+- `cleanup` has `replicaTimeout` 1800 and `replicaRetryLimit` 0, can delete rows, and reaches the identity provider, because it releases identities of abandoned pairings.
+- A failed run of `cleanup` alerts the owner. A run without the database exits non-zero and triggers the alert (checked).
+
+Notes: a run fails when any job or any pairing release failed, so during an outage of the identity provider every hourly run with pairings to release fails. The image of `cleanup` must never be older than that of `api`; E01-F06-S01 keeps the order. E01-F01-S10 comes before this job runs in production.
+
+### E01-F05-S06 Client addresses and request logs behind the ingress
+Milestone: M1.5 | Status: Todo | Depends on: E01-F06-S01
+
+Acceptance criteria:
+- `Proxy__TrustedNetworks__0` is set on `api` and `web`, with the range of the Container Apps infrastructure. `0.0.0.0/0` is used only when no range works, and the reason is recorded.
+- Measured on `dev`: the rate limiter of the API sees the address of the client for a direct call and for a call through `web`, and ignores an `X-Forwarded-For` that the client sent. The containers cannot be reached around the ingress.
+- The failed-attempt limit per network for pairing preview and confirmation is back (test), because the API now sees the address of the parent.
+- The ingress and the platform log no query of a request, or the logging is turned off: the link that a PC shows holds a pairing code (`/devices/add?code=...`).
+- [Security and privacy](../../architecture/security-and-privacy.md) sections 4 and 5 describe the measured result instead of the hypotheses.
+
+Notes: the ingress [appends an address to `X-Forwarded-For`](https://learn.microsoft.com/en-us/azure/container-apps/ingress-overview). If `web` calls `api` through its ingress, the API may receive "parent, host", and its limit of one hop would yield the host (hypothesis). The API then needs a second trusted hop.
+
+### E01-F05-S07 Prod environment
+Milestone: M3 | Status: Todo | Depends on: E01-F05-S01, E01-F05-S06, E01-F02-S01, E02-F05-S08, E01-F01-S10
+
+Acceptance criteria:
+- Prod runs where E01-F05-S01 decided, created from files in `deploy/` and a runbook, and shares no secret, role, or identity with `dev`.
+- The checks of E01-F05-S03 to E01-F05-S06 are repeated on prod.
+- The prod domains work with TLS, and no client given to a family points to a default host name of the platform.
+
+Notes: before the first external family joins, never earlier. Backups are E01-F07.
+
+### E01-F06-S01 Deploy to dev
+Milestone: M1.5 | Status: Todo | Depends on: E01-F05-S05
+
+Acceptance criteria:
+- A CD workflow deploys a tag that `Images` pushed to `dev`, with a federated credential that only jobs in the GitHub environment `dev` can use and that has rights only on `brushka-dev`.
+- Order: `migrate` runs and succeeds, then `cleanup`, then `api` and `web`, then a smoke test of `/health/ready`. A failed migration stops the deployment, and the old version keeps running (checked with a planted failure).
+- Rollback to an earlier tag works without down migrations, with `cleanup` last ([ADR-0031](../../architecture/decisions/0031-transactional-outbox.md)).
+- `web` and `api` can be deployed and rolled back alone ([ADR-0017](../../architecture/decisions/0017-independent-web-panel.md)).
+- Deploying and rolling back are described in a runbook.
+
+### E01-F06-S02 Promote a tag to prod
+Milestone: M3 | Status: Todo | Depends on: E01-F06-S01, E01-F05-S07
+
+Acceptance criteria:
+- The tag that runs on `dev` is deployed to prod with the same steps, only from `main` and only after the owner's approval.
+- A job outside the GitHub environment `prod` cannot get rights on prod (checked).
+
+### E01-F06-S03 Check the product on dev
+Milestone: M1.5 | Status: Todo | Depends on: E01-F03-S05, E01-F05-S06, E02-F05-S08
+
+Acceptance criteria:
+- The [M1 acceptance scenario](../README.md) passes against `dev`, with the installed service in its production configuration over `https`.
+- Signing in, using, and signing out of the panel work in real Safari on an iPhone.
+- The load time of the panel on a phone is measured, with a cold and a warm start, and recorded in the cost model.
+- Every defect found becomes an issue or a story.
+
+Notes: collects the open checks of E09-F01-S01 and E09-F11-S02.

@@ -14,6 +14,7 @@ Architecture: [overview](../../architecture/overview.md) sections 6.5, 7, 8.2 to
 | E05-F06 | Time requests | Child requests more time from the PC; parents approve or decline in the panel | MVP | Should | E05-F05, E11-F01 |
 | E05-F07 | Lock now | Parent locks a child's PCs immediately until a chosen time | MVP | Should | E05-F02 |
 | E05-F08 | Policy presets | Quick presets (school day, weekend, holidays) | MVP | Could | E05-F03 |
+| E05-F09 | Usage history for the panel | API that returns the used time of a child per family day for the last 7 or 30 days, with the share of each PC, from the stored daily totals of the Usage module. E09-F04 shows it | MVP | Must | E06-F06 |
 
 Notes:
 - E05-F04 needs a test that the PC and the server give the same result for a child with two PCs.
@@ -33,7 +34,7 @@ Acceptance criteria:
 - Time zone rules from NodaTime's embedded TZDB ([ADR-0028](../../architecture/decisions/0028-nodatime-time-zone-rules.md)); an unknown time zone ID is an expected error.
 - Tests cover midnight rollover, DST start and end in `Europe/Berlin`, a day whose midnight is skipped, unlimited limits, limit 0, device limit versus shared limit, usage on other PCs, grants for all PCs, for this PC, and for another PC, usage over the limit, invalid inputs.
 
-Notes: allowed time windows are M2 (E05-F01-S02). Other PCs' usage totals reach the PC in M2 (E05-F04); until then callers pass only the current PC's usage. Implemented in `Brushka.Shared.Policy` (`FamilyCalendar.Day`, `DailyLimitEngine.Evaluate`).
+Notes: allowed time windows are M2 (E05-F03). Other PCs' usage totals reach the PC in M2 (E05-F04); until then callers pass only the current PC's usage. Implemented in `Brushka.Shared.Policy` (`FamilyCalendar.Day`, `DailyLimitEngine.Evaluate`).
 
 ### E05-F02-S01 Store and edit daily limits
 Milestone: M1 | Status: Done | Depends on: E05-F01-S01, E03-F02-S01, E01-F01-S09

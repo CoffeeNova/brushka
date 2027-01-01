@@ -14,7 +14,7 @@ Architecture: [ADR-0005](../../architecture/decisions/0005-windows-client-servic
 | E06-F06 | Sync client | Sync endpoint client, periodic and nudge-triggered sync, offline queue with idempotent uploads of usage and events | MVP | Must | E06-F05, E02-F05 |
 | E06-F07 | Realtime client | SignalR connection with device token, reconnect with backoff, nudge handling | MVP | Must | E06-F06, E11-F01 |
 | E06-F08 | Agent launch and supervision | Start the agent in each interactive session with the user's token, restart on exit | MVP | Must | E06-F02 |
-| E06-F09 | Local PIN unlock | Verify PIN against synced hashes, shared backoff, create local grant with PIN ID | MVP | Must | E06-F05, E03-F05 |
+| E06-F09 | Local PIN unlock | Verify PIN against synced hashes, shared backoff, create local grant with PIN ID | MVP | Must | E06-F05, E03-F05, E05-F05 |
 
 Notes on E06-F09: the service also verifies the PIN as a second way to reset the pairing, next to UAC (E07-F05).
 
@@ -128,7 +128,7 @@ Notes:
 - The [Windows sessions checklist](../../operations/test-scenarios/windows-sessions.md) passed on the test VM except case 10 (sleep and wake): the VM has no sleep states. The owner accepted running it later on a real PC.
 
 ### E06-F08-S01 Agent launch and supervision
-Milestone: M1 | Status: In progress | Depends on: E06-F02-S01
+Milestone: M1 | Status: Done | Depends on: E06-F02-S01
 
 Acceptance criteria:
 - For every interactive session the service starts the agent with the session user's token (`WTSQueryUserToken`, `CreateProcessAsUser`) from the install folder.
@@ -159,6 +159,19 @@ Acceptance criteria:
 
 Notes: the time source, the unverified state, the moved records, and the accepted limits are in [ADR-0010](../../architecture/decisions/0010-offline-first-sync.md). Manual cases 27 to 29 are in the [Windows sessions checklist](../../operations/test-scenarios/windows-sessions.md).
 
+### E06-F03-S03 Spike: idle time with videos and game controllers
+Milestone: M2 | Status: Todo | Depends on: E06-F03-S01, E07-F01-S01
+
+The plan is to stop counting after 5 minutes without input, measured with `GetLastInputInfo` ([overview](../../architecture/overview.md) section 8.3). A child who watches a video gives no input, so the video would be free time. For game controllers the reports disagree: some say their input does not count, others that an untouched controller [looks like constant activity](https://github.com/v1k70rk4/HASS.Agent.NET10/pull/269).
+
+Acceptance criteria:
+- Measured on a real PC with Windows 11 and recorded: the idle time during a full-screen video, a browser video, a game played with an XInput controller, a game with another controller, and with a controller that is connected but not touched.
+- Options are compared: no idle detection (the child locks the PC to stop the time), input plus controllers, input plus applications that keep the display on, and a longer threshold.
+- Each option names how a child could get free time with it, and when a child would lose time without using the PC.
+- The owner decides. [ADR-0005](../../architecture/decisions/0005-windows-client-service-agent.md) and overview section 8.3 record it, and the implementation story is written, or idle detection leaves the MVP.
+
+Notes: do it before any idle detection is built. The agent that reports the idle time runs as the child and can be forged, so a report must never be the only reason to stop counting for long.
+
 ### E06-F06-S01 Sync endpoint (server)
 Milestone: M1 | Status: Done | Depends on: E04-F02-S01, E05-F02-S01, E01-F01-S09
 
@@ -178,7 +191,7 @@ Acceptance criteria:
 - The service syncs at startup, every 5 minutes, and after pairing; refreshes the access token when needed.
 - Unsent intervals stay in the local database and are retried with exponential backoff; nothing is lost during a 24-hour offline period (test with a fake server).
 - The last successful sync payload is stored and used for enforcement while offline.
-- The service sends the time left today to the agent of a mapped account, and null when it is unknown.
+- When the identity provider refuses a token or the API answers `401`, the service keeps enforcing the last rules, loses no usage, tries again with backoff, and logs a warning (test). It never takes this for unpairing; E04-F04 adds a clear answer for that.
 
 Notes: choose the retry policy in this story; `Microsoft.Extensions.Http.Resilience` is allowed since E01-F01-S08 ([ADR-0029](../../architecture/decisions/0029-windows-client-server-connection.md)). Design retries inside the HTTP client together with the backoff of the offline queue, so they do not multiply. Sync fills the local table `controlled_accounts` with the SIDs mapped to children (time accounting counts only these) and adjusts it when needed. It hands server time and the family time zone of each sync to `ITimeKeeping.Synchronize` and saves. It uploads closed usage intervals only, and none whose `ProvisionalRun` is the current run: the server recognizes intervals by ID and would treat the moved version as a duplicate. It deletes an uploaded interval only after its family day has ended, because today's usage is summed from the local intervals; nothing deletes them before this story.
 
@@ -186,13 +199,13 @@ Notes from E06-F06-S01: today's usage counts only intervals that start at or aft
 
 Notes from E07-F07-S01:
 - Apply a sync answer under `IAccountingGate`, and only when the pairing is still the one the request was sent for. An answer that arrives after a reset writes no accounts, time zone, or other data of the old family. `ITimeKeeping.Synchronize` changes the clock in memory before anything is saved, so make this check before calling it.
-- Sending the time left makes a second writer in `AgentChannel`. Messages on one connection must never be written at the same time.
 
 ### E06-F04-S01 Basic enforcement
 Milestone: M1 | Status: Todo | Depends on: E06-F03-S02, E06-F06-S02, E06-F08-S01, E07-F04-S01
 
 Acceptance criteria:
 - The policy engine is evaluated for the active mapped SID every 5 seconds and on every session or sync change.
+- The service sends the time left today to the agent of a mapped account, and null when it is unknown (moved from E06-F06-S02, because it needs the evaluation).
 - When time is up the service tells the agent to show the overlay; when the agent does not confirm the overlay within 30 seconds, the session is logged off (`WTSLogoffSession`).
 - A confirmed overlay never cancels the sign-out: while use stays not allowed, the service logs the session off by its own clock after a fixed time, whatever the agent reports (test with an agent that confirms the overlay and keeps sending heartbeats). The design of this story sets the length.
 - A child who signs in without time left gets the overlay immediately, then the same backstop.
@@ -201,3 +214,5 @@ Acceptance criteria:
 - Nothing is blocked while the family's day is unknown (test).
 
 Notes: the warnings at 15, 5, and 1 minutes, allowed windows, and grants on the PC are M2. A missing agent counts from its first absence: an agent that exits with code 3 (session ending) delays the next start by 30 seconds, and a child can cause that ([ADR-0005](../../architecture/decisions/0005-windows-client-service-agent.md)). A child can forge the overlay confirmation, for example with [`DOTNET_STARTUP_HOOKS`](https://github.com/dotnet/runtime/blob/main/docs/design/features/host-startup-hook.md) in their user environment, and a path or signature check of the agent does not stop that. The design of this story also updates overview sections that make the sign-out depend on the confirmation.
+
+Note from E07-F07-S01: sending the time left makes a second writer in `AgentChannel`. Messages on one connection must never be written at the same time.

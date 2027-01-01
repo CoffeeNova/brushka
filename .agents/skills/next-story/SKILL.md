@@ -27,6 +27,7 @@ gh pr list --state merged --limit 20 --json number,title,headRefName
 Branch names contain the story ID in lowercase (`feat/e03-f02-s01-child-profiles`). A story is:
 
 - **Superseded** when its status is `Superseded by <ID>`, whatever branches or PRs carry its ID. Never list it; the named story replaces it.
+- **Dropped** when its status is `Dropped`. Never list it, and do not count it as an open story of its milestone.
 - **Done** when its status is `Done` or a merged PR carries its ID.
 - **In progress** when its status is `In progress`, or a branch or open PR carries its ID.
 - **Todo** otherwise.

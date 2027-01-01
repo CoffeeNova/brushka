@@ -7,8 +7,8 @@ Architecture: [ADR-0006](../../architecture/decisions/0006-avalonia-agent-ui.md)
 | ID | Feature | Description | Release | Priority | Depends on |
 |---|---|---|---|---|---|
 | E07-F01 | Agent shell and IPC | Avalonia app, named pipe client, idle reporting, heartbeat | MVP | Must | E06-F08 |
-| E07-F02 | Tray and remaining time | Tray icon with time left today, popup with today's schedule | MVP | Must | E07-F01 |
-| E07-F03 | Warnings | Notifications at 15, 5, 1 minutes | MVP | Must | E07-F01 |
+| E07-F02 | Tray and remaining time | Tray icon with time left today, popup with today's schedule | MVP | Must | E07-F01, E05-F03 |
+| E07-F03 | Warnings | Notifications at 15, 5, 1 minutes | MVP | Must | E07-F01, E06-F04 |
 | E07-F04 | Time-is-up overlay | Topmost full-screen overlay on all monitors, focus reassertion, confirms visibility to the service | MVP | Must | E07-F01 |
 | E07-F05 | PIN prompt | Parent PIN entry on the overlay or from the tray, duration choice | MVP | Must | E07-F04, E06-F09 |
 | E07-F06 | Request more time | Button on overlay and tray, status of the request | MVP | Should | E07-F04, E05-F06 |
@@ -31,7 +31,7 @@ Acceptance criteria:
 - Tray tooltip shows the time left when the service sends it, otherwise only the product name.
 - Tray menu has "About" with version, license, and a link to the source at the installed commit.
 
-Notes: behavior and rejected approaches are in [ADR-0005](../../architecture/decisions/0005-windows-client-service-agent.md), agent channel. Client path and signature validation are M2 (E08-F01). The service sends no time left yet (E06-F06-S02). The protocol must already treat agent messages as requests only. Define how pipe messages reach the UI thread (Avalonia dispatcher), how pending operations are cancelled on disconnect or shutdown, and the lifetime of view models for windows that open and close repeatedly (tray popup, overlay). The service starts the agent and restarts it on exit (E06-F08-S01): the one-instance rule must not let a copy started by the child replace or block the agent started by the service. The agent can start before the taskbar exists, so the tray icon must cope with that.
+Notes: behavior and rejected approaches are in [ADR-0005](../../architecture/decisions/0005-windows-client-service-agent.md), agent channel. Client path and signature validation are M2 (E08-F01). The service sends no time left yet (E06-F04-S01). The protocol must already treat agent messages as requests only. Define how pipe messages reach the UI thread (Avalonia dispatcher), how pending operations are cancelled on disconnect or shutdown, and the lifetime of view models for windows that open and close repeatedly (tray popup, overlay). The service starts the agent and restarts it on exit (E06-F08-S01): the one-instance rule must not let a copy started by the child replace or block the agent started by the service. The agent can start before the taskbar exists, so the tray icon must cope with that.
 
 ### E07-F09-S01 UI design brief
 Milestone: M1 | Status: Done | Depends on: none
@@ -46,7 +46,7 @@ Acceptance criteria:
 Notes (owner decisions of 2026-12-27): the tokens of [theming.md](../../architecture/theming.md) are changed to fit it. Only one theme, the light one, is designed now; dark and child-friendly values and the screens for choosing a theme stay in the MVP (E10-F04, E07-F08, E09-F08) and are ordered from the designer separately. Owner decision of 2026-12-28: M1 screens do not wait for the design; they are built with the current styles and theme tokens, and E07-F09-S05 restyles them. Terms for the logo, the mascot, and other artwork are in [ADR-0011](../../architecture/decisions/0011-license-agpl.md#artwork). A story that adds or changes a screen updates the brief until the design of that screen is delivered.
 
 ### E07-F09-S02 Style and M1 screens in Figma
-Milestone: M1 | Status: Todo | Depends on: E07-F09-S01
+Milestone: M2 | Status: Todo | Depends on: E07-F09-S01
 
 The designer delivers stages 1 and 2 of the [brief](../../design/ui-design-brief.md).
 
@@ -56,10 +56,10 @@ Acceptance criteria:
 - The source and the license of every font and every image made by others are listed and checked against [ADR-0011](../../architecture/decisions/0011-license-agpl.md).
 - The link to the Figma file is in the brief.
 
-Notes: work of the designer, so the usual story size does not apply. The open questions of the brief that stage 2 needs are answered first.
+Notes: work of the designer, so the usual story size does not apply. The open questions of the brief that stage 2 needs are answered first. Two proposals for stage 1 wait for the owner's choice: [variant 1](../../design/design-system.md) and [variant 2](../../design/design-system-variant-2.md). Both still lack the logo and the mascot.
 
 ### E07-F09-S03 Apply the design to the agent
-Milestone: M1 | Status: Todo | Depends on: E07-F09-S02
+Milestone: M2 | Status: Todo | Depends on: E07-F09-S02
 
 Acceptance criteria:
 - The token catalog and the light theme follow the approved design; [theming.md](../../architecture/theming.md) is updated.
@@ -115,6 +115,7 @@ Milestone: M1 | Status: Todo | Depends on: E07-F01-S01
 Acceptance criteria:
 - On command from the service, a borderless, topmost, full-screen window covers every monitor, re-asserts focus when lost, and cannot be closed with Alt+F4 or Escape.
 - The agent confirms to the service that the overlay is visible, and hides it on command.
+- Checked on a real PC with a game in borderless and in exclusive full screen: whether the overlay is visible and takes the input. The result is recorded in [ADR-0006](../../architecture/decisions/0006-avalonia-agent-ui.md), because the warnings (E07-F03) have the same limit. The sign-out by the service does not depend on it.
 - Each new message type from the agent has hostile-input tests (malformed, oversized, repeated, and out of order): it ends at most its own connection, never the service.
 - Text and layout use theme tokens and resource strings (all supported languages, following the Windows display language).
 

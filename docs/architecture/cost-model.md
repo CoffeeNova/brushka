@@ -2,7 +2,7 @@
 
 Budget: **at most $20/month for all Brushka resources (dev and prod together)** at <= 10 families. Any new paid resource requires owner approval and an update to this file.
 
-The Azure subscription is a Visual Studio Professional subscription with $50/month credit and a spending limit: when the credit is used up, all resources stop until the next billing month ([docs](https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/spending-limit)). The owner's personal VM shares the credit, so Brushka must stay within its budget to keep a margin. Hosting design: [ADR-0018](decisions/0018-azure-container-apps-shared-vm-postgresql.md).
+The Azure subscription is a Visual Studio Professional subscription with $50/month credit and a spending limit: when the credit is used up, all resources stop until the next billing month ([docs](https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/spending-limit)). The owner's personal VM shares the credit, so Brushka must stay within its budget to keep a margin. The credit is [for development and testing only](https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0059p/), so it cannot pay for prod: the prod lines below are a plan, and E01-F05-S01 decides where prod runs and with which budget. Hosting design: [ADR-0018](decisions/0018-azure-container-apps-shared-vm-postgresql.md).
 
 Prices are pay-as-you-go list prices, region North Europe, retrieved 2026-12-05 from the [Azure Retail Prices API](https://prices.azure.com/api/retail/prices). Monthly values are computed with 730 hours per month.
 
@@ -80,7 +80,7 @@ E01-F02-S01 measures peak API memory, p95 latency, panel cold start, and the bil
 
 ## 5. Code signing
 
-**Decision (owner): free option only.** The client is signed with a self-signed certificate that the service and updater pin by thumbprint. SmartScreen warnings at install are accepted for the closed beta. Revisit before public launch.
+**Decision (owner): free option only.** The client is signed with a self-signed certificate that the service and updater pin by thumbprint. SmartScreen warnings at install are accepted for the closed beta. Revisit before public launch, or earlier if Smart App Control blocks the self-signed client (E12-F02-S01).
 
 Options considered:
 
