@@ -26,6 +26,7 @@
     private SaveProblem _problem;
     private bool _isOpenedFromLimits;
     private bool _isBusy;
+    private bool _isClosing;
 
     [Parameter, EditorRequired]
     public required FamilyChildResponse Child { get; set; }
@@ -164,6 +165,11 @@
             return;
 
         _isBusy = false;
+        await ShowChanged(policy);
+    }
+
+    private async Task ShowChanged(GetPolicyResult policy)
+    {
         if (policy is ServiceUnavailableError)
         {
             _problem = SaveProblem.ChangedAndUnread;
@@ -197,6 +203,7 @@
 
         // Stays busy: a second step back would leave the limits too.
         _isBusy = true;
+        _isClosing = true;
         if (!_isOpenedFromLimits || !await GoBack())
             OpenLimits();
     }
@@ -241,7 +248,7 @@
 
     private RenderFragment Form(string deviceName) =>
         @<text>
-            <h1 class="name">@Text["FormTitle", deviceName]</h1>
+            <FocusedHeading>@Text["FormTitle", deviceName]</FocusedHeading>
             <p class="name">@Child.DisplayName</p>
             <form @onsubmit="Submit">
                 <fieldset disabled="@_isBusy">
@@ -250,7 +257,7 @@
                     <FormMessages Messages="@_messages" />
                     @ProblemMessage()
                     <div class="actions">
-                        <button type="submit" class="primary">@(_isBusy ? Text["Saving"] : Text["Save"])</button>
+                        <button type="submit" class="primary">@(_isBusy && !_isClosing ? Text["Saving"] : Text["Save"])</button>
                         <button type="button" @onclick="Close">@Text["Cancel"]</button>
                     </div>
                 </fieldset>

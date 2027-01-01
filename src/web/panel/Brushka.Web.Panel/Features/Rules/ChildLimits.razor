@@ -57,7 +57,13 @@
         var policy = Client.GetPolicy(Child.Id, _lifetime.Token);
         var devices = Client.ListDevices(FamilyId, _lifetime.Token);
         var status = Client.GetStatus(Child.Id, _lifetime.Token);
-        var limits = LimitsDetails.Combine(await policy, await devices);
+        ShowLimits(LimitsDetails.Combine(await policy, await devices));
+        if (_limits is LoadedLimits)
+            await ShowStatus(status);
+    }
+
+    private void ShowLimits(LimitsDetails limits)
+    {
         if (HasLeft)
             return;
 
@@ -66,8 +72,6 @@
             ParentFamily.ReportChange();
         // The limits do not wait for the numbers of today.
         StateHasChanged();
-        if (_limits is LoadedLimits)
-            await ShowStatus(status);
     }
 
     private async Task LoadStatus()
@@ -146,11 +150,7 @@
             }
             @if (devices.Count > 1)
             {
-                @Total
-                <DeviceSwitch
-                    Devices="@([.. devices.Select(device => device.Device)])"
-                    ChosenId="@chosen.Device.Id"
-                    OnSwitch="@SwitchTo" />
+                @Switch(devices, chosen)
             }
             else
             {
@@ -159,6 +159,15 @@
             @LimitsOf(chosen)
         </text>;
     }
+
+    private RenderFragment Switch(IReadOnlyList<LimitedDevice> devices, LimitedDevice chosen) =>
+        @<text>
+            @Total
+            <DeviceSwitch
+                Devices="@([.. devices.Select(device => device.Device)])"
+                ChosenId="@chosen.Device.Id"
+                OnSwitch="@SwitchTo" />
+        </text>;
 
     private RenderFragment Total =>
         @<text>

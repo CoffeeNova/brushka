@@ -99,6 +99,46 @@ public sealed class LimitConflictTests : LimitFormTest
     }
 
     [Test]
+    public void Retry_ClaimsNoSave_WhenNoDayIsChosen()
+    {
+        // Arrange
+        Save().Returns(new PolicyChangedError());
+        SetPolicy(_read, new ServiceUnavailableError(), NewRead(DenLimits.Limits));
+        var app = OpenWithInput();
+        Submit(app);
+        ToggleDay(app, "Monday");
+
+        // Act
+        Press(app, TryAgain);
+
+        // Assert
+        AlertText(app).ShouldBe(Changed);
+        SavedLimit.Take(Mia.Id).ShouldBeNull();
+        Context.Navigation.Uri.ShouldEndWith(FormAddress(Den, "monday"));
+    }
+
+    [Test]
+    public void Submit_ChangesNothing_WhenParentLeftWhileReadingAgain()
+    {
+        // Arrange
+        var reading = new TaskCompletionSource<GetPolicyResult>();
+        Save().Returns(new PolicyChangedError());
+        Context
+            .RulesClient.GetPolicy(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<GetPolicyResult>(_read), reading.Task);
+        var app = OpenWithInput();
+        Submit(app);
+        Navigate(app, "/no-such-page");
+
+        // Act
+        app.InvokeAsync(() => reading.SetResult(NewRead(DenLimits.Limits with { Monday = 75 })));
+
+        // Assert
+        Context.Navigation.Uri.ShouldEndWith("/no-such-page");
+        SavedLimit.Take(Mia.Id).ShouldBeNull();
+    }
+
+    [Test]
     public void Submit_OffersRetry_WhenReadingAfterConflictFails()
     {
         // Arrange

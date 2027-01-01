@@ -22,6 +22,7 @@ internal static class PolicyEdit
 
     public static bool Has(ChildPolicyResponse policy, Guid deviceId, IReadOnlySet<DayOfWeek> days, int? minutes) =>
         policy.Devices.FirstOrDefault(device => device.DeviceId == deviceId) is { } device
+        && days.Count > 0
         && days.All(day => Weekdays.LimitOf(device.Limits, day) == minutes);
 
     private static WeekdayLimits Change(WeekdayLimits limits, IReadOnlySet<DayOfWeek> days, int? minutes)

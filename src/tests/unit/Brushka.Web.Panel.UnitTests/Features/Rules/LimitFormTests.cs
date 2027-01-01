@@ -287,6 +287,48 @@ public sealed class LimitFormTests : LimitFormTest
     }
 
     [Test]
+    public void Submit_KeepsLimitsOfDevice_WhenDeviceIsNotListed()
+    {
+        // Arrange
+        SetDevices(Den);
+        var app = OpenForm("monday");
+        TypeTime(app, "1", "15");
+
+        // Act
+        Submit(app);
+
+        // Assert
+        var policy = SentPolicies().ShouldHaveSingleItem().Policy;
+        policy.Devices.Count.ShouldBe(2);
+        policy.Devices[0].ShouldBe(new DeviceLimitsRequest(Laptop.Id, LaptopLimits.Limits));
+    }
+
+    [Test]
+    public void Cancel_ShowsNoSaving_WhenFormCloses()
+    {
+        // Arrange
+        Context.JSInterop.SetupVoid(BackCall);
+        var app = OpenFormFromLimits("monday");
+
+        // Act
+        Press(app, "Cancel");
+
+        // Assert
+        app.Find("main button[type=submit]").TextContent.ShouldBe(SaveLabel);
+    }
+
+    [Test]
+    public void Open_FocusesTitle_WhenLimitsAreLoaded()
+    {
+        // Act
+        var app = OpenForm("monday");
+
+        // Assert
+        app.Find("main h1").GetAttribute("tabindex").ShouldBe("-1");
+        Context.JSInterop.VerifyFocusAsyncInvoke();
+    }
+
+    [Test]
     public void Submit_ChangesNothing_WhenParentLeft()
     {
         // Arrange
