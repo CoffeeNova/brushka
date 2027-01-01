@@ -123,13 +123,15 @@ public sealed class ResetListenerTests
 
         // Act
         _time.Advance(limit);
+        var nextReply = await ServeNext();
 
         // Assert
         limit.ShouldBe(_limit);
         var reply = await silent.Receive();
         reply.ShouldBeNull();
-        await _reset.DidNotReceiveWithAnyArgs().Reset(default);
-        await AssertServed();
+        nextReply.ShouldBe(new ResetDone());
+        // Only the next client's request.
+        await _reset.ReceivedWithAnyArgs(1).Reset(default);
     }
 
     [Test]
@@ -199,11 +201,12 @@ public sealed class ResetListenerTests
 
         // Act
         _time.Advance(_limit);
+        var nextReply = await ServeNext();
 
         // Assert
-        var next = await client.Receive();
-        next.ShouldBeNull();
-        await AssertServed();
+        var end = await client.Receive();
+        end.ShouldBeNull();
+        nextReply.ShouldBe(new ResetDone());
     }
 
     [Test]
@@ -219,9 +222,10 @@ public sealed class ResetListenerTests
         // Act
         client.Leave();
         reset.Finish();
+        var nextReply = await ServeNext();
 
         // Assert
-        await AssertServed();
+        nextReply.ShouldBe(new ResetDone());
     }
 
     [Test]
@@ -261,12 +265,11 @@ public sealed class ResetListenerTests
     private bool IsDisconnected() =>
         _pipe.ReceivedCalls().Any(call => call.GetMethodInfo().Name == nameof(IAgentPipe.Disconnect));
 
-    private async Task AssertServed()
+    private async Task<ResetReply?> ServeNext()
     {
         var next = Connect();
         await next.Send(new ResetPairing());
-        var reply = await next.Receive();
-        reply.ShouldBe(new ResetDone());
+        return await next.Receive();
     }
 
     private HeldReset HoldReset()

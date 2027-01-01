@@ -1,8 +1,5 @@
+using Brushka.Windows.Agent.Windowing;
+
 namespace Brushka.Windows.Agent.Reset;
 
-internal interface IResetWindow
-{
-    event EventHandler? Closed;
-
-    void Show();
-}
+internal interface IResetWindow : IShownWindow;

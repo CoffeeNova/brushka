@@ -87,12 +87,13 @@ public sealed class DevelopmentPairingTests
         // Act
         _pairing.Report(new PairingPreparing());
         _time.Advance(_step / 2);
-
-        // Assert
         var next = await _time.WaitForDelay(Token);
-        _pairing.Current.ShouldBe(new PairingPreparing());
+        var afterNameDelay = _pairing.Current;
         _time.Advance(next);
         await WaitFor(Code("BCDF-GHJK"));
+
+        // Assert
+        afterNameDelay.ShouldBe(new PairingPreparing());
     }
 
     private static CancellationToken Token => TestContext.CurrentContext.CancellationToken;

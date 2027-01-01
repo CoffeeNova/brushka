@@ -208,12 +208,12 @@ public sealed class ServiceLinkTests
 
         // Act
         _fixture.StartPairing();
-
-        // Assert
         await _fixture.Pass(1);
         await LinkFixture.Welcome(second);
         await _fixture.Pass(5);
         var next = await second.Receive();
+
+        // Assert
         next.ShouldBe(new AgentHeartbeat());
     }
 
