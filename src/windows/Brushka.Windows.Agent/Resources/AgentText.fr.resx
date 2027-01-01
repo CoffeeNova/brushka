@@ -36,4 +36,52 @@
   <data name="MinutesLeft" xml:space="preserve">
     <value>Brushka : il reste {0} min</value>
   </data>
+  <data name="PairingTitle" xml:space="preserve">
+    <value>Connecter ce PC</value>
+  </data>
+  <data name="PairingPreparing" xml:space="preserve">
+    <value>Préparation du code</value>
+  </data>
+  <data name="PairingPreparingText" xml:space="preserve">
+    <value>Cela prend quelques secondes.</value>
+  </data>
+  <data name="PairingCode" xml:space="preserve">
+    <value>Connectez ce PC à votre famille</value>
+  </data>
+  <data name="PairingCodeText" xml:space="preserve">
+    <value>Scannez le code QR avec votre téléphone ou ouvrez la page sur ce PC. Vérifiez que la page affiche le même code.</value>
+  </data>
+  <data name="PairingUpdated" xml:space="preserve">
+    <value>Le code a été mis à jour.</value>
+  </data>
+  <data name="PairingQrName" xml:space="preserve">
+    <value>Code QR avec le lien pour connecter ce PC</value>
+  </data>
+  <data name="PairingOpen" xml:space="preserve">
+    <value>Ouvrir dans le navigateur</value>
+  </data>
+  <data name="PairingUnavailable" xml:space="preserve">
+    <value>Pas de connexion</value>
+  </data>
+  <data name="PairingUnavailableText" xml:space="preserve">
+    <value>Nouvel essai en cours. Vérifiez la connexion Internet de ce PC.</value>
+  </data>
+  <data name="PairingStopped" xml:space="preserve">
+    <value>Le code n'est plus affiché</value>
+  </data>
+  <data name="PairingStoppedText" xml:space="preserve">
+    <value>Ce PC n'a pas été connecté en 24 heures.</value>
+  </data>
+  <data name="PairingGetCode" xml:space="preserve">
+    <value>Obtenir un nouveau code</value>
+  </data>
+  <data name="PairingConnected" xml:space="preserve">
+    <value>Ce PC est connecté</value>
+  </data>
+  <data name="PairingFamily" xml:space="preserve">
+    <value>Famille : {0}</value>
+  </data>
+  <data name="PairingNextStep" xml:space="preserve">
+    <value>Choisissez maintenant dans le panneau web quel compte Windows appartient à quel enfant. Les limites ne fonctionnent qu'ensuite.</value>
+  </data>
 </root>

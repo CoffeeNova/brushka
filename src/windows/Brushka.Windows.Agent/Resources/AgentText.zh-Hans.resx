@@ -36,4 +36,52 @@
   <data name="MinutesLeft" xml:space="preserve">
     <value>Brushka：剩余 {0} 分钟</value>
   </data>
+  <data name="PairingTitle" xml:space="preserve">
+    <value>连接此电脑</value>
+  </data>
+  <data name="PairingPreparing" xml:space="preserve">
+    <value>正在准备代码</value>
+  </data>
+  <data name="PairingPreparingText" xml:space="preserve">
+    <value>这需要几秒钟。</value>
+  </data>
+  <data name="PairingCode" xml:space="preserve">
+    <value>将此电脑连接到您的家庭</value>
+  </data>
+  <data name="PairingCodeText" xml:space="preserve">
+    <value>用手机扫描二维码，或在此电脑上打开页面。请检查页面显示的代码是否相同。</value>
+  </data>
+  <data name="PairingUpdated" xml:space="preserve">
+    <value>代码已更新。</value>
+  </data>
+  <data name="PairingQrName" xml:space="preserve">
+    <value>包含此电脑连接链接的二维码</value>
+  </data>
+  <data name="PairingOpen" xml:space="preserve">
+    <value>在浏览器中打开</value>
+  </data>
+  <data name="PairingUnavailable" xml:space="preserve">
+    <value>无连接</value>
+  </data>
+  <data name="PairingUnavailableText" xml:space="preserve">
+    <value>正在重试。请检查此电脑的网络连接。</value>
+  </data>
+  <data name="PairingStopped" xml:space="preserve">
+    <value>代码已不再显示</value>
+  </data>
+  <data name="PairingStoppedText" xml:space="preserve">
+    <value>此电脑未在 24 小时内连接。</value>
+  </data>
+  <data name="PairingGetCode" xml:space="preserve">
+    <value>获取新代码</value>
+  </data>
+  <data name="PairingConnected" xml:space="preserve">
+    <value>此电脑已连接</value>
+  </data>
+  <data name="PairingFamily" xml:space="preserve">
+    <value>家庭：{0}</value>
+  </data>
+  <data name="PairingNextStep" xml:space="preserve">
+    <value>现在请在网页面板中选择哪个 Windows 帐户属于哪个孩子。完成后限制才会生效。</value>
+  </data>
 </root>

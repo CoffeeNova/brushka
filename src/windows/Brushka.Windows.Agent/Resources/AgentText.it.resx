@@ -36,4 +36,52 @@
   <data name="MinutesLeft" xml:space="preserve">
     <value>Brushka: restano {0} min</value>
   </data>
+  <data name="PairingTitle" xml:space="preserve">
+    <value>Connetti questo PC</value>
+  </data>
+  <data name="PairingPreparing" xml:space="preserve">
+    <value>Preparazione del codice</value>
+  </data>
+  <data name="PairingPreparingText" xml:space="preserve">
+    <value>Ci vorrà qualche secondo.</value>
+  </data>
+  <data name="PairingCode" xml:space="preserve">
+    <value>Connetti questo PC alla tua famiglia</value>
+  </data>
+  <data name="PairingCodeText" xml:space="preserve">
+    <value>Scansiona il codice QR con il telefono o apri la pagina su questo PC. Controlla che la pagina mostri lo stesso codice.</value>
+  </data>
+  <data name="PairingUpdated" xml:space="preserve">
+    <value>Il codice è stato aggiornato.</value>
+  </data>
+  <data name="PairingQrName" xml:space="preserve">
+    <value>Codice QR con il link per connettere questo PC</value>
+  </data>
+  <data name="PairingOpen" xml:space="preserve">
+    <value>Apri nel browser</value>
+  </data>
+  <data name="PairingUnavailable" xml:space="preserve">
+    <value>Nessuna connessione</value>
+  </data>
+  <data name="PairingUnavailableText" xml:space="preserve">
+    <value>Nuovo tentativo in corso. Controlla la connessione a Internet di questo PC.</value>
+  </data>
+  <data name="PairingStopped" xml:space="preserve">
+    <value>Il codice non è più mostrato</value>
+  </data>
+  <data name="PairingStoppedText" xml:space="preserve">
+    <value>Questo PC non è stato connesso entro 24 ore.</value>
+  </data>
+  <data name="PairingGetCode" xml:space="preserve">
+    <value>Ottieni un nuovo codice</value>
+  </data>
+  <data name="PairingConnected" xml:space="preserve">
+    <value>Questo PC è connesso</value>
+  </data>
+  <data name="PairingFamily" xml:space="preserve">
+    <value>Famiglia: {0}</value>
+  </data>
+  <data name="PairingNextStep" xml:space="preserve">
+    <value>Ora scegli nel pannello web quale account Windows appartiene a quale bambino. I limiti funzionano solo dopo.</value>
+  </data>
 </root>

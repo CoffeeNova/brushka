@@ -36,4 +36,52 @@
   <data name="MinutesLeft" xml:space="preserve">
     <value>Brushka: {0} min left</value>
   </data>
+  <data name="PairingTitle" xml:space="preserve">
+    <value>Connect this PC</value>
+  </data>
+  <data name="PairingPreparing" xml:space="preserve">
+    <value>Preparing the code</value>
+  </data>
+  <data name="PairingPreparingText" xml:space="preserve">
+    <value>This takes a few seconds.</value>
+  </data>
+  <data name="PairingCode" xml:space="preserve">
+    <value>Connect this PC to your family</value>
+  </data>
+  <data name="PairingCodeText" xml:space="preserve">
+    <value>Scan the QR code with your phone, or open the page on this PC. Check that the page shows the same code.</value>
+  </data>
+  <data name="PairingUpdated" xml:space="preserve">
+    <value>The code was updated.</value>
+  </data>
+  <data name="PairingQrName" xml:space="preserve">
+    <value>QR code with the link to connect this PC</value>
+  </data>
+  <data name="PairingOpen" xml:space="preserve">
+    <value>Open in browser</value>
+  </data>
+  <data name="PairingUnavailable" xml:space="preserve">
+    <value>No connection</value>
+  </data>
+  <data name="PairingUnavailableText" xml:space="preserve">
+    <value>Trying again. Check the internet connection of this PC.</value>
+  </data>
+  <data name="PairingStopped" xml:space="preserve">
+    <value>The code is no longer shown</value>
+  </data>
+  <data name="PairingStoppedText" xml:space="preserve">
+    <value>This PC was not connected within 24 hours.</value>
+  </data>
+  <data name="PairingGetCode" xml:space="preserve">
+    <value>Get a new code</value>
+  </data>
+  <data name="PairingConnected" xml:space="preserve">
+    <value>This PC is connected</value>
+  </data>
+  <data name="PairingFamily" xml:space="preserve">
+    <value>Family: {0}</value>
+  </data>
+  <data name="PairingNextStep" xml:space="preserve">
+    <value>Now choose in the web panel which Windows account belongs to which child. Limits work only after that.</value>
+  </data>
 </root>

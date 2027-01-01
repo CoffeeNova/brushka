@@ -36,4 +36,52 @@
   <data name="MinutesLeft" xml:space="preserve">
     <value>Brushka: quedan {0} min</value>
   </data>
+  <data name="PairingTitle" xml:space="preserve">
+    <value>Conectar este PC</value>
+  </data>
+  <data name="PairingPreparing" xml:space="preserve">
+    <value>Preparando el código</value>
+  </data>
+  <data name="PairingPreparingText" xml:space="preserve">
+    <value>Tardará unos segundos.</value>
+  </data>
+  <data name="PairingCode" xml:space="preserve">
+    <value>Conecta este PC a tu familia</value>
+  </data>
+  <data name="PairingCodeText" xml:space="preserve">
+    <value>Escanea el código QR con el teléfono o abre la página en este PC. Comprueba que la página muestra el mismo código.</value>
+  </data>
+  <data name="PairingUpdated" xml:space="preserve">
+    <value>El código se ha actualizado.</value>
+  </data>
+  <data name="PairingQrName" xml:space="preserve">
+    <value>Código QR con el enlace para conectar este PC</value>
+  </data>
+  <data name="PairingOpen" xml:space="preserve">
+    <value>Abrir en el navegador</value>
+  </data>
+  <data name="PairingUnavailable" xml:space="preserve">
+    <value>Sin conexión</value>
+  </data>
+  <data name="PairingUnavailableText" xml:space="preserve">
+    <value>Intentándolo de nuevo. Comprueba la conexión a internet de este PC.</value>
+  </data>
+  <data name="PairingStopped" xml:space="preserve">
+    <value>El código ya no se muestra</value>
+  </data>
+  <data name="PairingStoppedText" xml:space="preserve">
+    <value>Este PC no se conectó en 24 horas.</value>
+  </data>
+  <data name="PairingGetCode" xml:space="preserve">
+    <value>Obtener un código nuevo</value>
+  </data>
+  <data name="PairingConnected" xml:space="preserve">
+    <value>Este PC está conectado</value>
+  </data>
+  <data name="PairingFamily" xml:space="preserve">
+    <value>Familia: {0}</value>
+  </data>
+  <data name="PairingNextStep" xml:space="preserve">
+    <value>Ahora elige en el panel web qué cuenta de Windows pertenece a cada niño. Hasta entonces, los límites no funcionan.</value>
+  </data>
 </root>
