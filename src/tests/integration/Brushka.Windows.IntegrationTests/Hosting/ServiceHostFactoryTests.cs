@@ -92,6 +92,33 @@ public class ServiceHostFactoryTests
     }
 
     [Test]
+    public void CreateBuilder_StartsPairingStartupBeforeAgentSupervision_WhenRunModeIsService()
+    {
+        // Arrange
+        using var host = ServiceHostFactory.CreateBuilder([], _folders.Paths).Build();
+
+        // Act
+        var services = HostedServiceNames(host);
+
+        // Assert
+        string[] expected = ["LocalDatabaseMigration", "PairingStartup", "AgentSupervision"];
+        services.Where(expected.Contains).ShouldBe(expected);
+    }
+
+    [Test]
+    public void CreateBuilder_HasPairingStartup_WhenRunModeIsConsole()
+    {
+        // Arrange
+        using var host = ServiceHostFactory.CreateBuilder(["--console"], _folders.Paths).Build();
+
+        // Act
+        var services = HostedServiceNames(host);
+
+        // Assert
+        services.ShouldContain("PairingStartup");
+    }
+
+    [Test]
     public void CreateBuilder_HasNoAgentSupervision_WhenRunModeIsConsole()
     {
         // Arrange
