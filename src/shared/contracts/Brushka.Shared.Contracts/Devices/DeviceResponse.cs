@@ -6,5 +6,6 @@ public sealed record DeviceResponse(
     string Platform,
     string OsVersion,
     string ClientVersion,
-    DateTimeOffset CreatedAt
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? LastSyncAt
 );

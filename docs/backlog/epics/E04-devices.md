@@ -120,7 +120,7 @@ Acceptance criteria:
 Notes (from E04-F02-S01): send nothing when the list could not be collected completely; one request at a time; cut names to 256 characters; repeat after `429` and `5xx`; send the full list periodically, not only on change, so a delayed older report cannot hide a new account for long; confirm the SID form of Microsoft Entra accounts on a real PC (`whoami /user`), because a different form makes the API refuse the whole list.
 
 ### E04-F03-S01 Store the last sync time of a PC
-Milestone: M1 | Status: Todo | Depends on: E06-F06-S01
+Milestone: M1 | Status: Done | Depends on: E06-F06-S01
 
 The panel shows how old the numbers of a PC are. A PC that is off or offline sends nothing, so its usage and time left are those of its last sync.
 
@@ -130,3 +130,10 @@ Acceptance criteria:
 - [Security and privacy](../../architecture/security-and-privacy.md) section 7 names the stored time.
 
 Notes: owner decision of 2026-12-28. Online state, renaming, and the current active child stay in later stories of E04-F03. The end of the last usage interval is no substitute: it does not tell "did not play" from "no connection".
+
+Notes (from the implementation):
+- The commit order, the error when the time cannot be stored, and the rejected approaches are in [ADR-0010](../../architecture/decisions/0010-offline-first-sync.md), last sync time.
+- The field is `lastSyncAt`. `GET /api/v1/devices/me` and the pairing confirmation return it too, because they share the response with the device list.
+- A sync whose intervals are all rejected is successful and stores the time.
+- PCs paired before this change show null until their next sync.
+- `updated_at` of a device changes with every sync.

@@ -24,7 +24,7 @@ settings:
 docs: |-
   Lists the PCs of one family, oldest first. Needs a parent in the family.
 
-  - 200: array of devices (`id`, `name`, `platform`, `osVersion`, `clientVersion`, `createdAt`), empty when there are none.
+  - 200: array of devices (`id`, `name`, `platform`, `osVersion`, `clientVersion`, `createdAt`, `lastSyncAt`), empty when there are none. `lastSyncAt` is the server time of the last sync, null before the first one.
   - 401, 403: no token, or no parent account.
   - 404: the family is unknown or belongs to other parents.
 

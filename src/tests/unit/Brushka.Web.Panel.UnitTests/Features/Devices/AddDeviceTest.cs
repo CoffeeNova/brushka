@@ -83,7 +83,7 @@ public abstract class AddDeviceTest
         new("Windows 11 (26300)", "0.1.0", startedAt);
 
     private protected static DeviceResponse NewDevice(string name) =>
-        new(Guid.NewGuid(), name, "windows", "Windows 11 (26300)", "0.1.0", DateTimeOffset.UnixEpoch);
+        new(Guid.NewGuid(), name, "windows", "Windows 11 (26300)", "0.1.0", DateTimeOffset.UnixEpoch, null);
 
     private protected static void SubmitCode(IRenderedComponent<App> app, string code)
     {

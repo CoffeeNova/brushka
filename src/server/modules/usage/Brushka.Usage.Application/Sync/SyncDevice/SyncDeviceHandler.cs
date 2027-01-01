@@ -1,6 +1,8 @@
 using Brushka.BuildingBlocks.Application.Callers;
+using Brushka.BuildingBlocks.Application.Data;
 using Brushka.BuildingBlocks.Contracts.Errors;
 using Brushka.Devices.Contracts.Accounts;
+using Brushka.Devices.Contracts.Devices;
 using Brushka.Families.Contracts.Children;
 using Brushka.Families.Contracts.Families;
 using Brushka.Policies.Contracts.Limits;
@@ -8,6 +10,7 @@ using Brushka.Usage.Application.Intervals;
 using Brushka.Usage.Application.Sync.Models;
 using Brushka.Usage.Domain.Intervals;
 using Mediator;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace Brushka.Usage.Application.Sync.SyncDevice;
@@ -21,6 +24,8 @@ public sealed class SyncDeviceHandler : ICommandHandler<SyncDeviceCommand, SyncD
     private readonly IChildLimits _limits;
     private readonly IUsageLock _lock;
     private readonly IUsageRecorder _recorder;
+    private readonly IDeviceSyncTimes _syncTimes;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _time;
     private readonly ILogger<SyncDeviceHandler> _logger;
 
@@ -32,6 +37,8 @@ public sealed class SyncDeviceHandler : ICommandHandler<SyncDeviceCommand, SyncD
         IChildLimits limits,
         IUsageLock usageLock,
         IUsageRecorder recorder,
+        IDeviceSyncTimes syncTimes,
+        [FromKeyedServices(UsageModule.Key)] IUnitOfWork unitOfWork,
         TimeProvider time,
         ILogger<SyncDeviceHandler> logger
     )
@@ -43,6 +50,8 @@ public sealed class SyncDeviceHandler : ICommandHandler<SyncDeviceCommand, SyncD
         _limits = limits;
         _lock = usageLock;
         _recorder = recorder;
+        _syncTimes = syncTimes;
+        _unitOfWork = unitOfWork;
         _time = time;
         _logger = logger;
     }
@@ -56,14 +65,40 @@ public sealed class SyncDeviceHandler : ICommandHandler<SyncDeviceCommand, SyncD
         if (await _timeZones.Find(mapped.FamilyId, cancellationToken) is not { } timeZone)
             return new NotFoundError();
 
+        return await Sync(deviceId, mapped, timeZone, command.Intervals, cancellationToken);
+    }
+
+    private async Task<SyncDeviceResult> Sync(
+        Guid deviceId,
+        MappedAccountsModel mapped,
+        string timeZone,
+        IReadOnlyList<ReportedInterval> intervals,
+        CancellationToken cancellationToken
+    )
+    {
         // ADR-0010, sync on the server.
-        if (command.Intervals.Count > 0)
+        if (intervals.Count > 0)
             await _lock.Acquire(mapped.FamilyId, cancellationToken);
 
         var device = await WithExistingChildren(deviceId, mapped, cancellationToken);
-        var rejected = await Record(device, command.Intervals, timeZone, cancellationToken);
+        var rejected = await Record(device, intervals, timeZone, cancellationToken);
         var children = await ListLimits(device, cancellationToken);
-        return new SyncDeviceModel(_time.GetUtcNow(), timeZone, device.Accounts, children, rejected);
+        var serverTime = _time.GetUtcNow();
+        if (await SaveUsageThenSyncTime(deviceId, serverTime, cancellationToken) is NotFoundError notFound)
+            return notFound;
+
+        return new SyncDeviceModel(serverTime, timeZone, device.Accounts, children, rejected);
+    }
+
+    // ADR-0010, last sync time: the order matters.
+    private async Task<RecordSyncTimeResult> SaveUsageThenSyncTime(
+        Guid deviceId,
+        DateTimeOffset serverTime,
+        CancellationToken cancellationToken
+    )
+    {
+        await _unitOfWork.SaveChanges(cancellationToken);
+        return await _syncTimes.Record(deviceId, serverTime, cancellationToken);
     }
 
     // The accounts of a removed child stay mapped until Devices has handled the removal.

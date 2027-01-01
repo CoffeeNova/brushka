@@ -1,4 +1,5 @@
 using System.Net;
+using Brushka.Server.E2ETests.Api;
 using Brushka.Server.E2ETests.Api.Models;
 using static Brushka.Server.E2ETests.Scenarios.DeviceAccountSteps;
 using static Brushka.Server.E2ETests.Scenarios.SyncSteps;
@@ -67,6 +68,31 @@ public sealed class SyncTests : FamilyApiTest
         var state = reply.Read<SyncResponse>();
         state.RejectedIntervals.ShouldHaveSingleItem().Reason.ShouldBe("beforeMapping");
         AssertOnlyAccount(state, otherChildId);
+    }
+
+    [Test]
+    public async Task SRV_SYN_04_PostSync_ShowsSyncTime_WhenPcSyncsFirstTime()
+    {
+        // Arrange
+        var cancellationToken = TestContext.CurrentContext.CancellationToken;
+        var pc = await NewMappedPc(cancellationToken);
+        var before = await ReadSyncTime(pc, cancellationToken);
+        before.ShouldBeNull();
+
+        // Act
+        var reply = await Sync(pc.Paired, cancellationToken);
+
+        // Assert
+        reply.Status.ShouldBe(HttpStatusCode.OK);
+        var after = await ReadSyncTime(pc, cancellationToken);
+        after.ShouldNotBeNull();
+    }
+
+    private async Task<DateTimeOffset?> ReadSyncTime(MappedPc pc, CancellationToken cancellationToken)
+    {
+        var reply = await GetRequired(Owner.Parent, ApiPaths.FamilyDevices(Owner.FamilyId), cancellationToken);
+        var devices = reply.Read<DeviceResponse[]>();
+        return devices.Single(device => device.Id == pc.Paired.DeviceId).LastSyncAt;
     }
 
     private static void AssertOnlyAccount(SyncResponse state, Guid childId)

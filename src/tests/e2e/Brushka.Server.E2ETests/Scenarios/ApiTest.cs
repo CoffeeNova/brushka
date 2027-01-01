@@ -65,6 +65,16 @@ public abstract class ApiTest
         return await Api.Get(path, token, cancellationToken);
     }
 
+    private protected static async Task<ApiReply> GetRequired(
+        ParentSession parent,
+        string path,
+        CancellationToken cancellationToken
+    )
+    {
+        var reply = await Get(parent, path, cancellationToken);
+        return reply.Require(HttpStatusCode.OK, $"GET {path}");
+    }
+
     private protected static async Task<ApiReply> Post(
         ParentSession parent,
         string path,

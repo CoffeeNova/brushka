@@ -66,6 +66,7 @@ The owner's house style. Applies together with `csharp.md` (language features); 
 ## Methods
 
 - Size: aim for 10 lines between the braces of a method (after CSharpier), usually no more than 15. A small overrun (a few lines, rarely more) is acceptable when splitting would hurt readability (owner decision). Applies to tests too; move long test data into builders. Exceptions, each with a reason in review: a `switch` expression that is a lookup table or one-line-per-case type dispatch, and a test with a long Arrange that a builder cannot shorten.
+- Before finishing, count the lines between the braces of every method the change adds or extends, tests and `SetUp` included. Split each one with more than 15, or give the reason in the PR description.
 - Bootstrap methods and test helpers count too: once one passes 15 lines, move each group of registrations or settings into a private method named after the feature.
 - Nesting: at most two nested `if` levels. Use guard clauses with early `return` or `continue`, and move an inner branch into a named helper.
 - Split a long method by steps (find, validate, create, report), each a private method named after what it does. A method that reads as a list of steps is the goal; splitting at an arbitrary line is not.

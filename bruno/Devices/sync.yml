@@ -30,7 +30,8 @@ docs: |-
       }
 
   - 200: every interval that is not in `rejectedIntervals` is stored. Reasons: `invalid`, `notMapped`, `beforeMapping`,
-    `inFuture`, `tooOld`.
+    `inFuture`, `tooOld`. Every 200, also without intervals, stores the server time as the last sync time of the PC,
+    which "List family devices" returns as `lastSyncAt`.
   - 400: missing field, null item, or more than 500 intervals.
   - 401: missing or invalid device access token.
   - 404: the device record is missing.

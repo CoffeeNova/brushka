@@ -10,6 +10,7 @@ internal sealed class DeviceConfiguration : IEntityTypeConfiguration<Device>
     public void Configure(EntityTypeBuilder<Device> builder)
     {
         builder.MapAggregate("devices");
+        builder.Property<uint>("Version").IsRowVersion();
         builder.Property(device => device.Name).HasMaxLength(Device.NameMaxLength);
         builder.Property(device => device.Platform).HasConversion<string>();
         builder.Property(device => device.OsVersion).HasMaxLength(ClientVersions.OsVersionMaxLength);

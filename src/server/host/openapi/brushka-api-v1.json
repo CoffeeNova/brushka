@@ -1343,7 +1343,8 @@
           "platform",
           "osVersion",
           "clientVersion",
-          "createdAt"
+          "createdAt",
+          "lastSyncAt"
         ],
         "type": "object",
         "properties": {
@@ -1365,6 +1366,13 @@
           },
           "createdAt": {
             "type": "string",
+            "format": "date-time"
+          },
+          "lastSyncAt": {
+            "type": [
+              "null",
+              "string"
+            ],
             "format": "date-time"
           }
         }

@@ -25,6 +25,8 @@ public sealed class Device : AggregateRoot, IFamilyOwned, IAuditable
     // ReSharper disable once UnusedAutoPropertyAccessor.Local : written by AuditInterceptor through EF Core
     public DateTimeOffset UpdatedAt { get; private set; }
 
+    public DateTimeOffset? LastSyncAt { get; private set; }
+
     public static DeviceCreateResult Create(
         Guid deviceId,
         Guid familyId,
@@ -59,6 +61,12 @@ public sealed class Device : AggregateRoot, IFamilyOwned, IAuditable
         OsVersion = osVersion;
         ClientVersion = clientVersion;
         return new ClientVersionsReplaced();
+    }
+
+    public void RecordSync(DateTimeOffset syncedAt)
+    {
+        if (LastSyncAt is null || syncedAt > LastSyncAt)
+            LastSyncAt = syncedAt;
     }
 }
 
