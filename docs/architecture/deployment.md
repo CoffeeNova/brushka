@@ -2,6 +2,8 @@
 
 Decision: [ADR-0018](decisions/0018-azure-container-apps-shared-vm-postgresql.md). Costs: [cost-model.md](cost-model.md).
 
+Open: the current subscription does not allow production, so everything about prod in this document is a plan until E01-F05-S01 decides where prod runs. `dev` is not affected.
+
 ## 1. Topology
 
 Two Azure Container Apps environments, `dev` and `prod`, in North Europe, without own VNet. PostgreSQL runs as a container on the owner's VM `Vpn` and serves both environments.
@@ -102,7 +104,7 @@ PostgreSQL on the VM:
 - Health: `/health/live` and `/health/ready` as Container Apps probes; external free uptime monitor (to be selected).
 - Telemetry: applications use the OpenTelemetry SDK for traces, metrics, and logs; the exporter is chosen in one place in each host's composition (Azure Monitor exporter in Azure, OTLP elsewhere). One Log Analytics workspace and one workspace-based Application Insights per environment, retention 30 days, daily caps 0.1 GB (prod) and 0.05 GB (dev) to stay inside the free 5 GB/month. Container console logs go to the same workspace. No personal data in logs.
 - Backups (prod): Container Apps job `backup`, cron nightly: `pg_dump` (custom format) of `brushka_prod` with the backup role, encrypted on the job with a public key (private key kept offline by the owner), uploaded with the job's managed identity to a private container in a Standard LRS storage account. Lifecycle rule deletes blobs after 14 days; blob soft delete keeps them 7 more days, so a backup is fully gone within 21 days ([security and privacy](security-and-privacy.md) section 6). Monthly restore test into a temporary database `brushka_restore_test` on the same server, checked, then dropped; never into `brushka_dev`. No dev backups.
-- Updates: PostgreSQL image by digest bump and a documented restart; the VM's OS by the owner; container base images refreshed weekly by CI.
+- Updates: PostgreSQL image by digest bump and a documented restart; the VM's OS by the owner; container base images are updated by hand until E01-F04-S08 automates it.
 - Runbooks in `/docs/operations/`: deploy, rollback, restore (to the VM and to a new PostgreSQL host), rotate secrets and certificates, VM-side and `proxy_group` setup, move to another cloud.
 
 ## 5. Moving to another cloud

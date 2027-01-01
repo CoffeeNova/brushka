@@ -13,11 +13,11 @@ Release: **closed beta, about 10 families, EU.** Full feature list with prioriti
 - Parent web panel: phone-friendly, live updates, usage reports for 7 and 30 days, alerts.
 - Themes: light, dark, child-friendly, switched at runtime in the panel and the agent. English and Russian UI.
 - Privacy: privacy notice and beta terms, data export, deletion, retention jobs. EU hosting.
-- Operations: Azure Container Apps (dev and prod) with PostgreSQL on a shared VM, about $18/month, CI/CD, encrypted backups, monitoring.
+- Operations: Azure Container Apps (dev and prod) with PostgreSQL on a shared VM, about $18/month, CI/CD, encrypted backups, monitoring. Where prod runs is open (E01-F05-S01).
 
 ## Should-have (ship if it fits)
 
-Time requests from the child, lock now, session management, notification preferences, device silent alert, binary hardening, feedback channel, runbooks.
+Time requests from the child, lock now, session management, notification preferences, device silent alert, feedback channel, runbooks.
 
 ## Not in the MVP
 
@@ -26,6 +26,6 @@ Time requests from the child, lock now, session management, notification prefere
 
 ## Known beta limitations
 
-- Windows SmartScreen warns at install (self-signed client).
+- Windows SmartScreen warns at install (self-signed client). Smart App Control may block the client completely; E12-F02-S01 checks this.
 - No high availability: server maintenance means a short outage; PCs keep enforcing offline.
 - A child with Windows admin rights or physical access to firmware can bypass the protection.

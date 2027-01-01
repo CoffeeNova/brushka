@@ -8,8 +8,8 @@ Architecture: [ADR-0007](../../architecture/decisions/0007-blazor-wasm-web-panel
 |---|---|---|---|---|---|
 | E09-F01 | Panel shell | Blazor WASM app, sign-in through the panel host, navigation, responsive layout, localization (English, Russian), CSP | MVP | Must | E09-F11, E10-F02 |
 | E09-F02 | Dashboard | Per child: time left today, active device, live updates | MVP | Must | E09-F01, E11-F01 |
-| E09-F03 | Policy editor | Device and shared limits, allowed windows, grants, lock now | MVP | Must | E05-F02 |
-| E09-F04 | Usage reports | Per child per day for 7 and 30 days, per device breakdown | MVP | Must | E09-F01 |
+| E09-F03 | Policy editor | Device and shared limits, allowed windows, grants, lock now | MVP | Must | E05-F02, E05-F03, E05-F05 |
+| E09-F04 | Usage reports | Per child per day for 7 and 30 days, per device breakdown | MVP | Must | E09-F01, E05-F09 |
 | E09-F05 | Time request inbox | Live list of requests, approve or decline | MVP | Should | E05-F06 |
 | E09-F06 | Devices screens | Pairing (enter code), account mapping, status, unpair, admin warning | MVP | Must | E04-F01 |
 | E09-F07 | Family screens | Children, members, invitations, PINs, audit log | MVP | Must | E03-F01 |
@@ -17,6 +17,8 @@ Architecture: [ADR-0007](../../architecture/decisions/0007-blazor-wasm-web-panel
 | E09-F09 | Alerts view | Tamper events and silent devices | MVP | Must | E08-F04 |
 | E09-F10 | PWA and web push | Installable panel, web push notifications to parents | Post-MVP | Should | E09-F01 |
 | E09-F11 | Panel host (BFF) | ASP.NET Core host in its own container: serves the SPA, signs parents in as a confidential OAuth client of the identity provider, keeps tokens in an encrypted HttpOnly cookie, forwards `/api` and `/hubs` to the API with YARP, CSRF protection ([ADR-0016](../../architecture/decisions/0016-web-panel-bff.md)) | MVP | Must | E02-F05 |
+
+Notes on E09-F03: "lock now" is part of it only when E05-F07 (`Should`) ships.
 
 ## Stories
 
@@ -235,7 +237,7 @@ Notes: use `GET /api/v1/families/{familyId}/devices`, `GET /api/v1/devices/{devi
 Notes (from E09-F06-S01): this story replaces two placeholders: "You will soon be able to choose the child here." on the last step of adding a device, and "The list of your devices will appear here soon." on `/devices`.
 
 ### E09-F06-S03 Spike: where Brushka suggests playful names
-Milestone: M2 | Status: Todo | Depends on: E09-F06-S01
+Milestone: M2 | Priority: Could | Status: Todo | Depends on: E09-F06-S01
 
 Acceptance criteria:
 - A list of the places in the project where a suggested name helps, device names first, each with a yes or no of the owner.
@@ -244,7 +246,7 @@ Acceptance criteria:
 - The follow-up stories are written or corrected, E09-F06-S04 included.
 
 ### E09-F06-S04 Suggest playful names for a new device
-Milestone: M2 | Status: Todo | Depends on: E09-F06-S03
+Milestone: M2 | Priority: Could | Status: Todo | Depends on: E09-F06-S03
 
 Acceptance criteria:
 - The name step suggests a random playful name. The parent can take it, change it, or ask for another one.

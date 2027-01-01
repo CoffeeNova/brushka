@@ -10,7 +10,7 @@ Architecture: [overview](../../architecture/overview.md) sections 6.1 and 7.
 | E03-F02 | Child profiles | Add, rename, change avatar, remove child profiles (display name and avatar only) | MVP | Must | E03-F01 |
 | E03-F03 | Co-parent invitation | Invite by email, accept (single-use token), Admin role; works with email and external login accounts | MVP | Must | E03-F01, E11-F02 |
 | E03-F04 | Member management | Remove an Admin, leave a family, transfer ownership, re-invite for recovery | MVP | Must | E03-F03 |
-| E03-F05 | Parent PINs | Create, label, change, delete up to 10 PINs per family; sync to devices; audit which PIN was used | MVP | Must | E03-F01 |
+| E03-F05 | Parent PINs | Create, label, change, delete up to 10 PINs per family; sync to devices; the grant records which PIN was used (E05-F05), and the audit log shows it when E03-F06 ships | MVP | Must | E03-F01, E06-F06 |
 | E03-F06 | Audit log | Record all rule, membership, PIN, and device changes; view in the panel | MVP | Should | E03-F01 |
 | E03-F07 | Family deletion | Owner deletes the family and all its data (hard delete); devices unpaired | MVP | Must | E03-F01, E04-F04 |
 
@@ -34,7 +34,7 @@ Notes:
 - Owner decisions of 2026-12-13: the panel shows members by login, never by ID; the endpoint also returns the email. API responses may carry entity IDs, because they are GUIDs and not auto-increment values; a GUID v7 reveals its creation time ([RFC 9562 section 5.7](https://www.rfc-editor.org/rfc/rfc9562#section-5.7)), which is accepted. The write guard deferred from E03-F01-S02 is decided in this story.
 - Owner decisions of 2026-12-14: the write guard has two layers, an in-memory check and a database-side concurrency token, documented in [ADR-0014](../../architecture/decisions/0014-clean-architecture-modules.md) (Family isolation) and [security and privacy](../../architecture/security-and-privacy.md) section 4; raw SQL and `ExecuteUpdate`/`ExecuteDelete` stay a residual risk, and no background job has an opt-out yet. Email verification is the Identity policy `VerifiedParent`, used only by `POST /families` so far. The cross-module policy convention (a module's `Api` names another module's policy through a constant of its own `Application`) is recorded in ADR-0014.
 - E2E scenarios: `docs/operations/test-scenarios/e2e/server/families.md` (SRV-FAM-01 to SRV-FAM-04), automated by `FamilyEndpointsTests`. Bruno requests: `bruno/Families/`.
-- Follow-up: validate the family time zone with NodaTime's TZDB, the source the policy engine uses ([ADR-0028](../../architecture/decisions/0028-nodatime-time-zone-rules.md)), so every accepted zone is known to the engine.
+- Follow-up, now E03-F01-S03: validate the family time zone with NodaTime's TZDB, the source the policy engine uses ([ADR-0028](../../architecture/decisions/0028-nodatime-time-zone-rules.md)).
 
 ### E03-F01-S02 Family scope enforcement
 Milestone: M1 | Status: Done | Depends on: E01-F01-S02
@@ -49,6 +49,16 @@ Acceptance criteria:
 - A request context exposes the caller (parent or device) and its family IDs, resolved from the access token and checked against current membership. Tokens come from the identity provider ([ADR-0024](../../architecture/decisions/0024-external-identity-provider.md)); Identity maps their subject to our parent or device ID. Parent tokens carry no family claim. Device tokens carry the family set at pairing, which is checked against the device registry.
 - EF Core global query filters restrict every family-owned entity to the caller's family; opting out requires an explicit, named method that is covered by an architecture test.
 - A reusable integration test helper runs a request as a member of another family and asserts 404; every family-scoped endpoint added later must use it (documented in `.agents/rules/backend.md`).
+
+### E03-F01-S03 Accept only time zones that the policy engine knows
+Milestone: M2 | Status: Todo | Depends on: E03-F01-S01, E05-F01-S01
+
+Creating a family checks the time zone with the zones of the operating system, the policy engine uses NodaTime ([ADR-0028](../../architecture/decisions/0028-nodatime-time-zone-rules.md)). A zone that only the first one knows is accepted, and then the child status fails and nothing is enforced.
+
+Acceptance criteria:
+- A family is created only with a time zone that the policy engine knows; any other gets the same validation error as today (test with a zone that only the operating system knows).
+- Names that browsers still send, such as `Europe/Kiev`, stay accepted (test).
+- There is one check for server code, not a second list of zones.
 
 ### E03-F02-S01 Child profiles
 Milestone: M1 | Status: Done | Depends on: E03-F01-S01

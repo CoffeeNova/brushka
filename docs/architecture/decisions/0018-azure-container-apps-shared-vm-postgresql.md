@@ -42,3 +42,11 @@ Supersedes [ADR-0003](0003-single-vm-docker-compose.md).
 - Prod `api` is assumed billed at the active rate all month because open WebSocket connections most likely count as requests in progress (hypothesis). The spike measures it; if projected cost exceeds $20/month, the owner decides between App Service B1 and a change to the client connection model.
 - Images stay multi-arch and portable; the production Compose stack is no longer maintained. Moving to another platform needs new deployment files ([deployment](../deployment.md) section 5).
 - A forgotten RDP desktop session on the VM uses the burstable CPU credits and slows PostgreSQL; the owner logs off RDP sessions instead of disconnecting.
+
+## Update 2027-01-01: prod is open
+
+The credit of a Visual Studio subscription is [for development and testing only](https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0059p/). Production must run on a regular subscription, and Microsoft may suspend an instance that is used for production or runs for more than 120 hours without a break. This was not known when this decision was made.
+
+- The decision stands for `dev`.
+- Where prod runs, its database included, is open. The spike E01-F05-S01 compares the options, and the owner decides.
+- Until then nothing is created for prod, and the prod parts of this ADR are only a plan.
