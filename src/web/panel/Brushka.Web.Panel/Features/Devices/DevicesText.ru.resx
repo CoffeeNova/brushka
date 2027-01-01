@@ -205,11 +205,8 @@
   <data name="DoneNext" xml:space="preserve">
     <value>Время на нём пока не ограничивается. Сначала укажите, кто из детей им пользуется.</value>
   </data>
-  <data name="ChildPlaceholder" xml:space="preserve">
-    <value>Скоро здесь можно будет выбрать ребёнка.</value>
-  </data>
-  <data name="GoToDevices" xml:space="preserve">
-    <value>К устройствам</value>
+  <data name="ChooseWhoUses" xml:space="preserve">
+    <value>Указать, кто пользуется</value>
   </data>
   <data name="AddAnother" xml:space="preserve">
     <value>Добавить ещё одно устройство</value>

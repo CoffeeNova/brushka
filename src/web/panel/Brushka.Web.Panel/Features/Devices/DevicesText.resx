@@ -205,11 +205,8 @@
   <data name="DoneNext" xml:space="preserve">
     <value>Its time is not limited yet. First, choose which child uses it.</value>
   </data>
-  <data name="ChildPlaceholder" xml:space="preserve">
-    <value>You will soon be able to choose the child here.</value>
-  </data>
-  <data name="GoToDevices" xml:space="preserve">
-    <value>Go to devices</value>
+  <data name="ChooseWhoUses" xml:space="preserve">
+    <value>Choose who uses it</value>
   </data>
   <data name="AddAnother" xml:space="preserve">
     <value>Add another device</value>

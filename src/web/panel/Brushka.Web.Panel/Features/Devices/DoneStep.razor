@@ -4,13 +4,15 @@
 
 <FocusedHeading>@Text["DoneTitle", Name]</FocusedHeading>
 <p>@Text["DoneNext"]</p>
-<p>@Text["ChildPlaceholder"]</p>
 <div class="actions">
-    <a class="button primary" href="@ScreenAddresses.Devices">@Text["GoToDevices"]</a>
+    <a class="button primary" href="@ScreenAddresses.Device(DeviceId)">@Text["ChooseWhoUses"]</a>
     <button type="button" @onclick="OnAddAnother">@Text["AddAnother"]</button>
 </div>
 
 @code {
+    [Parameter, EditorRequired]
+    public required Guid DeviceId { get; set; }
+
     [Parameter, EditorRequired]
     public required string Name { get; set; }
 

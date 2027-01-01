@@ -179,7 +179,8 @@ public sealed class AddDeviceScreenTests : AddDeviceTest
     public void SubmitName_ShowsDevice_WhenApiAccepts()
     {
         // Arrange
-        Confirm().Returns(NewDevice("Stored"));
+        var stored = NewDevice("Stored");
+        Confirm().Returns(stored);
         var app = OpenName();
 
         // Act
@@ -190,8 +191,11 @@ public sealed class AddDeviceScreenTests : AddDeviceTest
         AssertCalls(previews: 1, confirmations: 1);
         Heading(app).ShouldBe("Done! The device \"Stored\" is connected.");
         MainText(app).ShouldContain("Its time is not limited yet.");
-        MainText(app).ShouldContain("You will soon be able to choose the child here.");
-        app.Find("main a[href='/devices']").TextContent.ShouldBe("Go to devices");
+        var next = app.FindAll("main a").ShouldHaveSingleItem();
+        next.TextContent.ShouldBe("Choose who uses it");
+        next.GetAttribute("href").ShouldBe($"/devices/{stored.Id}");
+        next.ClassName.ShouldBe("button primary");
+        MainText(app).ShouldNotContain("soon");
     }
 
     [TestCase("", "Enter a name.")]
