@@ -1,5 +1,6 @@
 using System.Threading.Channels;
 using Brushka.Windows.Application.Agents;
+using Brushka.Windows.Application.Pairing;
 using Brushka.Windows.Contracts.Channel;
 using Brushka.Windows.UnitTests.Channels;
 using Brushka.Windows.UnitTests.Time;
@@ -23,11 +24,13 @@ internal sealed class ChannelFixture : IAsyncDisposable
     private Task _serving = Task.CompletedTask;
     private Task? _silence;
 
-    public ChannelFixture()
+    // Channels that share the pairing state are the agents of several sessions.
+    public ChannelFixture(PairingState? pairing = null)
     {
+        Pairing = pairing ?? new PairingState();
         _pipe.Accept(default).ReturnsForAnyArgs(call => Accept(call.Arg<CancellationToken>()));
         _pipe.When(pipe => pipe.Disconnect()).Do(_ => _current?.Dispose());
-        Channel = new AgentChannel(_pipe, PipeName, sessionId: 1, Clock, Time, Logger);
+        Channel = new AgentChannel(_pipe, PipeName, sessionId: 1, Clock, Pairing, Time, Logger);
     }
 
     public FakeUnbiasedClock Clock { get; } = new();
@@ -35,6 +38,8 @@ internal sealed class ChannelFixture : IAsyncDisposable
     public RecordingTimeProvider Time { get; } = new();
 
     public FakeLogger<AgentChannel> Logger { get; } = new();
+
+    public PairingState Pairing { get; }
 
     public AgentChannel Channel { get; }
 

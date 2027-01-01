@@ -2,6 +2,13 @@ using System.IO.Pipes;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using Brushka.Windows.Agent.Connection;
+using Brushka.Windows.Application.Agents;
+using Brushka.Windows.Application.Pairing;
+using Brushka.Windows.Application.Time;
+using Brushka.Windows.Contracts.Channel;
+using Brushka.Windows.Contracts.Pairing;
+using Brushka.Windows.Infrastructure.Agents;
+using Microsoft.Extensions.Logging.Testing;
 
 namespace Brushka.Windows.IntegrationTests.Agents;
 
@@ -60,6 +67,52 @@ public sealed class PipeConnectorTests
 
         // Assert
         result.Value.ShouldBeOfType<ServiceUnavailableError>();
+    }
+
+    [Test]
+    public async Task Connect_ReceivesPairingStatus_WhenServiceReportsIt()
+    {
+        // Arrange
+        using var identity = WindowsIdentity.GetCurrent();
+        var pairing = new PairingState();
+        using var channel = OpenChannel(pairing, identity.User!.Value);
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(Token);
+        var serving = channel.Serve(Environment.ProcessId, stop.Token);
+        var result = await _connector.Connect(channel.PipeName, Token);
+        await using var stream = result.Value.ShouldBeOfType<ServiceConnected>().Stream;
+        var types = ChannelJsonContext.Default;
+        await MessageWriter.Write(stream, new AgentHello(ChannelProtocol.Version), types.AgentMessage, Token);
+        await using var messages = MessageReader.ReadAll(stream, types.ServiceMessage, Token).GetAsyncEnumerator(Token);
+        var welcome = await Next(messages);
+
+        // Act
+        pairing.Report(new PairingConnected("Smith"));
+
+        // Assert
+        var status = await Next(messages);
+        welcome.ShouldBe(new ServiceWelcome(ChannelProtocol.Version));
+        status.ShouldBe(new ServicePairing(new PairingConnected("Smith")));
+        await stop.CancelAsync();
+        await Should.ThrowAsync<OperationCanceledException>(() => serving);
+    }
+
+    private static IAgentChannel OpenChannel(PairingState pairing, string userSid)
+    {
+        var factory = new AgentChannelFactory(
+            new WindowsAgentPipes(),
+            Substitute.For<IUnbiasedClock>(),
+            pairing,
+            TimeProvider.System,
+            new FakeLogger<AgentChannel>()
+        );
+        return factory.Open(sessionId: 1, userSid).Value.ShouldBeOfType<AgentChannelOpened>().Channel;
+    }
+
+    private static async Task<ServiceMessage> Next(IAsyncEnumerator<ReadMessageResult<ServiceMessage>> messages)
+    {
+        var moved = await messages.MoveNextAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5), Token);
+        moved.ShouldBeTrue();
+        return messages.Current.Value.ShouldBeOfType<MessageReceived<ServiceMessage>>().Message;
     }
 
     private static CancellationToken Token => TestContext.CurrentContext.CancellationToken;

@@ -11,6 +11,7 @@ public sealed class MessageFormatTests
     [
         new(new AgentHello(1), """{"type":"hello","protocolVersion":1}"""),
         new(new AgentHeartbeat(), """{"type":"heartbeat"}"""),
+        new(new AgentStartPairing(), """{"type":"startPairing"}"""),
     ];
 
     private static readonly TestCaseData[] _serviceMessages =
