@@ -1,0 +1,48 @@
+@inject IStringLocalizer<DevicesText> Text
+
+<AccountQuestion
+    Title="@Text["RemoveTitle", AccountName ?? Text["UnnamedAccount"], ChildName]"
+    IsUnavailable="@IsUnavailable"
+    OnRetry="@OnConfirm">
+    <ChildContent>
+        <p>@Text["RemoveEffect"]</p>
+        @if (IsLast)
+        {
+            <p>@Text["RemoveLast", ChildName]</p>
+        }
+    </ChildContent>
+    <Actions>
+        <button type="button" class="primary" disabled="@IsBusy" @onclick="OnCancel">@Text["DoNotRemove"]</button>
+        <button type="button" class="danger" disabled="@IsBusy" @onclick="OnConfirm">
+            @(IsSaving ? Text["Removing"] : Text["Remove"])
+        </button>
+    </Actions>
+</AccountQuestion>
+
+@code {
+    // Null when the device did not report a name.
+    [Parameter, EditorRequired]
+    public required string? AccountName { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string ChildName { get; set; }
+
+    // Without another account on this device, the child loses the limit for it.
+    [Parameter, EditorRequired]
+    public required bool IsLast { get; set; }
+
+    [Parameter]
+    public bool IsBusy { get; set; }
+
+    [Parameter]
+    public bool IsSaving { get; set; }
+
+    [Parameter]
+    public bool IsUnavailable { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnConfirm { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnCancel { get; set; }
+}

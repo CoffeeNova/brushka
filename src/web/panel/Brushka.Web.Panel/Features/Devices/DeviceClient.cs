@@ -3,12 +3,14 @@ using System.Net;
 using System.Text.Json;
 using Brushka.Shared.Contracts.Devices;
 using Brushka.Web.Panel.Api;
+using Brushka.Web.Panel.CurrentFamily;
 
 namespace Brushka.Web.Panel.Features.Devices;
 
 internal sealed class DeviceClient : IDeviceClient
 {
-    private const string PairingsPath = "/api/v1/devices/pairings";
+    private const string DevicesPath = "/api/v1/devices";
+    private const string PairingsPath = $"{DevicesPath}/pairings";
     private const string UserCodeField = "userCode";
     private const string NameField = "name";
     private const string RemainingAttempts = "remainingAttempts";
@@ -64,6 +66,78 @@ internal sealed class DeviceClient : IDeviceClient
             null => throw new UnreachableException(),
         };
     }
+
+    public async Task<ListDevicesResult> ListDevices(Guid familyId, CancellationToken cancellationToken)
+    {
+        var request = ApiRequest.Create(HttpMethod.Get, FamilyApiPaths.Devices(familyId), "devices.list");
+        var answer = await _api.Send(request, PanelJsonContext.Default.IReadOnlyListDeviceResponse, cancellationToken);
+        return answer switch
+        {
+            ApiReplied<IReadOnlyList<DeviceResponse>> devices => new DevicesListed(devices.Value),
+            SessionLostError lost => lost,
+            ServiceUnavailableError or RequestRefusedError => new ServiceUnavailableError(),
+            null => throw new UnreachableException(),
+        };
+    }
+
+    public async Task<GetDeviceResult> GetDevice(Guid deviceId, CancellationToken cancellationToken)
+    {
+        var request = ApiRequest.Create(HttpMethod.Get, DevicePath(deviceId), "devices.get");
+        var answer = await _api.Send(request, PanelJsonContext.Default.DeviceResponse, cancellationToken);
+        return answer switch
+        {
+            ApiReplied<DeviceResponse> device => device.Value,
+            RequestRefusedError { Status: HttpStatusCode.NotFound } => new DeviceNotFoundError(),
+            SessionLostError lost => lost,
+            ServiceUnavailableError or RequestRefusedError => new ServiceUnavailableError(),
+            null => throw new UnreachableException(),
+        };
+    }
+
+    public async Task<ListAccountsResult> ListAccounts(Guid deviceId, CancellationToken cancellationToken)
+    {
+        var request = ApiRequest.Create(HttpMethod.Get, AccountsPath(deviceId), "accounts.list");
+        var answer = await _api.Send(
+            request,
+            PanelJsonContext.Default.IReadOnlyListDeviceAccountResponse,
+            cancellationToken
+        );
+        return answer switch
+        {
+            ApiReplied<IReadOnlyList<DeviceAccountResponse>> accounts => new AccountsListed(accounts.Value),
+            RequestRefusedError { Status: HttpStatusCode.NotFound } => new DeviceNotFoundError(),
+            SessionLostError lost => lost,
+            ServiceUnavailableError or RequestRefusedError => new ServiceUnavailableError(),
+            null => throw new UnreachableException(),
+        };
+    }
+
+    public async Task<MapAccountResult> MapAccount(
+        Guid deviceId,
+        Guid accountId,
+        Guid? childId,
+        CancellationToken cancellationToken
+    )
+    {
+        var body = new MapAccountRequest(childId);
+        var request = ApiRequest.Create(HttpMethod.Put, $"{AccountsPath(deviceId)}/{accountId}", "accounts.map") with
+        {
+            Content = ApiContent.Json(body, PanelJsonContext.Default.MapAccountRequest),
+        };
+        var answer = await _api.Send(request, cancellationToken);
+        return answer switch
+        {
+            ApiReplied<NoContent> => new AccountMapped(),
+            RequestRefusedError { Status: HttpStatusCode.NotFound } => new MappingNotFoundError(),
+            SessionLostError lost => lost,
+            ServiceUnavailableError or RequestRefusedError => new ServiceUnavailableError(),
+            null => throw new UnreachableException(),
+        };
+    }
+
+    private static string DevicePath(Guid deviceId) => $"{DevicesPath}/{deviceId}";
+
+    private static string AccountsPath(Guid deviceId) => $"{DevicePath(deviceId)}/accounts";
 
     private static PreviewPairingResult TranslatePreviewRefusal(RequestRefusedError refusal) =>
         refusal switch

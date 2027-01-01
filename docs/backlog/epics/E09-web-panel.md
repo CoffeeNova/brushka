@@ -226,15 +226,35 @@ Checked on 2026-12-31, with Playwright on Windows:
 - Chrome 149 on the Android 17 emulator with the real API: the code and name steps in portrait and landscape with the open keyboard. The focused field is visible, and the submit button can be reached by scrolling. The "Back" button of Android returns from the check and from the last step to the code.
 
 ### E09-F06-S02 Device list and account mapping
-Milestone: M1 | Status: Todo | Depends on: E09-F06-S01, E04-F02-S01, E04-F03-S01
+Milestone: M1 | Status: Done | Depends on: E09-F06-S01, E04-F02-S01, E04-F03-S01
 
 Acceptance criteria:
-- Device list with name and last sync time; device page lists Windows accounts with a child selector or "Not managed".
+- Device list with name and last sync time. The device page shows the accounts of each child, lets the parent add and remove them, and lists the others as "Not managed".
+- `GET /api/v1/devices/{deviceId}` returns one device of the parent's family (cross-family test).
 - Accounts with admin rights show an "admin" badge (full warning flow is M2).
 
 Notes: use `GET /api/v1/families/{familyId}/devices`, `GET /api/v1/devices/{deviceId}/accounts`, and `PUT /api/v1/devices/{deviceId}/accounts/{accountId}` (E04-F02-S01). `childId: null` unmaps, and the property is required. Show a placeholder when `displayName` is `null`. The last sync time is `lastSyncAt` of the device list; null means that the PC has never synced (E04-F03-S01).
 
-Notes (from E09-F06-S01): this story replaces two placeholders: "You will soon be able to choose the child here." on the last step of adding a device, and "The list of your devices will appear here soon." on `/devices`.
+Owner decisions of 2027-01-01:
+- The device page is grouped by child, not by account. With 10 accounts of which one is a child's, ten selectors in a row hide the one that matters.
+- "Not managed" is the state of every account until a parent links a child. Nobody has to choose it.
+- Linking saves at once. Taking an account from a child asks for a confirmation, so that a slip of the finger never lifts a limit.
+- There is no "change the child" step. The parent removes the account from the first child and adds it to the second.
+- The confirmation mentions the limit only when it is the child's last account on this device, because only then it is reset.
+- The last step of adding a device leads to the page of that device, because no limit applies before an account is linked.
+- The API got `GET /api/v1/devices/{deviceId}` for the name and the last contact, instead of searching the list of the family.
+- The web scenarios `WEB-DEV-07` to `10` are written here and automated in E15-F03-S02, because that story builds the family and the simulated PC for the web tests.
+
+Accepted limits:
+- Two parents who link the same free account at the same time: the later one wins, and the first child's limit for this device is reset when it was the child's last account. The API has no version for a mapping.
+- The sentence about the limit looks at the accounts that the parent sees. The server also counts an account that left the device but is still linked ([ADR-0027](../../architecture/decisions/0027-device-and-shared-daily-limits.md)), so in that rare case the limit stays although the text says that it is reset.
+
+Known limit, found in the code review: the page reads the accounts when it opens and after a change, not when a question opens. If the other parent gives an account to another child meanwhile, a page that was opened before still shows the old child, and "Remove" there takes the account from the new one. Live updates (E11-F01) make this rare.
+
+Checked on 2027-01-01, with Playwright on Windows:
+- The published (trimmed) panel with the real API and Zitadel, in Chromium, with a simulated PC: adding a device up to its page, "Check again" after the PC reported its accounts, linking, and removing the last account, which reset the limit for the device. Markup in a device name is shown as text, and the device and account names are in no log.
+- Changes made elsewhere while the page was open: a removed child leads to "The data has changed", and a child that was added and linked elsewhere appears with its account. A second session of the same parent stood for the other parent.
+- Chromium at 360 px and 1440 px, English and Russian, with scripted answers: every state, 10 accounts, and names of 60 wide letters without spaces. No sideways scrolling and no cut text. The flow works with the keyboard only.
 
 ### E09-F06-S03 Spike: where Brushka suggests playful names
 Milestone: M2 | Priority: Could | Status: Todo | Depends on: E09-F06-S01
@@ -262,3 +282,5 @@ Acceptance criteria:
 - Shows today's usage and time left as returned by the child status endpoint; the panel computes nothing itself ([ADR-0017](../../architecture/decisions/0017-independent-web-panel.md)).
 
 Notes: `PUT /api/v1/children/{id}/policy` needs the `ETag` of the last read in `If-Match` (E05-F02-S01). On `412`, load the policy again and tell the parent that the data changed. Show when each PC synced last (E04-F03-S01), because the numbers of the child status are from then. "Unlimited" comes from `isUnlimited`. With several PCs, also show the child's total `usedSeconds`.
+
+Notes (from E09-F06-S02): the e2e scenario `WEB-SIG-07` loads the panel at `/rules`, because that section does not load the family yet. When it does, the scenario and its test need another start address.

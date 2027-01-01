@@ -1,5 +1,6 @@
 using Brushka.Web.Panel.Session;
 using Bunit;
+using static Brushka.Web.Panel.UnitTests.RenderedPage;
 
 namespace Brushka.Web.Panel.UnitTests.Shell;
 
@@ -21,7 +22,7 @@ public sealed class WelcomePageTests
         var app = _context.Open("/", new SignedOut());
 
         // Act
-        app.FindAll("main button").Single(button => button.TextContent == "Sign in").Click();
+        Press(app, "Sign in");
 
         // Assert
         _context.SignInPages.Received(1).OpenSignIn();
@@ -35,7 +36,7 @@ public sealed class WelcomePageTests
         var app = _context.Open("/", new SignedOut());
 
         // Act
-        app.FindAll("main button").Single(button => button.TextContent == "Create account").Click();
+        Press(app, "Create account");
 
         // Assert
         _context.SignInPages.Received(1).OpenRegistration();

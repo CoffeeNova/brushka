@@ -1,0 +1,6 @@
+@using Brushka.Web.Panel.Addresses
+@using Brushka.Web.Panel.Ui
+@inject IStringLocalizer<DevicesText> Text
+
+<FocusedHeading>@Text["DeviceGone"]</FocusedHeading>
+<BackLink Address="@ScreenAddresses.Devices" Label="@Text["BackToDevices"]" />

@@ -556,10 +556,13 @@ States:
 
 Stage 2 | Planned | Ref E09-F06, E04-F02
 
-- List of the Windows accounts on this PC. For each one: the child who uses it, or "Not managed".
-- One child can have several accounts. Accounts of parents stay "Not managed".
-- Accounts with administrator rights are marked "Admin".
-- States: the PC has not reported its accounts yet, account without a name, new account found, no children in the family yet.
+- The name of the PC and its last contact.
+- Grouped by child: each child of the family with its Windows accounts on this PC, each with "Remove", and "Add an account". One child can have several accounts.
+- "Add an account" opens a choice in place with the accounts that nobody uses. A press on one saves at once.
+- All other accounts are listed below as "Not managed". Accounts of parents stay there, and nobody has to choose it.
+- "Remove" asks for a confirmation in place: Brushka stops limiting the time in this account. When it is the child's last account on this PC, it also says that the limit for this PC is reset.
+- Accounts with administrator rights are marked "Admin", also in the choice.
+- States: the PC has not reported its accounts yet ("Check again"), child without an account, account without a name, no free account, new account found, no children in the family yet, the PC is no longer in the family, the data has changed meanwhile.
 
 #### WP-43 Rename or disconnect a PC
 

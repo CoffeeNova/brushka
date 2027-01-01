@@ -1,0 +1,41 @@
+section {
+    margin-top: var(--space-5);
+    padding: var(--space-4);
+    border: var(--border-thin) solid var(--color-outline);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-on-surface);
+}
+
+h2 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--font-body-size);
+    font-weight: var(--font-title-weight);
+    line-height: var(--font-body-line-height);
+    overflow-wrap: anywhere;
+}
+
+.accounts {
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    list-style: none;
+}
+
+.accounts li {
+    margin-bottom: var(--space-2);
+}
+
+.account {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.account > div {
+    min-width: 0;
+}
+
+.account button {
+    flex: none;
+}

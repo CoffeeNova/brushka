@@ -1,0 +1,279 @@
+@using System.Diagnostics
+@using Brushka.Shared.Contracts.Devices
+@using Brushka.Shared.Contracts.Families
+@using Brushka.Web.Panel.Addresses
+@using Brushka.Web.Panel.Api
+@using Brushka.Web.Panel.Ui
+@implements IDisposable
+@inject IDeviceClient Client
+@inject TimeProvider Time
+@inject IStringLocalizer<DevicesText> Text
+
+@CurrentView()
+
+@code {
+    private readonly CancellationTokenSource _lifetime = new();
+    private DeviceDetails _details;
+    private OpenQuestion _question;
+    private ElementReference _name;
+    private AccountLink? _failedLink;
+    private Guid? _focusedChildId;
+    private bool _isDataChanged;
+    private bool _isBusy;
+    private bool _isSaving;
+    private bool _focusesName;
+
+    [Parameter, EditorRequired]
+    public required Guid DeviceId { get; set; }
+
+    [Parameter, EditorRequired]
+    public required FamilyResponse Family { get; set; }
+
+    [Parameter, EditorRequired]
+    public required Func<Task> ReloadFamily { get; set; }
+
+    public void Dispose()
+    {
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+    }
+
+    protected override async Task OnInitializedAsync() => await Load();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focusesName)
+            return;
+
+        _focusesName = false;
+        await _name.FocusAsync();
+    }
+
+    private bool HasLeft => _lifetime.IsCancellationRequested;
+
+    private async Task Load()
+    {
+        _details = default;
+        await Show(await Read());
+    }
+
+    private async Task<DeviceDetails> Read()
+    {
+        var device = Client.GetDevice(DeviceId, _lifetime.Token);
+        var accounts = Client.ListAccounts(DeviceId, _lifetime.Token);
+        return DeviceDetails.Combine(await device, await accounts);
+    }
+
+    // The page stays, so that the pressed button keeps the focus.
+    private async Task CheckAgain()
+    {
+        if (_isBusy)
+            return;
+
+        _isBusy = true;
+        await Show(await Read());
+        // The button is gone together with the empty list.
+        _focusesName = !HasLeft && _details is LoadedDevice { Accounts.Count: > 0 };
+        _isBusy = false;
+    }
+
+    // The other parent can have added a child. Until the family is loaded again, its account would look free.
+    private async Task Show(DeviceDetails details)
+    {
+        if (!HasLeft && details is LoadedDevice loaded && loaded.Accounts.Any(HasUnknownChild))
+            await ReloadFamily();
+        _details = details;
+    }
+
+    private bool HasUnknownChild(DeviceAccountResponse account) => account.ChildId is not null && IsFree(account);
+
+    // A child that is still unknown after the family was loaded again was removed.
+    private bool IsFree(DeviceAccountResponse account) => Family.Children.All(child => child.Id != account.ChildId);
+
+    private async Task Save(AccountLink link)
+    {
+        if (_isBusy)
+            return;
+
+        ClearMessages();
+        _isBusy = _isSaving = true;
+        var answer = await Client.MapAccount(DeviceId, link.AccountId, link.ChildId, CancellationToken.None);
+        if (!HasLeft)
+            await Finish(answer, link);
+        _isBusy = _isSaving = false;
+    }
+
+    private async Task Retry()
+    {
+        if (_failedLink is { } link)
+            await Save(link);
+    }
+
+    private async Task Finish(MapAccountResult answer, AccountLink link)
+    {
+        Func<Task> finish = answer switch
+        {
+            AccountMapped => FinishSaved,
+            MappingNotFoundError => LoadChangedData,
+            ServiceUnavailableError => () =>
+            {
+                _failedLink = link;
+                return Task.CompletedTask;
+            },
+            SessionLostError => () => Task.CompletedTask,
+            null => throw new UnreachableException(),
+        };
+        await finish();
+    }
+
+    private async Task FinishSaved()
+    {
+        await ReadAccounts();
+        Ask(default);
+    }
+
+    private async Task LoadChangedData()
+    {
+        await ReloadFamily();
+        if (HasLeft)
+            return;
+
+        Ask(default);
+        await Load();
+        _isDataChanged = true;
+    }
+
+    private async Task ReadAccounts()
+    {
+        var accounts = await Client.ListAccounts(DeviceId, _lifetime.Token);
+        if (_details is LoadedDevice loaded)
+            await Show(DeviceDetails.WithAccounts(loaded.Device, accounts));
+    }
+
+    private async Task SwitchQuestion(OpenQuestion next)
+    {
+        if (_isBusy)
+            return;
+
+        var hasFailed = _failedLink is not null;
+        ClearMessages();
+        if (hasFailed)
+        {
+            // The API may have saved the change although its answer was lost.
+            _isBusy = true;
+            await ReadAccounts();
+            _isBusy = false;
+        }
+
+        Ask(CanAsk(next) ? next : default);
+    }
+
+    private void Ask(OpenQuestion next)
+    {
+        _focusedChildId = next.AskedChildId is null ? _question.AskedChildId : null;
+        _question = next;
+    }
+
+    private bool CanAsk(OpenQuestion question) =>
+        _details is LoadedDevice loaded
+        && question switch
+        {
+            ChoosingAccount => loaded.Accounts.Any(IsFree),
+            RemovingAccount removing => loaded.Accounts.Any(account =>
+                account.Id == removing.AccountId && account.ChildId == removing.ChildId
+            ),
+            null => false,
+        };
+
+    private void ClearMessages()
+    {
+        _failedLink = null;
+        _isDataChanged = false;
+    }
+
+    private RenderFragment? CurrentView() =>
+        _details switch
+        {
+            LoadedDevice { Accounts.Count: 0 } loaded => Page(loaded.Device, NoAccounts),
+            LoadedDevice loaded => Page(loaded.Device, Accounts(loaded.Accounts)),
+            DeviceNotFoundError => @<DeviceGone />,
+            SessionLostError => null,
+            ServiceUnavailableError => @<ServiceUnavailableMessage OnRetry="@Load" />,
+            null => @<LoadingMessage />,
+        };
+
+    private RenderFragment Page(DeviceResponse device, RenderFragment content) =>
+        @<text>
+            <BackLink Address="@ScreenAddresses.Devices" Label="@Text["BackToDevices"]" />
+            <h1 class="name" @ref="_name" tabindex="-1">@device.Name</h1>
+            <p>
+                <LastContact At="@device.LastSyncAt" Now="@Time.GetUtcNow()" TimeZone="@Time.LocalTimeZone" />
+            </p>
+            @content
+        </text>;
+
+    private RenderFragment NoAccounts =>
+        @<text>
+            <p>@Text["NoAccounts"]</p>
+            @* Not disabled: the browser would take the focus from the button. *@
+            <button
+                type="button"
+                class="primary"
+                aria-disabled="@(_isBusy ? "true" : "false")"
+                @onclick="CheckAgain">
+                @(_isBusy ? Text["Checking"] : Text["CheckAgain"])
+            </button>
+        </text>;
+
+    private RenderFragment Accounts(IReadOnlyList<DeviceAccountResponse> accounts)
+    {
+        var free = accounts.Where(IsFree).ToList();
+        return @<text>
+            @Notices
+            @foreach (var child in Family.Children)
+            {
+                @SectionOf(child, accounts, free)
+            }
+            @if (free.Count > 0)
+            {
+                <UnmanagedAccounts Accounts="@free" />
+            }
+        </text>;
+    }
+
+    private RenderFragment Notices =>
+        @<text>
+            @if (_isDataChanged)
+            {
+                <FormMessages Messages="@([Text["DataChanged"]])" />
+            }
+            @if (Family.Children.Count == 0)
+            {
+                <p>@Text["NoChildren"]</p>
+                <p><a class="button primary" href="@ScreenAddresses.Family">@Text["GoToFamily"]</a></p>
+            }
+        </text>;
+
+    private RenderFragment SectionOf(
+        FamilyChildResponse child,
+        IReadOnlyList<DeviceAccountResponse> accounts,
+        IReadOnlyList<DeviceAccountResponse> free
+    ) =>
+        @<ChildAccounts
+            @key="child.Id"
+            Child="@child"
+            Accounts="@([.. accounts.Where(account => account.ChildId == child.Id)])"
+            FreeAccounts="@free"
+            IsChoosing="@(_question is ChoosingAccount choosing && choosing.ChildId == child.Id)"
+            RemovedId="@(_question is RemovingAccount removing ? removing.AccountId : null)"
+            IsBusy="@_isBusy"
+            IsSaving="@_isSaving"
+            IsUnavailable="@(_failedLink is not null)"
+            TakesFocus="@(_focusedChildId == child.Id)"
+            OnAdd="@(() => SwitchQuestion(new ChoosingAccount(child.Id)))"
+            OnLink="@(accountId => Save(new AccountLink(accountId, child.Id)))"
+            OnRemove="@(accountId => SwitchQuestion(new RemovingAccount(child.Id, accountId)))"
+            OnUnlink="@(accountId => Save(new AccountLink(accountId, null)))"
+            OnRetry="@Retry"
+            OnClose="@(() => SwitchQuestion(default))" />;
+}

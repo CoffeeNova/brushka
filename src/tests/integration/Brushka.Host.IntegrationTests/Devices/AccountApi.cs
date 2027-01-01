@@ -11,7 +11,9 @@ internal static class AccountApi
 
     public static string DevicesPath(Guid familyId) => $"/api/v1/families/{familyId}/devices";
 
-    public static string AccountsPath(Guid deviceId) => $"/api/v1/devices/{deviceId}/accounts";
+    public static string DevicePath(Guid deviceId) => $"/api/v1/devices/{deviceId}";
+
+    public static string AccountsPath(Guid deviceId) => $"{DevicePath(deviceId)}/accounts";
 
     public static JsonObject Account(string sid, string? name = "Masha", bool isAdmin = false) =>
         new()

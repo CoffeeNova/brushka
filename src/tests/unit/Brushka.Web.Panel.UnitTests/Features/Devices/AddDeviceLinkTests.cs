@@ -2,6 +2,7 @@ using Brushka.Web.Panel.Api;
 using Brushka.Web.Panel.CurrentFamily;
 using Brushka.Web.Panel.Session;
 using Bunit;
+using static Brushka.Web.Panel.UnitTests.RenderedPage;
 
 namespace Brushka.Web.Panel.UnitTests.Features.Devices;
 

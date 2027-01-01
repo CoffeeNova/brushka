@@ -21,4 +21,4 @@ internal sealed record UnfinishedPairing(string Code, string Name)
 
 internal sealed record NoAttemptsLeft;
 
-internal sealed record DeviceAdded(string Name);
+internal sealed record DeviceAdded(Guid Id, string Name);

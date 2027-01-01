@@ -176,6 +176,39 @@ public sealed class PanelJsonContextTests
         device.LastSyncAt.ShouldBeNull();
     }
 
+    [TestCase(null, """{"childId":null}""")]
+    [TestCase(Id, $$"""{"childId":"{{Id}}"}""")]
+    public void Serialize_WritesChild_WhenAccountIsMappedOrUnmapped(string? childId, string expected)
+    {
+        // Arrange
+        var request = new MapAccountRequest(childId is null ? null : Guid.Parse(childId));
+
+        // Act
+        var json = JsonSerializer.Serialize(request, PanelJsonContext.Default.MapAccountRequest);
+
+        // Assert
+        json.ShouldBe(expected);
+    }
+
+    [Test]
+    public void Deserialize_ReadsAccounts_WhenNameAndChildAreMissing()
+    {
+        // Arrange
+        var json = $$"""
+            [
+              { "id": "{{Id}}", "displayName": null, "isAdmin": true, "childId": null },
+              { "id": "{{Id}}", "displayName": "mia", "isAdmin": false, "childId": "{{Id}}" }
+            ]
+            """;
+
+        // Act
+        var accounts = JsonSerializer.Deserialize(json, PanelJsonContext.Default.IReadOnlyListDeviceAccountResponse);
+
+        // Assert
+        var id = Guid.Parse(Id);
+        accounts.ShouldBe([new(id, null, true, null), new(id, "mia", false, id)]);
+    }
+
     private static string Serialize(ChildProfileRequest request) =>
         JsonSerializer.Serialize(request, PanelJsonContext.Default.ChildProfileRequest);
 }

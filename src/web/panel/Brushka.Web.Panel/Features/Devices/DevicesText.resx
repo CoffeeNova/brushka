@@ -15,8 +15,80 @@
   <data name="Title" xml:space="preserve">
     <value>Devices</value>
   </data>
-  <data name="ListPlaceholder" xml:space="preserve">
-    <value>The list of your devices will appear here soon.</value>
+  <data name="NoDevices" xml:space="preserve">
+    <value>No devices yet.</value>
+  </data>
+  <data name="CreateFamilyFirst" xml:space="preserve">
+    <value>Create a family first.</value>
+  </data>
+  <data name="GoToFamily" xml:space="preserve">
+    <value>Go to family</value>
+  </data>
+  <data name="LastContact" xml:space="preserve">
+    <value>Last contact: {0}</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>today, {0}</value>
+  </data>
+  <data name="NoContact" xml:space="preserve">
+    <value>Has not been in contact yet</value>
+  </data>
+  <data name="UsesNoAccount" xml:space="preserve">
+    <value>Does not use this device.</value>
+  </data>
+  <data name="AddAccount" xml:space="preserve">
+    <value>Add an account</value>
+  </data>
+  <data name="ChooseAccount" xml:space="preserve">
+    <value>Which account does {0} use?</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="RemoveTitle" xml:space="preserve">
+    <value>Remove "{0}" from {1}?</value>
+  </data>
+  <data name="RemoveEffect" xml:space="preserve">
+    <value>Brushka will stop limiting the time in this account.</value>
+  </data>
+  <data name="RemoveLast" xml:space="preserve">
+    <value>{0} has no other account here, so the limit for this device is reset.</value>
+  </data>
+  <data name="DoNotRemove" xml:space="preserve">
+    <value>Do not remove</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Removing" xml:space="preserve">
+    <value>Removing</value>
+  </data>
+  <data name="NotManaged" xml:space="preserve">
+    <value>Not managed</value>
+  </data>
+  <data name="NotManagedText" xml:space="preserve">
+    <value>Brushka does not limit the time in these accounts.</value>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="UnnamedAccount" xml:space="preserve">
+    <value>Unnamed account</value>
+  </data>
+  <data name="NoAccounts" xml:space="preserve">
+    <value>The device has not reported its accounts yet. Check that it is turned on and connected to the internet.</value>
+  </data>
+  <data name="CheckAgain" xml:space="preserve">
+    <value>Check again</value>
+  </data>
+  <data name="NoChildren" xml:space="preserve">
+    <value>Add a child first to choose which account they use.</value>
+  </data>
+  <data name="DataChanged" xml:space="preserve">
+    <value>The data has changed. Check it and try again.</value>
+  </data>
+  <data name="DeviceGone" xml:space="preserve">
+    <value>This device is no longer in your family.</value>
   </data>
   <data name="BackToDevices" xml:space="preserve">
     <value>Back to devices</value>
@@ -130,11 +202,8 @@
   <data name="DoneNext" xml:space="preserve">
     <value>Its time is not limited yet. First, choose which child uses it.</value>
   </data>
-  <data name="ChildPlaceholder" xml:space="preserve">
-    <value>You will soon be able to choose the child here.</value>
-  </data>
-  <data name="GoToDevices" xml:space="preserve">
-    <value>Go to devices</value>
+  <data name="ChooseWhoUses" xml:space="preserve">
+    <value>Choose who uses it</value>
   </data>
   <data name="AddAnother" xml:space="preserve">
     <value>Add another device</value>

@@ -1,9 +1,10 @@
-using AngleSharp.Dom;
 using Brushka.Shared.Contracts.Devices;
 using Brushka.Shared.Contracts.Families;
 using Brushka.Web.Panel.Features.Devices;
 using Brushka.Web.Panel.Session;
 using Bunit;
+using static Brushka.Web.Panel.UnitTests.Features.Devices.TestDevices;
+using static Brushka.Web.Panel.UnitTests.RenderedPage;
 
 namespace Brushka.Web.Panel.UnitTests.Features.Devices;
 
@@ -82,9 +83,6 @@ public abstract class AddDeviceTest
     private protected static PairingPreviewResponse NewPreview(DateTimeOffset startedAt) =>
         new("Windows 11 (26300)", "0.1.0", startedAt);
 
-    private protected static DeviceResponse NewDevice(string name) =>
-        new(Guid.NewGuid(), name, "windows", "Windows 11 (26300)", "0.1.0", DateTimeOffset.UnixEpoch, null);
-
     private protected static void SubmitCode(IRenderedComponent<App> app, string code)
     {
         app.Find("main input").Input(code);
@@ -93,14 +91,7 @@ public abstract class AddDeviceTest
 
     private protected static void SubmitName(IRenderedComponent<App> app, string name) => SubmitCode(app, name);
 
-    private protected static void Press(IRenderedComponent<App> app, string label) => Button(app, label).Click();
-
-    private protected static IElement Button(IRenderedComponent<App> app, string label) =>
-        app.FindAll("main button").Single(button => button.TextContent.Trim() == label);
-
     private protected static string Heading(IRenderedComponent<App> app) => app.Find("main h1").TextContent.Trim();
-
-    private protected static string MainText(IRenderedComponent<App> app) => app.Find("main").TextContent;
 
     private protected static void AssertCodeStep(IRenderedComponent<App> app, string code)
     {

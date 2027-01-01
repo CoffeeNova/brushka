@@ -25,6 +25,8 @@ public sealed class DeviceClientTests
     private const string Unavailable = "unavailable";
 
     private static readonly Guid _familyId = Guid.NewGuid();
+    private static readonly Guid _accountId = Guid.NewGuid();
+    private static readonly Guid _childId = Guid.NewGuid();
     private static readonly PairingPreviewResponse _preview = new("Windows 11", "0.1.0", DateTimeOffset.UnixEpoch);
     private static readonly DeviceResponse _device = new(
         Guid.NewGuid(),
@@ -35,6 +37,8 @@ public sealed class DeviceClientTests
         DateTimeOffset.UnixEpoch,
         null
     );
+    private static readonly IReadOnlyList<DeviceResponse> _devices = [_device];
+    private static readonly IReadOnlyList<DeviceAccountResponse> _accounts = [new(_accountId, "mia", false, _childId)];
 
     private IApiClient _api;
     private DeviceClient _client;
@@ -46,6 +50,9 @@ public sealed class DeviceClientTests
         _client = new DeviceClient(_api);
         AnswerPreview(NewAnswer(Success, _preview));
         AnswerConfirm(NewAnswer(Success, _device));
+        Requests<IReadOnlyList<DeviceResponse>>().Returns(NewAnswer(Success, _devices));
+        Requests<IReadOnlyList<DeviceAccountResponse>>().Returns(NewAnswer(Success, _accounts));
+        Writes().Returns(NewAnswer(Success, new NoContent()));
     }
 
     [Test]
@@ -55,7 +62,8 @@ public sealed class DeviceClientTests
         await Preview();
 
         // Assert
-        AssertSent("/api/v1/devices/pairings/preview", "pairings.preview", new PairingPreviewRequest(_familyId, Code));
+        var body = new PairingPreviewRequest(_familyId, Code);
+        AssertSent(HttpMethod.Post, "/api/v1/devices/pairings/preview", "pairings.preview", body);
     }
 
     [Test]
@@ -65,7 +73,8 @@ public sealed class DeviceClientTests
         await Confirm();
 
         // Assert
-        AssertSent("/api/v1/devices/pairings", "pairings.confirm", new ConfirmPairingRequest(_familyId, Code, "Den"));
+        var body = new ConfirmPairingRequest(_familyId, Code, "Den");
+        AssertSent(HttpMethod.Post, "/api/v1/devices/pairings", "pairings.confirm", body);
     }
 
     [TestCase(Success, typeof(PairingPreviewResponse))]
@@ -160,6 +169,147 @@ public sealed class DeviceClientTests
         result.Value.ShouldBeOfType<ServiceUnavailableError>();
     }
 
+    [Test]
+    public async Task ListDevices_SendsRequest_WhenCalled()
+    {
+        // Act
+        await _client.ListDevices(_familyId, CancellationToken.None);
+
+        // Assert
+        AssertSent(HttpMethod.Get, $"/api/v1/families/{_familyId}/devices", "devices.list");
+    }
+
+    [TestCase(Success, typeof(DevicesListed))]
+    [TestCase(BadOther, typeof(ServiceUnavailableError))]
+    [TestCase(Forbidden, typeof(ServiceUnavailableError))]
+    [TestCase(NotFound, typeof(ServiceUnavailableError))]
+    [TestCase(TooMany, typeof(ServiceUnavailableError))]
+    [TestCase(LostSession, typeof(SessionLostError))]
+    [TestCase(Unavailable, typeof(ServiceUnavailableError))]
+    public async Task ListDevices_ReturnsResult_WhenApiAnswers(string answer, Type expected)
+    {
+        // Arrange
+        Requests<IReadOnlyList<DeviceResponse>>().Returns(NewAnswer(answer, _devices));
+
+        // Act
+        var result = await _client.ListDevices(_familyId, CancellationToken.None);
+
+        // Assert
+        result.Value.ShouldBeOfType(expected);
+    }
+
+    [Test]
+    public async Task GetDevice_SendsRequest_WhenCalled()
+    {
+        // Act
+        await _client.GetDevice(_device.Id, CancellationToken.None);
+
+        // Assert
+        AssertSent(HttpMethod.Get, $"/api/v1/devices/{_device.Id}", "devices.get");
+    }
+
+    [TestCase(Success, typeof(DeviceResponse))]
+    [TestCase(BadOther, typeof(ServiceUnavailableError))]
+    [TestCase(Forbidden, typeof(ServiceUnavailableError))]
+    [TestCase(NotFound, typeof(DeviceNotFoundError))]
+    [TestCase(TooMany, typeof(ServiceUnavailableError))]
+    [TestCase(LostSession, typeof(SessionLostError))]
+    [TestCase(Unavailable, typeof(ServiceUnavailableError))]
+    public async Task GetDevice_ReturnsResult_WhenApiAnswers(string answer, Type expected)
+    {
+        // Arrange
+        Requests<DeviceResponse>().Returns(NewAnswer(answer, _device));
+
+        // Act
+        var result = await _client.GetDevice(_device.Id, CancellationToken.None);
+
+        // Assert
+        result.Value.ShouldBeOfType(expected);
+    }
+
+    [Test]
+    public async Task ListAccounts_SendsRequest_WhenCalled()
+    {
+        // Act
+        await _client.ListAccounts(_device.Id, CancellationToken.None);
+
+        // Assert
+        AssertSent(HttpMethod.Get, $"/api/v1/devices/{_device.Id}/accounts", "accounts.list");
+    }
+
+    [TestCase(Success, typeof(AccountsListed))]
+    [TestCase(BadOther, typeof(ServiceUnavailableError))]
+    [TestCase(Forbidden, typeof(ServiceUnavailableError))]
+    [TestCase(NotFound, typeof(DeviceNotFoundError))]
+    [TestCase(TooMany, typeof(ServiceUnavailableError))]
+    [TestCase(LostSession, typeof(SessionLostError))]
+    [TestCase(Unavailable, typeof(ServiceUnavailableError))]
+    public async Task ListAccounts_ReturnsResult_WhenApiAnswers(string answer, Type expected)
+    {
+        // Arrange
+        Requests<IReadOnlyList<DeviceAccountResponse>>().Returns(NewAnswer(answer, _accounts));
+
+        // Act
+        var result = await _client.ListAccounts(_device.Id, CancellationToken.None);
+
+        // Assert
+        result.Value.ShouldBeOfType(expected);
+    }
+
+    [Test]
+    public async Task ListDevices_ReturnsDevices_WhenApiFindsThem()
+    {
+        // Act
+        var result = await _client.ListDevices(_familyId, CancellationToken.None);
+
+        // Assert
+        result.Value.ShouldBeOfType<DevicesListed>().Devices.ShouldBe(_devices);
+    }
+
+    [Test]
+    public async Task ListAccounts_ReturnsAccounts_WhenApiFindsThem()
+    {
+        // Act
+        var result = await _client.ListAccounts(_device.Id, CancellationToken.None);
+
+        // Assert
+        result.Value.ShouldBeOfType<AccountsListed>().Accounts.ShouldBe(_accounts);
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task MapAccount_SendsRequest_WhenAccountIsMappedOrUnmapped(bool hasChild)
+    {
+        // Arrange
+        Guid? childId = hasChild ? _childId : null;
+
+        // Act
+        await Map(childId);
+
+        // Assert
+        var address = $"/api/v1/devices/{_device.Id}/accounts/{_accountId}";
+        AssertSent(HttpMethod.Put, address, "accounts.map", new MapAccountRequest(childId));
+    }
+
+    [TestCase(Success, typeof(AccountMapped))]
+    [TestCase(BadOther, typeof(ServiceUnavailableError))]
+    [TestCase(Forbidden, typeof(ServiceUnavailableError))]
+    [TestCase(NotFound, typeof(MappingNotFoundError))]
+    [TestCase(TooMany, typeof(ServiceUnavailableError))]
+    [TestCase(LostSession, typeof(SessionLostError))]
+    [TestCase(Unavailable, typeof(ServiceUnavailableError))]
+    public async Task MapAccount_ReturnsResult_WhenApiAnswers(string answer, Type expected)
+    {
+        // Arrange
+        Writes().Returns(NewAnswer(answer, new NoContent()));
+
+        // Act
+        var result = await Map(_childId);
+
+        // Assert
+        result.Value.ShouldBeOfType(expected);
+    }
+
     private Task<PreviewPairingResult> Preview() => _client.PreviewPairing(_familyId, Code, CancellationToken.None);
 
     private Task<ConfirmPairingResult> Confirm() =>
@@ -173,13 +323,19 @@ public sealed class DeviceClientTests
     private Task<ApiResponse<T>> Requests<T>() =>
         _api.Send(Arg.Any<ApiRequest>(), Arg.Any<JsonTypeInfo<T>>(), Arg.Any<CancellationToken>());
 
-    private void AssertSent(string address, string operation, object body)
+    private Task<ApiResponse<NoContent>> Writes() => _api.Send(Arg.Any<ApiRequest>(), Arg.Any<CancellationToken>());
+
+    private Task<MapAccountResult> Map(Guid? childId) =>
+        _client.MapAccount(_device.Id, _accountId, childId, CancellationToken.None);
+
+    private void AssertSent(HttpMethod method, string address, string operation, object? body = null)
     {
         var request = _api.ReceivedCalls().ShouldHaveSingleItem().GetArguments()[0].ShouldBeOfType<ApiRequest>();
-        request.Method.ShouldBe(HttpMethod.Post);
+        request.Method.ShouldBe(method);
         request.Uri.OriginalString.ShouldBe(address);
         request.Operation.ShouldBe(operation);
-        request.Content.ShouldNotBeNull().Value.ShouldBe(body);
+        request.Content?.Value.ShouldBe(body);
+        (request.Content is null).ShouldBe(body is null);
     }
 
     private static ServiceUnavailableError UnavailableWith(string member, string json) =>

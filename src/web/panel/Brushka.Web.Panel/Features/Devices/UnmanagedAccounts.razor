@@ -1,0 +1,20 @@
+@using Brushka.Shared.Contracts.Devices
+@inject IStringLocalizer<DevicesText> Text
+
+<section>
+    <h2>@Text["NotManaged"]</h2>
+    <p>@Text["NotManagedText"]</p>
+    <ul class="accounts">
+        @foreach (var account in Accounts)
+        {
+            <li @key="account.Id">
+                <AccountLabel Name="@account.DisplayName" IsAdmin="@account.IsAdmin" />
+            </li>
+        }
+    </ul>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<DeviceAccountResponse> Accounts { get; set; }
+}

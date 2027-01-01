@@ -3,6 +3,8 @@ using Brushka.Web.Panel.CurrentFamily;
 using Brushka.Web.Panel.Features.Devices;
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using static Brushka.Web.Panel.UnitTests.Features.Devices.TestDevices;
+using static Brushka.Web.Panel.UnitTests.RenderedPage;
 
 namespace Brushka.Web.Panel.UnitTests.Features.Devices;
 
