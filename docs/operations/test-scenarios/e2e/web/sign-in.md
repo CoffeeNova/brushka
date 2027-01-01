@@ -117,17 +117,17 @@ Observation: the browser's address and page.
 ### WEB-SIG-07 The session ends while the panel is open
 
 Status: Automated: WEB_SIG_07_OpenSection_ShowsWelcomePage_WhenSessionIsLost, WEB_SIG_07_SignIn_ReturnsToSection_WhenSessionWasLost
-Source: E09-F01-S01, E09-F07-S01
+Source: E09-F01-S01, E09-F07-S01, E09-F03-S01
 
 Preconditions:
 - The parent is signed in (`WEB-SIG-01`).
 
 Steps:
-- Given the panel is loaded at `/rules`
+- Given the panel is loaded at the unknown address `/no-such-page`
 - When the cookies whose name starts with `__Host-Http-brushka` are deleted, and the parent opens the section Family
 - Then the panel shows the welcome page with the message that the session has ended
 - And the address is `/family`, and the browser did not go to the provider
 - When the parent presses "Sign in" and signs in again
 - Then the browser is at `/family`, which shows the family or the form to create one
 
-Observation: the browser's address and page. Load the panel at `/rules`: the sections Family and Devices load the family, which the panel then keeps, so opening Family would send no request.
+Observation: the browser's address and page. Load the panel at an unknown address: "Page not found" has the navigation, but every section loads the family, which the panel then keeps, so opening Family would send no request.
