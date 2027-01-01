@@ -1,4 +1,3 @@
-using AngleSharp.Dom;
 using Brushka.Web.Panel.Api;
 using Brushka.Web.Panel.Features.Devices;
 using Bunit;
@@ -146,9 +145,8 @@ public sealed class UnlinkAccountTests : DeviceScreenTest
     {
         // Arrange
         Map().Returns(new ServiceUnavailableError());
-        var app = Open();
-        Press(app, Remove);
-        var title = (IElement)app.Find("main .question h3").Clone();
+        var app = OpenConfirmation();
+        var title = QuestionTitle(app);
 
         // Act
         Confirm(app);

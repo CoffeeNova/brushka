@@ -38,7 +38,7 @@ public sealed class ChildScreenTests
         // Assert
         app.Find("main h1").TextContent.ShouldBe("<b>Mia</b>");
         app.Find("input").GetAttribute("value").ShouldBe("<b>Mia</b>");
-        app.Find("main").TextContent.ShouldNotContain("nickname");
+        MainText(app).ShouldNotContain("nickname");
         app.FindAll("main a[href='/family']").ShouldHaveSingleItem();
     }
 
@@ -208,7 +208,7 @@ public sealed class ChildScreenTests
 
         // Assert
         app.Find("main [role=alert]").TextContent.ShouldContain("Service not available");
-        app.Find("main").TextContent.ShouldNotContain("already be in the list");
+        MainText(app).ShouldNotContain("already be in the list");
         app.Find("input").GetAttribute("value").ShouldBe("Max");
     }
 
@@ -271,7 +271,7 @@ public sealed class ChildScreenTests
 
         // Assert
         app.Find("main h1").TextContent.ShouldBe("Remove the profile of <b>Mia</b>?");
-        var text = app.Find("main").TextContent;
+        var text = MainText(app);
         foreach (var lost in (string[])["the profile", "the limits", "the usage history", "all their devices"])
             text.ShouldContain(lost);
         app.FindAll("main form").ShouldBeEmpty();
@@ -401,7 +401,7 @@ public sealed class ChildScreenTests
 
     private static void AssertGone(IRenderedComponent<App> app)
     {
-        app.Find("main").TextContent.ShouldContain(Gone);
+        MainText(app).ShouldContain(Gone);
         app.FindAll("main a[href='/family']").ShouldHaveSingleItem();
         app.FindAll("main form").ShouldBeEmpty();
     }

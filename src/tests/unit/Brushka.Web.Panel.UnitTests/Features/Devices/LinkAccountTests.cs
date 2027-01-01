@@ -1,4 +1,3 @@
-using AngleSharp.Dom;
 using Brushka.Web.Panel.Api;
 using Brushka.Web.Panel.Features.Devices;
 using Bunit;
@@ -133,7 +132,7 @@ public sealed class LinkAccountTests : DeviceScreenTest
         // Arrange
         Map().Returns(new ServiceUnavailableError());
         var app = OpenChoice();
-        var title = (IElement)app.Find("main .question h3").Clone();
+        var title = QuestionTitle(app);
 
         // Act
         Choose(app, "Dad");
@@ -149,7 +148,7 @@ public sealed class LinkAccountTests : DeviceScreenTest
         var answer = new TaskCompletionSource<MapAccountResult>();
         Map().Returns(Task.FromResult<MapAccountResult>(new ServiceUnavailableError()), answer.Task);
         var app = OpenChoice();
-        var title = (IElement)app.Find("main .question h3").Clone();
+        var title = QuestionTitle(app);
         Choose(app, "Dad");
         Press(app, TryAgain);
 

@@ -4,7 +4,7 @@ using Brushka.Shared.Contracts.Families;
 using Brushka.Web.Panel.Features.Devices;
 using Brushka.Web.Panel.Session;
 using Bunit;
-using static Brushka.Web.Panel.UnitTests.Features.Devices.DevicePages;
+using static Brushka.Web.Panel.UnitTests.Features.Devices.TestDevices;
 
 namespace Brushka.Web.Panel.UnitTests.Features.Devices;
 
@@ -93,6 +93,10 @@ public abstract class DeviceScreenTest
 
     // As the page was opened: bUnit drops the element reference from the markup when a component renders again.
     private protected IElement Heading(string child) => _headings.Single(heading => heading.TextContent == child);
+
+    // A copy, for the same reason: taken before the render that the test is about.
+    private protected static IElement QuestionTitle(IRenderedComponent<App> app) =>
+        (IElement)app.Find("main .question h3").Clone();
 
     private protected static AccountsListed Listed(params IReadOnlyList<DeviceAccountResponse> accounts) =>
         new(accounts);
