@@ -29,6 +29,16 @@ internal static class AgentBootstrap
             return services;
         }
 
+        // The elevated process: no tray icon and no connection of an agent.
+        public IServiceCollection AddReset()
+        {
+            services.AddSingleton(TimeProvider.System);
+            services.AddSingleton<IPipeConnector, PipeConnector>();
+            services.AddSingleton<IResetClient, ResetClient>();
+            services.AddSingleton<IResetViewModel, ResetViewModel>();
+            return services;
+        }
+
         private void AddConnection(Action<int> shutdown)
         {
             services.AddSingleton(TimeProvider.System);

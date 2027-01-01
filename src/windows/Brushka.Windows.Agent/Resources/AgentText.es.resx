@@ -93,4 +93,22 @@
   <data name="TrayConnectAgain" xml:space="preserve">
     <value>Volver a conectar este PC</value>
   </data>
+  <data name="ResetTitle" xml:space="preserve">
+    <value>Volver a conectar este PC</value>
+  </data>
+  <data name="ResetText" xml:space="preserve">
+    <value>Este PC saldrá de su familia y sus límites dejarán de funcionar de inmediato. El tiempo de pantalla que aún no se ha enviado se perderá. En el panel web, el PC seguirá en la lista hasta que un padre o una madre lo elimine.</value>
+  </data>
+  <data name="ResetConfirm" xml:space="preserve">
+    <value>Volver a conectar</value>
+  </data>
+  <data name="ResetCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="ResetProblem" xml:space="preserve">
+    <value>No ha funcionado: Brushka no ha confirmado nada en este PC.</value>
+  </data>
+  <data name="ResetRetry" xml:space="preserve">
+    <value>Reintentar</value>
+  </data>
 </root>

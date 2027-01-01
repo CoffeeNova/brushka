@@ -1,11 +1,15 @@
 using System.IO.Pipes;
 using System.Security.AccessControl;
 using System.Security.Principal;
+using Brushka.Windows.Agent.Connection;
+using Brushka.Windows.Agent.Reset;
 using Brushka.Windows.Application.Agents;
+using Brushka.Windows.Application.Pairing;
 using Brushka.Windows.Contracts.Channel;
 using Brushka.Windows.Contracts.Pairing;
 using Brushka.Windows.Infrastructure.Agents;
 using Brushka.Windows.IntegrationTests.Support;
+using Microsoft.Extensions.Logging.Testing;
 
 namespace Brushka.Windows.IntegrationTests.Agents;
 
@@ -69,6 +73,29 @@ public sealed class AdministratorPipeTests
 
         // Assert
         result.ShouldBe(AccessDenied);
+    }
+
+    [Test]
+    [Category("Elevated")]
+    public async Task Reset_ReturnsConfirmed_WhenListenerRuns()
+    {
+        // Arrange
+        Elevation.Require();
+        var reset = Substitute.For<IPairingReset>();
+        reset.Reset(default).ReturnsForAnyArgs(new PairingWasReset());
+        var listener = new ResetListener(_pipes, reset, TimeProvider.System, new FakeLogger<ResetListener>());
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(Token);
+        var listening = listener.Run(stop.Token);
+        var client = new ResetClient(new PipeConnector(), TimeProvider.System);
+
+        // Act
+        var result = await client.Reset(Token);
+
+        // Assert
+        result.Value.ShouldBeOfType<ResetConfirmed>();
+        await reset.ReceivedWithAnyArgs(1).Reset(default);
+        await stop.CancelAsync();
+        await Should.ThrowAsync<OperationCanceledException>(() => listening);
     }
 
     [Test]

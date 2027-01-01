@@ -5,13 +5,10 @@ namespace Brushka.Windows.Agent.Pairing;
 
 internal sealed partial class PairingWindow : Window, IPairingWindow
 {
-    // The texts wrap at this width, so it cannot come from the content. Counted in the widest space of the theme.
-    private const int WidthInSpaces = 12;
-
     public PairingWindow()
     {
         InitializeComponent();
-        Width = WidthInSpaces * (double)this.FindResource("Space7")!;
+        TextWindow.SetWidth(this);
     }
 
     public IPairingViewModel ViewModel => (IPairingViewModel)DataContext!;

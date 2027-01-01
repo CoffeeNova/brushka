@@ -93,4 +93,22 @@
   <data name="TrayConnectAgain" xml:space="preserve">
     <value>Подключить этот ПК заново</value>
   </data>
+  <data name="ResetTitle" xml:space="preserve">
+    <value>Подключить этот ПК заново</value>
+  </data>
+  <data name="ResetText" xml:space="preserve">
+    <value>Этот ПК выйдет из семьи, и ограничения сразу перестанут действовать. Неотправленное экранное время пропадёт. В веб-панели ПК останется в списке, пока родитель его не удалит.</value>
+  </data>
+  <data name="ResetConfirm" xml:space="preserve">
+    <value>Подключить заново</value>
+  </data>
+  <data name="ResetCancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="ResetProblem" xml:space="preserve">
+    <value>Не получилось: Brushka на этом ПК не подтвердила сброс.</value>
+  </data>
+  <data name="ResetRetry" xml:space="preserve">
+    <value>Повторить</value>
+  </data>
 </root>

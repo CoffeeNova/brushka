@@ -93,4 +93,22 @@
   <data name="TrayConnectAgain" xml:space="preserve">
     <value>重新连接此电脑</value>
   </data>
+  <data name="ResetTitle" xml:space="preserve">
+    <value>重新连接此电脑</value>
+  </data>
+  <data name="ResetText" xml:space="preserve">
+    <value>此电脑将离开其家庭，限制会立即停止。尚未发送的屏幕使用时间将会丢失。在网页面板中，此电脑会保留在列表中，直到家长将其移除。</value>
+  </data>
+  <data name="ResetConfirm" xml:space="preserve">
+    <value>重新连接</value>
+  </data>
+  <data name="ResetCancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="ResetProblem" xml:space="preserve">
+    <value>操作未成功：此电脑上的 Brushka 没有确认。</value>
+  </data>
+  <data name="ResetRetry" xml:space="preserve">
+    <value>重试</value>
+  </data>
 </root>

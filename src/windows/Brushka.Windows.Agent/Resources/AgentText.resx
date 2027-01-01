@@ -93,4 +93,22 @@
   <data name="TrayConnectAgain" xml:space="preserve">
     <value>Connect this PC again</value>
   </data>
+  <data name="ResetTitle" xml:space="preserve">
+    <value>Connect this PC again</value>
+  </data>
+  <data name="ResetText" xml:space="preserve">
+    <value>This PC will leave its family, and its limits stop at once. Screen time that was not sent yet is lost. In the web panel the PC stays in the list until a parent removes it there.</value>
+  </data>
+  <data name="ResetConfirm" xml:space="preserve">
+    <value>Connect again</value>
+  </data>
+  <data name="ResetCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ResetProblem" xml:space="preserve">
+    <value>It did not work. Nothing was confirmed by Brushka on this PC.</value>
+  </data>
+  <data name="ResetRetry" xml:space="preserve">
+    <value>Try again</value>
+  </data>
 </root>

@@ -5,6 +5,7 @@ using Avalonia.Threading;
 using Brushka.Windows.Agent.Bootstrap;
 using Brushka.Windows.Agent.Hosting;
 using Brushka.Windows.Agent.Pairing;
+using Brushka.Windows.Agent.Reset;
 using Brushka.Windows.Agent.Tray;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,15 +13,22 @@ namespace Brushka.Windows.Agent;
 
 public sealed partial class App : Application
 {
-    // Null in the designer, which starts no agent.
+    // Null in the designer, which starts no agent, and in the elevated process.
     internal string? PipeName { get; init; }
+
+    internal bool IsReset { get; init; }
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
     public override void OnFrameworkInitializationCompleted()
     {
-        if (PipeName is { } pipeName && ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-            Start(desktop, pipeName);
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            if (PipeName is { } pipeName)
+                Start(desktop, pipeName);
+            else if (IsReset)
+                StartReset(desktop);
+        }
 
         base.OnFrameworkInitializationCompleted();
     }
@@ -37,6 +45,16 @@ public sealed partial class App : Application
         desktop.Exit += (_, exit) => exit.ApplicationExitCode = lifetime.ExitCode;
 
         Dispatcher.UIThread.Post(() => Connect(lifetime, pipeName));
+    }
+
+    private static void StartReset(IClassicDesktopStyleApplicationLifetime desktop)
+    {
+        var services = new ServiceCollection().AddReset().BuildServiceProvider();
+        var viewModel = services.GetRequiredService<IResetViewModel>();
+        var window = new ResetWindow { DataContext = viewModel };
+        viewModel.Finished += (_, _) => window.Close();
+        window.Closed += (_, _) => desktop.Shutdown();
+        window.Show();
     }
 
     // Async void: a failure of the connection ends the process instead of leaving a dead icon.
