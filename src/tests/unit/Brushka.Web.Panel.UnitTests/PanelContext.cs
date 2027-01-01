@@ -7,6 +7,7 @@ using Bunit;
 using Bunit.TestDoubles;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
+using IRulesClient = Brushka.Web.Panel.Features.Rules.IRulesClient;
 
 namespace Brushka.Web.Panel.UnitTests;
 
@@ -21,6 +22,7 @@ internal sealed class PanelContext : BunitContext
         Services.AddSingleton(FamilyClient);
         Services.AddSingleton(TimeZones);
         Services.AddSingleton(DeviceClient);
+        Services.AddSingleton(RulesClient);
         Services.AddSingleton<TimeProvider>(Clock);
         Clock.SetLocalTimeZone(TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin"));
         JSInterop.Mode = JSRuntimeMode.Loose;
@@ -42,6 +44,8 @@ internal sealed class PanelContext : BunitContext
     public ITimeZones TimeZones { get; } = Substitute.For<ITimeZones>();
 
     public IDeviceClient DeviceClient { get; } = Substitute.For<IDeviceClient>();
+
+    public IRulesClient RulesClient { get; } = Substitute.For<IRulesClient>();
 
     public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 12, 31, 13, 35, 0, TimeSpan.Zero));
 

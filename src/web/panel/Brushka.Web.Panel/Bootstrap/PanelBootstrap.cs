@@ -2,6 +2,7 @@ using Brushka.Web.Panel.Api;
 using Brushka.Web.Panel.CurrentFamily;
 using Brushka.Web.Panel.Features.Devices;
 using Brushka.Web.Panel.Features.Family;
+using Brushka.Web.Panel.Features.Rules;
 using Brushka.Web.Panel.Session;
 
 namespace Brushka.Web.Panel.Bootstrap;
@@ -19,6 +20,7 @@ internal static class PanelBootstrap
             services.AddCurrentFamily();
             services.AddFamily();
             services.AddDevices();
+            services.AddRules();
             services.AddSingleton(TimeProvider.System);
             services.AddLocalization();
             return services;
@@ -56,5 +58,7 @@ internal static class PanelBootstrap
         }
 
         private void AddDevices() => services.AddTransient<IDeviceClient, DeviceClient>();
+
+        private void AddRules() => services.AddTransient<IRulesClient, RulesClient>();
     }
 }
