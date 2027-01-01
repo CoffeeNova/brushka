@@ -4,7 +4,7 @@ A new parent creates the family and adds, renames, and removes children. Source 
 
 ### WEB-FAM-01 Create a family
 
-Status: Planned: E15-F03-S01
+Status: Planned: E15-F03-S02
 Source: E09-F07-S01
 
 Preconditions:
@@ -25,7 +25,7 @@ Observation: the page. `GET /api/v1/families/{familyId}` answers with the time z
 
 ### WEB-FAM-02 Create a family with an unconfirmed email
 
-Status: Planned: E15-F03-S01
+Status: Planned: E15-F03-S02
 Source: E09-F07-S01
 
 Preconditions:
@@ -41,7 +41,7 @@ Observation: the page. The test answers the request itself, because the provider
 
 ### WEB-FAM-03 The family was created in another tab
 
-Status: Planned: E15-F03-S01
+Status: Planned: E15-F03-S02
 Source: E09-F07-S01
 
 Preconditions:
@@ -57,7 +57,7 @@ Observation: the page of the second tab.
 
 ### WEB-FAM-04 Add a child
 
-Status: Planned: E15-F03-S01
+Status: Planned: E15-F03-S02
 Source: E09-F07-S01
 
 Preconditions:
@@ -76,7 +76,7 @@ Observation: the page and its address.
 
 ### WEB-FAM-05 Rename a child
 
-Status: Planned: E15-F03-S01
+Status: Planned: E15-F03-S02
 Source: E09-F07-S01
 
 Preconditions:
@@ -92,7 +92,7 @@ Observation: the page and its address.
 
 ### WEB-FAM-06 Remove a child
 
-Status: Planned: E15-F03-S01
+Status: Planned: E15-F03-S02
 Source: E09-F07-S01
 
 Preconditions:
@@ -112,7 +112,7 @@ Observation: the page and its address.
 
 ### WEB-FAM-07 The answer to adding a child is lost
 
-Status: Planned: E15-F03-S01
+Status: Planned: E15-F03-S02
 Source: E09-F07-S01
 
 Preconditions:

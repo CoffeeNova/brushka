@@ -1,3 +1,4 @@
+using Brushka.E2ETests.Support.Login;
 using Brushka.Server.E2ETests.Login;
 using Brushka.Server.E2ETests.Oidc;
 using Microsoft.Playwright;
@@ -48,14 +49,14 @@ internal sealed class BrowserSession : IAsyncDisposable
     public async Task<AuthorizationRequest> StartSignIn(string email, CancellationToken cancellationToken)
     {
         var request = E2EStack.Oidc.CreateAuthorization();
-        await Login.Open(request, cancellationToken);
+        await Login.Navigate(request.Url, cancellationToken);
         await Login.EnterLoginName(email, cancellationToken);
         return request;
     }
 
     public async Task<string> CompleteSignIn(AuthorizationRequest request, CancellationToken cancellationToken)
     {
-        await Login.SubmitPassword(Accounts.Password, cancellationToken);
+        await Login.SubmitPassword(TestAccounts.Password, cancellationToken);
         var code = await Redirects.WaitForCode(request.State, RedirectCapture.CodeTimeout, cancellationToken);
         code.ShouldNotBeNullOrWhiteSpace();
         return code;

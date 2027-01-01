@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Web;
+using Brushka.E2ETests.Support.Stack;
 using Brushka.Server.E2ETests.Settings;
 using Microsoft.Playwright;
 
@@ -40,7 +41,7 @@ internal sealed class RedirectCapture : IDisposable
         cancellationToken.ThrowIfCancellationRequested();
         var capture = new RedirectCapture(context);
         context.Request += capture.OnRequest;
-        await context.RouteAsync($"{E2ESettings.ClientOrigin}/**", capture.Handle);
+        await context.RouteAsync($"{ClientAddress.Origin}/**", capture.Handle);
         return capture;
     }
 
@@ -110,7 +111,7 @@ internal sealed class RedirectCapture : IDisposable
 
     private void OnRequest(object? sender, IRequest request)
     {
-        if (E2ESettings.IsClientUrl(request.Url))
+        if (ClientAddress.IsClientUrl(request.Url))
             Record(request);
     }
 

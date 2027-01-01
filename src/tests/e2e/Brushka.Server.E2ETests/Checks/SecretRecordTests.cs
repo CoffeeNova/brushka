@@ -1,6 +1,6 @@
+using Brushka.E2ETests.Support.Mail;
 using Brushka.Server.E2ETests.Api.Models;
 using Brushka.Server.E2ETests.Login;
-using Brushka.Server.E2ETests.Mail;
 using Brushka.Server.E2ETests.Oidc;
 using Brushka.Server.E2ETests.Settings;
 

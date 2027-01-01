@@ -1,8 +1,8 @@
 using System.Net.Http.Headers;
 using System.Text.Json;
+using Brushka.E2ETests.Support.Stack;
 using Brushka.Server.E2ETests.Oidc;
 using Brushka.Server.E2ETests.Settings;
-using Brushka.Server.E2ETests.Stack;
 
 namespace Brushka.Server.E2ETests.Provider;
 

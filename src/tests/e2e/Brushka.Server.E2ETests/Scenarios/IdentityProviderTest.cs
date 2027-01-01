@@ -1,3 +1,5 @@
+using Brushka.E2ETests.Support.Login;
+using Brushka.E2ETests.Support.Stack;
 using Brushka.Server.E2ETests.Login;
 
 namespace Brushka.Server.E2ETests.Scenarios;
@@ -33,7 +35,7 @@ public abstract class IdentityProviderTest
         return session;
     }
 
-    private protected static string NewEmail() => Accounts.NewEmail();
+    private protected static string NewEmail() => TestAccounts.NewEmail();
 
     private BrowserSession Session =>
         _session ?? throw new InvalidOperationException("Browser session is unavailable.");

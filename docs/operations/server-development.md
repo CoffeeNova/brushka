@@ -291,7 +291,8 @@ The suite runs the [server scenarios](test-scenarios/e2e/README.md) against the 
 - It writes test users and families into the dev database.
 - The `SRV-PAIR-09` tests stop Zitadel and start it again, once per test. Nobody else can sign in meanwhile.
 - One pairing waits for its real expiry, up to 10 minutes. The whole suite takes about 23 minutes.
-- Run only one e2e suite on the stack at a time, also from other worktrees. The proxy limits password steps per address, and each run paces only its own.
+- Run only one e2e suite on the stack at a time, server or web, also from other worktrees. The proxy limits password steps per address, and each run paces only its own.
+- The panel host must not run, because the tests expect no listener on port 5090: `docker compose -f deploy/compose/docker-compose.dev.yml --profile web stop web`.
 
 Start the stack with the overlay [`docker-compose.e2e.yml`](../../deploy/compose/docker-compose.e2e.yml). It lets the API trust `X-Forwarded-For`, so each simulated PC has its own network address; without it the API limits the tests after 20 pairings. Run the block from `src/`:
 
@@ -326,9 +327,40 @@ Environment variables override the `brushka-web-host` User Secrets written by th
 
 Use `Oidc__ClientId`, `Oidc__ClientSecret`, and `Oidc__Audience` to override the corresponding secret keys through environment variables.
 
-### Nightly run
+## Run the web e2e tests
 
-The workflow [`e2e.yml`](../../.github/workflows/e2e.yml) builds the images from the commit under test and runs the suite every night at 02:17 UTC. It does not run on pull requests and is not a required check. Start it by hand in GitHub under Actions, `Server e2e`, `Run workflow`, or with `gh workflow run e2e.yml`. A failed test names its scenario ID; a failed run keeps the service logs for 7 days as the artifact `service-logs`.
+The suite runs the [web scenarios](test-scenarios/e2e/README.md) in Chromium against the built panel host and API images and the real Zitadel. Like the server suite, it needs the stack for itself and runs its scenarios only with `E2E_RUN=true`:
+
+- It writes test users into the dev database.
+- The `WEB-SHL-04` tests stop the API and start it again, once per test.
+- `WEB-SIG-03` waits until a session is 10.5 minutes old. The whole suite takes about 15 minutes. When the test starts more than 14 minutes after the sign-in at the start of the run, it signs in again and waits the full time.
+
+Run the block from `src/`. `SOURCE_COMMIT` is built into the panel, and the `WEB-SHL-03` tests compare it with the same variable, so set it before the build and keep it for the tests. In PowerShell, replace the first line with `$env:SOURCE_COMMIT = git rev-parse HEAD`:
+
+```bash
+export SOURCE_COMMIT=$(git rev-parse HEAD)
+dotnet run ../deploy/compose/scripts/zitadel-bootstrap.cs -- init
+docker compose -f ../deploy/compose/docker-compose.dev.yml -f ../deploy/compose/docker-compose.e2e.yml up -d --wait --build
+dotnet run ../deploy/compose/scripts/zitadel-bootstrap.cs -- apply
+docker compose -f ../deploy/compose/docker-compose.dev.yml -f ../deploy/compose/docker-compose.e2e.yml --profile web up -d --wait --build
+dotnet test --project tests/e2e/Brushka.Web.E2ETests/Brushka.Web.E2ETests.csproj -e E2E_RUN=true
+```
+
+In a worktree, the compose commands need `--env-file` ([Dev environment](#dev-environment)), and both suites call compose themselves without it: after `apply`, copy `deploy/compose/.env` from the main checkout to the same place in the worktree. Never generate a second one.
+
+Scenario tests are inconclusive or fail under the same conditions as those of the server suite; the panel host must also answer on port 5090, which has no setting because the redirect addresses are registered for it. Without a full commit in `SOURCE_COMMIT`, only `WEB-SHL-03` is inconclusive. The suite reads the three `E2E__` addresses above and no secret.
+
+A run that was killed during an outage test can leave the API stopped. Start it again:
+
+```
+docker compose -f deploy/compose/docker-compose.dev.yml --profile web start api
+```
+
+To keep a screenshot and a trace of every failed test, set `E2E_EVIDENCE_DIR` to an absolute folder. Open a trace with `pwsh tests/e2e/Brushka.Web.E2ETests/bin/Debug/net11.0/playwright.ps1 show-trace <file>.zip`. A trace holds typed passwords, emailed codes, and session cookies in clear text: never set the variable for a run against a stack with real accounts.
+
+## Nightly e2e run
+
+The workflow [`e2e.yml`](../../.github/workflows/e2e.yml) builds the images from the commit under test and runs both suites every night at 02:17 UTC, in the parallel jobs `Server e2e` and `Web e2e` with a stack each. It does not run on pull requests and is not a required check. Start it by hand in GitHub under Actions, `E2E`, `Run workflow`, or with `gh workflow run e2e.yml`. A failed test names its scenario ID. A failed job keeps artifacts for 7 days: the service logs as `service-logs-server` or `service-logs-web`, and the screenshots and traces of failed web tests as `browser-evidence`.
 
 GitHub sends the failure mail of a scheduled run to [whoever last changed its cron line](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs), and [disables a schedule in a public repository after 60 days without activity](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule); enable it again on the workflow's page.
 

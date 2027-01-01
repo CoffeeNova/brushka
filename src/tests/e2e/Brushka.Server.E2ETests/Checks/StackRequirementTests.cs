@@ -1,4 +1,4 @@
-using Brushka.Server.E2ETests.Scenarios;
+using Brushka.E2ETests.Support.Stack;
 
 namespace Brushka.Server.E2ETests.Checks;
 

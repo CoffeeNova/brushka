@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using Brushka.Server.E2ETests.Stack;
+using Brushka.E2ETests.Support.Stack;
 
 namespace Brushka.Server.E2ETests.Checks;
 

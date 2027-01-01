@@ -37,7 +37,7 @@ public sealed class SignOutTests : IdentityProviderTest
     private static async Task AssertSessionReused(BrowserSession session, CancellationToken cancellationToken)
     {
         var request = E2EStack.Oidc.CreateAuthorization();
-        await session.Login.Open(request, cancellationToken);
+        await session.Login.Navigate(request.Url, cancellationToken);
         var code = await session.Redirects.WaitForCode(request.State, TimeSpan.FromSeconds(10), cancellationToken);
         code.ShouldNotBeNullOrWhiteSpace();
     }
@@ -49,7 +49,7 @@ public sealed class SignOutTests : IdentityProviderTest
     )
     {
         var request = E2EStack.Oidc.CreateAuthorization();
-        await session.Login.Open(request, cancellationToken);
+        await session.Login.Navigate(request.Url, cancellationToken);
         await session.AssertNoAuthorizationCode(request, TimeSpan.FromSeconds(5), cancellationToken);
         var state = await session.Login.ReadState(cancellationToken);
         state.Path.ShouldBe("/ui/v2/login/accounts");

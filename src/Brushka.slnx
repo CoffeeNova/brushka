@@ -76,7 +76,9 @@
   </Folder>
   <Folder Name="/tests/" />
   <Folder Name="/tests/e2e/">
+    <Project Path="tests/e2e/Brushka.E2ETests.Support/Brushka.E2ETests.Support.csproj" />
     <Project Path="tests/e2e/Brushka.Server.E2ETests/Brushka.Server.E2ETests.csproj" />
+    <Project Path="tests/e2e/Brushka.Web.E2ETests/Brushka.Web.E2ETests.csproj" />
   </Folder>
   <Folder Name="/tests/fitness/">
     <Project Path="tests/fitness/Brushka.ArchitectureTests/Brushka.ArchitectureTests.csproj" />

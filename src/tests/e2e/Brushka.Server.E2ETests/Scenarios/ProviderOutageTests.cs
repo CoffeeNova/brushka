@@ -1,7 +1,7 @@
 using System.Net;
+using Brushka.E2ETests.Support.Stack;
 using Brushka.Server.E2ETests.Api;
 using Brushka.Server.E2ETests.Devices;
-using Brushka.Server.E2ETests.Stack;
 
 namespace Brushka.Server.E2ETests.Scenarios;
 
@@ -95,7 +95,7 @@ public sealed class ProviderOutageTests : FamilyApiTest
     }
 
     // Without the provider a parent cannot renew a token, and the API can serve only a token whose userinfo it cached.
-    private async Task<ProviderOutage> StopProvider(CancellationToken cancellationToken)
+    private async Task<ServiceOutage> StopProvider(CancellationToken cancellationToken)
     {
         var token = await Owner.Parent.RenewAccessToken(cancellationToken);
         var reply = await Api.Get(ApiPaths.Families, token, cancellationToken);

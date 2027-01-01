@@ -4,7 +4,7 @@ A parent connects a PC to the family with the code that the PC shows. Source sto
 
 ### WEB-DEV-01 Connect a device by hand
 
-Status: Planned: E15-F03-S01
+Status: Planned: E15-F03-S02
 Source: E09-F06-S01
 
 Preconditions:
@@ -23,7 +23,7 @@ Observation: the page. The next poll of the PC says that it is paired, and `GET 
 
 ### WEB-DEV-02 Open the link of the PC without a session
 
-Status: Planned: E15-F03-S01
+Status: Planned: E15-F03-S02
 Source: E09-F06-S01
 
 Preconditions:
@@ -43,7 +43,7 @@ Observation: the page, its address, and the requests of the browser.
 
 ### WEB-DEV-03 A code that does not work
 
-Status: Planned: E15-F03-S01
+Status: Planned: E15-F03-S02
 Source: E09-F06-S01
 
 Preconditions:
@@ -59,7 +59,7 @@ Observation: the page and the requests of the browser.
 
 ### WEB-DEV-04 The device is not in front of the parent
 
-Status: Planned: E15-F03-S01
+Status: Planned: E15-F03-S02
 Source: E09-F06-S01
 
 Preconditions:
@@ -76,7 +76,7 @@ Observation: the page. The browser sent no confirmation, and the PC still waits.
 
 ### WEB-DEV-05 The provider is not available during the confirmation
 
-Status: Planned: E15-F03-S01
+Status: Planned: E15-F03-S02
 Source: E09-F06-S01
 
 Preconditions:
@@ -96,7 +96,7 @@ Observation: the page and the requests of the browser: one confirmation per pres
 
 ### WEB-DEV-06 "Back" returns to the code
 
-Status: Planned: E15-F03-S01
+Status: Planned: E15-F03-S02
 Source: E09-F06-S01
 
 Preconditions:

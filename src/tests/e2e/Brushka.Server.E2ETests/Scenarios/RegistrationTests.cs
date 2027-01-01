@@ -1,3 +1,5 @@
+using Brushka.E2ETests.Support.Login;
+using Brushka.E2ETests.Support.Mail;
 using Brushka.Server.E2ETests.Login;
 
 namespace Brushka.Server.E2ETests.Scenarios;
@@ -14,8 +16,8 @@ public sealed class RegistrationTests : IdentityProviderTest
         var email = NewEmail();
 
         // Act
-        await login.Open(request, cancellationToken);
-        await login.Register(email, Accounts.Password, cancellationToken);
+        await login.Navigate(request.Url, cancellationToken);
+        await login.Register(email, TestAccounts.Password, cancellationToken);
 
         // Assert
         var onCodePage = await login.IsOnCodePage(cancellationToken);
@@ -30,7 +32,7 @@ public sealed class RegistrationTests : IdentityProviderTest
         var stillOnCodePage = await login.IsOnCodePage(cancellationToken);
         stillOnCodePage.ShouldBeTrue();
         Redirects.HasRedirect.ShouldBeFalse();
-        await login.EnterCode(Mail.Mailpit.ExtractCode(message.Text), cancellationToken);
+        await login.EnterCode(Mailpit.ExtractCode(message.Text), cancellationToken);
         var code = await Redirects.WaitForCode(request.State, RedirectCapture.CodeTimeout, cancellationToken);
         code.ShouldNotBeNullOrWhiteSpace();
         var tokens = await E2EStack.Oidc.ExchangeCode(code, request, cancellationToken);

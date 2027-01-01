@@ -1,4 +1,4 @@
-name: Server e2e
+name: E2E
 
 on:
   schedule:
@@ -23,12 +23,28 @@ defaults:
     working-directory: src
 
 jobs:
-  server:
-    name: Server e2e
+  # Each suite has a runner and a stack of its own: the server suite needs the panel's address without a listener.
+  suite:
+    name: ${{ matrix.name }} e2e
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Server
+            suite: server
+            project: Brushka.Server.E2ETests
+            profile: api
+            test-minutes: 45
+          - name: Web
+            suite: web
+            project: Brushka.Web.E2ETests
+            profile: web
+            test-minutes: 30
     env:
       COMPOSE_FILE: deploy/compose/docker-compose.dev.yml:deploy/compose/docker-compose.e2e.yml
+      SOURCE_COMMIT: ${{ github.sha }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -52,11 +68,11 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('src/Directory.Packages.props') }}
 
       - name: Build e2e tests
-        run: dotnet build tests/e2e/Brushka.Server.E2ETests/Brushka.Server.E2ETests.csproj
+        run: dotnet build tests/e2e/${{ matrix.project }}/${{ matrix.project }}.csproj
 
       - name: Install Chromium
         timeout-minutes: 10
-        run: pwsh tests/e2e/Brushka.Server.E2ETests/bin/Debug/net11.0/playwright.ps1 install --with-deps chromium
+        run: pwsh tests/e2e/${{ matrix.project }}/bin/Debug/net11.0/playwright.ps1 install --with-deps chromium
 
       - name: Create identity provider settings
         run: dotnet run ../deploy/compose/scripts/zitadel-bootstrap.cs -- init
@@ -68,20 +84,25 @@ jobs:
       - name: Configure the identity provider
         run: dotnet run ../deploy/compose/scripts/zitadel-bootstrap.cs -- apply
 
-      - name: Start the API
+      - name: Start the services under test
         working-directory: .
-        run: docker compose --profile api up -d --wait --build
+        run: docker compose --profile ${{ matrix.profile }} up -d --wait --build
 
       # The api service has no health check, so compose waits only for the container, not for the API.
       - name: Wait for the API
         run: curl --fail --silent --show-error --output /dev/null --retry 30 --retry-delay 2 --retry-all-errors http://localhost:5081/health/ready
 
+      - name: Wait for the panel host
+        if: matrix.suite == 'web'
+        run: curl --fail --silent --show-error --output /dev/null --retry 30 --retry-delay 2 --retry-all-errors http://localhost:5090/health/ready
+
       # Tests ignore exit code 8 (no tests ran), so the minimum fails a run that finds no test.
-      - name: Server e2e tests
-        timeout-minutes: 45
+      - name: ${{ matrix.name }} e2e tests
+        timeout-minutes: ${{ matrix.test-minutes }}
         env:
           E2E_RUN: "true"
-        run: dotnet test --project tests/e2e/Brushka.Server.E2ETests/Brushka.Server.E2ETests.csproj --no-build --minimum-expected-tests 1
+          E2E_EVIDENCE_DIR: ${{ github.workspace }}/e2e-evidence
+        run: dotnet test --project tests/e2e/${{ matrix.project }}/${{ matrix.project }}.csproj --no-build --minimum-expected-tests 1
 
       # Service logs only: the resolved compose configuration, .env, and User Secrets hold credentials.
       - name: Collect service logs
@@ -89,14 +110,25 @@ jobs:
         working-directory: .
         run: |
           mkdir -p e2e-logs
-          for service in api migrate zitadel zitadel-login identity-proxy; do
-            docker compose --profile api logs --no-color --timestamps "$service" > "e2e-logs/$service.log" 2>&1 || true
+          for service in web api migrate zitadel zitadel-login identity-proxy; do
+            docker compose --profile web logs --no-color --timestamps "$service" > "e2e-logs/$service.log" 2>&1 || true
           done
 
       - name: Keep service logs
         if: failure() || cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: service-logs
+          name: service-logs-${{ matrix.suite }}
           path: e2e-logs
           retention-days: 7
+
+      # Traces hold passwords, codes, and cookies. They may be public only because the accounts belong to the stack of
+      # this runner, which is gone when the artifact can be downloaded.
+      - name: Keep screenshots and traces
+        if: (failure() || cancelled()) && matrix.suite == 'web'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-evidence
+          path: e2e-evidence
+          retention-days: 7
+          if-no-files-found: ignore

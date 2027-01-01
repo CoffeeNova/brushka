@@ -8,7 +8,7 @@ Each scenario uses a verified parent with the first name `E2E`. Wait at least 10
 
 ### WEB-SIG-01 Sign in and call the API through the host
 
-Status: Planned: E15-F03-S01
+Status: Automated: WEB_SIG_01_GetUser_Returns401_WhenSignedOut, WEB_SIG_01_OpenSection_ShowsWelcomePage_WhenSignedOut, WEB_SIG_01_SignIn_ReturnsToSection_WhenPasswordIsCorrect
 Source: E09-F11-S01, E09-F01-S01
 
 Preconditions:
@@ -29,7 +29,7 @@ Observation: the browser's address, the answers, and the browser's cookie list: 
 
 ### WEB-SIG-02 The session survives a browser restart
 
-Status: Planned: E15-F03-S01
+Status: Automated: WEB_SIG_02_OpenPanel_KeepsSession_WhenBrowserRestarted
 Source: E09-F11-S01
 
 Preconditions:
@@ -44,7 +44,7 @@ Observation: the answer.
 
 ### WEB-SIG-03 Parallel requests around a renewal keep the session
 
-Status: Planned: E15-F03-S01
+Status: Automated: WEB_SIG_03_SendTogether_KeepsSession_WhenRenewalIsDue
 Source: E09-F11-S01
 
 Preconditions:
@@ -61,7 +61,7 @@ Observation: the answers and the browser's cookie list. The panel host's log sho
 
 ### WEB-SIG-04 After sign-out the next sign-in asks for the password
 
-Status: Planned: E15-F03-S01
+Status: Automated: WEB_SIG_04_SignOut_EndsSession_WhenSignedIn, WEB_SIG_04_SignIn_AsksForPassword_WhenParentSignedOut
 Source: E09-F11-S01
 
 Preconditions:
@@ -81,7 +81,7 @@ Observation: the browser's address, cookie list, and the provider's pages.
 
 ### WEB-SIG-05 Create an account
 
-Status: Planned: E15-F03-S01
+Status: Automated: WEB_SIG_05_CreateAccount_ReturnsToSection_WhenCodeIsEntered
 Source: E09-F01-S01
 
 Preconditions:
@@ -98,7 +98,7 @@ Observation: the browser's address and page. The code comes from the mail catche
 
 ### WEB-SIG-06 A sign-in that does not finish
 
-Status: Planned: E15-F03-S01
+Status: Automated: WEB_SIG_06_GoBack_ShowsWelcomePage_WhenSignInIsLeft, WEB_SIG_06_OpenRefusedSignIn_ShowsMessage_WhenProviderRefuses, WEB_SIG_06_SignIn_OpensFamily_WhenEarlierSignInFailed
 Source: E09-F01-S01
 
 Preconditions:
@@ -116,7 +116,7 @@ Observation: the browser's address and page.
 
 ### WEB-SIG-07 The session ends while the panel is open
 
-Status: Planned: E15-F03-S01
+Status: Automated: WEB_SIG_07_OpenSection_ShowsWelcomePage_WhenSessionIsLost, WEB_SIG_07_SignIn_ReturnsToSection_WhenSessionWasLost
 Source: E09-F01-S01, E09-F07-S01
 
 Preconditions:

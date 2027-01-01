@@ -78,6 +78,7 @@ dotnet test --solution web.slnf
 dotnet test --solution linux.slnf
 dotnet test --solution windows.slnf    # Windows only
 dotnet test --project tests/e2e/Brushka.Server.E2ETests/Brushka.Server.E2ETests.csproj -e E2E_RUN=true    # needs the dev stack for itself, see local development
+dotnet test --project tests/e2e/Brushka.Web.E2ETests/Brushka.Web.E2ETests.csproj -e E2E_RUN=true    # the same, with the panel host
 dotnet test --project tests/fitness/Brushka.ArchitectureTests/Brushka.ArchitectureTests.csproj
 dotnet test --project tests/fitness/Brushka.Web.ArchitectureTests/Brushka.Web.ArchitectureTests.csproj    # folder borders of the panel and its host
 dotnet test --project tests/fitness/Brushka.QualityTests/Brushka.QualityTests.csproj    # inspection gate, one to two minutes
@@ -90,7 +91,7 @@ dotnet csharpier format .    # format
 dotnet csharpier check .     # verify, as CI does
 ```
 
-Running things locally: read only the guide the task needs. Dev stack, identity provider, API, panel host, migrations, server e2e tests: [server-development.md](docs/operations/server-development.md). Windows service: [windows-service.md](docs/operations/windows-service.md). Windows test VM: [windows-test-vm.md](docs/operations/windows-test-vm.md). License check and Docker on Windows: [local-development.md](docs/operations/local-development.md).
+Running things locally: read only the guide the task needs. Dev stack, identity provider, API, panel host, migrations, e2e tests: [server-development.md](docs/operations/server-development.md). Windows service: [windows-service.md](docs/operations/windows-service.md). Windows test VM: [windows-test-vm.md](docs/operations/windows-test-vm.md). License check and Docker on Windows: [local-development.md](docs/operations/local-development.md).
 
 Calling the API (Bruno collection and CLI): read [docs/operations/api-requests.md](docs/operations/api-requests.md).
 

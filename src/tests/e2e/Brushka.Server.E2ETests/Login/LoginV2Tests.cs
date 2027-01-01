@@ -1,3 +1,4 @@
+using Brushka.E2ETests.Support.Login;
 using Microsoft.Extensions.Time.Testing;
 using Microsoft.Playwright;
 
@@ -5,6 +6,8 @@ namespace Brushka.Server.E2ETests.Login;
 
 public sealed class LoginV2Tests
 {
+    private const string LoginPage = "http://localhost:8080/ui/v2/login/loginname";
+
     [Test]
     public async Task Navigate_Returns_WhenFailedRequestWentToClientOrigin()
     {
@@ -159,7 +162,68 @@ public sealed class LoginV2Tests
         // Act and Assert
         var error = await Should.ThrowAsync<TimeoutException>(() => login.WaitForCodePage(CancellationToken.None));
         error.Message.ShouldContain("/ui/v2/login/register/password");
-        error.Message.ShouldNotContain("test@example.com");
+        error.ToString().ShouldNotContain("test@example.com");
+        error.InnerException.ShouldBeNull();
+    }
+
+    [Test]
+    public async Task EnterCode_HidesCode_WhenFillingTimesOut()
+    {
+        await AssertHidesInput("code-text-input", "A1b2C3", (login, code) =>
+            login.EnterCode(code, CancellationToken.None)
+        );
+    }
+
+    [Test]
+    public async Task SubmitPasswordUnpaced_HidesPassword_WhenFillingTimesOut()
+    {
+        await AssertHidesInput("password-text-input", "Maple7tree", (login, password) =>
+            login.SubmitPasswordUnpaced(password, CancellationToken.None)
+        );
+    }
+
+    [Test]
+    public async Task EnterLoginName_HidesEmail_WhenFillingTimesOut()
+    {
+        await AssertHidesInput("username-text-input", "test@example.com", (login, email) =>
+            login.EnterLoginName(email, CancellationToken.None)
+        );
+    }
+
+    [Test]
+    public async Task ChooseAccount_HidesEmail_WhenAccountDoesNotAppear()
+    {
+        // Arrange
+        const string Email = "test@example.com";
+        var page = Substitute.For<IPage>();
+        page.Url.Returns(LoginPage);
+        page.GetByText(Email, Arg.Any<PageGetByTextOptions>())
+            .WaitForAsync(Arg.Any<LocatorWaitForOptions>())
+            .Returns(Task.FromException(new TimeoutException($"waiting for GetByText(\"{Email}\")")));
+        var login = new LoginV2(page, new PasswordPacer(TimeProvider.System));
+
+        // Act and Assert
+        var error = await Should.ThrowAsync<TimeoutException>(() => login.ChooseAccount(Email, CancellationToken.None));
+        error.ToString().ShouldNotContain(Email);
+    }
+
+    [Test]
+    public async Task EnterCode_NamesErrorTypeAndHidesCode_WhenFillingFails()
+    {
+        // Arrange
+        const string Code = "A1b2C3";
+        var page = Substitute.For<IPage>();
+        page.Url.Returns(LoginPage);
+        page.GetByTestId("code-text-input")
+            .FillAsync(Arg.Any<string>(), Arg.Any<LocatorFillOptions>())
+            .Returns(Task.FromException(new PlaywrightException($"fill(\"{Code}\")")));
+        var login = new LoginV2(page, new PasswordPacer(TimeProvider.System));
+
+        // Act and Assert
+        var error = await Should.ThrowAsync<PlaywrightException>(() => login.EnterCode(Code, CancellationToken.None));
+        error.Message.ShouldContain("error: PlaywrightException");
+        error.Message.ShouldNotContain("did not respond");
+        error.ToString().ShouldNotContain(Code);
     }
 
     [Test]
@@ -229,6 +293,22 @@ public sealed class LoginV2Tests
         next.IsCompleted.ShouldBeFalse();
         clock.Advance(TimeSpan.FromSeconds(1));
         await next;
+    }
+
+    private static async Task AssertHidesInput(string testId, string input, Func<LoginV2, string, Task> enter)
+    {
+        // Arrange
+        var page = Substitute.For<IPage>();
+        page.Url.Returns(LoginPage);
+        page.GetByTestId(testId)
+            .FillAsync(Arg.Any<string>(), Arg.Any<LocatorFillOptions>())
+            .Returns(Task.FromException(new TimeoutException($"fill(\"{input}\")")));
+        var login = new LoginV2(page, new PasswordPacer(TimeProvider.System));
+
+        // Act and Assert
+        var error = await Should.ThrowAsync<TimeoutException>(() => enter(login, input));
+        error.Message.ShouldContain(testId);
+        error.ToString().ShouldNotContain(input);
     }
 
     private static IPage PasswordResetPage(FakeTimeProvider clock, int posts = 2)
