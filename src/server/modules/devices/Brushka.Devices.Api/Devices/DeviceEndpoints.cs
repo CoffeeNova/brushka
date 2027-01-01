@@ -54,7 +54,7 @@ internal static class DeviceEndpoints
         };
     }
 
-    private static async Task<Results<Ok<DeviceResponse>, NotFound>> Get(
+    private static async Task<Results<Ok<CurrentDeviceResponse>, NotFound>> Get(
         IMediator mediator,
         CancellationToken cancellationToken
     )
@@ -62,7 +62,7 @@ internal static class DeviceEndpoints
         var result = await mediator.Send(new GetCurrentDeviceQuery(), cancellationToken);
         return result switch
         {
-            DeviceModel device => TypedResults.Ok(DeviceResponseMapper.ToResponse(device)),
+            CurrentDeviceModel device => TypedResults.Ok(DeviceResponseMapper.ToResponse(device)),
             NotFoundError => TypedResults.NotFound(),
             null => throw new UnreachableException(),
         };
