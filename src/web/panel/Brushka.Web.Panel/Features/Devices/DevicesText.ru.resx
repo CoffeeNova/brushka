@@ -30,9 +30,6 @@
   <data name="InstallTurnOn" xml:space="preserve">
     <value>Включите компьютер ребёнка с Windows 11.</value>
   </data>
-  <data name="InstallSignIn" xml:space="preserve">
-    <value>Войдите как администратор.</value>
-  </data>
   <data name="InstallDownload" xml:space="preserve">
     <value>Скачайте и установите Brushka.</value>
   </data>

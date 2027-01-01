@@ -30,9 +30,6 @@
   <data name="InstallTurnOn" xml:space="preserve">
     <value>Turn on your child's Windows 11 computer.</value>
   </data>
-  <data name="InstallSignIn" xml:space="preserve">
-    <value>Sign in as an administrator.</value>
-  </data>
   <data name="InstallDownload" xml:space="preserve">
     <value>Download and install Brushka.</value>
   </data>
