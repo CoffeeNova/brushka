@@ -1,4 +1,5 @@
 using Brushka.Windows.Agent.About;
+using Brushka.Windows.Agent.Windowing;
 
 namespace Brushka.Windows.Agent.UnitTests.About;
 
@@ -14,7 +15,7 @@ public sealed class AboutPresenterTests
         _window = Substitute.For<IAboutWindow>();
         _windows = Substitute.For<IAboutWindowFactory>();
         _windows.Create().Returns(_window);
-        _presenter = new AboutPresenter(_windows);
+        _presenter = new AboutPresenter(_windows, new SingleWindow<IAboutWindow>());
     }
 
     [Test]

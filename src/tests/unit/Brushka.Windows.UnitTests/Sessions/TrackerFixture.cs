@@ -1,3 +1,4 @@
+using Brushka.Windows.Application.Broadcasting;
 using Brushka.Windows.Application.Sessions;
 using Brushka.Windows.UnitTests.Time;
 using Microsoft.Extensions.Logging.Testing;
@@ -12,7 +13,12 @@ internal sealed class TrackerFixture
     public TrackerFixture()
     {
         Set();
-        Tracker = new SessionTracker(new SessionReader(_windows), Clock, Logger);
+        Tracker = new SessionTracker(
+            new SessionReader(_windows),
+            Clock,
+            new LatestValueBroadcaster<IReadOnlyList<UserSession>>(),
+            Logger
+        );
     }
 
     public FakeUnbiasedClock Clock { get; } = new();

@@ -31,6 +31,7 @@ public sealed class ListFamilyDevicesTests
         // Assert
         Ids(devices).ShouldBe([first.DeviceId, second.DeviceId]);
         devices[0]!["name"]!.GetValue<string>().ShouldBe(RegisteredDevices.Name);
+        devices[0]!.AsObject().ContainsKey("familyName").ShouldBeFalse();
         _host.ShouldNotLogAny([RegisteredDevices.Name]);
     }
 

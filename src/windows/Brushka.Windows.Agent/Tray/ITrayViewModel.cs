@@ -9,7 +9,12 @@ internal interface ITrayViewModel : INotifyPropertyChanged
 
     string Tooltip { get; }
 
+    // Null hides the item.
+    string? PairingText { get; }
+
     string AboutText { get; }
+
+    Task Pair();
 
     void OpenAbout();
 }

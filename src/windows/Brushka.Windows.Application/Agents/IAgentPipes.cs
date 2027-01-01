@@ -11,4 +11,6 @@ public interface IAgentPipes
     CreatePipeResult Create(string name, string userSid);
 
     CreatePipeResult CreateForCurrentUser(string name);
+
+    CreatePipeResult CreateForAdministrators(string name);
 }

@@ -36,4 +36,79 @@
   <data name="MinutesLeft" xml:space="preserve">
     <value>Brushka: осталось {0} мин</value>
   </data>
+  <data name="PairingTitle" xml:space="preserve">
+    <value>Подключение ПК</value>
+  </data>
+  <data name="PairingPreparing" xml:space="preserve">
+    <value>Готовим код</value>
+  </data>
+  <data name="PairingPreparingText" xml:space="preserve">
+    <value>Это займёт несколько секунд.</value>
+  </data>
+  <data name="PairingCode" xml:space="preserve">
+    <value>Подключите этот ПК к семье</value>
+  </data>
+  <data name="PairingCodeText" xml:space="preserve">
+    <value>Отсканируйте QR-код телефоном или откройте страницу на этом ПК. Проверьте, что на странице тот же код.</value>
+  </data>
+  <data name="PairingUpdated" xml:space="preserve">
+    <value>Код обновлён.</value>
+  </data>
+  <data name="PairingQrName" xml:space="preserve">
+    <value>QR-код со ссылкой для подключения этого ПК</value>
+  </data>
+  <data name="PairingOpen" xml:space="preserve">
+    <value>Открыть в браузере</value>
+  </data>
+  <data name="PairingUnavailable" xml:space="preserve">
+    <value>Нет связи</value>
+  </data>
+  <data name="PairingUnavailableText" xml:space="preserve">
+    <value>Пробуем ещё раз. Проверьте, есть ли на этом ПК интернет.</value>
+  </data>
+  <data name="PairingStopped" xml:space="preserve">
+    <value>Код больше не показывается</value>
+  </data>
+  <data name="PairingStoppedText" xml:space="preserve">
+    <value>За 24 часа этот ПК не подключили.</value>
+  </data>
+  <data name="PairingGetCode" xml:space="preserve">
+    <value>Получить новый код</value>
+  </data>
+  <data name="PairingConnected" xml:space="preserve">
+    <value>ПК подключён</value>
+  </data>
+  <data name="PairingFamily" xml:space="preserve">
+    <value>Семья: {0}</value>
+  </data>
+  <data name="PairingNextStep" xml:space="preserve">
+    <value>Теперь в веб-панели выберите, какая учётная запись Windows принадлежит какому ребёнку. До этого ограничения не действуют.</value>
+  </data>
+  <data name="TrayNotSetUp" xml:space="preserve">
+    <value>Brushka: этот ПК ещё не настроен</value>
+  </data>
+  <data name="TrayConnect" xml:space="preserve">
+    <value>Подключить ПК</value>
+  </data>
+  <data name="TrayConnectAgain" xml:space="preserve">
+    <value>Подключить этот ПК заново</value>
+  </data>
+  <data name="ResetTitle" xml:space="preserve">
+    <value>Подключить этот ПК заново</value>
+  </data>
+  <data name="ResetText" xml:space="preserve">
+    <value>Этот ПК выйдет из семьи, и ограничения сразу перестанут действовать. Неотправленное экранное время пропадёт. В веб-панели ПК останется в списке, пока родитель его не удалит.</value>
+  </data>
+  <data name="ResetConfirm" xml:space="preserve">
+    <value>Подключить заново</value>
+  </data>
+  <data name="ResetCancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="ResetProblem" xml:space="preserve">
+    <value>Не получилось: Brushka на этом ПК не подтвердила сброс.</value>
+  </data>
+  <data name="ResetRetry" xml:space="preserve">
+    <value>Повторить</value>
+  </data>
 </root>

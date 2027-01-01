@@ -8,4 +8,7 @@ namespace Brushka.Devices.Api.Devices;
 internal static partial class DeviceResponseMapper
 {
     public static partial DeviceResponse ToResponse(DeviceModel model);
+
+    [MapNestedProperties(nameof(CurrentDeviceModel.Device))]
+    public static partial CurrentDeviceResponse ToResponse(CurrentDeviceModel model);
 }

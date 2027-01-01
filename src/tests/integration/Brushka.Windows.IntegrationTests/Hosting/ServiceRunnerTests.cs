@@ -122,7 +122,7 @@ public class ServiceRunnerTests
     public async Task Run_ReturnsOne_WhenHostStartFails()
     {
         // Arrange
-        await _folders.WriteAppSettings("{}", Token);
+        await _folders.WriteAppSettings($"{{ {ServiceHostFolders.PairingSection} }}", Token);
 
         // Act
         var exitCode = await Run(CreateServiceHost);

@@ -115,3 +115,23 @@ Limits, accepted:
 - While another application holds the sign-out for more than 30 seconds, one start every 30 seconds is tried in the session that is closing. It fails at once and shows nothing.
 - A child can end their own agent with code 3 or one of these statuses and so delay its return to 30 seconds. The agent has no authority. Enforcement counts a missing agent from its first absence.
 - The agent does not check who owns the pipe. A child who writes their own pipe server can show themselves a second icon, as with any program of their own.
+
+## Update 2027-01-01: pairing on the PC
+
+Owner decisions.
+
+- The service owns one pairing status (preparing, code, unavailable, stopped, connected) and sends it to every agent after the welcome and at every change. A slow agent gets the latest status, not every step. The agent only displays it.
+- While the PC is not paired, every Windows account sees the code, because a parent often installs from the child's account and confirms with UAC. This replaces the earlier rule that only administrators see it.
+- `startPairing` is the only message of the agent that causes an action, the single exception from "no message of the agent is a command to change anything". It is honored only when the codes have stopped after 24 hours, and ignored in every other status, so it cannot touch a paired PC.
+- A paired PC is connected again through a reset. The tray starts the agent program a second time with `--reset-pairing` through UAC. This elevated process has one window, no tray icon, and no agent channel. It asks the service over a pipe of its own. The normal agent still cannot change a pairing.
+- The pipe for the reset is `ProtectedPrefix\Administrators\Brushka.Pairing`. Its rights: SYSTEM full control, Administrators only what reading and writing need, network sign-ins denied. One connection at a time, one request per connection, 10 seconds for it. Without elevation, creating the name failed with "access denied" on Windows 11 build 26300, so a child cannot take it while the service is stopped. When the service cannot create the pipe, it logs one warning and runs on without the reset.
+- The service does not check which program is connected to this pipe, unlike the agent channel. An administrator can stop the service or delete its data anyway, so the check would protect almost nothing.
+- The reset deletes the device credential, the controlled accounts, all usage intervals, and the family time zone in one transaction. It never overlaps an accounting step, and no step writes data of the old family after it. A failure changes nothing. The server is not informed: the PC stays in the old family's list until a parent removes it there.
+- Verified on 2027-01-01 on Windows build 26300.9457: with the password of another administrator account, Windows does not pass the environment of the child's account to the elevated process, neither variables of the account nor variables of the process that starts the reset. If it did, a variable such as `DOTNET_STARTUP_HOOKS` would run the child's code as administrator, and this design would have to change. Checked by hand with the [pairing checklist](../../operations/test-scenarios/windows-pairing.md), case 10.
+
+| Approach | Reason | Outcome |
+|---|---|---|
+| Code in every account, reset in an elevated process over a pipe for administrators | Works from the child's account, and the normal agent gets no authority | Chosen |
+| Show the code only to administrators | The service must find out who is an administrator, and a parent who installs from the child's account sees nothing | Rejected |
+| Let the normal agent reset the pairing | It runs as the child, so the child could remove the PC from the family | Rejected |
+| UAC for starting codes again after 24 hours | The code was visible in every account before, so UAC would protect nothing | Rejected |

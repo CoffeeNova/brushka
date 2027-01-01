@@ -15,11 +15,22 @@ public sealed class AddDeviceScreenTests : AddDeviceTest
 
         // Assert
         AssertCodeStep(app, string.Empty);
-        app.FindAll("main li").Count.ShouldBe(3);
         MainText(app).ShouldContain("1. Install Brushka");
         MainText(app).ShouldContain("The download link will appear here soon.");
         app.Find("main label").TextContent.ShouldBe("2. Enter the code from the computer's screen");
         app.FindAll("main a[href='/devices']").ShouldHaveSingleItem();
+    }
+
+    [Test]
+    public void Open_ShowsTwoInstallSteps_WhenCodeStepIsOpen()
+    {
+        // Act
+        var app = Open();
+
+        // Assert
+        app.FindAll("main li")
+            .Select(step => step.TextContent)
+            .ShouldBe(["Turn on your child's Windows 11 computer.", "Download and install Brushka."]);
     }
 
     [Test]
@@ -283,7 +294,7 @@ public sealed class AddDeviceScreenTests : AddDeviceTest
 
         // Assert
         AssertCodeStep(app, string.Empty);
-        app.FindAll("main li").Count.ShouldBe(3);
+        app.FindAll("main li").Count.ShouldBe(2);
     }
 
     [Test]

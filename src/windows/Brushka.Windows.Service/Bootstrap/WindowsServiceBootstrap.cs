@@ -56,14 +56,7 @@ internal static class WindowsServiceBootstrap
                 .Services.AddWindowsApplication(builder.Configuration, policy)
                 .AddWindowsInfrastructure(paths.DataRoot);
             builder.Services.AddSingleton(new AgentExecutable(paths.AgentExecutable));
-            builder.Services.AddHostedService<SessionMonitor>();
-            builder.Services.AddHostedService<UsageMonitor>();
-            if (runMode == ServiceRunMode.Service)
-                builder.Services.AddHostedService<AgentSupervision>();
-            else
-                builder.Services.AddHostedService<DevelopmentAgentChannel>();
-
-            builder.Services.AddHostedService<ServerReachabilityCheck>();
+            builder.AddHostedServices(runMode);
             builder.Services.Configure<ConsoleLifetimeOptions>(options => options.SuppressStatusMessages = true);
             builder.Services.AddHostedService(provider => new ServiceLifecycleLogger(
                 provider.GetRequiredService<ILogger<ServiceLifecycleLogger>>(),
@@ -95,6 +88,25 @@ internal static class WindowsServiceBootstrap
                 builder.Logging.AddConsole();
 
             return builder;
+        }
+
+        // They start in this order, after the migration of the local database.
+        private void AddHostedServices(ServiceRunMode runMode)
+        {
+            builder.Services.AddHostedService<SessionMonitor>();
+            builder.Services.AddHostedService<UsageMonitor>();
+            builder.Services.AddHostedService<PairingStartup>();
+#if DEBUG
+            if (runMode == ServiceRunMode.Console && builder.Environment.IsDevelopment())
+                builder.Services.AddHostedService<DevelopmentPairing>();
+#endif
+            if (runMode == ServiceRunMode.Service)
+                builder.Services.AddHostedService<AgentSupervision>();
+            else
+                builder.Services.AddHostedService<DevelopmentAgentChannel>();
+
+            builder.Services.AddHostedService<ResetListening>();
+            builder.Services.AddHostedService<ServerReachabilityCheck>();
         }
 
         // Kept for the Event Log provider it adds under the service control manager. UseServiceConnection replaces its

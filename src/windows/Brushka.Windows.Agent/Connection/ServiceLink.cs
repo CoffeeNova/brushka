@@ -1,3 +1,4 @@
+using System.Threading.Channels;
 using Brushka.Windows.Agent.State;
 using Brushka.Windows.Agent.Threading;
 using Brushka.Windows.Contracts.Channel;
@@ -14,6 +15,9 @@ internal sealed class ServiceLink : IServiceLink
     private readonly IAgentState _state;
     private readonly IUiDispatcher _dispatcher;
     private readonly TimeProvider _time;
+
+    // The requests of the current connection. Written by the connection, read by the UI thread.
+    private volatile Channel<AgentMessage>? _requests;
 
     public ServiceLink(IPipeConnector connector, IAgentState state, IUiDispatcher dispatcher, TimeProvider time)
     {
@@ -43,6 +47,8 @@ internal sealed class ServiceLink : IServiceLink
         }
     }
 
+    public void StartPairing() => _requests?.Writer.TryWrite(new AgentStartPairing());
+
     private async Task Connect(string pipeName, CancellationTokenSource unwelcomed, CancellationToken cancellationToken)
     {
         var result = await _connector.Connect(pipeName, cancellationToken);
@@ -58,7 +64,7 @@ internal sealed class ServiceLink : IServiceLink
     {
         // Ends everything started on this connection.
         using var connection = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        Task? heartbeats = null;
+        Task? sending = null;
         try
         {
             var type = ChannelJsonContext.Default.ServiceMessage;
@@ -67,7 +73,7 @@ internal sealed class ServiceLink : IServiceLink
                 .GetAsyncEnumerator(connection.Token);
             if (await Greet(stream, messages, connection.Token))
             {
-                heartbeats = BeginConnection(stream, unwelcomed, connection);
+                sending = BeginConnection(stream, unwelcomed, connection);
                 await Follow(messages);
             }
         }
@@ -77,7 +83,7 @@ internal sealed class ServiceLink : IServiceLink
         }
         finally
         {
-            await Close(connection, heartbeats);
+            await Close(connection, sending);
         }
     }
 
@@ -96,33 +102,43 @@ internal sealed class ServiceLink : IServiceLink
     private Task BeginConnection(Stream stream, CancellationTokenSource unwelcomed, CancellationTokenSource connection)
     {
         unwelcomed.CancelAfter(Timeout.InfiniteTimeSpan);
-        Show(new AgentStatus(IsConnected: true, MinutesLeft: null));
-        return SendHeartbeats(stream, connection);
+        Show(_ => new AgentStatus(IsConnected: true, MinutesLeft: null));
+        var requests = Channel.CreateUnbounded<AgentMessage>();
+        _requests = requests;
+        return SendAll(stream, requests.Reader, connection);
     }
 
     private async Task Follow(IAsyncEnumerator<ReadMessageResult<ServiceMessage>> messages)
     {
-        while (await messages.MoveNextAsync() && TimeLeft(messages.Current) is { } timeLeft)
-            Show(new AgentStatus(IsConnected: true, timeLeft.Minutes));
+        while (await messages.MoveNextAsync() && ChangeOf(messages.Current) is { } change)
+            Show(change);
     }
 
-    // Null for anything else, which ends the connection.
-    private static ServiceTimeLeft? TimeLeft(ReadMessageResult<ServiceMessage> result) =>
-        result is MessageReceived<ServiceMessage> { Message: ServiceTimeLeft timeLeft } ? timeLeft : null;
+    // Each message keeps what the others said. Null for anything else, which ends the connection.
+    private static Func<AgentStatus, AgentStatus>? ChangeOf(ReadMessageResult<ServiceMessage> result) =>
+        result is MessageReceived<ServiceMessage> received
+            ? received.Message switch
+            {
+                ServiceTimeLeft timeLeft => status => status with { MinutesLeft = timeLeft.Minutes },
+                ServicePairing pairing => status => status with { Pairing = pairing.Status },
+                ServiceWelcome => null,
+            }
+            : null;
 
-    private async Task Close(CancellationTokenSource connection, Task? heartbeats)
+    private async Task Close(CancellationTokenSource connection, Task? sending)
     {
         await connection.CancelAsync();
-        if (heartbeats is not null)
-            await FinishConnection(heartbeats, connection.Token);
+        if (sending is not null)
+            await FinishConnection(sending, connection.Token);
     }
 
-    private async Task FinishConnection(Task heartbeats, CancellationToken cancellationToken)
+    private async Task FinishConnection(Task sending, CancellationToken cancellationToken)
     {
-        Show(new AgentStatus(IsConnected: false, MinutesLeft: null));
+        _requests = null;
+        Show(_ => new AgentStatus(IsConnected: false, MinutesLeft: null));
         try
         {
-            await heartbeats;
+            await sending;
         }
         catch (Exception exception)
             when (exception is IOException
@@ -133,12 +149,22 @@ internal sealed class ServiceLink : IServiceLink
         }
     }
 
+    // Heartbeats and requests take turns: messages must not mix.
+    private async Task SendAll(Stream stream, ChannelReader<AgentMessage> requests, CancellationTokenSource connection)
+    {
+        using var gate = new SemaphoreSlim(1);
+        await Task.WhenAll(
+            EndReadingOnFailure(Beat(stream, gate, connection.Token), connection),
+            EndReadingOnFailure(SendRequests(stream, gate, requests, connection.Token), connection)
+        );
+    }
+
     // A failure that is not a lost connection has to surface at once, so it also ends the reading.
-    private async Task SendHeartbeats(Stream stream, CancellationTokenSource connection)
+    private static async Task EndReadingOnFailure(Task sending, CancellationTokenSource connection)
     {
         try
         {
-            await Beat(stream, connection.Token);
+            await sending;
         }
         catch (Exception exception) when (exception is not (IOException or OperationCanceledException))
         {
@@ -147,20 +173,51 @@ internal sealed class ServiceLink : IServiceLink
         }
     }
 
-    private async Task Beat(Stream stream, CancellationToken cancellationToken)
+    private async Task Beat(Stream stream, SemaphoreSlim gate, CancellationToken cancellationToken)
     {
         while (!cancellationToken.IsCancellationRequested)
         {
             await _dispatcher.Run(static () => { }, cancellationToken);
-            await Send(stream, new AgentHeartbeat(), cancellationToken);
+            await SendInTurn(stream, gate, new AgentHeartbeat(), cancellationToken);
             await Task.Delay(_heartbeatInterval, _time, cancellationToken);
         }
 
         cancellationToken.ThrowIfCancellationRequested();
     }
 
+    private static async Task SendRequests(
+        Stream stream,
+        SemaphoreSlim gate,
+        ChannelReader<AgentMessage> requests,
+        CancellationToken cancellationToken
+    )
+    {
+        await foreach (var request in requests.ReadAllAsync(cancellationToken))
+            await SendInTurn(stream, gate, request, cancellationToken);
+    }
+
+    private static async Task SendInTurn(
+        Stream stream,
+        SemaphoreSlim gate,
+        AgentMessage message,
+        CancellationToken cancellationToken
+    )
+    {
+        await gate.WaitAsync(cancellationToken);
+        try
+        {
+            await Send(stream, message, cancellationToken);
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
     private static Task Send(Stream stream, AgentMessage message, CancellationToken cancellationToken) =>
         MessageWriter.Write(stream, message, ChannelJsonContext.Default.AgentMessage, cancellationToken);
 
-    private void Show(AgentStatus status) => _dispatcher.Post(() => _state.Update(status));
+    // The change is applied on the UI thread, where the state is read and written.
+    private void Show(Func<AgentStatus, AgentStatus> change) =>
+        _dispatcher.Post(() => _state.Update(change(_state.Current)));
 }

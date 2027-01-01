@@ -36,4 +36,79 @@
   <data name="MinutesLeft" xml:space="preserve">
     <value>Brushka: restano {0} min</value>
   </data>
+  <data name="PairingTitle" xml:space="preserve">
+    <value>Connetti questo PC</value>
+  </data>
+  <data name="PairingPreparing" xml:space="preserve">
+    <value>Preparazione del codice</value>
+  </data>
+  <data name="PairingPreparingText" xml:space="preserve">
+    <value>Ci vorrà qualche secondo.</value>
+  </data>
+  <data name="PairingCode" xml:space="preserve">
+    <value>Connetti questo PC alla tua famiglia</value>
+  </data>
+  <data name="PairingCodeText" xml:space="preserve">
+    <value>Scansiona il codice QR con il telefono o apri la pagina su questo PC. Controlla che la pagina mostri lo stesso codice.</value>
+  </data>
+  <data name="PairingUpdated" xml:space="preserve">
+    <value>Il codice è stato aggiornato.</value>
+  </data>
+  <data name="PairingQrName" xml:space="preserve">
+    <value>Codice QR con il link per connettere questo PC</value>
+  </data>
+  <data name="PairingOpen" xml:space="preserve">
+    <value>Apri nel browser</value>
+  </data>
+  <data name="PairingUnavailable" xml:space="preserve">
+    <value>Nessuna connessione</value>
+  </data>
+  <data name="PairingUnavailableText" xml:space="preserve">
+    <value>Nuovo tentativo in corso. Controlla la connessione a Internet di questo PC.</value>
+  </data>
+  <data name="PairingStopped" xml:space="preserve">
+    <value>Il codice non è più mostrato</value>
+  </data>
+  <data name="PairingStoppedText" xml:space="preserve">
+    <value>Questo PC non è stato connesso entro 24 ore.</value>
+  </data>
+  <data name="PairingGetCode" xml:space="preserve">
+    <value>Ottieni un nuovo codice</value>
+  </data>
+  <data name="PairingConnected" xml:space="preserve">
+    <value>Questo PC è connesso</value>
+  </data>
+  <data name="PairingFamily" xml:space="preserve">
+    <value>Famiglia: {0}</value>
+  </data>
+  <data name="PairingNextStep" xml:space="preserve">
+    <value>Ora scegli nel pannello web quale account Windows appartiene a quale bambino. I limiti funzionano solo dopo.</value>
+  </data>
+  <data name="TrayNotSetUp" xml:space="preserve">
+    <value>Brushka: questo PC non è ancora configurato</value>
+  </data>
+  <data name="TrayConnect" xml:space="preserve">
+    <value>Connetti questo PC</value>
+  </data>
+  <data name="TrayConnectAgain" xml:space="preserve">
+    <value>Connetti di nuovo questo PC</value>
+  </data>
+  <data name="ResetTitle" xml:space="preserve">
+    <value>Connetti di nuovo questo PC</value>
+  </data>
+  <data name="ResetText" xml:space="preserve">
+    <value>Questo PC lascerà la famiglia e i suoi limiti smetteranno subito di funzionare. Il tempo di utilizzo non ancora inviato andrà perso. Nel pannello web il PC resta nell'elenco finché un genitore non lo rimuove.</value>
+  </data>
+  <data name="ResetConfirm" xml:space="preserve">
+    <value>Connetti di nuovo</value>
+  </data>
+  <data name="ResetCancel" xml:space="preserve">
+    <value>Annulla</value>
+  </data>
+  <data name="ResetProblem" xml:space="preserve">
+    <value>Non ha funzionato: Brushka non ha confermato nulla su questo PC.</value>
+  </data>
+  <data name="ResetRetry" xml:space="preserve">
+    <value>Riprova</value>
+  </data>
 </root>

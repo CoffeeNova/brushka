@@ -15,7 +15,7 @@ Preconditions:
 
 Steps:
 - When the first client sends `GET /api/v1/devices/me` with its device token
-- Then the response is `200 OK` with its own `id`, `name`, `platform`, `osVersion`, `clientVersion`, and `createdAt`
+- Then the response is `200 OK` with its own `id`, `name`, `platform`, `osVersion`, `clientVersion`, and `createdAt`, and with the name of its family in `familyName`
 - When the first client sends `PUT /api/v1/devices/me/client` with `osVersion: "Windows 11"` and `clientVersion: "2.0"`
 - Then the response is `204 No Content`
 - When each client sends `GET /api/v1/devices/me` with its own token

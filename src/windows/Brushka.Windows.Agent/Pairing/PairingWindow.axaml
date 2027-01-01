@@ -1,0 +1,66 @@
+<Window
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:pairing="clr-namespace:Brushka.Windows.Agent.Pairing"
+  x:Class="Brushka.Windows.Agent.Pairing.PairingWindow"
+  x:DataType="pairing:IPairingViewModel"
+  Title="{Binding Title}"
+  Icon="/Assets/brushka.ico"
+  SizeToContent="Height"
+  CanResize="False"
+  CanMinimize="False"
+  CanMaximize="False"
+  WindowStartupLocation="CenterScreen"
+  Background="{DynamicResource ColorBackgroundBrush}"
+  Foreground="{DynamicResource ColorOnBackgroundBrush}"
+  FontFamily="{DynamicResource FontFamilyBase}"
+  FontSize="{DynamicResource FontBodySize}"
+>
+  <StackPanel Margin="{DynamicResource Space6Thickness}" Spacing="{DynamicResource Space4}">
+    <TextBlock
+      Text="{Binding Heading}"
+      FontSize="{DynamicResource FontTitleSize}"
+      FontWeight="{DynamicResource FontTitleWeight}"
+      LineHeight="{DynamicResource FontTitleLineHeight}"
+      TextWrapping="Wrap"
+      AutomationProperties.LiveSetting="Polite"
+    />
+    <TextBlock
+      Text="{Binding FamilyText}"
+      IsVisible="{Binding FamilyText, Converter={x:Static ObjectConverters.IsNotNull}}"
+      LineHeight="{DynamicResource FontBodyLineHeight}"
+      TextWrapping="Wrap"
+    />
+    <TextBlock Text="{Binding Text}" LineHeight="{DynamicResource FontBodyLineHeight}" TextWrapping="Wrap" />
+    <TextBlock
+      Text="{Binding Code}"
+      IsVisible="{Binding Code, Converter={x:Static ObjectConverters.IsNotNull}}"
+      FontSize="{DynamicResource FontDisplaySize}"
+      FontWeight="{DynamicResource FontDisplayWeight}"
+      LineHeight="{DynamicResource FontDisplayLineHeight}"
+      HorizontalAlignment="Center"
+    />
+    <TextBlock
+      Text="{Binding UpdatedNote}"
+      IsVisible="{Binding UpdatedNote, Converter={x:Static ObjectConverters.IsNotNull}}"
+      HorizontalAlignment="Center"
+      AutomationProperties.LiveSetting="Polite"
+    />
+    <pairing:QrCodeView
+      Matrix="{Binding Qr}"
+      IsVisible="{Binding Qr, Converter={x:Static ObjectConverters.IsNotNull}}"
+      ModuleSize="{DynamicResource Space1}"
+      Dark="{DynamicResource ColorOnSurfaceBrush}"
+      Light="{DynamicResource ColorSurfaceBrush}"
+      HorizontalAlignment="Center"
+      AutomationProperties.Name="{Binding QrName}"
+    />
+    <Button
+      Content="{Binding ActionText}"
+      IsVisible="{Binding ActionText, Converter={x:Static ObjectConverters.IsNotNull}}"
+      Padding="{DynamicResource Space3Thickness}"
+      HorizontalAlignment="Center"
+      Click="OnActionClicked"
+    />
+  </StackPanel>
+</Window>

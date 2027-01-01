@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Brushka.Windows.Application.Pairing;
 using Brushka.Windows.Application.Time;
 using Brushka.Windows.Contracts.Channel;
 using Microsoft.Extensions.Logging;
@@ -10,6 +11,7 @@ internal sealed class AgentChannel : IAgentChannel
     private readonly IAgentPipe _pipe;
     private readonly int _sessionId;
     private readonly IUnbiasedClock _clock;
+    private readonly IPairingState _pairing;
     private readonly TimeProvider _time;
     private readonly ILogger<AgentChannel> _logger;
 
@@ -28,6 +30,7 @@ internal sealed class AgentChannel : IAgentChannel
         string pipeName,
         int sessionId,
         IUnbiasedClock clock,
+        IPairingState pairing,
         TimeProvider time,
         ILogger<AgentChannel> logger
     )
@@ -36,6 +39,7 @@ internal sealed class AgentChannel : IAgentChannel
         PipeName = pipeName;
         _sessionId = sessionId;
         _clock = clock;
+        _pairing = pairing;
         _time = time;
         _logger = logger;
     }
@@ -103,22 +107,81 @@ internal sealed class AgentChannel : IAgentChannel
 
     private async Task Talk(Stream stream, CancellationToken cancellationToken)
     {
-        var connected = false;
+        // Ends the task that is started on this connection.
+        using var connection = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        await using var messages = MessageReader
+            .ReadAll(stream, ChannelJsonContext.Default.AgentMessage, connection.Token)
+            .GetAsyncEnumerator(connection.Token);
+        if (await Greet(stream, messages, connection.Token))
+            await Converse(stream, messages, connection);
+    }
+
+    private async Task<bool> Greet(
+        Stream stream,
+        IAsyncEnumerator<ReadMessageResult<AgentMessage>> messages,
+        CancellationToken cancellationToken
+    )
+    {
+        while (await messages.MoveNextAsync() && Receive(messages.Current, connected: false))
+        {
+            if (await Welcome(stream, cancellationToken))
+                return true;
+        }
+
+        return false;
+    }
+
+    private async Task Converse(
+        Stream stream,
+        IAsyncEnumerator<ReadMessageResult<AgentMessage>> messages,
+        CancellationTokenSource connection
+    )
+    {
+        var statuses = SendStatuses(stream, connection);
         try
         {
-            var type = ChannelJsonContext.Default.AgentMessage;
-            await foreach (var result in MessageReader.ReadAll(stream, type, cancellationToken))
-            {
-                if (!Receive(result, connected))
-                    break;
-
-                connected = connected || await Welcome(stream, cancellationToken);
-            }
+            var isOpen = true;
+            while (isOpen)
+                isOpen = await messages.MoveNextAsync() && Receive(messages.Current, connected: true);
         }
         finally
         {
-            if (connected)
-                LogDisconnected();
+            await Close(connection, statuses);
+        }
+    }
+
+    private async Task Close(CancellationTokenSource connection, Task statuses)
+    {
+        LogDisconnected();
+        await connection.CancelAsync();
+        try
+        {
+            await statuses;
+        }
+        catch (OperationCanceledException) when (connection.IsCancellationRequested)
+        {
+            // Nothing is lost: the agent gets the current status when it connects again.
+        }
+    }
+
+    // The only writer after the welcome. A second one needs a lock: messages must not mix.
+    // A failure that is not a lost connection has to surface at once, so it also ends the reading.
+    private async Task SendStatuses(Stream stream, CancellationTokenSource connection)
+    {
+        try
+        {
+            var type = ChannelJsonContext.Default.ServiceMessage;
+            await foreach (var status in _pairing.Watch(connection.Token))
+                await MessageWriter.Write(stream, new ServicePairing(status), type, connection.Token);
+        }
+        catch (IOException)
+        {
+            // Nothing is lost: the agent left, and the reading ends too.
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            await connection.CancelAsync();
+            throw;
         }
     }
 
@@ -158,10 +221,20 @@ internal sealed class AgentChannel : IAgentChannel
             AgentHello => null,
             AgentHeartbeat when !connected => ChannelProblem.HeartbeatBeforeHello,
             AgentHeartbeat => null,
+            AgentStartPairing when !connected => ChannelProblem.StartBeforeHello,
+            AgentStartPairing => null,
         };
 
-    // Only the first hello counts: an agent that hangs could reconnect again and again.
     private void Record(AgentMessage message)
+    {
+        if (message is AgentStartPairing)
+            _pairing.RequestStart();
+        else
+            RecordSign(message);
+    }
+
+    // Only the first hello counts: an agent that hangs could reconnect again and again.
+    private void RecordSign(AgentMessage message)
     {
         lock (_gate)
         {
@@ -219,6 +292,7 @@ internal sealed class AgentChannel : IAgentChannel
         Malformed,
         OtherVersion,
         HeartbeatBeforeHello,
+        StartBeforeHello,
         RepeatedHello,
     }
 }

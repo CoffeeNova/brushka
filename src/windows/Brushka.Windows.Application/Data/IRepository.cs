@@ -15,4 +15,6 @@ public interface IRepository<T>
     Task<IReadOnlyList<T>> List(ISpecification<T> specification, CancellationToken cancellationToken);
 
     void Add(T aggregate);
+
+    void Remove(T aggregate);
 }

@@ -37,3 +37,19 @@ Owner decisions of 2026-12-20. Written during E01-F03-S04. Decision 1 updated on
 - The pairing story (E04-F01-S03) and the sync client (E06-F06-S02) add their calls, tokens, and the offline retry rules to this ADR. Each chooses its retry policy, with `Microsoft.Extensions.Http.Resilience` as an option. Retries inside the HTTP client multiply with the retries of the offline queue, so the sync story designs both together.
 - If the API starts after the service, the service notices only after a restart.
 - No hosting cost.
+
+## Update 2027-01-01: address of the confirmation page
+
+Owner decision.
+
+- The setting `Pairing:ConfirmationPage` is the page of the panel where a parent confirms a PC, for example `https://panel.example/devices/add`. The service adds `?code=XXXX-XXXX` and sends the finished link to the agents.
+- It is required and checked at start like `Server:BaseUrl`, and comes from the same configuration sources. The difference: a path is allowed. User information, a query, and a fragment are refused.
+- The server does not send this address. The PC needs the address of the API anyway, so a move to another domain needs an update of the clients in any case, and the backend would depend on its client ([ADR-0017](0017-independent-web-panel.md)).
+
+A move to another domain:
+
+1. Run the server and the panel on the new domain while the old one still works.
+2. Release a client with the new `Server:BaseUrl` and `Pairing:ConfirmationPage`, and update all PCs by force.
+3. Switch the old domain off when all PCs are updated.
+
+Limit: a PC that was off during the whole move cannot reach the server any more and must be updated by hand.

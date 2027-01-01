@@ -268,6 +268,37 @@ public class ServiceClockTests
         reading.RunId.ShouldNotBe(_clock.Read().RunId);
     }
 
+    [Test]
+    public void ForgetTimeZone_MakesDayUnknown_WhenZoneWasKnown()
+    {
+        // Arrange
+        _clock.Synchronize(_device, Zone);
+
+        // Act
+        _clock.ForgetTimeZone();
+
+        // Assert
+        var reading = _clock.Read();
+        reading.TimeZoneId.ShouldBeNull();
+        reading.Day.Value.ShouldBeOfType<DayUnknown>();
+    }
+
+    [Test]
+    public void ForgetTimeZone_KeepsVerifiedTime_WhenServerTimeIsKnown()
+    {
+        // Arrange
+        _clock.Synchronize(_device.AddDays(1), Zone);
+
+        // Act
+        _clock.ForgetTimeZone();
+
+        // Assert
+        var reading = _clock.Read();
+        reading.Now.ShouldBe(_device.AddDays(1));
+        reading.IsVerified.ShouldBeTrue();
+        reading.Correction.ShouldBe(TimeSpan.FromDays(1));
+    }
+
     private static DateOnly Date(ServiceClock clock) => clock.Read().Day.Value.ShouldBeOfType<FamilyDay>().Date;
 
     private ServiceClock Clock() => new(_time, _uptime, new FakeLogger<ServiceClock>());

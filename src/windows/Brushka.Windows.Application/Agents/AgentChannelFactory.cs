@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
+using Brushka.Windows.Application.Pairing;
 using Brushka.Windows.Application.Time;
 using Brushka.Windows.Contracts.Channel;
 using Microsoft.Extensions.Logging;
@@ -16,13 +17,21 @@ internal sealed class AgentChannelFactory : IAgentChannelFactory
 
     private readonly IAgentPipes _pipes;
     private readonly IUnbiasedClock _clock;
+    private readonly IPairingState _pairing;
     private readonly TimeProvider _time;
     private readonly ILogger<AgentChannel> _logger;
 
-    public AgentChannelFactory(IAgentPipes pipes, IUnbiasedClock clock, TimeProvider time, ILogger<AgentChannel> logger)
+    public AgentChannelFactory(
+        IAgentPipes pipes,
+        IUnbiasedClock clock,
+        IPairingState pairing,
+        TimeProvider time,
+        ILogger<AgentChannel> logger
+    )
     {
         _pipes = pipes;
         _clock = clock;
+        _pairing = pairing;
         _time = time;
         _logger = logger;
     }
@@ -43,7 +52,7 @@ internal sealed class AgentChannelFactory : IAgentChannelFactory
         result switch
         {
             AgentPipeCreated created => new AgentChannelOpened(
-                new AgentChannel(created.Pipe, name, sessionId, _clock, _time, _logger)
+                new AgentChannel(created.Pipe, name, sessionId, _clock, _pairing, _time, _logger)
             ),
             PipeCreationFailedError error => error,
             null => throw new UnreachableException(),

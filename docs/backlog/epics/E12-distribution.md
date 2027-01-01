@@ -21,6 +21,8 @@ Notes on E12-F01: decide which processors the beta supports. The guides publish 
 
 The download page (E12-F05) needs a short address that is easy to type: the parent reads it in the panel on a phone and types it on the child's device (E09-F06-S01). E12-F05 replaces the placeholder "The download link will appear here soon." in the install instructions of the panel (`Features/Devices`).
 
+Notes from E07-F07-S01: recommend a standard Windows account for the child before the installation (E12-F05), because on an administrator account UAC asks for no password and the child could reset the pairing. The installer (E12-F01) writes `Pairing:ConfirmationPage` next to `Server:BaseUrl`, and contains a Release build; E12-F01 checks that it has no `DevelopmentPairing`.
+
 ## Stories
 
 ### E12-F02-S01 Spike: the self-signed client and Smart App Control
