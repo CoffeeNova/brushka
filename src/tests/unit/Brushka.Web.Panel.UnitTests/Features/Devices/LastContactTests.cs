@@ -1,6 +1,5 @@
 using System.Globalization;
 using Brushka.Web.Panel.Features.Devices;
-using Bunit;
 
 namespace Brushka.Web.Panel.UnitTests.Features.Devices;
 

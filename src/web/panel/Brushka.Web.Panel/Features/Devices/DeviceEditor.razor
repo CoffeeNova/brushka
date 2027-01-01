@@ -143,7 +143,7 @@
 
     private void Ask(OpenQuestion next)
     {
-        _focusedChildId = next is null && _question is not null ? _question.AskedChildId : null;
+        _focusedChildId = next.AskedChildId is null ? _question.AskedChildId : null;
         _question = next;
     }
 
@@ -237,9 +237,9 @@
             IsUnavailable="@(_failedLink is not null)"
             TakesFocus="@(_focusedChildId == child.Id)"
             OnAdd="@(() => Move(new ChoosingAccount(child.Id)))"
-            OnLink="@((Guid accountId) => Save(new AccountLink(accountId, child.Id)))"
-            OnRemove="@((Guid accountId) => Move(new RemovingAccount(child.Id, accountId)))"
-            OnUnlink="@((Guid accountId) => Save(new AccountLink(accountId, null)))"
+            OnLink="@(accountId => Save(new AccountLink(accountId, child.Id)))"
+            OnRemove="@(accountId => Move(new RemovingAccount(child.Id, accountId)))"
+            OnUnlink="@(accountId => Save(new AccountLink(accountId, null)))"
             OnRetry="@Retry"
             OnClose="@(() => Move(default))" />;
 }

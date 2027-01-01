@@ -1,15 +1,14 @@
-using System.Diagnostics;
-
 namespace Brushka.Web.Panel.Features.Devices;
 
 internal union OpenQuestion(ChoosingAccount, RemovingAccount)
 {
-    public Guid AskedChildId =>
+    // Null when no question is open.
+    public Guid? AskedChildId =>
         this switch
         {
             ChoosingAccount choosing => choosing.ChildId,
             RemovingAccount removing => removing.ChildId,
-            null => throw new UnreachableException(),
+            null => null,
         };
 }
 
