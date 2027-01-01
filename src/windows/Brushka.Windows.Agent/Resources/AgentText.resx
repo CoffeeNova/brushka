@@ -84,4 +84,13 @@
   <data name="PairingNextStep" xml:space="preserve">
     <value>Now choose in the web panel which Windows account belongs to which child. Limits work only after that.</value>
   </data>
+  <data name="TrayNotSetUp" xml:space="preserve">
+    <value>Brushka: this PC is not set up yet</value>
+  </data>
+  <data name="TrayConnect" xml:space="preserve">
+    <value>Connect this PC</value>
+  </data>
+  <data name="TrayConnectAgain" xml:space="preserve">
+    <value>Connect this PC again</value>
+  </data>
 </root>

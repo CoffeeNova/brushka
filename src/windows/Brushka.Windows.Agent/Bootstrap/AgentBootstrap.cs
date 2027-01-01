@@ -3,6 +3,7 @@ using Brushka.Windows.Agent.About;
 using Brushka.Windows.Agent.Connection;
 using Brushka.Windows.Agent.Hosting;
 using Brushka.Windows.Agent.Pairing;
+using Brushka.Windows.Agent.Reset;
 using Brushka.Windows.Agent.State;
 using Brushka.Windows.Agent.Threading;
 using Brushka.Windows.Agent.Tray;
@@ -21,6 +22,8 @@ internal static class AgentBootstrap
             services.AddConnection(shutdown);
             services.AddAbout();
             services.AddPairing();
+            services.AddSingleton<IElevation, WindowsElevation>();
+            services.AddSingleton<IResetLauncher, ResetLauncher>();
             services.AddSingleton<ITrayViewModel, TrayViewModel>();
             services.AddSingleton<ITrayPresenter, TrayPresenter>();
             return services;

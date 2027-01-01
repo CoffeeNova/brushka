@@ -8,6 +8,9 @@ namespace Brushka.Windows.Agent.Pairing;
 // Drawn from modules of whole device pixels, so the code stays sharp at every scaling.
 internal sealed class QrCodeView : Control
 {
+    // The QR code standard asks for this margin. Without it a phone may not find the code.
+    private const int QuietZone = 4;
+
     public static readonly StyledProperty<QrMatrix?> MatrixProperty = AvaloniaProperty.Register<QrCodeView, QrMatrix?>(
         nameof(Matrix)
     );
@@ -23,9 +26,6 @@ internal sealed class QrCodeView : Control
     public static readonly StyledProperty<IBrush?> LightProperty = AvaloniaProperty.Register<QrCodeView, IBrush?>(
         nameof(Light)
     );
-
-    // The QR code standard asks for this margin. Without it a phone may not find the code.
-    private const int QuietZone = 4;
 
     static QrCodeView()
     {

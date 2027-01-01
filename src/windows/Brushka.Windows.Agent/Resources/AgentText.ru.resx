@@ -84,4 +84,13 @@
   <data name="PairingNextStep" xml:space="preserve">
     <value>Теперь в веб-панели выберите, какая учётная запись Windows принадлежит какому ребёнку. До этого ограничения не действуют.</value>
   </data>
+  <data name="TrayNotSetUp" xml:space="preserve">
+    <value>Brushka: этот ПК ещё не настроен</value>
+  </data>
+  <data name="TrayConnect" xml:space="preserve">
+    <value>Подключить ПК</value>
+  </data>
+  <data name="TrayConnectAgain" xml:space="preserve">
+    <value>Подключить этот ПК заново</value>
+  </data>
 </root>

@@ -84,4 +84,13 @@
   <data name="PairingNextStep" xml:space="preserve">
     <value>现在请在网页面板中选择哪个 Windows 帐户属于哪个孩子。完成后限制才会生效。</value>
   </data>
+  <data name="TrayNotSetUp" xml:space="preserve">
+    <value>Brushka：此电脑尚未设置</value>
+  </data>
+  <data name="TrayConnect" xml:space="preserve">
+    <value>连接此电脑</value>
+  </data>
+  <data name="TrayConnectAgain" xml:space="preserve">
+    <value>重新连接此电脑</value>
+  </data>
 </root>

@@ -84,4 +84,13 @@
   <data name="PairingNextStep" xml:space="preserve">
     <value>Agora escolha no painel web qual conta do Windows pertence a qual criança. Os limites só funcionam depois disso.</value>
   </data>
+  <data name="TrayNotSetUp" xml:space="preserve">
+    <value>Brushka: este PC ainda não foi configurado</value>
+  </data>
+  <data name="TrayConnect" xml:space="preserve">
+    <value>Conectar este PC</value>
+  </data>
+  <data name="TrayConnectAgain" xml:space="preserve">
+    <value>Conectar este PC novamente</value>
+  </data>
 </root>
