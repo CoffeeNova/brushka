@@ -221,7 +221,7 @@
                 class="primary"
                 aria-disabled="@(_isBusy ? "true" : "false")"
                 @onclick="CheckAgain">
-                @Text["CheckAgain"]
+                @(_isBusy ? Text["Checking"] : Text["CheckAgain"])
             </button>
         </text>;
 

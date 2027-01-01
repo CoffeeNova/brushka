@@ -73,8 +73,8 @@ public abstract class DeviceScreenTest
     private protected void SetAccounts(ListAccountsResult first, params ListAccountsResult[] next) =>
         Accounts().Returns(first, next);
 
-    private protected Task<ListAccountsResult> Accounts() =>
-        Context.DeviceClient.ListAccounts(Arg.Any<Guid>(), Arg.Any<CancellationToken>());
+    private protected void SetAccountsThenPending(ListAccountsResult first) =>
+        Accounts().Returns(Task.FromResult(first), new TaskCompletionSource<ListAccountsResult>().Task);
 
     private protected void AssertCalls(int devices, int accounts, int writes)
     {
@@ -112,6 +112,9 @@ public abstract class DeviceScreenTest
     // The accounts of a child or of nobody, without those that an open choice offers.
     private protected static string[] AccountNames(IRenderedComponent<App> app, string heading) =>
         [.. Section(app, heading).QuerySelectorAll(".accounts .name").Select(name => name.TextContent)];
+
+    private Task<ListAccountsResult> Accounts() =>
+        Context.DeviceClient.ListAccounts(Arg.Any<Guid>(), Arg.Any<CancellationToken>());
 
     private static string HeadingOf(IElement section) => section.QuerySelector("h2")!.TextContent.Trim();
 }

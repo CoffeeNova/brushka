@@ -5,12 +5,14 @@ using Brushka.Web.Panel.CurrentFamily;
 using Brushka.Web.Panel.Features.Devices;
 using Bunit;
 using static Brushka.Web.Panel.UnitTests.Features.Devices.DevicePages;
+using static Brushka.Web.Panel.UnitTests.RenderedPage;
 
 namespace Brushka.Web.Panel.UnitTests.Features.Devices;
 
 public sealed class DeviceScreenTests : DeviceScreenTest
 {
     private const string Gone = "This device is no longer in your family.";
+    private const string Checking = "Checking";
 
     [Test]
     public void Open_ShowsLastContactAndWayBack_WhenDeviceIsFound()
@@ -126,11 +128,7 @@ public sealed class DeviceScreenTests : DeviceScreenTest
     public void CheckAgain_KeepsButton_WhenAnswerIsPending()
     {
         // Arrange
-        Accounts()
-            .Returns(
-                Task.FromResult<ListAccountsResult>(Listed()),
-                new TaskCompletionSource<ListAccountsResult>().Task
-            );
+        SetAccountsThenPending(Listed());
         var app = Open();
 
         // Act
@@ -138,7 +136,7 @@ public sealed class DeviceScreenTests : DeviceScreenTest
 
         // Assert
         app.Find("main h1").TextContent.ShouldBe("Den");
-        Button(app, CheckAgain).GetAttribute("aria-disabled").ShouldBe("true");
+        Button(app, Checking).GetAttribute("aria-disabled").ShouldBe("true");
         app.FindAll("main [role=status]").ShouldBeEmpty();
     }
 
@@ -146,16 +144,12 @@ public sealed class DeviceScreenTests : DeviceScreenTest
     public void CheckAgain_ReadsOnce_WhenPressedTwice()
     {
         // Arrange
-        Accounts()
-            .Returns(
-                Task.FromResult<ListAccountsResult>(Listed()),
-                new TaskCompletionSource<ListAccountsResult>().Task
-            );
+        SetAccountsThenPending(Listed());
         var app = Open();
         Press(app, CheckAgain);
 
         // Act
-        Press(app, CheckAgain);
+        Press(app, Checking);
 
         // Assert
         AssertCalls(devices: 2, accounts: 2, writes: 0);

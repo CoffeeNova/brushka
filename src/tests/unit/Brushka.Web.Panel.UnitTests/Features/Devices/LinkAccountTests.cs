@@ -1,7 +1,8 @@
+using AngleSharp.Dom;
 using Brushka.Web.Panel.Api;
 using Brushka.Web.Panel.Features.Devices;
 using Bunit;
-using static Brushka.Web.Panel.UnitTests.Features.Devices.DevicePages;
+using static Brushka.Web.Panel.UnitTests.RenderedPage;
 
 namespace Brushka.Web.Panel.UnitTests.Features.Devices;
 
@@ -127,6 +128,39 @@ public sealed class LinkAccountTests : DeviceScreenTest
     }
 
     [Test]
+    public void Choose_FocusesQuestion_WhenServiceIsUnavailable()
+    {
+        // Arrange
+        Map().Returns(new ServiceUnavailableError());
+        var app = OpenChoice();
+        var title = (IElement)app.Find("main .question h3").Clone();
+
+        // Act
+        Choose(app, "Dad");
+
+        // Assert
+        AssertFocused(title, calls: 2);
+    }
+
+    [Test]
+    public void Retry_FocusesQuestion_WhenItFailsAgain()
+    {
+        // Arrange
+        var answer = new TaskCompletionSource<MapAccountResult>();
+        Map().Returns(Task.FromResult<MapAccountResult>(new ServiceUnavailableError()), answer.Task);
+        var app = OpenChoice();
+        var title = (IElement)app.Find("main .question h3").Clone();
+        Choose(app, "Dad");
+        Press(app, TryAgain);
+
+        // Act
+        app.InvokeAsync(() => answer.SetResult(new ServiceUnavailableError()));
+
+        // Assert
+        AssertFocused(title, calls: 3);
+    }
+
+    [Test]
     public void Retry_SendsSameRequest_WhenLinkingFailed()
     {
         // Arrange
@@ -175,11 +209,7 @@ public sealed class LinkAccountTests : DeviceScreenTest
     public void Close_DisablesButtons_WhenAccountsAreReadAgain()
     {
         // Arrange
-        Accounts()
-            .Returns(
-                Task.FromResult<ListAccountsResult>(Listed(MiaAccount, Dad)),
-                new TaskCompletionSource<ListAccountsResult>().Task
-            );
+        SetAccountsThenPending(Listed(MiaAccount, Dad));
         Map().Returns(new ServiceUnavailableError());
         var app = OpenChoice();
         Choose(app, "Dad");

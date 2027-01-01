@@ -4,6 +4,7 @@ using Brushka.Web.Panel.CurrentFamily;
 using Brushka.Web.Panel.Features.Family;
 using Brushka.Web.Panel.Session;
 using Bunit;
+using static Brushka.Web.Panel.UnitTests.RenderedPage;
 
 namespace Brushka.Web.Panel.UnitTests.Features.Family;
 
@@ -86,7 +87,7 @@ public sealed class ChildScreenTests
         _context.SetFamily(_family with { Children = [_child, _adam] });
         var app = Open();
         app.Find("input").Input("Max");
-        Click(app, "Remove child");
+        Press(app, "Remove child");
 
         // Act
         OpenAdam(app);
@@ -266,7 +267,7 @@ public sealed class ChildScreenTests
         var app = Open();
 
         // Act
-        Click(app, "Remove child");
+        Press(app, "Remove child");
 
         // Assert
         app.Find("main h1").TextContent.ShouldBe("Remove the profile of <b>Mia</b>?");
@@ -287,7 +288,7 @@ public sealed class ChildScreenTests
         Submit(app, "Max");
 
         // Act
-        Click(app, "Remove child");
+        Press(app, "Remove child");
 
         // Assert
         app.FindAll("main [role=alert]").ShouldBeEmpty();
@@ -298,10 +299,10 @@ public sealed class ChildScreenTests
     {
         // Arrange
         var app = Open();
-        Click(app, "Remove child");
+        Press(app, "Remove child");
 
         // Act
-        Click(app, "Do not remove");
+        Press(app, "Do not remove");
 
         // Assert
         app.FindAll("main form").ShouldHaveSingleItem();
@@ -316,7 +317,7 @@ public sealed class ChildScreenTests
         var answer = new TaskCompletionSource<RemoveChildResult>();
         Remove().Returns(answer.Task);
         var app = Open();
-        Click(app, "Remove child");
+        Press(app, "Remove child");
         var confirm = Button(app, "Remove for good");
         confirm.Click();
         var disabled = app.FindAll("main button").Select(button => button.HasAttribute("disabled")).ToList();
@@ -337,10 +338,10 @@ public sealed class ChildScreenTests
         // Arrange
         Remove().Returns(new SessionLostError());
         var app = Open();
-        Click(app, "Remove child");
+        Press(app, "Remove child");
 
         // Act
-        Click(app, "Remove for good");
+        Press(app, "Remove for good");
 
         // Assert
         app.FindAll("main [role=alert]").ShouldBeEmpty();
@@ -353,11 +354,11 @@ public sealed class ChildScreenTests
         // Arrange
         Remove().Returns(new ServiceUnavailableError());
         var app = Open();
-        Click(app, "Remove child");
-        Click(app, "Remove for good");
+        Press(app, "Remove child");
+        Press(app, "Remove for good");
 
         // Act
-        Click(app, "Try again");
+        Press(app, "Try again");
 
         // Assert
         app.Find("main h1").TextContent.ShouldStartWith("Remove the profile");
@@ -410,9 +411,4 @@ public sealed class ChildScreenTests
         app.Find("input").Input(name);
         app.Find("main form").Submit();
     }
-
-    private static void Click(IRenderedComponent<App> app, string label) => Button(app, label).Click();
-
-    private static AngleSharp.Dom.IElement Button(IRenderedComponent<App> app, string label) =>
-        app.FindAll("main button").Single(button => button.TextContent.Trim() == label);
 }

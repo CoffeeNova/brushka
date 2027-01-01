@@ -1,7 +1,8 @@
+using AngleSharp.Dom;
 using Brushka.Web.Panel.Api;
 using Brushka.Web.Panel.Features.Devices;
 using Bunit;
-using static Brushka.Web.Panel.UnitTests.Features.Devices.DevicePages;
+using static Brushka.Web.Panel.UnitTests.RenderedPage;
 
 namespace Brushka.Web.Panel.UnitTests.Features.Devices;
 
@@ -138,6 +139,22 @@ public sealed class UnlinkAccountTests : DeviceScreenTest
         app.Find("main .question [role=alert]").TextContent.ShouldContain("Service not available");
         app.Find("main .question h3").TextContent.ShouldBe(Question);
         AssertCalls(devices: 1, accounts: 1, writes: 1);
+    }
+
+    [Test]
+    public void Confirm_FocusesQuestion_WhenServiceIsUnavailable()
+    {
+        // Arrange
+        Map().Returns(new ServiceUnavailableError());
+        var app = Open();
+        Press(app, Remove);
+        var title = (IElement)app.Find("main .question h3").Clone();
+
+        // Act
+        Confirm(app);
+
+        // Assert
+        AssertFocused(title, calls: 2);
     }
 
     [Test]

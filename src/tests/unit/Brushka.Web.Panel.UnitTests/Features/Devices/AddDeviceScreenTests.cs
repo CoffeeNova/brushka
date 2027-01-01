@@ -3,6 +3,7 @@ using Brushka.Web.Panel.CurrentFamily;
 using Brushka.Web.Panel.Features.Devices;
 using Bunit;
 using static Brushka.Web.Panel.UnitTests.Features.Devices.DevicePages;
+using static Brushka.Web.Panel.UnitTests.RenderedPage;
 
 namespace Brushka.Web.Panel.UnitTests.Features.Devices;
 
