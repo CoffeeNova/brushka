@@ -3,7 +3,7 @@ using Brushka.Shared.Contracts.Policies;
 
 namespace Brushka.Web.Panel.Features.Rules;
 
-internal sealed record LimitInput(string Hours, string Minutes, bool IsUnlimited)
+public sealed record LimitInput(string Hours, string Minutes, bool IsUnlimited)
 {
     private const int MinutesPerHour = 60;
     private const int MaxHours = LimitFields.MaxMinutes / MinutesPerHour;
@@ -13,7 +13,7 @@ internal sealed record LimitInput(string Hours, string Minutes, bool IsUnlimited
             ? new LimitInput(Text(limit / MinutesPerHour), Text(limit % MinutesPerHour), false)
             : new LimitInput(string.Empty, string.Empty, true);
 
-    public LimitReading Read()
+    internal LimitReading Read()
     {
         if (IsUnlimited)
             return new LimitValue(null);

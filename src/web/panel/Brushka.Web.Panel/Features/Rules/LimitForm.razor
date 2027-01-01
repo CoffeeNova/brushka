@@ -1,0 +1,269 @@
+@using System.Diagnostics
+@using Brushka.Shared.Contracts.Families
+@using Brushka.Web.Panel.Addresses
+@using Brushka.Web.Panel.Api
+@using Brushka.Web.Panel.CurrentFamily
+@using Brushka.Web.Panel.Ui
+@using Microsoft.JSInterop
+@implements IDisposable
+@inject IRulesClient Client
+@inject IParentFamily ParentFamily
+@inject ISavedLimit SavedLimit
+@inject NavigationManager Navigation
+@inject IJSRuntime Browser
+@inject IStringLocalizer<RulesText> Text
+@inject ILogger<LimitForm> Log
+
+@CurrentView()
+
+@code {
+    private readonly CancellationTokenSource _lifetime = new();
+    private LimitsDetails _limits;
+    private ListDevicesResult _devices;
+    private HashSet<DayOfWeek> _days = [];
+    private LimitInput _input = LimitInput.Of(null);
+    private IReadOnlyList<string> _messages = [];
+    private SaveProblem _problem;
+    private bool _isOpenedFromLimits;
+    private bool _isBusy;
+
+    [Parameter, EditorRequired]
+    public required FamilyChildResponse Child { get; set; }
+
+    [Parameter, EditorRequired]
+    public required Guid FamilyId { get; set; }
+
+    [Parameter, EditorRequired]
+    public required Guid DeviceId { get; set; }
+
+    // The day whose limit fills the form when it opens.
+    [Parameter, EditorRequired]
+    public required DayOfWeek Day { get; set; }
+
+    public void Dispose()
+    {
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _isOpenedFromLimits = Navigation.HistoryEntryState == LimitFormEntry.OpenedFromLimits;
+        await Load();
+    }
+
+    private bool HasLeft => _lifetime.IsCancellationRequested;
+
+    private async Task Load()
+    {
+        _limits = default;
+        var policy = Client.GetPolicy(Child.Id, _lifetime.Token);
+        var devices = Client.ListDevices(FamilyId, _lifetime.Token);
+        _devices = await devices;
+        Show(await policy);
+        if (_limits is LoadedLimits loaded && Find(loaded) is { } device)
+            Fill(device);
+    }
+
+    private void Show(GetPolicyResult policy)
+    {
+        if (HasLeft)
+            return;
+
+        _limits = LimitsDetails.Combine(policy, _devices);
+        if (_limits is ChildNotFoundError)
+            ParentFamily.ReportChange();
+    }
+
+    private LimitedDevice? Find(LoadedLimits loaded) =>
+        loaded.Devices.FirstOrDefault(device => device.Device.Id == DeviceId);
+
+    private void Fill(LimitedDevice device)
+    {
+        _days = [Day];
+        _input = LimitInput.Of(Weekdays.LimitOf(device.Limits, Day));
+    }
+
+    private async Task Submit()
+    {
+        if (_isBusy || _limits is not LoadedLimits loaded)
+            return;
+
+        _problem = SaveProblem.None;
+        _messages = InputProblems();
+        if (_messages.Count > 0 || _input.Read() is not LimitValue limit)
+            return;
+
+        await Save(loaded.Read, limit);
+    }
+
+    private async Task Save(PolicyRead read, LimitValue limit)
+    {
+        _isBusy = true;
+        var policy = PolicyEdit.Apply(read.Policy, DeviceId, _days, limit.Minutes);
+        // Not cancelled when the parent leaves: they already pressed "Save".
+        var answer = await Client.SavePolicy(Child.Id, policy, read.Tag, CancellationToken.None);
+        if (HasLeft)
+            return;
+
+        _isBusy = false;
+        await Finish(answer);
+    }
+
+    private IReadOnlyList<string> InputProblems()
+    {
+        List<string> problems = [];
+        if (_days.Count == 0)
+            problems.Add(Text["NoDayChosen"]);
+        if (_input.Read() is LimitProblem problem)
+            problems.Add(TextOf(problem));
+        return problems;
+    }
+
+    private string TextOf(LimitProblem problem) =>
+        problem switch
+        {
+            LimitProblem.Empty => Text["TimeEmpty"],
+            LimitProblem.NotWholeNumbers => Text["NotWholeNumbers"],
+            LimitProblem.TooLong => Text["TooLong"],
+            _ => throw new InvalidOperationException($"Unknown limit problem {problem}."),
+        };
+
+    private async Task Finish(SavePolicyResult answer)
+    {
+        Func<Task> finish = answer switch
+        {
+            PolicySaved => CloseSaved,
+            PolicyChangedError => ReadAgain,
+            InvalidInputError invalid => () => Keep(SaveProblem.None, invalid.Messages),
+            ChildNotFoundError gone => () =>
+            {
+                Show(gone);
+                return Task.CompletedTask;
+            },
+            ServiceUnavailableError => () => Keep(SaveProblem.Unavailable, []),
+            SessionLostError => () => Task.CompletedTask,
+            null => throw new UnreachableException(),
+        };
+        await finish();
+    }
+
+    private Task Keep(SaveProblem problem, IReadOnlyList<string> messages)
+    {
+        _problem = problem;
+        _messages = messages;
+        return Task.CompletedTask;
+    }
+
+    private async Task ReadAgain()
+    {
+        _problem = SaveProblem.None;
+        _isBusy = true;
+        var policy = await Client.GetPolicy(Child.Id, _lifetime.Token);
+        if (HasLeft)
+            return;
+
+        _isBusy = false;
+        if (policy is ServiceUnavailableError)
+        {
+            _problem = SaveProblem.ChangedAndUnread;
+            return;
+        }
+
+        Show(policy);
+        if (policy is PolicyRead read)
+            await CompareWithInput(read);
+    }
+
+    private async Task CompareWithInput(PolicyRead read)
+    {
+        // Then an earlier save worked although its answer was lost.
+        if (_input.Read() is LimitValue limit && PolicyEdit.Has(read.Policy, DeviceId, _days, limit.Minutes))
+            await CloseSaved();
+        else
+            _problem = SaveProblem.Changed;
+    }
+
+    private async Task CloseSaved()
+    {
+        SavedLimit.Report(Child.Id, DeviceId);
+        await Close();
+    }
+
+    private async Task Close()
+    {
+        if (_isBusy)
+            return;
+
+        // Stays busy: a second step back would leave the limits too.
+        _isBusy = true;
+        if (!_isOpenedFromLimits || !await GoBack())
+            OpenLimits();
+    }
+
+    private async Task<bool> GoBack()
+    {
+        try
+        {
+            await Browser.InvokeVoidAsync("history.back", _lifetime.Token);
+            return true;
+        }
+        catch (JSException exception)
+        {
+            Log.LogWarning(exception, "The browser did not go back.");
+            return false;
+        }
+    }
+
+    private void OpenLimits() =>
+        Navigation.NavigateTo(
+            ScreenAddresses.ChildLimits(Child.Id, DeviceId),
+            new NavigationOptions { ReplaceHistoryEntry = true }
+        );
+
+    private void ToggleDay(DayOfWeek day)
+    {
+        if (!_days.Remove(day))
+            _days.Add(day);
+    }
+
+    private RenderFragment? CurrentView() =>
+        _limits switch
+        {
+            LoadedLimits loaded => Find(loaded) is { } device ? Form(device.Device.Name) : NotUsed,
+            ChildNotFoundError => @<ProfileGone />,
+            SessionLostError => null,
+            ServiceUnavailableError => @<ServiceUnavailableMessage OnRetry="@Load" />,
+            null => @<LoadingMessage />,
+        };
+
+    private RenderFragment NotUsed => @<DeviceNotUsed ChildId="@Child.Id" />;
+
+    private RenderFragment Form(string deviceName) =>
+        @<text>
+            <h1 class="name">@Text["FormTitle", deviceName]</h1>
+            <p class="name">@Child.DisplayName</p>
+            <form @onsubmit="Submit">
+                <fieldset disabled="@_isBusy">
+                    <DayChoice Chosen="@_days" OnToggle="@ToggleDay" OnSelectAll="@(() => _days = [.. Weekdays.All])" />
+                    <TimeChoice Input="@_input" InputChanged="@(input => _input = input)" />
+                    <FormMessages Messages="@_messages" />
+                    @ProblemMessage()
+                    <div class="actions">
+                        <button type="submit" class="primary">@(_isBusy ? Text["Saving"] : Text["Save"])</button>
+                        <button type="button" @onclick="Close">@Text["Cancel"]</button>
+                    </div>
+                </fieldset>
+            </form>
+        </text>;
+
+    private RenderFragment? ProblemMessage() =>
+        _problem switch
+        {
+            SaveProblem.None => null,
+            SaveProblem.Unavailable => @<ServiceUnavailableMessage OnRetry="@Submit" />,
+            SaveProblem.Changed => @<FormMessages Messages="@([Text["DataChanged"]])" />,
+            SaveProblem.ChangedAndUnread => @<ServiceUnavailableMessage OnRetry="@ReadAgain" />,
+            _ => throw new InvalidOperationException($"Unknown save problem {_problem}."),
+        };
+}

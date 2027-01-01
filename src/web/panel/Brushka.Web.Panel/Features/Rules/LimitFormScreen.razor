@@ -1,0 +1,29 @@
+@using Brushka.Shared.Contracts.Families
+@using Brushka.Web.Panel.Addresses
+@using Brushka.Web.Panel.CurrentFamily
+@attribute [Route(ScreenAddresses.LimitFormRoute)]
+@inject IStringLocalizer<RulesText> Text
+
+<PageTitle>@Text["Title"]</PageTitle>
+
+<FamilyLoader @key="(ChildId, DeviceId)">@FormIn(context)</FamilyLoader>
+
+@code {
+    [Parameter]
+    public Guid ChildId { get; set; }
+
+    [Parameter]
+    public Guid DeviceId { get; set; }
+
+    [SupplyParameterFromQuery(Name = "day")]
+    public string? Day { get; set; }
+
+    private RenderFragment FormIn(FamilyResponse family) =>
+        family.Children.FirstOrDefault(child => child.Id == ChildId) is { } child
+            ? @<LimitForm
+                Child="@child"
+                FamilyId="@family.Id"
+                DeviceId="@DeviceId"
+                Day="@Weekdays.Parse(Day)" />
+            : @<ProfileGone />;
+}

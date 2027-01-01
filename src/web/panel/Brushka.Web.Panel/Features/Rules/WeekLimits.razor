@@ -1,4 +1,5 @@
 @using Brushka.Shared.Contracts.Policies
+@inject IDayNames Names
 @inject IDurationText Durations
 @inject IStringLocalizer<RulesText> Text
 
@@ -12,7 +13,7 @@
                 aria-current="@(day == Today ? "date" : null)"
                 @onclick="@(() => OnOpen.InvokeAsync(day))"
                 @onclick:preventDefault>
-                <span class="day"><DayName Day="@day" /></span>
+                <span class="day">@Names.Full(day)</span>
                 @if (day == Today)
                 {
                     <span class="today">@Text["Today"]</span>

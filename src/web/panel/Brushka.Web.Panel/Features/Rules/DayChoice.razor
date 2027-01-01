@@ -1,0 +1,31 @@
+@inject IDayNames Names
+@inject IStringLocalizer<RulesText> Text
+
+<fieldset>
+    <legend>@Text["WhichDays"]</legend>
+    <div class="days">
+        @foreach (var day in Weekdays.All)
+        {
+            <label @key="day">
+                <input
+                    type="checkbox"
+                    aria-label="@Names.Full(day)"
+                    checked="@Chosen.Contains(day)"
+                    @onchange="@(() => OnToggle.InvokeAsync(day))" />
+                @Names.Short(day)
+            </label>
+        }
+    </div>
+    <button type="button" @onclick="OnSelectAll">@Text["SelectAllDays"]</button>
+</fieldset>
+
+@code {
+    [Parameter, EditorRequired]
+    public required IReadOnlySet<DayOfWeek> Chosen { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<DayOfWeek> OnToggle { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnSelectAll { get; set; }
+}

@@ -63,6 +63,7 @@ internal static class PanelBootstrap
         {
             services.AddTransient<IRulesClient, RulesClient>();
             services.AddSingleton<IDurationText, DurationText>();
+            services.AddSingleton<IDayNames, DayNames>();
             services.AddSingleton<ISavedLimit, SavedLimit>();
         }
     }

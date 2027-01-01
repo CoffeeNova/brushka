@@ -1,3 +1,4 @@
+using Brushka.Shared.Contracts.Policies;
 using Brushka.Web.Panel.Bootstrap;
 using Brushka.Web.Panel.CurrentFamily;
 using Brushka.Web.Panel.Features.Devices;
@@ -7,7 +8,7 @@ using Bunit;
 using Bunit.TestDoubles;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
-using IRulesClient = Brushka.Web.Panel.Features.Rules.IRulesClient;
+using Rules = Brushka.Web.Panel.Features.Rules;
 
 namespace Brushka.Web.Panel.UnitTests;
 
@@ -26,11 +27,7 @@ internal sealed class PanelContext : BunitContext
         Services.AddSingleton<TimeProvider>(Clock);
         Clock.SetLocalTimeZone(TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin"));
         JSInterop.Mode = JSRuntimeMode.Loose;
-        SetFamily(new NoFamilyYet());
-        FamilyClient.FindDevices(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(new NoDevicesYet());
-        DeviceClient.ListDevices(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(new DevicesListed([]));
-        TimeZones.LocalId.Returns("Europe/Berlin");
-        TimeZones.List().Returns([new("Asia/Tokyo", "Tokyo (+9)"), new("Europe/Berlin", "Berlin (+1)")]);
+        SetDefaultAnswers();
     }
 
     public ISessionStarter Starter { get; } = Substitute.For<ISessionStarter>();
@@ -45,7 +42,7 @@ internal sealed class PanelContext : BunitContext
 
     public IDeviceClient DeviceClient { get; } = Substitute.For<IDeviceClient>();
 
-    public IRulesClient RulesClient { get; } = Substitute.For<IRulesClient>();
+    public Rules.IRulesClient RulesClient { get; } = Substitute.For<Rules.IRulesClient>();
 
     public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 12, 31, 13, 35, 0, TimeSpan.Zero));
 
@@ -70,4 +67,22 @@ internal sealed class PanelContext : BunitContext
     // Each load gets the next result; the last one repeats.
     public void SetFamily(ParentFamilyResult first, params ParentFamilyResult[] next) =>
         ParentFamily.Get(Arg.Any<CancellationToken>()).Returns(first, next);
+
+    private void SetDefaultAnswers()
+    {
+        SetFamily(new NoFamilyYet());
+        FamilyClient.FindDevices(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(new NoDevicesYet());
+        DeviceClient.ListDevices(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(new DevicesListed([]));
+        RulesClient
+            .GetPolicy(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
+            .Returns(
+                new Rules.PolicyRead(
+                    new ChildPolicyResponse(new WeekdayLimits(null, null, null, null, null, null, null), []),
+                    "\"0\""
+                )
+            );
+        RulesClient.ListDevices(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(new Rules.DevicesListed([]));
+        TimeZones.LocalId.Returns("Europe/Berlin");
+        TimeZones.List().Returns([new("Asia/Tokyo", "Tokyo (+9)"), new("Europe/Berlin", "Berlin (+1)")]);
+    }
 }
