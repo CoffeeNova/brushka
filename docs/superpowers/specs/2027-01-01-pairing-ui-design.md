@@ -33,7 +33,7 @@ Must not happen: the normal agent, which runs as the child, can change or remove
 | D2 | The window opens by itself after installation and at each sign-in while unpaired. It can be closed and opened again from the tray | The parent finds it without instructions |
 | D3 | The window shows a large code, a QR code, and the button "Open in browser". The address is not shown as text. Replaces the story criterion about the URL | Nobody should type an address |
 | D4 | A renewed code replaces the old one, with a note that the code was updated | Nobody keeps typing the old code |
-| D5 | After 24 hours unpaired no more codes are issued and the window no longer opens by itself. Starting again needs no UAC | The code was visible in every account before, so UAC would protect nothing |
+| D5 | After 24 hours unpaired no more codes are issued and the window no longer opens by itself. Starting again needs no UAC. The stop survives a restart of the service and of the PC: the time of the first start is stored on the PC, and a new start or a reset begins a new period. E04-F01-S03 builds the timer and stores the time | The code was visible in every account before, so UAC would protect nothing. Without the stored time, the codes of a PC that is restarted every day would never stop, and the stop is one of the limits on guessing |
 | D6 | The address of the confirmation page is a setting of the Windows service, next to the address of the API. The server does not know the panel. For a move to another domain, server and panel run on the new domain while the old one still works, and all PCs are updated by force before the old one is switched off | The PC needs the address of the API anyway, so a move needs an update of the clients in any case. An address sent by the server would make the backend depend on its client |
 | D7 | The PC asks for the family name after pairing with its own token. The anonymous poll does not carry it. It is never written to disk or to logs | The name may contain a surname |
 | D8 | The connected state shows the family name to whoever has the window open, and the next step: choose in the panel which account belongs to which child. It does not close by itself and asks no question | The parent notices a wrong family |
@@ -79,6 +79,8 @@ Rules of the service:
 
 - At start the status is Connected without a name when `IDeviceCredentials.Load` returns a credential, otherwise "Not reported". A credential that cannot be decrypted counts as not paired, as today. E04-F01-S03 replaces "Not reported" with the real states.
 - No separate paired marker and no migration: a credential in the database means paired. So E04-F01-S03 commits the credential only when pairing succeeds and keeps the key of an open pairing in memory; a restart of the service before that starts a new pairing. Before it commits a new pairing it deletes leftover family data with the same code as the reset (for example after an unreadable credential). Both go into the notes of E04-F01-S03.
+- A database that could not be read is not "no credential": the service warns once, tries again every 30 seconds, and starts no pairing before a read succeeds. So a paired PC never shows codes because of a fault.
+- An operation that waits for something (the family name, a poll) reports its result only when the status is still the one it began with. So a late answer never brings back a family after a reset.
 - A start request of an agent is honored only when the status is Stopped. It changes the status to Preparing. In any other status it is ignored, without ending the connection.
 - A successful reset changes the status to Preparing.
 - Whoever issues codes (the developer mode now, S03 later) treats Preparing as the signal to work, so no further event is needed.
@@ -157,7 +159,7 @@ Compiled only in Debug builds and runs only with `--console` in the Development 
 - No authority moves to the normal agent. Its one new message cannot touch a paired PC.
 - The codes, the link, and the family name are never logged, on either side.
 - The family name is now sent to a paired PC and can be seen by a child there. It is not new data about children. The owner approved it (D7, D8); the security document records it.
-- The elevated process takes no input except its fixed argument, and reads no file of the user.
+- The elevated process takes no input except its fixed argument, and reads no file of the user. Hypothesis: with another administrator account, Windows does not pass the environment of the child's account to it. Otherwise a variable such as `DOTNET_STARTUP_HOOKS` would run code of the child with administrator rights. The developer checks this by hand from a standard account and stops if it is false.
 
 ## 11. Acceptance criteria and tests
 
@@ -179,7 +181,7 @@ Unit tests unless marked "integration". Levels follow `.agents/rules/tests.md`.
 | A12 | The PC reads its family name, never another one | Integration: own name; a device of another family gets only its own; `IFamilyNames` returns null outside the scope; parents' responses unchanged |
 | A13 | No code, link, or family name in logs | Log assertions in the channel, reset, and API tests |
 | A14 | All texts exist in 7 languages | Existing resource test, extended by the new keys |
-| A15 | The developer mode is registered only for `--console` in Development, and is missing in Release | Host registration tests, compiled for both configurations |
+| A15 | The developer mode is registered only for `--console` in Development, and is missing in Release | Host registration tests in Debug. Release is a manual run of the same tests, because CI builds only Debug; E12-F01 checks it for the installer |
 | A16 | The panel no longer tells the parent to sign in as an administrator | Component test of the Add a device screen; the text key is gone in both languages |
 
 Checked by hand in the developer mode: layout in the longest language at 100% and 200% scaling, keyboard, and scanning the QR code with a phone.
@@ -194,8 +196,8 @@ Checked by hand in the developer mode: layout in the longest language at 100% an
 | `overview.md` | Pairing flow and the new setting of the service, where they are described |
 | ADR-0029 | The setting `Pairing:ConfirmationPage`, why the server does not send the address, and how a move to another domain works (D6) |
 | `E07-windows-agent.md` | Criteria and notes of this story as decided here; a note for E07-F05 about the PIN as a second way to the reset |
-| `E04-devices.md` | E04-F01-S03: codes in every account, restart without UAC, use of the status, request for the family name; stop after 24 hours stays |
-| `E06` epic | E06-F09: the service verifies the PIN for the reset |
+| `E04-devices.md` | E04-F01-S03: codes in every account, restart without UAC, use of the status, request for the family name; stop after 24 hours stays and survives a restart (D5); results of waiting operations and the credential only when the pairing was not reset meanwhile |
+| `E06` epic | E06-F09: the service verifies the PIN for the reset. E06-F06-S02: a sync answer that arrives after a reset changes nothing, the clock in memory included; the time left is a second message to the agent, so writes on one connection are serialized |
 | `E08` epic | E08-F05: a PC that was reset while offline shows up as silent |
 | Notifications epic | Tell the parents when a PC is reset locally: panel first, push later |
 | `E12-distribution.md` | Recommend a standard account for the child before installation |

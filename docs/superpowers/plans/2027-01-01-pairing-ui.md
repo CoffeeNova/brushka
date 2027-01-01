@@ -45,7 +45,8 @@ Every task follows the same order: write the listed tests, run them and see them
 - The UAC dialog stays open for longer than 30 seconds: the agent keeps its heartbeat and is not ended by the service (Task 10).
 - A user presses the tray item twice while UAC is open: only one dialog (Task 10).
 - The service answers the reset and disconnects before the elevated process has read the answer: the parent would see a failure after a successful reset (Task 6).
-- The service stops or takes an accounting step during a reset: no data of the old family is written afterwards (Task 5).
+- The service takes an accounting step or stops during a reset: no data of the old family is written afterwards (Task 5).
+- A late answer arrives after a reset: it does not bring back the old family (Tasks 3 and 7).
 - The agent loses the pipe while the pairing window is open: the window shows "Unavailable" and comes back without a second window (Tasks 8 and 9).
 
 ---
@@ -146,6 +147,12 @@ public interface IPairingState
 
     void Report(PairingStatus status);
 
+    /// <summary>
+    /// Reports only while <paramref name="expected"/> is still the current instance (null: nothing was reported), and
+    /// tells whether it did. An operation that waits passes the status it began with.
+    /// </summary>
+    bool TryReport(PairingStatus? expected, PairingStatus status);
+
     void RequestStart();
 }
 
@@ -161,19 +168,19 @@ internal static class AddressRules
 }
 ```
 
-`PairingState` copies the subscriber pattern of `SessionTracker` (one bounded channel of size 1 with `DropOldest` per watcher). `RequestStart` checks and changes the status under the same lock as `Report`.
+`PairingState` copies the subscriber pattern of `SessionTracker` (one bounded channel of size 1 with `DropOldest` per watcher). `RequestStart` and `TryReport` check and change the status under the same lock as `Report`. `TryReport` compares by reference, not by value: after a reset and a new pairing, Connected without a name is equal to the old one but is another pairing.
 
 - [ ] **Step 1: Unit tests**
-  - `PairingStateTests`: `Current_IsNull_WhenNothingWasReported`; `Watch_StartsWithCurrent_WhenStatusExists`; `Watch_WaitsForFirstStatus_WhenNothingWasReported`; `Watch_ReturnsLatest_WhenConsumerIsSlow`; `Watch_ReturnsChangesToAll_WhenTwoConsumersWatch`; `Report_PublishesNothing_WhenStatusIsEqual`; `RequestStart_ReportsPreparing_WhenStopped`; `RequestStart_ChangesNothing_WhenNotStopped` with a case for null, Preparing, Code, Unavailable, and Connected.
+  - `PairingStateTests`: `Current_IsNull_WhenNothingWasReported`; `Watch_StartsWithCurrent_WhenStatusExists`; `Watch_WaitsForFirstStatus_WhenNothingWasReported`; `Watch_ReturnsLatest_WhenConsumerIsSlow`; `Watch_ReturnsChangesToAll_WhenTwoConsumersWatch`; `Report_PublishesNothing_WhenStatusIsEqual`; `TryReport_Reports_WhenStatusIsUnchanged`; `TryReport_ChangesNothing_WhenPairingWasReset`; `TryReport_ChangesNothing_WhenPairedAgainWithEqualStatus`; `TryReport_Reports_WhenNothingWasReportedAndNullIsExpected`; `RequestStart_ReportsPreparing_WhenStopped`; `RequestStart_ChangesNothing_WhenNotStopped` with a case for null, Preparing, Code, Unavailable, and Connected.
   - `PairingOptionsValidatorTests`: valid `https://panel.example/devices/add`; `http://localhost:5090/devices/add` valid with `AllowHttp`, refused with `HttpsOnly`; refused: null, blank, `/devices/add`, `ftp://panel.example/x`, `https://user@panel.example/x`, `https://panel.example/x?a=1`, `https://panel.example/x#a`. Each message contains `Pairing:ConfirmationPage`.
   - `ServerOptionsValidatorTests` stay unchanged and pass.
   - `ConfirmationLinksTests`: `For_AppendsCode_WhenPageIsValid`: `https://panel.example/devices/add?code=BCDF-GHJK`.
   - `MessageFormatTests`: exact JSON of each status inside `pairing`, and of `startPairing`, for example `{"type":"pairing","status":{"state":"code","userCode":"BCDF-GHJK","link":"https://panel.example/devices/add?code=BCDF-GHJK"}}` and `{"type":"pairing","status":{"state":"connected","familyName":null}}`; each reads back to an equal record; `new PairingCode(...).ToString()` contains neither value.
 - [ ] **Step 2: Integration tests**
-  - `PairingStartupTests` on `LocalDatabase`: `StartAsync_ReportsConnectedWithoutName_WhenCredentialIsStored`; `StartAsync_ReportsNothing_WhenNoCredentialIsStored`; `StartAsync_ReportsNothing_WhenCredentialCannotBeDecrypted`; `StartAsync_WarnsAndReportsNothing_WhenDatabaseFails` (the warning has only the SQLite error code).
+  - `PairingStartupTests` on `LocalDatabase`: `StartAsync_ReportsConnectedWithoutName_WhenCredentialIsStored`; `StartAsync_ReportsNothing_WhenNoCredentialIsStored`; `StartAsync_ReportsNothing_WhenCredentialCannotBeDecrypted`; `StartAsync_WarnsAndReportsNothing_WhenDatabaseFails` (the warning has only the SQLite error code); `ExecuteAsync_ReportsConnected_WhenDatabaseWorksAgain`; `ExecuteAsync_WarnsOnce_WhenDatabaseKeepsFailing`; `ExecuteAsync_ChangesNothing_WhenStatusWasReportedMeanwhile`.
   - `ServiceHostFactoryTests`: `CreateBuilder_StartsPairingStartupBeforeAgentSupervision_WhenRunModeIsService`, `CreateBuilder_HasPairingStartup_WhenRunModeIsConsole`.
   - `PairingOptionsHostTests`: the host does not start without `Pairing:ConfirmationPage`, and the error names the key.
-- [ ] **Step 3: Implement.** `PairingStartup` is an `IHostedService` registered after the database migration and before `AgentSupervision`. It loads in one scope through `ILocalDatabaseGuard`. Add `"Pairing": { "ConfirmationPage": "http://localhost:5090/devices/add" }` to `appsettings.Development.json` and a valid page to the defaults of `ServiceHostFolders`. Tests that write their own `Server` JSON need the new key too.
+- [ ] **Step 3: Implement.** `PairingStartup` is a `BackgroundService` registered after the database migration and before `AgentSupervision`. It loads in one scope through `ILocalDatabaseGuard`, first in `StartAsync`. After a failed read it tries again every 30 seconds (`TimeProvider`) until a read succeeds, and reports with `TryReport(null, ...)`. "No credential" and "could not read" stay apart: only a successful read without a credential is the place where E04-F01-S03 will report Preparing. Add `"Pairing": { "ConfirmationPage": "http://localhost:5090/devices/add" }` to `appsettings.Development.json` and a valid page to the defaults of `ServiceHostFolders`. Tests that write their own `Server` JSON need the new key too.
 - [ ] **Step 4: Run** Service and Windows. Expected: pass.
 
 ### Task 4: Send the status to agents and accept `startPairing`
@@ -186,7 +193,7 @@ internal static class AddressRules
 - Consumes: `IPairingState`, `ServicePairing`, `AgentStartPairing` (Task 3).
 - Produces: `AgentChannel` and `AgentChannelFactory` take `IPairingState pairing` after `clock`. `ChannelFixture.Pairing` is a real `PairingState`.
 
-After the welcome, one task per connection follows `IPairingState.Watch` and is the only writer on that connection, so no lock is needed. It ends with the connection, and `Talk` awaits it. An `IOException` in it means that the agent left. Any other failure ends the reading and surfaces.
+After the welcome, one task per connection follows `IPairingState.Watch` and is the only writer on that connection in this story, so it needs no lock. It ends with the connection, and `Talk` awaits it. An `IOException` in it means that the agent left. Any other failure ends the reading and surfaces.
 
 - [ ] **Step 1: Tests**
   - `Serve_SendsStatusAfterWelcome_WhenStatusExists`; `Serve_SendsNothingAfterWelcome_WhenNoStatusWasReported`; `Serve_SendsEachChange_WhenStatusChanges`.
@@ -208,6 +215,7 @@ After the welcome, one task per connection follows `IPairingState.Watch` and is 
 - Modify: `src/windows/Brushka.Windows.Domain/Time/ClockState.cs`, `src/windows/Brushka.Windows.Application/Time/IServiceClock.cs`, `ServiceClock.cs`
 - Create: `src/windows/Brushka.Windows.Application/Accounting/IAccountingGate.cs`, `AccountingGate.cs`, `AllUsageIntervals.cs`
 - Modify: `src/windows/Brushka.Windows.Service/Hosting/UsageMonitor.cs`
+- Modify: `src/windows/Brushka.Windows.Application/Credentials/IDeviceCredentials.cs`, `DeviceCredentials.cs`
 - Create in `src/windows/Brushka.Windows.Application/Pairing/`: `IFamilyDataRemoval.cs`, `FamilyDataRemoval.cs`, `IPairingReset.cs`, `PairingReset.cs`, `DeleteFamilyData/DeleteFamilyDataCommand.cs`, `DeleteFamilyData/DeleteFamilyDataHandler.cs`
 - Modify: `WindowsApplicationBootstrap.cs`
 - Test: `src/tests/unit/Brushka.Windows.UnitTests/Pairing/PairingResetTests.cs`, `Pairing/FamilyDataRemovalTests.cs`, `Time/ServiceClockTests.cs`; `src/tests/integration/Brushka.Windows.IntegrationTests/Pairing/FamilyDataStorageTests.cs`, `Hosting/UsageMonitorTests.cs`
@@ -229,13 +237,19 @@ void ForgetTimeZone();
 // Singleton. UsageMonitor uses it instead of its own semaphore.
 public interface IAccountingGate { Task<IDisposable> Enter(CancellationToken cancellationToken); }
 
-// Scoped. Marks everything for deletion and does not save. E04-F01-S03 uses it too.
+// Scoped. Marks all family data except the device credential for deletion and does not save. E04-F01-S03 calls it
+// before IDeviceCredentials.Save in one operation: Save replaces the single row, and a row already marked as deleted
+// would stay deleted.
 public interface IFamilyDataRemoval { Task Remove(CancellationToken cancellationToken); }
 
 public sealed record PairingWasReset;
 public union ResetPairingResult(PairingWasReset, LocalDatabaseError);
 
-// Returns the number of rows written. The handler calls IFamilyDataRemoval.Remove, then IUnitOfWork.SaveChanges once:
+// IDeviceCredentials: marks the stored credential for deletion without decrypting it, and does not save.
+Task Delete(CancellationToken cancellationToken);
+
+// Returns the number of rows written. The handler calls IFamilyDataRemoval.Remove and IDeviceCredentials.Delete, then
+// IUnitOfWork.SaveChanges once:
 // only a command handler or a hosted service may commit (windows-client.md, Data access).
 public sealed record DeleteFamilyDataCommand : ICommand<int>;
 
@@ -249,11 +263,13 @@ Order in `PairingReset.Reset`: enter the gate; send `DeleteFamilyDataCommand` in
 
 - [ ] **Step 1: Unit tests**
   - `PairingResetTests`: `Reset_ReportsPreparing_WhenSaved`; `Reset_KeepsStatusAndTimeZone_WhenSavingFails`; `Reset_Waits_WhenAccountingStepRuns` (the test holds the gate); `Reset_ReleasesGate_WhenSavingFails`; `Reset_LogsNoPersonalData_WhenSaved`.
-  - `FamilyDataRemovalTests` (unit, substituted repositories): `Remove_RemovesCredentialWithoutDecrypting_WhenOneIsStored`; `Remove_Succeeds_WhenNothingIsStored`.
+  - `FamilyDataRemovalTests` (unit, substituted repositories): `Remove_Succeeds_WhenNothingIsStored`.
+  - `DeviceCredentialsTests`: `Delete_RemovesCredentialWithoutDecrypting_WhenOneIsStored`; `Delete_Succeeds_WhenNoneIsStored`.
   - `ServiceClockTests`: `ForgetTimeZone_MakesDayUnknown_WhenZoneWasKnown`; `ForgetTimeZone_KeepsVerifiedTime_WhenServerTimeIsKnown`.
 - [ ] **Step 2: Integration tests**
-  - `Remove_EmptiesEveryTable_WhenDatabaseHasFamilyData`: fill every table, then go through `context.Model.GetEntityTypes()`. Every table must have no rows, except the types in the list `kept`, which holds only `ClockState`. The failure message names the table and says: empty it in `FamilyDataRemoval` or add it to `kept`. The test also fails when it did not fill a table.
+  - `DeleteFamilyData_EmptiesEveryTable_WhenDatabaseHasFamilyData`: fill every table, send the command, then go through `context.Model.GetEntityTypes()`. Every table must have no rows, except the types in the list `kept`, which holds only `ClockState`. The failure message names the table and says: empty it in the reset or add it to `kept`. The test also fails when it did not fill a table.
   - `Remove_ClearsTimeZoneAndKeepsLastKnownTime_WhenClockStateExists`.
+  - `Remove_KeepsNewCredential_WhenItIsSavedInSameOperation`, with an unreadable old credential: `Remove`, `IDeviceCredentials.Save`, one `SaveChanges`. Afterwards there is one credential row, it loads as the new key, and the other family tables are empty.
   - `Reset_LeavesEverything_WhenSavingFails`: a trigger refuses the delete in `usage_intervals`; credential and accounts are still there.
   - `UsageMonitorTests`: `ExecuteAsync_WritesNothing_WhenPairingWasReset`: a counted child, a reset between two steps, two more steps, no interval. `StopAsync_WaitsForReset_WhenResetRuns`.
 - [ ] **Step 3: Implement and run** Service and Windows. Expected: pass.
@@ -322,12 +338,13 @@ public interface IResetListener { Task Run(CancellationToken cancellationToken);
 - Consumes: `IPairingState`, `IConfirmationLinks`, `TimeProvider`.
 - Produces: `internal sealed class DevelopmentPairing : BackgroundService`, registered inside `#if DEBUG` only for `ServiceRunMode.Console` in the Development environment, after `PairingStartup`.
 
-Sequence, 20 seconds per step: Preparing, Code `BCDF-GHJK`, Code `LMNP-QRST`, Unavailable, Code `VWXZ-BCDF`, Stopped. In Stopped it waits for Preparing. Then Code `GHJK-LMNP`, Connected without a name, and after 20 seconds Connected with "Test family". Then it waits for Preparing and starts over.
+Sequence, 20 seconds per step: Preparing, Code `BCDF-GHJK`, Code `LMNP-QRST`, Unavailable, Code `VWXZ-BCDF`, Stopped. In Stopped it waits for Preparing. Then Code `GHJK-LMNP`, Connected without a name, and after 20 seconds Connected with "Test family". Then it waits for Preparing and starts over. After the first Preparing, every step uses `TryReport` with the status of the step before. When it returns false, the sequence starts over with the first code.
 
 - [ ] **Step 1: Tests**
   - `ExecuteAsync_ReportsStatesInOrder_WhenTimePasses` up to Stopped.
   - `ExecuteAsync_Continues_WhenStartIsRequested` up to "Test family".
   - `ExecuteAsync_StartsOver_WhenPairingIsReset`.
+  - `ExecuteAsync_DoesNotReportFamily_WhenPairingIsResetBeforeNameArrives`: a reset 10 seconds after Connected without a name; the first code follows, and "Test family" is not reported before the next pass.
   - `ServiceHostFactoryTests`: `CreateBuilder_HasDevelopmentPairing_WhenConsoleInDevelopment` inside `#if DEBUG`; `CreateBuilder_HasNoDevelopmentPairing_WhenConsoleInProduction` and `..._WhenRunModeIsService`, compared by type name so they compile in Release; inside `#if !DEBUG` `CreateBuilder_HasNoDevelopmentPairing_WhenBuiltForRelease`.
 - [ ] **Step 2: Implement and run** Windows in Debug, then `ServiceHostFactoryTests` with `-c Release`. Expected: both pass.
 
@@ -375,7 +392,8 @@ internal sealed class QrMatrix
     public bool IsDark(int x, int y);
 }
 
-// Singleton: the last code this agent showed. Cleared when the PC is connected.
+// Singleton: the last code this agent showed. PairingPresenter clears it when the PC is connected, because no view model
+// exists while the window is closed.
 internal interface IShownCode { string? Last { get; set; } }
 
 internal interface IPairingViewModel : INotifyPropertyChanged, IDisposable
@@ -431,6 +449,7 @@ Texts (a code or a family name is never part of a translated sentence except thr
   - `Start_OpensWindow_WhenFirstStatusIs...` with cases Preparing, Code, Unavailable; not for Stopped and Connected.
   - `Start_OpensWindow_WhenConnectedChangesToPreparing`; `Start_DoesNotOpen_WhenStoppedChangesToPreparing`.
   - `Start_DoesNotReopen_WhenUserClosedWindow` after a renewed code, and after a lost and restored connection.
+  - `Start_ClearsShownCode_WhenConnectedWhileWindowIsClosed`: a code is shown, the window is closed, then Connected, Preparing, and a new code; the new window has no note.
   - `Start_OpensOnce_WhenStatusChanges`; `Show_ActivatesWindow_WhenAlreadyOpen`; the view model is disposed when the window closes.
 - [ ] **Step 4: Implement.** `QrCodeView` is a `Control` with the styled properties `Matrix`, `Dark`, and `Light`; it draws the light area with a quiet zone of 4 modules and dark squares of whole device pixels. Bind them to the tokens `color.on-surface` and `color.surface`. The code uses the `font.display` tokens. The family name wraps. `App` calls `IPairingPresenter.Start()` before the connection starts.
 - [ ] **Step 5: Run** Agent, including `AgentTextTests`, and the license check from `docs/operations/local-development.md`. Expected: pass.
@@ -519,6 +538,7 @@ Texts: `ResetTitle` "Connect this PC again" / "Подключить этот П�
 - [ ] **Step 2: Implement.** In this mode `App` opens only `ResetWindow`: no tray icon, no agent link, no pairing presenter. "Cancel" has the first focus and reacts to Escape. Closing the window ends the process with code 0.
 - [ ] **Step 3: Run** Agent and Windows. Expected: pass.
 - [ ] **Step 4: Check by hand** with the console run as administrator and the developer mode in Connected: decline UAC, leave the UAC dialog open for more than 60 seconds (the agent stays), confirm (the pairing window opens with a new code), and stop the service first (the problem appears). Repeat UAC once from a standard account.
+- [ ] **Step 5: Check the environment of the elevated process by hand.** In the standard account set user variables with `setx`: `BRUSHKA_PROBE=1`, and `DOTNET_STARTUP_HOOKS` with the path of a harmless test assembly that writes its user name into a file. Sign out and in, start the agent, and start the reset with the password of another, administrator account. While the reset window is open, look for both variables in the elevated process (for example with Process Explorer as administrator), and check that the file has no entry of the administrator account. Repeat with the variables set only for the process that starts the agent. If one reaches the elevated process, stop and ask through the channel. Remove the variables afterwards and write the result into ADR-0005.
 
 ### Task 12: Documents and final checks
 
@@ -527,7 +547,7 @@ Texts: `ResetTitle` "Connect this PC again" / "Подключить этот П�
 - [ ] **Step 1: Architecture.** ADR-0005: an update with the status push, `startPairing` as the single exception, the pipe for administrators, why its client is not checked (D15), the elevated process, and the rejected alternatives (show the code only to administrators; let the normal agent reset; UAC for starting codes again). ADR-0029: `Pairing:ConfirmationPage`, why the server does not send the address, and the steps of a move to another domain (D6), with the limit that a PC that was off during the move must be updated by hand. `overview.md` sections 6.5 and 8.1.
 - [ ] **Step 2: Security.** `security-and-privacy.md` section 4: replace both places that say codes appear only in administrator sessions and that an administrator restarts pairing; add the three accepted risks of the spec, the family name on the PC, and the reset. In the table of threats, the row about the agent channel (line 38) says that no message of the agent changes anything and that the service accepts only the process it started: name both exceptions there.
 - [ ] **Step 3: Rules.** `.agents/rules/windows-client.md`: the two exceptions, and "a new table of the local database is emptied by `FamilyDataRemoval` or named as kept in its test". `tests.md`: new shared helpers (`BasicUser`, `ChannelFixture.Pairing`).
-- [ ] **Step 4: Backlog.** E07-F07-S01: criteria and notes as decided, status as `implement-story` says. E04-F01-S03: codes in every account, no UAC for a restart after 24 hours, report through `IPairingState`, Preparing is the signal to work and a reset also ends an open pairing, commit the credential only on success, call `IFamilyDataRemoval` before it, ask for `familyName` after pairing and report Connected again with it, build links with `IConfirmationLinks`. E07-F05 and E06-F09: the PIN as a second way to the reset, checked by the service (D14). E08-F05: a PC that was reset offline is found as silent. E11: tell the parents when a PC is reset locally, panel first, push later. E12: recommend a standard account for the child before the installation; the installer writes `Pairing:ConfirmationPage`. The main checkout has an unrelated, uncommitted change in `E12-distribution.md`: do not touch that checkout.
+- [ ] **Step 4: Backlog.** E07-F07-S01: criteria and notes as decided, status as `implement-story` says. E04-F01-S03: codes in every account, no UAC for a restart after 24 hours, report through `IPairingState`, Preparing is the signal to work and a reset also ends an open pairing; `PairingStartup` reports Preparing only after a successful read without a credential, never after a failed one; commit the credential only on success, in one operation after `IFamilyDataRemoval.Remove`, and report Connected, both under `IAccountingGate` and only when the pairing was not reset meanwhile; ask for `familyName` after pairing and report it with `TryReport`, so a late answer never overwrites a reset; build links with `IConfirmationLinks`; the stop after 24 hours survives a restart of the service and of the PC: the time of the first start is stored on the PC, a new start from the agent or a reset begins a new period, and the stored value is handled by the table test of the reset (tests for a restart before and after the 24 hours). E06-F06-S02: a sync answer is applied under `IAccountingGate` and only when the pairing is still the one the request was sent for, so an answer after a reset writes no accounts, time zone, or other data of the old family; `ITimeKeeping.Synchronize` changes the clock in memory before anything is saved, so the check comes before it; sending the time left makes a second writer in `AgentChannel`, so the writes of one connection are serialized. E07-F05 and E06-F09: the PIN as a second way to the reset, checked by the service (D14). E08-F05: a PC that was reset offline is found as silent. E11: tell the parents when a PC is reset locally, panel first, push later. E12: recommend a standard account for the child before the installation; the installer writes `Pairing:ConfirmationPage` and contains a Release build without `DevelopmentPairing` (checked in E12-F01). The main checkout has an unrelated, uncommitted change in `E12-distribution.md`: do not touch that checkout.
 - [ ] **Step 5: Design brief.** AG-03, AG-08, AG-09, AG-10, and the two answered questions (reset is the way back from a wrong family; old rules stop at once).
 - [ ] **Step 6: Operations.** Developer mode with its sequence, that the reset needs an elevated console and deletes the local data of that PC, the new setting, and the manual checks of Tasks 9 and 11 that cannot be automated, with the reason.
 - [ ] **Step 7: Search** `git grep -n -i "administrator session"` and `git grep -n "superpowers"` in the changed files outside `docs/superpowers`: no old rule and no link is left.
