@@ -39,8 +39,29 @@
   <data name="AddAccount" xml:space="preserve">
     <value>Добавить учётную запись</value>
   </data>
+  <data name="ChooseAccount" xml:space="preserve">
+    <value>Какой учётной записью пользуется {0}?</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="RemoveTitle" xml:space="preserve">
+    <value>Убрать «{0}» из учётных записей ребёнка {1}?</value>
+  </data>
+  <data name="RemoveEffect" xml:space="preserve">
+    <value>Brushka перестанет ограничивать время в этой учётной записи.</value>
+  </data>
+  <data name="RemoveLast" xml:space="preserve">
+    <value>Других учётных записей здесь нет ({0}), поэтому лимит для этого устройства сбросится.</value>
+  </data>
+  <data name="DoNotRemove" xml:space="preserve">
+    <value>Не убирать</value>
+  </data>
   <data name="Remove" xml:space="preserve">
     <value>Убрать</value>
+  </data>
+  <data name="Removing" xml:space="preserve">
+    <value>Убираем</value>
   </data>
   <data name="NotManaged" xml:space="preserve">
     <value>Не управляются</value>
@@ -62,6 +83,9 @@
   </data>
   <data name="NoChildren" xml:space="preserve">
     <value>Сначала добавьте ребёнка, чтобы указать, какой учётной записью он пользуется.</value>
+  </data>
+  <data name="DataChanged" xml:space="preserve">
+    <value>Данные изменились. Проверьте их и попробуйте ещё раз.</value>
   </data>
   <data name="DeviceGone" xml:space="preserve">
     <value>Этого устройства больше нет в вашей семье.</value>

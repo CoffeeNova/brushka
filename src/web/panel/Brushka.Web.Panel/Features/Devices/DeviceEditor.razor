@@ -1,3 +1,4 @@
+@using System.Diagnostics
 @using Brushka.Shared.Contracts.Devices
 @using Brushka.Shared.Contracts.Families
 @using Brushka.Web.Panel.Addresses
@@ -13,6 +14,12 @@
 @code {
     private readonly CancellationTokenSource _lifetime = new();
     private DeviceDetails _details;
+    private OpenQuestion _question;
+    private AccountLink? _failedLink;
+    private Guid? _focusedChildId;
+    private bool _isDataChanged;
+    private bool _isBusy;
+    private bool _isSaving;
 
     [Parameter, EditorRequired]
     public required Guid DeviceId { get; set; }
@@ -54,6 +61,109 @@
     // A child that is still unknown after the family was loaded again was removed.
     private bool IsFree(DeviceAccountResponse account) => Family.Children.All(child => child.Id != account.ChildId);
 
+    private async Task Save(AccountLink link)
+    {
+        if (_isBusy)
+            return;
+
+        ClearMessages();
+        _isBusy = _isSaving = true;
+        // Not cancelled when the parent leaves: the API may save it anyway.
+        var answer = await Client.MapAccount(DeviceId, link.AccountId, link.ChildId, CancellationToken.None);
+        if (!HasLeft)
+            await Finish(answer, link);
+        _isBusy = _isSaving = false;
+    }
+
+    private async Task Retry()
+    {
+        if (_failedLink is { } link)
+            await Save(link);
+    }
+
+    private async Task Finish(MapAccountResult answer, AccountLink link)
+    {
+        Func<Task> finish = answer switch
+        {
+            AccountMapped => FinishSaved,
+            MappingNotFoundError => LoadChangedData,
+            ServiceUnavailableError => () =>
+            {
+                _failedLink = link;
+                return Task.CompletedTask;
+            },
+            SessionLostError => () => Task.CompletedTask,
+            null => throw new UnreachableException(),
+        };
+        await finish();
+    }
+
+    private async Task FinishSaved()
+    {
+        await ReadAccounts();
+        Ask(default);
+    }
+
+    private async Task LoadChangedData()
+    {
+        await ReloadFamily();
+        if (HasLeft)
+            return;
+
+        Ask(default);
+        await Load();
+        _isDataChanged = true;
+    }
+
+    private async Task ReadAccounts()
+    {
+        var accounts = await Client.ListAccounts(DeviceId, _lifetime.Token);
+        if (_details is LoadedDevice loaded)
+            await Show(DeviceDetails.WithAccounts(loaded.Device, accounts));
+    }
+
+    // Opens the next question, or only closes the open one when there is none.
+    private async Task Move(OpenQuestion next)
+    {
+        if (_isBusy)
+            return;
+
+        var hasFailed = _failedLink is not null;
+        ClearMessages();
+        if (hasFailed)
+        {
+            // The API may have saved the change although its answer was lost.
+            _isBusy = true;
+            await ReadAccounts();
+            _isBusy = false;
+        }
+
+        Ask(CanAsk(next) ? next : default);
+    }
+
+    private void Ask(OpenQuestion next)
+    {
+        _focusedChildId = next is null && _question is not null ? _question.AskedChildId : null;
+        _question = next;
+    }
+
+    private bool CanAsk(OpenQuestion question) =>
+        _details is LoadedDevice loaded
+        && question switch
+        {
+            ChoosingAccount => loaded.Accounts.Any(IsFree),
+            RemovingAccount removing => loaded.Accounts.Any(account =>
+                account.Id == removing.AccountId && account.ChildId == removing.ChildId
+            ),
+            null => false,
+        };
+
+    private void ClearMessages()
+    {
+        _failedLink = null;
+        _isDataChanged = false;
+    }
+
     private RenderFragment? CurrentView() =>
         _details switch
         {
@@ -85,6 +195,10 @@
     {
         var free = accounts.Where(IsFree).ToList();
         return @<text>
+            @if (_isDataChanged)
+            {
+                <FormMessages Messages="@([Text["DataChanged"]])" />
+            }
             @if (Family.Children.Count == 0)
             {
                 <p>@Text["NoChildren"]</p>
@@ -92,11 +206,7 @@
             }
             @foreach (var child in Family.Children)
             {
-                <ChildAccounts
-                    @key="child.Id"
-                    Child="@child"
-                    Accounts="@([.. accounts.Where(account => account.ChildId == child.Id)])"
-                    CanAdd="@(free.Count > 0)" />
+                @SectionOf(child, accounts, free)
             }
             @if (free.Count > 0)
             {
@@ -104,4 +214,27 @@
             }
         </text>;
     }
+
+    private RenderFragment SectionOf(
+        FamilyChildResponse child,
+        IReadOnlyList<DeviceAccountResponse> accounts,
+        IReadOnlyList<DeviceAccountResponse> free
+    ) =>
+        @<ChildAccounts
+            @key="child.Id"
+            Child="@child"
+            Accounts="@([.. accounts.Where(account => account.ChildId == child.Id)])"
+            FreeAccounts="@free"
+            IsChoosing="@(_question is ChoosingAccount choosing && choosing.ChildId == child.Id)"
+            RemovedId="@(_question is RemovingAccount removing ? removing.AccountId : null)"
+            IsBusy="@_isBusy"
+            IsSaving="@_isSaving"
+            IsUnavailable="@(_failedLink is not null)"
+            TakesFocus="@(_focusedChildId == child.Id)"
+            OnAdd="@(() => Move(new ChoosingAccount(child.Id)))"
+            OnLink="@((Guid accountId) => Save(new AccountLink(accountId, child.Id)))"
+            OnRemove="@((Guid accountId) => Move(new RemovingAccount(child.Id, accountId)))"
+            OnUnlink="@((Guid accountId) => Save(new AccountLink(accountId, null)))"
+            OnRetry="@Retry"
+            OnClose="@(() => Move(default))" />;
 }

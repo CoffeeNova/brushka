@@ -1,0 +1,43 @@
+@using Brushka.Shared.Contracts.Devices
+@inject IStringLocalizer<DevicesText> Text
+
+<AccountQuestion Title="@Text["ChooseAccount", ChildName]" IsUnavailable="@IsUnavailable" OnRetry="@OnRetry">
+    <ChildContent>
+        <ul>
+            @foreach (var account in Accounts)
+            {
+                <li @key="account.Id">
+                    <button type="button" disabled="@IsBusy" @onclick="@(() => OnChoose.InvokeAsync(account.Id))">
+                        <AccountLabel Name="@account.DisplayName" IsAdmin="@account.IsAdmin" />
+                    </button>
+                </li>
+            }
+        </ul>
+    </ChildContent>
+    <Actions>
+        <button type="button" disabled="@IsBusy" @onclick="OnCancel">@Text["Cancel"]</button>
+    </Actions>
+</AccountQuestion>
+
+@code {
+    [Parameter, EditorRequired]
+    public required string ChildName { get; set; }
+
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<DeviceAccountResponse> Accounts { get; set; }
+
+    [Parameter]
+    public bool IsBusy { get; set; }
+
+    [Parameter]
+    public bool IsUnavailable { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<Guid> OnChoose { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnRetry { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnCancel { get; set; }
+}

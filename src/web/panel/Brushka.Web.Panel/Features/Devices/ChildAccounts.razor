@@ -3,7 +3,7 @@
 @inject IStringLocalizer<DevicesText> Text
 
 <section>
-    <h2 id="@HeadingId">@Child.DisplayName</h2>
+    <h2 id="@HeadingId" @ref="_heading" tabindex="-1">@Child.DisplayName</h2>
     @if (Accounts.Count == 0)
     {
         <p>@Text["UsesNoAccount"]</p>
@@ -13,34 +13,114 @@
         <ul class="accounts">
             @foreach (var account in Accounts)
             {
-                <li @key="account.Id">
-                    <div class="account">
-                        <div id="@LabelId(account)">
-                            <AccountLabel Name="@account.DisplayName" IsAdmin="@account.IsAdmin" />
-                        </div>
-                        <button type="button" aria-describedby="@LabelId(account)">@Text["Remove"]</button>
-                    </div>
-                </li>
+                <li @key="account.Id">@(account.Id == RemovedId ? Confirmation(account) : Row(account))</li>
             }
         </ul>
     }
-    @if (CanAdd)
+    @if (IsChoosing)
     {
-        <button type="button" aria-describedby="@HeadingId">@Text["AddAccount"]</button>
+        <AccountChoice
+            ChildName="@Child.DisplayName"
+            Accounts="@FreeAccounts"
+            IsBusy="@IsBusy"
+            IsUnavailable="@IsUnavailable"
+            OnChoose="@OnLink"
+            OnRetry="@OnRetry"
+            OnCancel="@OnClose" />
+    }
+    else if (FreeAccounts.Count > 0)
+    {
+        <button type="button" aria-describedby="@HeadingId" disabled="@IsBusy" @onclick="OnAdd">
+            @Text["AddAccount"]
+        </button>
     }
 </section>
 
 @code {
+    private ElementReference _heading;
+    private bool _hadFocus;
+
     [Parameter, EditorRequired]
     public required FamilyChildResponse Child { get; set; }
 
     [Parameter, EditorRequired]
     public required IReadOnlyList<DeviceAccountResponse> Accounts { get; set; }
 
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<DeviceAccountResponse> FreeAccounts { get; set; }
+
     [Parameter]
-    public bool CanAdd { get; set; }
+    public bool IsChoosing { get; set; }
+
+    // The account that the parent is asked about, if any.
+    [Parameter]
+    public Guid? RemovedId { get; set; }
+
+    [Parameter]
+    public bool IsBusy { get; set; }
+
+    [Parameter]
+    public bool IsSaving { get; set; }
+
+    [Parameter]
+    public bool IsUnavailable { get; set; }
+
+    // True after a question of this child was closed.
+    [Parameter]
+    public bool TakesFocus { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnAdd { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<Guid> OnLink { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<Guid> OnRemove { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<Guid> OnUnlink { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnRetry { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnClose { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var isNew = TakesFocus && !_hadFocus;
+        _hadFocus = TakesFocus;
+        if (isNew)
+            await _heading.FocusAsync();
+    }
 
     private string HeadingId => $"child-{Child.Id}";
 
     private static string LabelId(DeviceAccountResponse account) => $"account-{account.Id}";
+
+    private RenderFragment Row(DeviceAccountResponse account) =>
+        @<div class="account">
+            <div id="@LabelId(account)">
+                <AccountLabel Name="@account.DisplayName" IsAdmin="@account.IsAdmin" />
+            </div>
+            <button
+                type="button"
+                aria-describedby="@LabelId(account)"
+                disabled="@IsBusy"
+                @onclick="@(() => OnRemove.InvokeAsync(account.Id))">
+                @Text["Remove"]
+            </button>
+        </div>;
+
+    private RenderFragment Confirmation(DeviceAccountResponse account) =>
+        @<RemoveAccountConfirmation
+            AccountName="@account.DisplayName"
+            ChildName="@Child.DisplayName"
+            IsLast="@(Accounts.Count == 1)"
+            IsBusy="@IsBusy"
+            IsSaving="@IsSaving"
+            IsUnavailable="@IsUnavailable"
+            OnConfirm="@(() => OnUnlink.InvokeAsync(account.Id))"
+            OnCancel="@OnClose" />;
 }
