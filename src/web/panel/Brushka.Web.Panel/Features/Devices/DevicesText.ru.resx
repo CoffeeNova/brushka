@@ -33,6 +33,39 @@
   <data name="NoContact" xml:space="preserve">
     <value>Ещё не выходило на связь</value>
   </data>
+  <data name="UsesNoAccount" xml:space="preserve">
+    <value>Не пользуется этим устройством.</value>
+  </data>
+  <data name="AddAccount" xml:space="preserve">
+    <value>Добавить учётную запись</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Убрать</value>
+  </data>
+  <data name="NotManaged" xml:space="preserve">
+    <value>Не управляются</value>
+  </data>
+  <data name="NotManagedText" xml:space="preserve">
+    <value>Brushka не ограничивает время в этих учётных записях.</value>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>админ</value>
+  </data>
+  <data name="UnnamedAccount" xml:space="preserve">
+    <value>Без имени</value>
+  </data>
+  <data name="NoAccounts" xml:space="preserve">
+    <value>Устройство ещё не сообщило свои учётные записи. Проверьте, что оно включено и подключено к интернету.</value>
+  </data>
+  <data name="CheckAgain" xml:space="preserve">
+    <value>Проверить снова</value>
+  </data>
+  <data name="NoChildren" xml:space="preserve">
+    <value>Сначала добавьте ребёнка, чтобы указать, какой учётной записью он пользуется.</value>
+  </data>
+  <data name="DeviceGone" xml:space="preserve">
+    <value>Этого устройства больше нет в вашей семье.</value>
+  </data>
   <data name="BackToDevices" xml:space="preserve">
     <value>Назад к устройствам</value>
   </data>

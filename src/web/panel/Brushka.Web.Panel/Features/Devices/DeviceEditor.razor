@@ -1,0 +1,107 @@
+@using Brushka.Shared.Contracts.Devices
+@using Brushka.Shared.Contracts.Families
+@using Brushka.Web.Panel.Addresses
+@using Brushka.Web.Panel.Api
+@using Brushka.Web.Panel.Ui
+@implements IDisposable
+@inject IDeviceClient Client
+@inject TimeProvider Time
+@inject IStringLocalizer<DevicesText> Text
+
+@CurrentView()
+
+@code {
+    private readonly CancellationTokenSource _lifetime = new();
+    private DeviceDetails _details;
+
+    [Parameter, EditorRequired]
+    public required Guid DeviceId { get; set; }
+
+    [Parameter, EditorRequired]
+    public required FamilyResponse Family { get; set; }
+
+    [Parameter, EditorRequired]
+    public required Func<Task> ReloadFamily { get; set; }
+
+    public void Dispose()
+    {
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+    }
+
+    protected override async Task OnInitializedAsync() => await Load();
+
+    private bool HasLeft => _lifetime.IsCancellationRequested;
+
+    private async Task Load()
+    {
+        _details = default;
+        var device = Client.GetDevice(DeviceId, _lifetime.Token);
+        var accounts = Client.ListAccounts(DeviceId, _lifetime.Token);
+        await Show(DeviceDetails.Combine(await device, await accounts));
+    }
+
+    // The other parent can have added a child. Until the family is loaded again, its account would look free.
+    private async Task Show(DeviceDetails details)
+    {
+        if (!HasLeft && details is LoadedDevice loaded && loaded.Accounts.Any(HasUnknownChild))
+            await ReloadFamily();
+        _details = details;
+    }
+
+    private bool HasUnknownChild(DeviceAccountResponse account) => account.ChildId is not null && IsFree(account);
+
+    // A child that is still unknown after the family was loaded again was removed.
+    private bool IsFree(DeviceAccountResponse account) => Family.Children.All(child => child.Id != account.ChildId);
+
+    private RenderFragment? CurrentView() =>
+        _details switch
+        {
+            LoadedDevice { Accounts.Count: 0 } loaded => Page(loaded.Device, NoAccounts),
+            LoadedDevice loaded => Page(loaded.Device, Accounts(loaded.Accounts)),
+            DeviceNotFoundError => @<DeviceGone />,
+            SessionLostError => null,
+            ServiceUnavailableError => @<ServiceUnavailableMessage OnRetry="@Load" />,
+            null => @<LoadingMessage />,
+        };
+
+    private RenderFragment Page(DeviceResponse device, RenderFragment content) =>
+        @<text>
+            <BackLink Address="@ScreenAddresses.Devices" Label="@Text["BackToDevices"]" />
+            <h1 class="name">@device.Name</h1>
+            <p>
+                <LastContact At="@device.LastSyncAt" Now="@Time.GetUtcNow()" TimeZone="@Time.LocalTimeZone" />
+            </p>
+            @content
+        </text>;
+
+    private RenderFragment NoAccounts =>
+        @<text>
+            <p>@Text["NoAccounts"]</p>
+            <button type="button" class="primary" @onclick="Load">@Text["CheckAgain"]</button>
+        </text>;
+
+    private RenderFragment Accounts(IReadOnlyList<DeviceAccountResponse> accounts)
+    {
+        var free = accounts.Where(IsFree).ToList();
+        return @<text>
+            @if (Family.Children.Count == 0)
+            {
+                <p>@Text["NoChildren"]</p>
+                <p><a class="button primary" href="@ScreenAddresses.Family">@Text["GoToFamily"]</a></p>
+            }
+            @foreach (var child in Family.Children)
+            {
+                <ChildAccounts
+                    @key="child.Id"
+                    Child="@child"
+                    Accounts="@([.. accounts.Where(account => account.ChildId == child.Id)])"
+                    CanAdd="@(free.Count > 0)" />
+            }
+            @if (free.Count > 0)
+            {
+                <UnmanagedAccounts Accounts="@free" />
+            }
+        </text>;
+    }
+}

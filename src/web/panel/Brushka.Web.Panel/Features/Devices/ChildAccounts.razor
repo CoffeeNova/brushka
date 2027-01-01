@@ -1,0 +1,46 @@
+@using Brushka.Shared.Contracts.Devices
+@using Brushka.Shared.Contracts.Families
+@inject IStringLocalizer<DevicesText> Text
+
+<section>
+    <h2 id="@HeadingId">@Child.DisplayName</h2>
+    @if (Accounts.Count == 0)
+    {
+        <p>@Text["UsesNoAccount"]</p>
+    }
+    else
+    {
+        <ul class="accounts">
+            @foreach (var account in Accounts)
+            {
+                <li @key="account.Id">
+                    <div class="account">
+                        <div id="@LabelId(account)">
+                            <AccountLabel Name="@account.DisplayName" IsAdmin="@account.IsAdmin" />
+                        </div>
+                        <button type="button" aria-describedby="@LabelId(account)">@Text["Remove"]</button>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+    @if (CanAdd)
+    {
+        <button type="button" aria-describedby="@HeadingId">@Text["AddAccount"]</button>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public required FamilyChildResponse Child { get; set; }
+
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<DeviceAccountResponse> Accounts { get; set; }
+
+    [Parameter]
+    public bool CanAdd { get; set; }
+
+    private string HeadingId => $"child-{Child.Id}";
+
+    private static string LabelId(DeviceAccountResponse account) => $"account-{account.Id}";
+}
