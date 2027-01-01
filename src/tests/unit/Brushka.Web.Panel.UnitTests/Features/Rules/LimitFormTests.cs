@@ -336,13 +336,13 @@ public sealed class LimitFormTests : LimitFormTest
         Save().Returns(answer.Task);
         var app = OpenFormFromLimits("monday");
         Submit(app);
-        Navigate(app, "/no-such-page");
+        Navigate(app, PanelContext.UnknownAddress);
 
         // Act
         app.InvokeAsync(() => answer.SetResult(new PolicySaved()));
 
         // Assert
-        Context.Navigation.Uri.ShouldEndWith("/no-such-page");
+        Context.Navigation.Uri.ShouldEndWith(PanelContext.UnknownAddress);
         Context.JSInterop.VerifyNotInvoke(BackCall);
         SavedLimit.Take(Mia.Id).ShouldBeNull();
     }
@@ -356,7 +356,7 @@ public sealed class LimitFormTests : LimitFormTest
         Submit(app);
 
         // Act
-        Navigate(app, "/no-such-page");
+        Navigate(app, PanelContext.UnknownAddress);
 
         // Assert
         Context.RulesClient.Received(1).SavePolicy(Mia.Id, Arg.Any<ChildPolicyRequest>(), Tag, CancellationToken.None);

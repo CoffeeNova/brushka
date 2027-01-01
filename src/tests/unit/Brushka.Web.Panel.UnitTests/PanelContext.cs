@@ -1,3 +1,4 @@
+using AngleSharp.Dom;
 using Brushka.Shared.Contracts.Policies;
 using Brushka.Web.Panel.Bootstrap;
 using Brushka.Web.Panel.CurrentFamily;
@@ -14,6 +15,9 @@ namespace Brushka.Web.Panel.UnitTests;
 
 internal sealed class PanelContext : BunitContext
 {
+    // Every section loads the family.
+    public const string UnknownAddress = "/no-such-page";
+
     public PanelContext()
     {
         Services.AddPanel("https://panel.test/");
@@ -64,6 +68,13 @@ internal sealed class PanelContext : BunitContext
         var newest = Navigation.History.First();
         newest.Uri.ShouldBe(address);
         newest.Options.ReplaceHistoryEntry.ShouldBeTrue();
+    }
+
+    // The last focus call went to this element; `calls` counts all of them since the page was opened.
+    public void AssertFocused(IElement element, int calls)
+    {
+        var focus = JSInterop.VerifyFocusAsyncInvoke(calls);
+        focus[^1].Arguments[0].ShouldBeElementReferenceTo(element);
     }
 
     // Each load gets the next result; the last one repeats.

@@ -84,13 +84,6 @@ public abstract class DeviceScreenTest
         calls.Count(name => name == nameof(IDeviceClient.MapAccount)).ShouldBe(writes);
     }
 
-    // The last focus call went to this element; `calls` counts all of them since the page was opened.
-    private protected void AssertFocused(IElement element, int calls)
-    {
-        var focus = Context.JSInterop.VerifyFocusAsyncInvoke(calls);
-        focus[^1].Arguments[0].ShouldBeElementReferenceTo(element);
-    }
-
     // As the page was opened: bUnit drops the element reference from the markup when a component renders again.
     private protected IElement Heading(string child) => _headings.Single(heading => heading.TextContent == child);
 

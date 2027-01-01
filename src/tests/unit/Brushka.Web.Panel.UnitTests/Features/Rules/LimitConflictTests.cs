@@ -1,8 +1,8 @@
+using AngleSharp.Dom;
 using Brushka.Shared.Contracts.Policies;
 using Brushka.Web.Panel.Api;
 using Brushka.Web.Panel.Features.Rules;
 using Bunit;
-using Microsoft.AspNetCore.Components;
 using static Brushka.Web.Panel.UnitTests.RenderedPage;
 
 namespace Brushka.Web.Panel.UnitTests.Features.Rules;
@@ -129,13 +129,13 @@ public sealed class LimitConflictTests : LimitFormTest
             .Returns(Task.FromResult<GetPolicyResult>(_read), reading.Task);
         var app = OpenWithInput();
         Submit(app);
-        Navigate(app, "/no-such-page");
+        Navigate(app, PanelContext.UnknownAddress);
 
         // Act
         app.InvokeAsync(() => reading.SetResult(NewRead(DenLimits.Limits with { Monday = 75 })));
 
         // Assert
-        Context.Navigation.Uri.ShouldEndWith("/no-such-page");
+        Context.Navigation.Uri.ShouldEndWith(PanelContext.UnknownAddress);
         SavedLimit.Take(Mia.Id).ShouldBeNull();
     }
 
@@ -271,14 +271,14 @@ public sealed class LimitConflictTests : LimitFormTest
         // Arrange
         Save().Returns(new ServiceUnavailableError());
         var app = OpenForm("monday");
-        var save = SaveReference(app);
+        var save = SaveButton(app);
         TypeTime(app, "1", "15");
 
         // Act
         Submit(app);
 
         // Assert
-        AssertSaveFocused(save, calls: 2);
+        Context.AssertFocused(save, calls: 2);
     }
 
     [Test]
@@ -287,14 +287,32 @@ public sealed class LimitConflictTests : LimitFormTest
         // Arrange
         Save().Returns(new PolicyChangedError());
         var app = OpenForm("monday");
-        var save = SaveReference(app);
+        var save = SaveButton(app);
         TypeTime(app, "1", "15");
 
         // Act
         Submit(app);
 
         // Assert
-        AssertSaveFocused(save, calls: 2);
+        Context.AssertFocused(save, calls: 2);
+    }
+
+    [Test]
+    public void Retry_FocusesSave_WhenPolicyIsReadAgain()
+    {
+        // Arrange
+        Save().Returns(new PolicyChangedError());
+        SetPolicy(_read, new ServiceUnavailableError(), NewRead(DenLimits.Limits));
+        var app = OpenForm("monday");
+        var save = SaveButton(app);
+        TypeTime(app, "1", "15");
+        Submit(app);
+
+        // Act
+        Press(app, TryAgain);
+
+        // Assert
+        Context.AssertFocused(save, calls: 3);
     }
 
     [Test]
@@ -303,7 +321,7 @@ public sealed class LimitConflictTests : LimitFormTest
         // Arrange
         Save().Returns(new ServiceUnavailableError());
         var app = OpenForm("monday");
-        var save = SaveReference(app);
+        var save = SaveButton(app);
         TypeTime(app, "1", "15");
         Submit(app);
         ToggleDay(app, "Monday");
@@ -312,19 +330,12 @@ public sealed class LimitConflictTests : LimitFormTest
         Press(app, TryAgain);
 
         // Assert
-        AssertSaveFocused(save, calls: 3);
+        Context.AssertFocused(save, calls: 3);
     }
 
-    // Read right after opening: bUnit leaves the ID out of the markup after another render.
-    private static string SaveReference(IRenderedComponent<App> app) =>
-        app.Find("main button[type=submit]").GetAttribute("blazor:elementReference")!;
-
-    // The first call is the title of the form.
-    private void AssertSaveFocused(string reference, int calls)
-    {
-        var focus = Context.JSInterop.VerifyFocusAsyncInvoke(calls)[^1];
-        focus.Arguments[0].ShouldBeOfType<ElementReference>().Id.ShouldBe(reference);
-    }
+    // A copy, taken right after opening: bUnit leaves the element reference out of the markup after another render.
+    private static IElement SaveButton(IRenderedComponent<App> app) =>
+        (IElement)app.Find("main button[type=submit]").Clone();
 
     private IRenderedComponent<App> OpenWithInput()
     {

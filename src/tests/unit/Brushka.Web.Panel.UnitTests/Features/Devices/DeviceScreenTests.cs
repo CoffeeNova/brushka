@@ -167,7 +167,7 @@ public sealed class DeviceScreenTests : DeviceScreenTest
         Press(app, CheckAgain);
 
         // Assert
-        AssertFocused(name, calls: 1);
+        Context.AssertFocused(name, calls: 1);
     }
 
     [Test]

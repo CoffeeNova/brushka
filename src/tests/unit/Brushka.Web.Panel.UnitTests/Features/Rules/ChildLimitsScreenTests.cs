@@ -349,7 +349,7 @@ public sealed class ChildLimitsScreenTests : RulesTest
         // Arrange
         SavedLimit.Report(Mia.Id, Den.Id);
         var app = Open(LimitsAddress(Den));
-        Navigate(app, "/no-such-page");
+        Navigate(app, PanelContext.UnknownAddress);
 
         // Act
         Navigate(app, LimitsAddress(Den));
