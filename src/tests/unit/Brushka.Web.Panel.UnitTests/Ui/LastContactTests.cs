@@ -1,7 +1,7 @@
 using System.Globalization;
-using Brushka.Web.Panel.Features.Devices;
+using Brushka.Web.Panel.Ui;
 
-namespace Brushka.Web.Panel.UnitTests.Features.Devices;
+namespace Brushka.Web.Panel.UnitTests.Ui;
 
 [SetUICulture("en")]
 [SetCulture("en-GB")]

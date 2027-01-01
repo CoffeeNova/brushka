@@ -1,8 +1,38 @@
+@using Brushka.Shared.Contracts.Families
 @using Brushka.Web.Panel.Addresses
+@using Brushka.Web.Panel.CurrentFamily
 @attribute [Route(ScreenAddresses.Rules)]
+@inject NavigationManager Navigation
 @inject IStringLocalizer<RulesText> Text
 
 <PageTitle>@Text["Title"]</PageTitle>
 
 <h1>@Text["Title"]</h1>
-<p>@Text["NotReady"]</p>
+<FamilyLoader NoFamily="@GoToFamily(Text["CreateFamilyFirst"])" OnLoaded="@OpenOnlyChild">
+    @ChildrenOf(context)
+</FamilyLoader>
+
+@code {
+    private void OpenOnlyChild(FamilyResponse family)
+    {
+        if (family.Children is [var child])
+            Navigation.NavigateTo(
+                ScreenAddresses.ChildLimits(child.Id),
+                new NavigationOptions { ReplaceHistoryEntry = true }
+            );
+    }
+
+    private RenderFragment? ChildrenOf(FamilyResponse family) =>
+        family.Children.Count switch
+        {
+            0 => GoToFamily(Text["AddChildFirst"]),
+            1 => null,
+            _ => @<ChildList Children="@family.Children" />,
+        };
+
+    private RenderFragment GoToFamily(string reason) =>
+        @<text>
+            <p>@reason</p>
+            <a class="button primary" href="@ScreenAddresses.Family">@Text["GoToFamily"]</a>
+        </text>;
+}

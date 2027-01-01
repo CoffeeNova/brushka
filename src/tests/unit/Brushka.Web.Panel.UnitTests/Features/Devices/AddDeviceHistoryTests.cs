@@ -14,6 +14,9 @@ public sealed class AddDeviceHistoryTests : AddDeviceTest
     private const string TryAgain = "Try again";
     private const string EnterNewCode = "Enter the new code";
 
+    // Every section loads the family.
+    private const string NoSection = "/no-such-page";
+
     [Test]
     public void Steps_AddOneEntry_WhenParentGoesOn()
     {
@@ -432,7 +435,7 @@ public sealed class AddDeviceHistoryTests : AddDeviceTest
         var answer = new TaskCompletionSource<ConfirmPairingResult>();
         Confirm().Returns(answer.Task);
         var app = OpenConfirmed();
-        app.InvokeAsync(() => Context.Navigation.NavigateTo("/rules"));
+        app.InvokeAsync(() => Context.Navigation.NavigateTo(NoSection));
 
         // Act
         app.InvokeAsync(() => answer.SetResult(new FamilyNotFoundError()));
@@ -440,7 +443,7 @@ public sealed class AddDeviceHistoryTests : AddDeviceTest
         // Assert
         Context.ParentFamily.Received(1).ReportChange();
         Context.ParentFamily.Received(1).Get(Arg.Any<CancellationToken>());
-        Context.Navigation.Uri.ShouldEndWith("/rules");
+        Context.Navigation.Uri.ShouldEndWith(NoSection);
     }
 
     [Test]

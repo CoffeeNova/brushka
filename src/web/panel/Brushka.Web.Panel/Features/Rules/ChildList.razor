@@ -1,0 +1,16 @@
+@using Brushka.Shared.Contracts.Families
+@using Brushka.Web.Panel.Addresses
+
+<ul>
+    @foreach (var child in Children)
+    {
+        <li @key="child.Id">
+            <a class="child" href="@ScreenAddresses.ChildLimits(child.Id)">@child.DisplayName</a>
+        </li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<FamilyChildResponse> Children { get; set; }
+}

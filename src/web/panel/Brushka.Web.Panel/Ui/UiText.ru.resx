@@ -33,4 +33,13 @@
   <data name="NameBadCharacters" xml:space="preserve">
     <value>В названии есть недопустимые символы. Введите его вручную.</value>
   </data>
+  <data name="LastContact" xml:space="preserve">
+    <value>Последняя связь: {0}</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>сегодня, {0}</value>
+  </data>
+  <data name="NoContact" xml:space="preserve">
+    <value>Ещё не выходило на связь</value>
+  </data>
 </root>
