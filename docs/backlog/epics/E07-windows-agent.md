@@ -90,6 +90,8 @@ Acceptance criteria:
 - They hold the longest text of all supported languages and Windows display scaling from 100% to 200%, and every action works with the keyboard.
 - The behavior defined by E07-F07-S01 and E07-F04-S01 does not change; their tests pass.
 
+Notes: found in the manual check of E07-F07-S01: at a custom 200% on 1920x1080 the note about a renewed code pushes the lower half of "Open in browser" behind the taskbar. Windows offers at most 175% there.
+
 ### E07-F07-S01 Pairing UI
 Milestone: M1 | Status: In progress | Depends on: E07-F01-S01
 
