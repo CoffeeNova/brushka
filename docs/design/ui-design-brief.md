@@ -481,11 +481,13 @@ Stage 3 | Planned | Ref E03-F07
 
 Stage 2 | Planned | Ref E09-F03
 
-- For each day of the week: hours and minutes from 0 to 24 hours, or unlimited. A shortcut "same every day".
-- Two kinds of limit: one shared limit for all PCs together, and a separate limit for each PC. Most families will need only one of them. Making this easy to understand is the hardest part of the screen.
-- Also shows: used today and time left today, for each PC.
-- States: child without a PC, one PC, several PCs, everything unlimited (the start value), 0 minutes on a day.
-- Conflict: another parent changed the limits in the meantime. The new values are loaded, the parent is told and can enter the change again.
+- Limits are per device, and devices can have different ones. With two or more devices, a switch at the top chooses the device. The shared limit for all devices together comes later (E09-F03-S02).
+- For the chosen device: time left today, used today, and the last contact, because the numbers are from then. With two or more devices also the time used on all of them.
+- The week is a list of seven days from Monday, each with its limit: a duration, "No limit", or "Not allowed" for 0 minutes. Today is marked.
+- A press on a day opens a form on its own page: one or several days, "Select all days", hours and minutes up to 24 hours or "No limit", "Save", and "Cancel". A hint explains 0 minutes.
+- A family with several children starts with a list of them. An only child opens at once.
+- States: no family, no children, child without a device, one device, several devices, no limit on any day (the start value), no time left, today's numbers not available while the limits still work, limit saved, save running, wrong input, service not available, profile deleted, device no longer used by the child.
+- Conflict: the limits changed in the meantime. The input stays, the parent is told and saves again.
 
 #### WP-31 Allowed hours
 

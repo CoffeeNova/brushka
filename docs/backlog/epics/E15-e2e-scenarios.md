@@ -62,7 +62,7 @@ Notes:
 - The panel's "Create account" opens the registration page of Login V2 directly, without the sign-in page before it.
 
 ### E15-F03-S02 Family and device scenarios of the panel
-Milestone: M1 | Status: Todo | Depends on: E15-F03-S01, E09-F07-S01, E09-F06-S01
+Milestone: M1 | Status: Todo | Depends on: E15-F03-S01, E09-F07-S01, E09-F06-S01, E09-F03-S01
 
 Acceptance criteria:
 - Every scenario whose status is `Planned: E15-F03-S02` is automated in `Brushka.Web.E2ETests`, and its status is updated.
