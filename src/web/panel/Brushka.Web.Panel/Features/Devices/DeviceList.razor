@@ -1,0 +1,25 @@
+@using Brushka.Shared.Contracts.Devices
+@using Brushka.Web.Panel.Addresses
+
+<ul>
+    @foreach (var device in Devices)
+    {
+        <li @key="device.Id">
+            <a class="device" href="@ScreenAddresses.Device(device.Id)">
+                <span class="name">@device.Name</span>
+                <span class="contact"><LastContact At="@device.LastSyncAt" Now="@Now" TimeZone="@TimeZone" /></span>
+            </a>
+        </li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<DeviceResponse> Devices { get; set; }
+
+    [Parameter, EditorRequired]
+    public required DateTimeOffset Now { get; set; }
+
+    [Parameter, EditorRequired]
+    public required TimeZoneInfo TimeZone { get; set; }
+}

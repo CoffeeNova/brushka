@@ -26,6 +26,7 @@ internal sealed class PanelContext : BunitContext
         JSInterop.Mode = JSRuntimeMode.Loose;
         SetFamily(new NoFamilyYet());
         FamilyClient.FindDevices(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(new NoDevicesYet());
+        DeviceClient.ListDevices(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(new DevicesListed([]));
         TimeZones.LocalId.Returns("Europe/Berlin");
         TimeZones.List().Returns([new("Asia/Tokyo", "Tokyo (+9)"), new("Europe/Berlin", "Berlin (+1)")]);
     }

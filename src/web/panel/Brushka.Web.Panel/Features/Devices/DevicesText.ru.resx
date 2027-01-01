@@ -15,8 +15,23 @@
   <data name="Title" xml:space="preserve">
     <value>Устройства</value>
   </data>
-  <data name="ListPlaceholder" xml:space="preserve">
-    <value>Скоро здесь появится список ваших устройств.</value>
+  <data name="NoDevices" xml:space="preserve">
+    <value>Устройств пока нет.</value>
+  </data>
+  <data name="CreateFamilyFirst" xml:space="preserve">
+    <value>Сначала создайте семью.</value>
+  </data>
+  <data name="GoToFamily" xml:space="preserve">
+    <value>Перейти к семье</value>
+  </data>
+  <data name="LastContact" xml:space="preserve">
+    <value>Последняя связь: {0}</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>сегодня, {0}</value>
+  </data>
+  <data name="NoContact" xml:space="preserve">
+    <value>Ещё не выходило на связь</value>
   </data>
   <data name="BackToDevices" xml:space="preserve">
     <value>Назад к устройствам</value>

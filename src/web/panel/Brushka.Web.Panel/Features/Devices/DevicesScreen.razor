@@ -1,9 +1,60 @@
+@using Brushka.Shared.Contracts.Families
 @using Brushka.Web.Panel.Addresses
+@using Brushka.Web.Panel.Api
+@using Brushka.Web.Panel.CurrentFamily
+@using Brushka.Web.Panel.Ui
 @attribute [Route(ScreenAddresses.Devices)]
+@implements IDisposable
+@inject IDeviceClient Client
+@inject TimeProvider Time
 @inject IStringLocalizer<DevicesText> Text
 
 <PageTitle>@Text["Title"]</PageTitle>
 
 <h1>@Text["Title"]</h1>
-<p>@Text["ListPlaceholder"]</p>
-<a class="button primary" href="@ScreenAddresses.AddDevice">@Text["AddDevice"]</a>
+<FamilyLoader NoFamily="@CreateFamilyFirst" OnLoaded="@LoadDevices">@CurrentView(context)</FamilyLoader>
+
+@code {
+    private readonly CancellationTokenSource _lifetime = new();
+    private ListDevicesResult _devices;
+
+    public void Dispose()
+    {
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+    }
+
+    private async Task LoadDevices(FamilyResponse family)
+    {
+        _devices = default;
+        _devices = await Client.ListDevices(family.Id, _lifetime.Token);
+    }
+
+    private RenderFragment? CurrentView(FamilyResponse family) =>
+        _devices switch
+        {
+            DevicesListed listed => DevicesOf(listed),
+            SessionLostError => null,
+            ServiceUnavailableError => @<ServiceUnavailableMessage OnRetry="@(() => LoadDevices(family))" />,
+            null => @<LoadingMessage />,
+        };
+
+    private RenderFragment DevicesOf(DevicesListed listed) =>
+        @<text>
+            @if (listed.Devices.Count == 0)
+            {
+                <p>@Text["NoDevices"]</p>
+            }
+            else
+            {
+                <DeviceList Devices="@listed.Devices" Now="@Time.GetUtcNow()" TimeZone="@Time.LocalTimeZone" />
+            }
+            <a class="button primary" href="@ScreenAddresses.AddDevice">@Text["AddDevice"]</a>
+        </text>;
+
+    private RenderFragment CreateFamilyFirst =>
+        @<text>
+            <p>@Text["CreateFamilyFirst"]</p>
+            <a class="button primary" href="@ScreenAddresses.Family">@Text["GoToFamily"]</a>
+        </text>;
+}

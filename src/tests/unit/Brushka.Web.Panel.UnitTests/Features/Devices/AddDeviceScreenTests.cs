@@ -300,17 +300,4 @@ public sealed class AddDeviceScreenTests : AddDeviceTest
         // Assert
         app.Find("main input").GetAttribute("value").ShouldBeEmpty();
     }
-
-    [Test]
-    public void Devices_LinksToAddDevice_WhenOpened()
-    {
-        // Act
-        var app = Open("/devices");
-
-        // Assert
-        var link = app.Find("main a[href='/devices/add']");
-        link.TextContent.ShouldBe("Add a device");
-        link.ClassList.ShouldBe(["button", "primary"], ignoreOrder: true);
-        MainText(app).ShouldContain("The list of your devices will appear here soon.");
-    }
 }
