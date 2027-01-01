@@ -16,6 +16,8 @@ Architecture: [ADR-0005](../../architecture/decisions/0005-windows-client-servic
 | E06-F08 | Agent launch and supervision | Start the agent in each interactive session with the user's token, restart on exit | MVP | Must | E06-F02 |
 | E06-F09 | Local PIN unlock | Verify PIN against synced hashes, shared backoff, create local grant with PIN ID | MVP | Must | E06-F05, E03-F05 |
 
+Notes on E06-F09: the service also verifies the PIN as a second way to reset the pairing, next to UAC (E07-F05).
+
 ## Stories
 
 Every story that touches sessions or enforcement adds its cases to the manual checklist `docs/operations/test-scenarios/windows-sessions.md` (created by E06-F02-S01).
@@ -181,6 +183,10 @@ Acceptance criteria:
 Notes: choose the retry policy in this story; `Microsoft.Extensions.Http.Resilience` is allowed since E01-F01-S08 ([ADR-0029](../../architecture/decisions/0029-windows-client-server-connection.md)). Design retries inside the HTTP client together with the backoff of the offline queue, so they do not multiply. Sync fills the local table `controlled_accounts` with the SIDs mapped to children (time accounting counts only these) and adjusts it when needed. It hands server time and the family time zone of each sync to `ITimeKeeping.Synchronize` and saves. It uploads closed usage intervals only, and none whose `ProvisionalRun` is the current run: the server recognizes intervals by ID and would treat the moved version as a duplicate. It deletes an uploaded interval only after its family day has ended, because today's usage is summed from the local intervals; nothing deletes them before this story.
 
 Notes from E06-F06-S01: today's usage counts only intervals that start at or after `mappedSince` of the account, because the PC sums by account and a new child would inherit the time. `mappedSince` null means no cutoff. Every sent interval that is not in `rejectedIntervals` is stored; rejected intervals are not sent again and are deleted locally. Send at most 500 intervals per request. Round the duration down to milliseconds and do not send an interval of 0.
+
+Notes from E07-F07-S01:
+- Apply a sync answer under `IAccountingGate`, and only when the pairing is still the one the request was sent for. An answer that arrives after a reset writes no accounts, time zone, or other data of the old family. `ITimeKeeping.Synchronize` changes the clock in memory before anything is saved, so make this check before calling it.
+- Sending the time left makes a second writer in `AgentChannel`. Messages on one connection must never be written at the same time.
 
 ### E06-F04-S01 Basic enforcement
 Milestone: M1 | Status: Todo | Depends on: E06-F03-S02, E06-F06-S02, E06-F08-S01, E07-F04-S01

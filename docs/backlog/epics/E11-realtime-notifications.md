@@ -18,6 +18,8 @@ E11-F01 note (Content Security Policy, E09-F01-S01): the panel's policy has `con
 
 E11-F01 note (family in the panel, E09-F01-S03): until live updates exist, the panel loads the family once per page load, so a child added by the other parent stays invisible. On a nudge, `CurrentFamily` must load again and the open screen must update. This needs an event on `IParentFamily` and a change of [ADR-0032](../../architecture/decisions/0032-web-panel-structure.md), whose folder table does not connect `Live` and `CurrentFamily`.
 
+E11 note (reset on the PC, E07-F07-S01): tell the parents when an administrator resets the pairing of a PC locally. Start with a message in the panel, push messages come later. The PC does not tell the server about a reset today.
+
 ## Stories
 
 ### E11-F02-S01 Email layout compatibility

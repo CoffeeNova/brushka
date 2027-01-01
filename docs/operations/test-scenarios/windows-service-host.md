@@ -17,12 +17,12 @@ dotnet publish windows/Brushka.Windows.Service/Brushka.Windows.Service.csproj -c
 sc.exe create Brushka binPath= "$env:ProgramFiles\Brushka\service\Brushka.Windows.Service.exe" start= auto obj= LocalSystem DisplayName= "Brushka"
 ```
 
-- The service creates the data root at its first start. That start fails, because `Server:BaseUrl` is missing, and Windows does not restart it without the restart options. Wait until the service is stopped, then create the machine settings:
+- The service creates the data root at its first start. That start fails, because `Server:BaseUrl` and `Pairing:ConfirmationPage` are missing, and Windows does not restart it without the restart options. Wait until the service is stopped, then create the machine settings:
 
 ```
 sc.exe start Brushka
 (Get-Service Brushka).WaitForStatus('Stopped', '00:01:00')
-Set-Content "$env:ProgramFiles\Brushka\data\appsettings.machine.json" '{ "Server": { "BaseUrl": "https://127.0.0.1:1" } }'
+Set-Content "$env:ProgramFiles\Brushka\data\appsettings.machine.json" '{ "Server": { "BaseUrl": "https://127.0.0.1:1" }, "Pairing": { "ConfirmationPage": "https://127.0.0.1:1/devices/add" } }'
 ```
 
 - The restart options of `deploy/windows/dev-install.cs`, set after the machine settings exist:

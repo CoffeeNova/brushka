@@ -12,9 +12,11 @@ Architecture: [ADR-0006](../../architecture/decisions/0006-avalonia-agent-ui.md)
 | E07-F04 | Time-is-up overlay | Topmost full-screen overlay on all monitors, focus reassertion, confirms visibility to the service | MVP | Must | E07-F01 |
 | E07-F05 | PIN prompt | Parent PIN entry on the overlay or from the tray, duration choice | MVP | Must | E07-F04, E06-F09 |
 | E07-F06 | Request more time | Button on overlay and tray, status of the request | MVP | Should | E07-F04, E05-F06 |
-| E07-F07 | Pairing UI | Show device code and URL during pairing, success state | MVP | Must | E04-F01 |
+| E07-F07 | Pairing UI | Show the code and a QR code during pairing, the family after it, and a way to connect the PC again | MVP | Must | E04-F01 |
 | E07-F08 | Agent theme and language | Child chooses a theme; language follows Windows (all supported languages) or a parent setting | MVP | Must | E10-F03 |
 | E07-F09 | Product design | One design for the whole UI: brand, agent, web panel, sign-in pages, emails, installer, and download page | MVP | Must | |
+
+Notes on E07-F05: the PIN becomes a second way to reset the pairing, next to UAC. Only one of the two is needed, and the service checks the PIN (E06-F09).
 
 ## Stories
 
@@ -89,20 +91,22 @@ Acceptance criteria:
 - The behavior defined by E07-F07-S01 and E07-F04-S01 does not change; their tests pass.
 
 ### E07-F07-S01 Pairing UI
-Milestone: M1 | Status: Todo | Depends on: E07-F01-S01
+Milestone: M1 | Status: In progress | Depends on: E07-F01-S01
 
 Acceptance criteria:
-- In an administrator session on an unpaired PC, the agent opens a window with the user code, the panel URL, and a QR code of the URL; it updates when the code is renewed and shows success when paired.
-- Agents in standard user sessions show "This PC is not set up yet" in the tray only.
-- After pairing, the success state shows which family the PC joined, so a parent can notice that someone else confirmed the code ([RFC 8628, section 5.5](https://www.rfc-editor.org/rfc/rfc8628#section-5.5)).
-- A local administrator can reset the pairing and start again; a standard user cannot.
+- On an unpaired PC the agent opens a window in every Windows account with the code, a QR code, and the button "Open in browser" for the same link, `<panel>/devices/add?code=XXXX-XXXX`. It opens by itself at the start of the agent and after a reset, and otherwise stays as the user left it.
+- A renewed code replaces the old one with a note. After the codes have stopped, anyone at the PC can start them again without UAC.
+- The tray says "This PC is not set up yet" and can open the window.
+- After pairing, the window shows which family the PC joined, so a parent can notice that someone else confirmed the code ([RFC 8628, section 5.5](https://www.rfc-editor.org/rfc/rfc8628#section-5.5)), and the next step. `GET /api/v1/devices/me` returns `familyName` for this.
+- A local administrator can reset the pairing and start again; a standard user cannot. The reset deletes all data of the family on the PC or nothing.
+- No code, link, or family name is logged.
 
-Notes: the API does not yet tell the PC anything that identifies the family to a person. This story adds it.
-
-Notes (from E09-F06-S01):
-- The QR code holds `<panel>/devices/add?code=XXXX-XXXX`. The panel fills in the code and still asks the parent to check it.
-- For typing, the window shows the address without the code, `<panel>/devices/add`, and the code next to it.
-- The client knows only the address of the API today. This story decides how it learns the address of the panel.
+Notes:
+- This story has no real pairing: the service shows real states only with E04-F01-S03. Until then a Debug build shows them in the [developer mode](../../operations/windows-service.md#pairing-in-the-developer-mode).
+- Decisions and rejected approaches: [ADR-0005](../../architecture/decisions/0005-windows-client-service-agent.md) (who sees the code, the reset), [ADR-0029](../../architecture/decisions/0029-windows-client-server-connection.md) (`Pairing:ConfirmationPage`), accepted risks in [security and privacy](../../architecture/security-and-privacy.md#4-authentication-and-authorization).
+- The window does not show the address as text, because nobody should type it. This replaces the earlier criterion.
+- `Net.Codecrete.QrCodeGenerator` (MIT) gives the modules of the QR code and the window draws them. QRCoder was rejected, because it brings `System.Drawing.Common` for some targets.
+- Before the status becomes Done, a person has to run the [pairing checklist](../../operations/test-scenarios/windows-pairing.md). Case 10 decides whether the elevated process is safe.
 
 ### E07-F04-S01 Time-is-up overlay
 Milestone: M1 | Status: Todo | Depends on: E07-F01-S01

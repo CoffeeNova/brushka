@@ -63,11 +63,20 @@ Milestone: M1 | Status: Todo | Depends on: E06-F05-S01, E07-F07-S01
 
 Acceptance criteria:
 - An unpaired service generates an RSA key pair; the private key is stored with DPAPI (user scope under the LocalSystem account, [ADR-0030](../../architecture/decisions/0030-windows-client-local-storage.md)) in protected storage and never leaves the PC.
-- The service starts pairing with the public key, publishes the code to agents running in administrator sessions, and polls at the interval returned by the API.
+- The service starts pairing with the public key, shows the code in every Windows account through `IPairingState`, and polls at the interval returned by the API.
 - On success it gets access tokens from the identity provider with the JWT profile grant ([RFC 7523](https://www.rfc-editor.org/rfc/rfc7523)), retries briefly while the new key becomes usable, renews tokens before they expire, and switches to paired mode without restart.
-- Expired codes are renewed automatically while unpaired.
+- Expired codes are renewed automatically while unpaired, and stop 24 hours after the first start. The stop survives a restart of the service and of the PC (tests for a restart before and after the 24 hours).
+- After pairing the service reads `familyName` from `GET /api/v1/devices/me` and reports it. It never stores or logs the name.
 
-Notes: a `pending` poll may outlive the shown code's `expiresAt` while a parent completes the confirmation, so renew the code only on `expired`, never on time alone. Stop automatic renewal 24 hours after the first start until an administrator restarts pairing on the PC, and test the stop. Show codes only in administrator sessions, never in a child's session. Back off when start returns `503`. Choose the retry policy for polling and for the wait for the new key in this story; `Microsoft.Extensions.Http.Resilience` is allowed since E01-F01-S08 ([ADR-0029](../../architecture/decisions/0029-windows-client-server-connection.md)).
+Notes: a `pending` poll may outlive the shown code's `expiresAt` while a parent completes the confirmation, so renew the code only on `expired`, never on time alone. Back off when start returns `503`. Choose the retry policy for polling and for the wait for the new key in this story; `Microsoft.Extensions.Http.Resilience` is allowed since E01-F01-S08 ([ADR-0029](../../architecture/decisions/0029-windows-client-server-connection.md)).
+
+Notes from E07-F07-S01:
+- The status Preparing is the signal to request a code. A start by an agent after the 24 hours and a reset both set it, and a reset also ends an open pairing. Neither needs another event, and the restart needs no UAC.
+- `PairingStartup` reports Preparing only after a successful read that found no credential, never after a failed read, so a paired PC never shows codes because of a fault.
+- Keep the key of an open pairing in memory. Commit the credential only on success, in one operation after `IFamilyDataRemoval.Remove`, which deletes leftovers of an earlier family. Commit it and report Connected under `IAccountingGate`, and only when the pairing was not reset meanwhile.
+- Report the result of everything that waits, such as the family name, with `TryReport`, so a late answer never overwrites a reset.
+- Build links with `IConfirmationLinks.ForCode`.
+- Store the time of the first start on the PC. A start from the agent and a reset begin a new period. The table test of the reset must handle the stored value.
 
 ### E04-F01-S04 Pairing compensation under backlog and failures
 Milestone: M1 | Status: Done | Depends on: E04-F01-S02

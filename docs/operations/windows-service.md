@@ -10,7 +10,7 @@ Console mode against the local API, from an elevated terminal: the data root `%P
 dotnet run --project windows/Brushka.Windows.Service --launch-profile Brushka.Windows.Service
 ```
 
-The launch profile (also used by Rider and Visual Studio) passes `--console --environment Development`, so the service reads `appsettings.Development.json`, which points `Server:BaseUrl` to `http://localhost:5080`. At startup the service calls `GET /health/live` once and logs one of:
+The launch profile (also used by Rider and Visual Studio) passes `--console --environment Development`, so the service reads `appsettings.Development.json`, which points `Server:BaseUrl` to `http://localhost:5080` and `Pairing:ConfirmationPage` to the local panel. At startup the service calls `GET /health/live` once and logs one of:
 
 ```
 Brushka server reachable: status 200 in 106.2821 ms.
@@ -21,13 +21,28 @@ An unreachable server never stops the service. The check runs once, so restart t
 
 `Server:BaseUrl` is required and has no default: without a value the service does not start in `Production`, and the error names the key. Outside `Development` it must be `https`. Override it in `%ProgramFiles%\Brushka\data\appsettings.machine.json` (`{ "Server": { "BaseUrl": "https://..." } }`) or with `--Server:BaseUrl=...`.
 
-Arguments after `--` replace the `commandLineArgs` of the profile, so `dotnet run ... --launch-profile Brushka.Windows.Service -- --console` runs in `Production` and fails with the `Server:BaseUrl` message. Repeat all arguments you need (`--console --environment Development`).
+`Pairing:ConfirmationPage` is the page of the panel where a parent confirms a PC, for example `https://panel.example/devices/add`. It is required too, with the same rules, except that a path is allowed. Set both in the same file: `{ "Server": { "BaseUrl": "https://..." }, "Pairing": { "ConfirmationPage": "https://.../devices/add" } }`.
+
+Arguments after `--` replace the `commandLineArgs` of the profile, so `dotnet run ... --launch-profile Brushka.Windows.Service -- --console` runs in `Production` and fails, because `Server:BaseUrl` and `Pairing:ConfirmationPage` are missing. Repeat all arguments you need (`--console --environment Development`).
 
 `Sessions:RefreshInterval` sets how often the service reads the Windows sessions besides reading them on each session notification: 30 seconds as a service, 5 seconds in console mode, which gets no notifications. A configured value wins in both modes; it must be from `00:00:01` to `00:01:00`.
 
 Console mode starts no agent: run `Brushka.Windows.Agent` from the IDE, or with `dotnet run --project windows/Brushka.Windows.Agent/Brushka.Windows.Agent.csproj`. Its launch profile passes `--pipe brushka-dev`, the pipe the console service opens for the current user. The agent exits after 10 seconds when no service answers, and reconnects after a restart of the service.
 
 Logs go to the console and to `%ProgramFiles%\Brushka\data\logs\`. Environment variables are not read.
+
+### Pairing in the developer mode
+
+In a Debug build, `--console --environment Development` shows every pairing status without a server, so the pairing window can be checked. Start the agent next to it. Each step takes 20 seconds:
+
+1. Preparing, a code, another code, no connection, a code, stopped.
+2. It waits in "stopped" until you press "Get a new code" in the window or "Connect this PC" in the tray.
+3. Preparing, a code, connected without a family name, connected to "Test family".
+4. It waits until you choose "Connect this PC again" in the tray, then starts from the beginning.
+
+The codes are not real: the panel refuses them. The reset works only when the console runs as administrator, and it deletes the local data of your PC: the device credential, the controlled accounts, the usage, and the family time zone.
+
+A Release build contains none of this. CI builds only Debug, so run `dotnet test --project tests/integration/Brushka.Windows.IntegrationTests/Brushka.Windows.IntegrationTests.csproj -c Release` by hand after a change of the host.
 
 ## Install as a service
 
