@@ -25,4 +25,6 @@ internal sealed class EfRepository<T, TContext> : IRepository<T>
         await SpecificationEvaluator.Default.GetQuery(_context.Set<T>(), specification).ToListAsync(cancellationToken);
 
     public void Add(T aggregate) => _context.Set<T>().Add(aggregate);
+
+    public void Remove(T aggregate) => _context.Set<T>().Remove(aggregate);
 }

@@ -7,5 +7,8 @@ public interface IDeviceCredentials
     /// </summary>
     Task Save(DeviceCredential credential, CancellationToken cancellationToken);
 
+    /// <summary>Does not commit, as <see cref="Save"/>. Also deletes a credential that cannot be decrypted.</summary>
+    Task Delete(CancellationToken cancellationToken);
+
     Task<LoadDeviceCredentialResult> Load(CancellationToken cancellationToken);
 }

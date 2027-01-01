@@ -49,6 +49,7 @@ public static class WindowsApplicationBootstrap
         {
             services.AddSingleton<IServiceClock, ServiceClock>();
             services.AddSingleton<IUsageMeter, UsageMeter>();
+            services.AddSingleton<IAccountingGate, AccountingGate>();
             services.AddScoped<ITimeKeeping, TimeKeeping>();
             services.AddScoped<IUsageRecorder, UsageRecorder>();
             services.AddScoped<IUsageToday, UsageToday>();
@@ -72,6 +73,8 @@ public static class WindowsApplicationBootstrap
                 .ValidateOnStart();
             services.AddSingleton<IConfirmationLinks, ConfirmationLinks>();
             services.AddSingleton<IPairingState, PairingState>();
+            services.AddSingleton<IPairingReset, PairingReset>();
+            services.AddScoped<IFamilyDataRemoval, FamilyDataRemoval>();
             services.AddSingleton<ICredentialProtection, CredentialProtection>();
             services.AddScoped<IDeviceCredentials, DeviceCredentials>();
         }

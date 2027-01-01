@@ -1,4 +1,6 @@
+using Brushka.Windows.Application.Accounting;
 using Brushka.Windows.Application.Data;
+using Brushka.Windows.Application.Pairing;
 using Brushka.Windows.Application.Sessions;
 using Brushka.Windows.Application.Time;
 using Brushka.Windows.Domain.Accounting;
@@ -118,6 +120,16 @@ internal sealed class UsageTestHost : IAsyncDisposable
         await services.GetRequiredService<IUnitOfWork>().SaveChanges(cancellationToken);
         await _saves.WaitForSaves(1, cancellationToken);
     }
+
+    public async Task ResetPairing(CancellationToken cancellationToken)
+    {
+        await _host.Services.GetRequiredService<IPairingReset>().Reset(cancellationToken);
+        await _saves.WaitForSaves(1, cancellationToken);
+    }
+
+    // Held for as long as a reset runs.
+    public Task<IDisposable> EnterGate(CancellationToken cancellationToken) =>
+        _host.Services.GetRequiredService<IAccountingGate>().Enter(cancellationToken);
 
     // What an earlier run left behind.
     public Task StoreClockState(DateTimeOffset lastKnownAt, string timeZoneId, CancellationToken cancellationToken) =>

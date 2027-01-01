@@ -112,6 +112,33 @@ public class DeviceCredentialsTests
         record.Exception.ShouldBeNull();
     }
 
+    [Test]
+    public async Task Delete_RemovesCredentialWithoutDecrypting_WhenOneIsStored()
+    {
+        // Arrange
+        var stored = Store(_blob);
+
+        // Act
+        await Create().Delete(CancellationToken.None);
+
+        // Assert
+        _credentials.Received(1).Remove(stored);
+        _protection.DidNotReceiveWithAnyArgs().Unprotect(default!);
+    }
+
+    [Test]
+    public async Task Delete_Succeeds_WhenNoneIsStored()
+    {
+        // Arrange
+        StoreNothing();
+
+        // Act
+        await Create().Delete(CancellationToken.None);
+
+        // Assert
+        _credentials.DidNotReceiveWithAnyArgs().Remove(default!);
+    }
+
     private StoredDeviceCredential Store(byte[] protectedKey)
     {
         var stored = new StoredDeviceCredential(protectedKey, _now.AddDays(-1));

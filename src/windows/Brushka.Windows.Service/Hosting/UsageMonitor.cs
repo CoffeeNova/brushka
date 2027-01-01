@@ -12,11 +12,11 @@ internal sealed class UsageMonitor : BackgroundService
 
     private readonly IServiceScopeFactory _scopes;
     private readonly ILocalDatabaseGuard _database;
+    private readonly IAccountingGate _gate;
     private readonly ISessionTracker _tracker;
     private readonly TimeProvider _time;
     private readonly ILogger<UsageMonitor> _logger;
     private readonly PeriodicTimer _timer;
-    private readonly SemaphoreSlim _gate = new(1);
     private readonly Dictionary<LocalDatabaseError, long> _reportedErrors = [];
     private bool _closeFirst;
     private bool _started;
@@ -25,6 +25,7 @@ internal sealed class UsageMonitor : BackgroundService
     public UsageMonitor(
         IServiceScopeFactory scopes,
         ILocalDatabaseGuard database,
+        IAccountingGate gate,
         ISessionTracker tracker,
         TimeProvider time,
         ILogger<UsageMonitor> logger
@@ -32,6 +33,7 @@ internal sealed class UsageMonitor : BackgroundService
     {
         _scopes = scopes;
         _database = database;
+        _gate = gate;
         _tracker = tracker;
         _time = time;
         _logger = logger;
@@ -41,20 +43,22 @@ internal sealed class UsageMonitor : BackgroundService
     // Intervals are open here only when the service did not stop cleanly.
     public override async Task StartAsync(CancellationToken cancellationToken)
     {
-        await Recover(cancellationToken);
+        using (await _gate.Enter(cancellationToken))
+            await Recover(cancellationToken);
+
         await base.StartAsync(cancellationToken);
     }
 
     public override async Task StopAsync(CancellationToken cancellationToken)
     {
         await base.StopAsync(cancellationToken);
+        using var entry = await _gate.Enter(cancellationToken);
         await CloseOpen(cancellationToken);
     }
 
     public override void Dispose()
     {
         _timer.Dispose();
-        _gate.Dispose();
         base.Dispose();
     }
 
@@ -95,19 +99,12 @@ internal sealed class UsageMonitor : BackgroundService
 
     private async Task Step(CancellationToken cancellationToken)
     {
-        await _gate.WaitAsync(cancellationToken);
-        try
-        {
-            if (_closeFirst)
-                await Recover(cancellationToken);
+        using var entry = await _gate.Enter(cancellationToken);
+        if (_closeFirst)
+            await Recover(cancellationToken);
 
-            if (!_closeFirst)
-                await Save((recorder, token) => recorder.Record(token), cancellationToken);
-        }
-        finally
-        {
-            _gate.Release();
-        }
+        if (!_closeFirst)
+            await Save((recorder, token) => recorder.Record(token), cancellationToken);
     }
 
     // A failed start is repeated as a whole: closing alone would leave the clock without its stored state.
