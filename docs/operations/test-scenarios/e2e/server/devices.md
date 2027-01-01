@@ -1,8 +1,8 @@
 # Devices (server)
 
-Endpoints: `GET /api/v1/devices/me` and `PUT /api/v1/devices/me/client`. Source: [E04-F01-S01](../../../../backlog/epics/E04-devices.md). Format: [catalog README](../README.md).
+Endpoints: `GET /api/v1/devices/me`, `PUT /api/v1/devices/me/client`, and `GET /api/v1/devices/{deviceId}`. Sources: [E04-F01-S01](../../../../backlog/epics/E04-devices.md) and [E09-F06-S02](../../../../backlog/epics/E09-web-panel.md). Format: [catalog README](../README.md).
 
-These scenarios use pairing confirmation (E04-F01-S02) to create devices and obtain their tokens through the public API. `CurrentDeviceTests` in `Brushka.Host.IntegrationTests` covers the endpoints with a local test issuer.
+These scenarios use pairing confirmation (E04-F01-S02) to create devices and obtain their tokens through the public API. `CurrentDeviceTests` and `GetDeviceTests` in `Brushka.Host.IntegrationTests` cover the endpoints with a local test issuer.
 
 ### SRV-DEV-01 A device reads and reports its own versions
 
@@ -59,5 +59,24 @@ Steps:
 - Then the response is `429 Too Many Requests` with a `Retry-After` header
 - When the second client sends a valid report
 - Then the response is `204 No Content`
+
+Observation: HTTP responses from the API.
+
+### SRV-DEV-04 A parent reads one device
+
+Status: Automated: SRV_DEV_04_GetDevice_ReturnsDevice_WhenParentIsOfFamily, SRV_DEV_04_GetDevice_ReturnsNotFound_WhenParentIsOfOtherFamily, SRV_DEV_04_GetDevice_ReturnsUnauthorized_WhenCallerIsDevice
+Source: E09-F06-S02
+
+Preconditions:
+- Two families exist, each with a parent who holds a valid parent access token.
+- A device with the name `Laptop` is paired to the first family and holds its device access token.
+
+Steps:
+- When the parent of the first family sends `GET /api/v1/devices/{deviceId}` with the ID of the device
+- Then the response is `200 OK` with that `id` and the `name` `Laptop`
+- When the parent of the second family sends the same request
+- Then the response is `404 Not Found`
+- When the device sends the same request with its own token
+- Then the response is `401 Unauthorized`
 
 Observation: HTTP responses from the API.

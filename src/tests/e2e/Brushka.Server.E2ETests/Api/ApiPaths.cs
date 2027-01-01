@@ -25,7 +25,9 @@ internal static class ApiPaths
 
     public static string ChildStatus(Guid childId) => $"/api/v1/children/{childId}/status";
 
-    public static string DeviceAccounts(Guid deviceId) => $"/api/v1/devices/{deviceId}/accounts";
+    public static string Device(Guid deviceId) => $"/api/v1/devices/{deviceId}";
+
+    public static string DeviceAccounts(Guid deviceId) => $"{Device(deviceId)}/accounts";
 
     public static string DeviceAccount(Guid deviceId, Guid accountId) => $"{DeviceAccounts(deviceId)}/{accountId}";
 }
