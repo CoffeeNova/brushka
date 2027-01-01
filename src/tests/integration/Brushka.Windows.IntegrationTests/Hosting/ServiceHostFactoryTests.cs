@@ -132,6 +132,64 @@ public class ServiceHostFactoryTests
         services.ShouldContain("ResetListening");
     }
 
+#if DEBUG
+    [Test]
+    public void CreateBuilder_HasDevelopmentPairing_WhenConsoleInDevelopment()
+    {
+        // Arrange
+        string[] args = ["--console", "--environment", "Development"];
+        using var host = ServiceHostFactory.CreateBuilder(args, _folders.Paths).Build();
+
+        // Act
+        var services = HostedServiceNames(host);
+
+        // Assert
+        string[] expected = ["PairingStartup", "DevelopmentPairing"];
+        services.Where(expected.Contains).ShouldBe(expected);
+    }
+#else
+    [Test]
+    public void CreateBuilder_HasNoDevelopmentPairing_WhenBuiltForRelease()
+    {
+        // Arrange
+        string[] args = ["--console", "--environment", "Development"];
+        using var host = ServiceHostFactory.CreateBuilder(args, _folders.Paths).Build();
+
+        // Act
+        var services = HostedServiceNames(host);
+
+        // Assert
+        services.ShouldNotContain("DevelopmentPairing");
+    }
+#endif
+
+    [Test]
+    public void CreateBuilder_HasNoDevelopmentPairing_WhenConsoleInProduction()
+    {
+        // Arrange
+        using var host = ServiceHostFactory.CreateBuilder(["--console"], _folders.Paths).Build();
+
+        // Act
+        var services = HostedServiceNames(host);
+
+        // Assert
+        services.ShouldNotContain("DevelopmentPairing");
+    }
+
+    [Test]
+    public void CreateBuilder_HasNoDevelopmentPairing_WhenRunModeIsService()
+    {
+        // Arrange
+        string[] args = ["--environment", "Development"];
+        using var host = ServiceHostFactory.CreateBuilder(args, _folders.Paths).Build();
+
+        // Act
+        var services = HostedServiceNames(host);
+
+        // Assert
+        services.ShouldNotContain("DevelopmentPairing");
+    }
+
     [Test]
     public void CreateBuilder_HasNoAgentSupervision_WhenRunModeIsConsole()
     {

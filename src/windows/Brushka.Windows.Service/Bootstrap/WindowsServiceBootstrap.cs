@@ -96,6 +96,10 @@ internal static class WindowsServiceBootstrap
             builder.Services.AddHostedService<SessionMonitor>();
             builder.Services.AddHostedService<UsageMonitor>();
             builder.Services.AddHostedService<PairingStartup>();
+#if DEBUG
+            if (runMode == ServiceRunMode.Console && builder.Environment.IsDevelopment())
+                builder.Services.AddHostedService<DevelopmentPairing>();
+#endif
             if (runMode == ServiceRunMode.Service)
                 builder.Services.AddHostedService<AgentSupervision>();
             else
