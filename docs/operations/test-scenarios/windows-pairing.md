@@ -44,3 +44,5 @@ Case 10, environment of the elevated process. If it fails, a child can run code 
 | 2027-01-01 | 26300.9457 | 61e62f3 | 8 | Pass |
 | 2027-01-01 | 26300.9457 | 61e62f3 | 9 | Pass, installed Release build, from the tray. The pairing window opened in both signed-in accounts |
 | 2027-01-01 | 26300.9457 | 61e62f3 | 10 | Pass, installed Release build, variables of the account and of the process alone. The agent of the standard account loaded the test assembly, the elevated process did not |
+| 2027-01-01 | 26300.9457 | 1c603d3 | 1 | Pass for "connected" in French, which was missing above: nothing cut off at 100% without and with the family name, and at 175% with it. The language was set in the agent process again |
+| 2027-01-01 | 26300.9457 | 1c603d3 | 3 | Pass: the camera of a phone read the link with the code of the window from a monitor that showed the screen of the VM |
