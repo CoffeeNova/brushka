@@ -1,0 +1,19 @@
+@using Brushka.Shared.Contracts.Usage
+@inject IDurationText Durations
+@inject IStringLocalizer<RulesText> Text
+
+@if (Device is null)
+{
+    <p>@Text["TimeUnknown"]</p>
+}
+else
+{
+    <p class="left">@Durations.Left(Device)</p>
+    <p class="used">@Text["UsedToday", Durations.Used(Device.UsedSeconds)]</p>
+}
+
+@code {
+    // Null when the status does not have the device.
+    [Parameter, EditorRequired]
+    public required DeviceStatusResponse? Device { get; set; }
+}

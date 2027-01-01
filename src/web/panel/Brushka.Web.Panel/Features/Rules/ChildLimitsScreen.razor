@@ -1,0 +1,27 @@
+@using Brushka.Shared.Contracts.Families
+@using Brushka.Web.Panel.Addresses
+@using Brushka.Web.Panel.CurrentFamily
+@attribute [Route(ScreenAddresses.ChildLimitsRoute)]
+@inject IStringLocalizer<RulesText> Text
+
+<PageTitle>@Text["Title"]</PageTitle>
+
+<FamilyLoader @key="ChildId">@LimitsIn(context)</FamilyLoader>
+
+@code {
+    [Parameter]
+    public Guid ChildId { get; set; }
+
+    // Text, because a typed address can hold anything, and a parameter of type Guid would throw.
+    [SupplyParameterFromQuery(Name = "device")]
+    public string? Device { get; set; }
+
+    private RenderFragment LimitsIn(FamilyResponse family) =>
+        family.Children.FirstOrDefault(child => child.Id == ChildId) is { } child
+            ? @<ChildLimits
+                Child="@child"
+                HasSiblings="@(family.Children.Count > 1)"
+                FamilyId="@family.Id"
+                DeviceId="@(Guid.TryParse(Device, out var deviceId) ? deviceId : null)" />
+            : @<ProfileGone />;
+}

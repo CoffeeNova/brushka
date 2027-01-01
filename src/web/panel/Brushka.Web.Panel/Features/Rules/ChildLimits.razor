@@ -1,0 +1,193 @@
+@using Brushka.Shared.Contracts.Families
+@using Brushka.Shared.Contracts.Usage
+@using Brushka.Web.Panel.Addresses
+@using Brushka.Web.Panel.Api
+@using Brushka.Web.Panel.CurrentFamily
+@using Brushka.Web.Panel.Ui
+@implements IDisposable
+@inject IRulesClient Client
+@inject IParentFamily ParentFamily
+@inject ISavedLimit SavedLimit
+@inject IDurationText Durations
+@inject NavigationManager Navigation
+@inject TimeProvider Time
+@inject IStringLocalizer<RulesText> Text
+
+@CurrentView()
+
+@code {
+    private readonly CancellationTokenSource _lifetime = new();
+    private LimitsDetails _limits;
+    private GetStatusResult _status;
+    private Guid? _savedDeviceId;
+
+    [Parameter, EditorRequired]
+    public required FamilyChildResponse Child { get; set; }
+
+    [Parameter, EditorRequired]
+    public required bool HasSiblings { get; set; }
+
+    [Parameter, EditorRequired]
+    public required Guid FamilyId { get; set; }
+
+    // Null or unknown: the first device of the child.
+    [Parameter, EditorRequired]
+    public required Guid? DeviceId { get; set; }
+
+    public void Dispose()
+    {
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _savedDeviceId = SavedLimit.Take(Child.Id);
+        await Load();
+    }
+
+    private bool HasLeft => _lifetime.IsCancellationRequested;
+
+    private DayOfWeek? FamilyDay => _status is ChildStatusResponse status ? status.LocalDate.DayOfWeek : null;
+
+    private async Task Load()
+    {
+        _limits = default;
+        _status = default;
+        var policy = Client.GetPolicy(Child.Id, _lifetime.Token);
+        var devices = Client.ListDevices(FamilyId, _lifetime.Token);
+        var status = Client.GetStatus(Child.Id, _lifetime.Token);
+        var limits = LimitsDetails.Combine(await policy, await devices);
+        if (HasLeft)
+            return;
+
+        _limits = limits;
+        if (_limits is ChildNotFoundError)
+            ParentFamily.ReportChange();
+        // The limits do not wait for the numbers of today.
+        StateHasChanged();
+        if (_limits is LoadedLimits)
+            await ShowStatus(status);
+    }
+
+    private async Task LoadStatus()
+    {
+        _status = default;
+        await ShowStatus(Client.GetStatus(Child.Id, _lifetime.Token));
+    }
+
+    private async Task ShowStatus(Task<GetStatusResult> reading)
+    {
+        var status = await reading;
+        if (HasLeft)
+            return;
+
+        _status = status;
+        if (_status is ChildNotFoundError)
+            ParentFamily.ReportChange();
+    }
+
+    private void SwitchTo(Guid deviceId)
+    {
+        _savedDeviceId = null;
+        Navigation.NavigateTo(
+            ScreenAddresses.ChildLimits(Child.Id, deviceId),
+            new NavigationOptions { ReplaceHistoryEntry = true }
+        );
+    }
+
+    private void OpenForm(Guid deviceId, DayOfWeek day) =>
+        Navigation.NavigateTo(
+            ScreenAddresses.LimitForm(Child.Id, deviceId, day),
+            new NavigationOptions { HistoryEntryState = LimitFormEntry.OpenedFromLimits }
+        );
+
+    private RenderFragment? CurrentView() =>
+        (_limits, _status) switch
+        {
+            (SessionLostError, _) or (_, SessionLostError) => null,
+            (ChildNotFoundError, _) or (_, ChildNotFoundError) => @<ProfileGone />,
+            _ => Page,
+        };
+
+    private RenderFragment Page =>
+        @<text>
+            @if (HasSiblings)
+            {
+                <BackLink Address="@ScreenAddresses.Rules" Label="@Text["AllChildren"]" />
+            }
+            <h1 class="name">@Child.DisplayName</h1>
+            @Content()
+        </text>;
+
+    private RenderFragment? Content() =>
+        _limits switch
+        {
+            LoadedLimits { Devices.Count: 0 } => NoDevices,
+            LoadedLimits loaded => Devices(loaded.Devices),
+            ServiceUnavailableError => @<ServiceUnavailableMessage OnRetry="@Load" />,
+            ChildNotFoundError or SessionLostError => null,
+            null => @<LoadingMessage />,
+        };
+
+    private RenderFragment NoDevices =>
+        @<text>
+            <p>@Text["NoDevices"]</p>
+            <a class="button primary" href="@ScreenAddresses.Devices">@Text["GoToDevices"]</a>
+        </text>;
+
+    private RenderFragment Devices(IReadOnlyList<LimitedDevice> devices)
+    {
+        var chosen = devices.FirstOrDefault(device => device.Device.Id == DeviceId) ?? devices[0];
+        return @<text>
+            @if (_savedDeviceId == chosen.Device.Id)
+            {
+                <p class="saved" role="status">@Text["Saved"]</p>
+            }
+            @if (devices.Count > 1)
+            {
+                @Total
+                <DeviceSwitch
+                    Devices="@([.. devices.Select(device => device.Device)])"
+                    ChosenId="@chosen.Device.Id"
+                    OnSwitch="@SwitchTo" />
+            }
+            else
+            {
+                <h2 class="name">@chosen.Device.Name</h2>
+            }
+            @LimitsOf(chosen)
+        </text>;
+    }
+
+    private RenderFragment Total =>
+        @<text>
+            @if (_status is ChildStatusResponse status)
+            {
+                <p>@Text["UsedOnAllDevices", Durations.Used(status.UsedSeconds)]</p>
+            }
+        </text>;
+
+    private RenderFragment LimitsOf(LimitedDevice chosen) =>
+        @<text>
+            @Today(chosen.Device.Id)
+            <p class="contact">
+                <LastContact At="@chosen.Device.LastSyncAt" Now="@Time.GetUtcNow()" TimeZone="@Time.LocalTimeZone" />
+            </p>
+            <WeekLimits
+                Limits="@chosen.Limits"
+                Today="@FamilyDay"
+                AddressOf="@(day => ScreenAddresses.LimitForm(Child.Id, chosen.Device.Id, day))"
+                OnOpen="@(day => OpenForm(chosen.Device.Id, day))" />
+        </text>;
+
+    private RenderFragment? Today(Guid deviceId) =>
+        _status switch
+        {
+            ChildStatusResponse status => @<DeviceToday
+                Device="@status.Devices.FirstOrDefault(device => device.DeviceId == deviceId)" />,
+            ServiceUnavailableError => @<ServiceUnavailableMessage OnRetry="@LoadStatus" />,
+            ChildNotFoundError or SessionLostError => null,
+            null => @<LoadingMessage />,
+        };
+}

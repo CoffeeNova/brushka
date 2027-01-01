@@ -1,0 +1,26 @@
+@using Brushka.Shared.Contracts.Devices
+@inject IStringLocalizer<RulesText> Text
+
+<div class="switch" role="group" aria-label="@Text["ChooseDevice"]">
+    @foreach (var device in Devices)
+    {
+        <button
+            @key="device.Id"
+            type="button"
+            aria-pressed="@(device.Id == ChosenId ? "true" : "false")"
+            @onclick="@(() => OnSwitch.InvokeAsync(device.Id))">
+            @device.Name
+        </button>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<DeviceResponse> Devices { get; set; }
+
+    [Parameter, EditorRequired]
+    public required Guid ChosenId { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<Guid> OnSwitch { get; set; }
+}

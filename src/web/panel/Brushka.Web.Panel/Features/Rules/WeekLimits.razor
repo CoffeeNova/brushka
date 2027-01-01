@@ -1,0 +1,39 @@
+@using Brushka.Shared.Contracts.Policies
+@inject IDurationText Durations
+@inject IStringLocalizer<RulesText> Text
+
+<ul class="week">
+    @foreach (var day in Weekdays.All)
+    {
+        <li @key="day">
+            @* The press keeps the address, so the link still opens in a new tab. *@
+            <a
+                href="@AddressOf(day)"
+                aria-current="@(day == Today ? "date" : null)"
+                @onclick="@(() => OnOpen.InvokeAsync(day))"
+                @onclick:preventDefault>
+                <span class="day"><DayName Day="@day" /></span>
+                @if (day == Today)
+                {
+                    <span class="today">@Text["Today"]</span>
+                }
+                <span class="limit">@Durations.Limit(Weekdays.LimitOf(Limits, day))</span>
+            </a>
+        </li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired]
+    public required WeekdayLimits Limits { get; set; }
+
+    // Null when the day of the family is not known.
+    [Parameter, EditorRequired]
+    public required DayOfWeek? Today { get; set; }
+
+    [Parameter, EditorRequired]
+    public required Func<DayOfWeek, string> AddressOf { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<DayOfWeek> OnOpen { get; set; }
+}
