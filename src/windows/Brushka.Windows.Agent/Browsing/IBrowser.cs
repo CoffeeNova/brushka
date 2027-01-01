@@ -1,4 +1,4 @@
-namespace Brushka.Windows.Agent.About;
+namespace Brushka.Windows.Agent.Browsing;
 
 internal interface IBrowser
 {

@@ -10,4 +10,7 @@ internal interface IServiceLink
 {
     // Connects again and again. Ends only when cancelled, or when no welcome arrived in time after the call.
     Task<LinkEnd> Run(string pipeName, CancellationToken cancellationToken);
+
+    // Does nothing without a connection; nothing is kept for the next one.
+    void StartPairing();
 }

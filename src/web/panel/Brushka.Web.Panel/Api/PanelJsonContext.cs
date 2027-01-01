@@ -20,5 +20,7 @@ namespace Brushka.Web.Panel.Api;
 [JsonSerializable(typeof(PairingPreviewResponse))]
 [JsonSerializable(typeof(ConfirmPairingRequest))]
 [JsonSerializable(typeof(DeviceResponse))]
+[JsonSerializable(typeof(IReadOnlyList<DeviceAccountResponse>))]
+[JsonSerializable(typeof(MapAccountRequest))]
 [JsonSerializable(typeof(JsonElement))]
 internal sealed partial class PanelJsonContext : JsonSerializerContext;

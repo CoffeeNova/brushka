@@ -1,4 +1,5 @@
 using System.Globalization;
+using Brushka.Windows.Agent.Browsing;
 using Brushka.Windows.Agent.Resources;
 
 namespace Brushka.Windows.Agent.About;
@@ -17,13 +18,13 @@ internal sealed class AboutViewModel : IAboutViewModel
         _browser = browser;
     }
 
-    public string Title => AgentText.Get("AboutTitle", CultureInfo.CurrentUICulture);
+    public string Title => AgentText.GetCurrent("AboutTitle");
 
     public string VersionText => AgentText.Format("Version", CultureInfo.CurrentUICulture, Version);
 
     public string LicenseText => AgentText.Format("License", CultureInfo.CurrentUICulture, License);
 
-    public string SourceText => AgentText.Get("SourceCode", CultureInfo.CurrentUICulture);
+    public string SourceText => AgentText.GetCurrent("SourceCode");
 
     public Task OpenSource() => _browser.Open(_build.SourceUrl);
 

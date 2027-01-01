@@ -1,0 +1,14 @@
+ul {
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    list-style: none;
+}
+
+li {
+    margin-bottom: var(--space-2);
+}
+
+li button {
+    width: 100%;
+    text-align: left;
+}

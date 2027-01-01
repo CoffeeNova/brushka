@@ -384,6 +384,64 @@ public class UsageMonitorTests
         intervals.ShouldHaveSingleItem().StartedAt.ShouldBe(_serverTime);
     }
 
+    [Test]
+    public async Task ExecuteAsync_WritesNothing_WhenPairingWasReset()
+    {
+        // Arrange
+        await _host.Start(Token);
+        await _host.Step(Token);
+
+        // Act
+        await _host.ResetPairing(Token);
+        await _host.Step(Token);
+        await _host.Step(Token);
+
+        // Assert
+        await AssertIntervals();
+    }
+
+    [Test]
+    public async Task ExecuteAsync_WaitsForReset_WhenResetRuns()
+    {
+        // Arrange
+        await _host.Start(Token);
+        await _host.Step(Token);
+        var reset = await _host.EnterGate(Token);
+
+        // Act
+        var step = _host.Step(Token);
+        var first = await Task.WhenAny(step, Task.Delay(TimeSpan.FromMilliseconds(300), Token));
+        var whileReset = await _host.Intervals(Token);
+        reset.Dispose();
+        await step;
+
+        // Assert
+        first.ShouldNotBe(step);
+        whileReset.Select(interval => (interval.Duration, interval.IsClosed)).ShouldBe([(_step, false)]);
+        await AssertIntervals((_step * 2, false));
+    }
+
+    [Test]
+    public async Task StopAsync_WaitsForReset_WhenResetRuns()
+    {
+        // Arrange
+        await _host.Start(Token);
+        await _host.Step(Token);
+        var reset = await _host.EnterGate(Token);
+
+        // Act
+        var stopping = _host.Stop(Token);
+        var first = await Task.WhenAny(stopping, Task.Delay(TimeSpan.FromMilliseconds(300), Token));
+        var whileReset = await _host.Intervals(Token);
+        reset.Dispose();
+        await stopping;
+
+        // Assert
+        first.ShouldNotBe(stopping);
+        whileReset.Select(interval => (interval.Duration, interval.IsClosed)).ShouldBe([(_step, false)]);
+        await AssertIntervals((_step, true));
+    }
+
     private static CancellationToken Token => TestContext.CurrentContext.CancellationToken;
 
     // Every warning or error of the database library counts too, so a failure cannot flood the log.

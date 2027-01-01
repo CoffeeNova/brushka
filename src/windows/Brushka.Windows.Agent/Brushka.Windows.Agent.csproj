@@ -20,6 +20,7 @@
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Avalonia.Themes.Simple" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Net.Codecrete.QrCodeGenerator" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Brushka.Windows.Agent.UnitTests" />

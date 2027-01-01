@@ -14,4 +14,6 @@ public sealed class ClockState : AggregateRoot
     public void Remember(DateTimeOffset now) => LastKnownAt = now;
 
     public void SetTimeZone(string timeZoneId) => TimeZoneId = timeZoneId;
+
+    public void ForgetTimeZone() => TimeZoneId = null;
 }

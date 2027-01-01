@@ -1,4 +1,5 @@
 using Brushka.Windows.Agent.About;
+using Brushka.Windows.Agent.Browsing;
 
 namespace Brushka.Windows.Agent.UnitTests.About;
 

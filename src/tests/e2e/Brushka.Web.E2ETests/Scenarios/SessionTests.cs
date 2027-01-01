@@ -73,7 +73,7 @@ public sealed class SessionTests : PanelTest
         // Arrange
         var cancellationToken = TestContext.CurrentContext.CancellationToken;
         var browser = await NewBrowser();
-        await PanelParent.SignUp(browser, PanelPaths.Devices, cancellationToken);
+        await PanelParent.SignUp(browser, PanelPaths.Rules, cancellationToken);
         using var provider = new ProviderRequestWatch(browser.Panel.Page, PanelStack.Addresses.Authority);
 
         // Act
@@ -91,7 +91,7 @@ public sealed class SessionTests : PanelTest
         // Arrange
         var cancellationToken = TestContext.CurrentContext.CancellationToken;
         var browser = await NewBrowser();
-        await PanelParent.SignUp(browser, PanelPaths.Devices, cancellationToken);
+        await PanelParent.SignUp(browser, PanelPaths.Rules, cancellationToken);
         await LoseSession(browser);
 
         // Act

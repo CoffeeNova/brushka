@@ -1,0 +1,36 @@
+@using System.Globalization
+@inject IStringLocalizer<DevicesText> Text
+
+@ContactText()
+
+@code {
+    // Null when the device has never been in contact.
+    [Parameter, EditorRequired]
+    public required DateTimeOffset? At { get; set; }
+
+    [Parameter, EditorRequired]
+    public required DateTimeOffset Now { get; set; }
+
+    [Parameter, EditorRequired]
+    public required TimeZoneInfo TimeZone { get; set; }
+
+    private string ContactText()
+    {
+        if (At is not { } at)
+            return Text["NoContact"];
+
+        var local = TimeZoneInfo.ConvertTime(at, TimeZone);
+        return Text["LastContact", LocalText(local, TimeZoneInfo.ConvertTime(Now, TimeZone))];
+    }
+
+    private string LocalText(DateTimeOffset local, DateTimeOffset now)
+    {
+        var culture = CultureInfo.CurrentCulture;
+        var time = local.ToString("t", culture);
+        if (local.Date == now.Date)
+            return Text["Today", time];
+
+        var date = local.ToString(local.Year == now.Year ? "M" : "d", culture);
+        return $"{date}, {time}";
+    }
+}

@@ -1,7 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 
-namespace Brushka.Windows.Agent.About;
+namespace Brushka.Windows.Agent.Browsing;
 
 internal sealed class AvaloniaBrowser : IBrowser
 {

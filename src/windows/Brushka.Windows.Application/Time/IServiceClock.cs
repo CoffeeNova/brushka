@@ -8,4 +8,7 @@ internal interface IServiceClock
     void Restore(DateTimeOffset? lastKnownAt, string? timeZoneId);
 
     void Synchronize(DateTimeOffset serverTime, string timeZoneId);
+
+    // The day is unknown until the next time zone arrives.
+    void ForgetTimeZone();
 }

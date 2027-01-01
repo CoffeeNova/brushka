@@ -53,6 +53,19 @@ public sealed class InfrastructureCallRulesTests
         violations.ShouldHaveSingleItem().Project.ShouldBe(Service);
     }
 
+    [Test]
+    public void DirectInfrastructureCallViolations_ReportsFile_WhenItIsNextToExemptAdapter()
+    {
+        // Arrange
+        const string Neighbor = "windows/Brushka.Windows.Agent/Reset/ResetLauncher.cs";
+
+        // Act
+        var violations = CodeRules.DirectInfrastructureCallViolations([(Neighbor, "Process.Start(info);")]);
+
+        // Assert
+        violations.ShouldHaveSingleItem().Project.ShouldBe(Neighbor);
+    }
+
     [TestCase(Service, "// File.ReadAllText would follow the link.")]
     [TestCase(Service, "var name = Path.Combine(folder, builder.Environment.EnvironmentName);")]
     [TestCase(Service, "return TypedResults.File(bytes);")]
@@ -62,6 +75,7 @@ public sealed class InfrastructureCallRulesTests
     [TestCase("windows/Brushka.Windows.Infrastructure/Storage/Any.cs", "File.Delete(path);")]
     [TestCase("tests/unit/Any.cs", "File.Delete(path);")]
     [TestCase("shared/theming/Brushka.Shared.Theming/Cli/ThemeFiles.cs", "File.Delete(path);")]
+    [TestCase("windows/Brushka.Windows.Agent/Reset/WindowsElevation.cs", "using var process = Process.Start(info);")]
     public void DirectInfrastructureCallViolations_ReturnsNone_WhenLineIsAllowed(string path, string line)
     {
         // Act

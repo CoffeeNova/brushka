@@ -16,6 +16,8 @@ Architecture: [ADR-0005](../../architecture/decisions/0005-windows-client-servic
 | E06-F08 | Agent launch and supervision | Start the agent in each interactive session with the user's token, restart on exit | MVP | Must | E06-F02 |
 | E06-F09 | Local PIN unlock | Verify PIN against synced hashes, shared backoff, create local grant with PIN ID | MVP | Must | E06-F05, E03-F05, E05-F05 |
 
+Notes on E06-F09: the service also verifies the PIN as a second way to reset the pairing, next to UAC (E07-F05).
+
 ## Stories
 
 Every story that touches sessions or enforcement adds its cases to the manual checklist `docs/operations/test-scenarios/windows-sessions.md` (created by E06-F02-S01).
@@ -195,6 +197,9 @@ Notes: choose the retry policy in this story; `Microsoft.Extensions.Http.Resilie
 
 Notes from E06-F06-S01: today's usage counts only intervals that start at or after `mappedSince` of the account, because the PC sums by account and a new child would inherit the time. `mappedSince` null means no cutoff. Every sent interval that is not in `rejectedIntervals` is stored; rejected intervals are not sent again and are deleted locally. Send at most 500 intervals per request. Round the duration down to milliseconds and do not send an interval of 0.
 
+Notes from E07-F07-S01:
+- Apply a sync answer under `IAccountingGate`, and only when the pairing is still the one the request was sent for. An answer that arrives after a reset writes no accounts, time zone, or other data of the old family. `ITimeKeeping.Synchronize` changes the clock in memory before anything is saved, so make this check before calling it.
+
 ### E06-F04-S01 Basic enforcement
 Milestone: M1 | Status: Todo | Depends on: E06-F03-S02, E06-F06-S02, E06-F08-S01, E07-F04-S01
 
@@ -209,3 +214,5 @@ Acceptance criteria:
 - Nothing is blocked while the family's day is unknown (test).
 
 Notes: the warnings at 15, 5, and 1 minutes, allowed windows, and grants on the PC are M2. A missing agent counts from its first absence: an agent that exits with code 3 (session ending) delays the next start by 30 seconds, and a child can cause that ([ADR-0005](../../architecture/decisions/0005-windows-client-service-agent.md)). A child can forge the overlay confirmation, for example with [`DOTNET_STARTUP_HOOKS`](https://github.com/dotnet/runtime/blob/main/docs/design/features/host-startup-hook.md) in their user environment, and a path or signature check of the agent does not stop that. The design of this story also updates overview sections that make the sign-out depend on the confirmation.
+
+Note from E07-F07-S01: sending the time left makes a second writer in `AgentChannel`. Messages on one connection must never be written at the same time.

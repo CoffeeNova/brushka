@@ -1,0 +1,18 @@
+@inject IStringLocalizer<DevicesText> Text
+
+<span class="label">
+    <span class="name">@(Name ?? Text["UnnamedAccount"])</span>
+    @if (IsAdmin)
+    {
+        <span class="badge">@Text["Admin"]</span>
+    }
+</span>
+
+@code {
+    // Null when the device did not report a name.
+    [Parameter, EditorRequired]
+    public required string? Name { get; set; }
+
+    [Parameter, EditorRequired]
+    public required bool IsAdmin { get; set; }
+}

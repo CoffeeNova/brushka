@@ -1,0 +1,21 @@
+section {
+    margin-top: var(--space-5);
+}
+
+h2 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--font-body-size);
+    font-weight: var(--font-title-weight);
+    line-height: var(--font-body-line-height);
+}
+
+.accounts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.accounts li {
+    padding: var(--space-2) 0;
+    border-top: var(--border-thin) solid var(--color-outline);
+}

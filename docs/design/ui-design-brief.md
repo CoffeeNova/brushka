@@ -193,7 +193,7 @@ Stage 2, later items in stage 3 | Exists with one item | Ref E07-F01, E07-F05, E
 - Opens with a right click on the tray icon.
 - Now: "About".
 - Stage 3: "Request more time", "Enter parent PIN", "Report a problem". When more themes exist, also the choice of a theme.
-- In accounts with administrator rights there is also a way to open the pairing window (AG-08) and to reset the pairing (AG-09). Propose where it belongs.
+- One more item in every account, above "About": "Connect this PC" opens the pairing window (AG-08) while the PC is not connected, "Connect this PC again" starts the reset (AG-09) on a connected PC.
 - States: child account, parent account, PC not set up.
 
 #### AG-04 "About" window
@@ -245,10 +245,10 @@ Stage 2 | Planned | Ref E06-F04
 
 Stage 1 (state "code"), other states stage 2 | Planned | Ref E07-F07, E04-F01
 
-A parent has installed Brushka and connects the PC to the family. Shown only in Windows accounts with administrator rights, never to a child.
+A parent has installed Brushka and connects the PC to the family. Shown in every Windows account while the PC is not connected, because a parent often installs from the child's account. It opens by itself after the installation and at each sign-in, and can be closed.
 
-- Content: a code of eight letters like `BCDF-GHJK`, the address of the panel, a QR code of that address, short instructions.
-- The parent reads the code from this screen and types it on a phone. It must be readable from a distance, and letters must not be confused.
+- Content: a code of eight letters like `BCDF-GHJK`, a QR code, the button "Open in browser", short instructions. The address of the panel is not shown, because nobody should type it.
+- The parent scans the QR code, or compares the code with the one on the phone. It must be readable from a distance, and letters must not be confused.
 - The code is valid for 10 minutes and is then replaced by a new one automatically. Show the replacement so that nobody keeps typing the old code.
 - States:
   - Preparing the code
@@ -256,22 +256,25 @@ A parent has installed Brushka and connects the PC to the family. Shown only in 
   - Code was just replaced
   - Connected: which family the PC joined, so that the parent notices if a stranger confirmed the code
   - No connection or service not available, trying again
-  - Stopped: after 24 hours no new codes are shown until the parent starts again, with a button in this window
+  - Stopped: after 24 hours no new codes are shown until someone starts again, with a button in this window. This needs no administrator
 - After pairing the PC does not control anyone yet. The parent must link the Windows accounts to children in the panel. Tell the parent about this next step.
+- The reset (AG-09) is the only way back from a wrong family.
 
 #### AG-09 Reset the pairing
 
 Stage 2 | Planned | Ref E07-F07
 
-- An administrator of the PC disconnects it and starts again. A normal user cannot do this.
-- Needs a confirmation that explains what happens. Whether the PC keeps following the old rules until it is connected again is not decided.
+- An administrator of the PC disconnects it and starts again. A normal user cannot do this: Windows asks for an administrator first (UAC).
+- One window with a warning: the PC leaves the family, the old limits stop at once, screen time that was not sent yet is lost, and the PC stays in the list in the panel until a parent removes it there.
+- Buttons: "Connect again" and "Cancel". "Cancel" has the focus.
+- States: question, waiting, did not work with "Try again". After success the window closes and AG-08 opens.
 
 #### AG-10 "This PC is not set up yet"
 
 Stage 2 | Planned | Ref E07-F07
 
-- For Windows accounts without administrator rights, for example a child, before pairing.
-- Shown only in the tray (icon, tooltip, menu). No window and no code.
+- For every Windows account before pairing, also when the pairing window (AG-08) is closed.
+- Shown in the tray (icon, tooltip, menu).
 
 #### AG-11 Tray popup
 
@@ -553,10 +556,13 @@ States:
 
 Stage 2 | Planned | Ref E09-F06, E04-F02
 
-- List of the Windows accounts on this PC. For each one: the child who uses it, or "Not managed".
-- One child can have several accounts. Accounts of parents stay "Not managed".
-- Accounts with administrator rights are marked "Admin".
-- States: the PC has not reported its accounts yet, account without a name, new account found, no children in the family yet.
+- The name of the PC and its last contact.
+- Grouped by child: each child of the family with its Windows accounts on this PC, each with "Remove", and "Add an account". One child can have several accounts.
+- "Add an account" opens a choice in place with the accounts that nobody uses. A press on one saves at once.
+- All other accounts are listed below as "Not managed". Accounts of parents stay there, and nobody has to choose it.
+- "Remove" asks for a confirmation in place: Brushka stops limiting the time in this account. When it is the child's last account on this PC, it also says that the limit for this PC is reset.
+- Accounts with administrator rights are marked "Admin", also in the choice.
+- States: the PC has not reported its accounts yet ("Check again"), child without an account, account without a name, no free account, new account found, no children in the family yet, the PC is no longer in the family, the data has changed meanwhile.
 
 #### WP-43 Rename or disconnect a PC
 
@@ -733,12 +739,10 @@ We will answer these before the stage that needs them. Do not guess, ask.
 |---|---|---|
 | How long is the countdown before the sign-out, and how long is the warning before an unexpected end? | AG-05, AG-07 | Stage 2, use "2 minutes" as an example |
 | Are warnings visible above every full-screen game? Some games may cover them | AG-06, AG-07 | Stage 2 |
-| If the parent notices the wrong family after pairing, is the reset (AG-09) the only way back? | AG-08 | Stage 2, assume yes |
 | Do extra time and a PIN also help outside the allowed hours or during a lock? This decides which buttons the overlay shows there | AG-05, AG-12, WP-32 | Stage 3 |
 | Can a parent end a lock earlier? | WP-33 | Stage 3 |
 | Must an invitation be accepted with the same email it was sent to? | WP-26 | Stage 3 |
 | May a parent remove the last way to sign in? | WP-61 | Stage 3 |
-| Does a PC keep following the old rules after a reset? | AG-09 | Stage 2 |
 | How long is a PIN, and is it digits only? | AG-12, WP-27 | Stage 3 |
 | Which amounts of time can be chosen, and is there a maximum? | AG-12, AG-13, WP-32, WP-33 | Stage 3 |
 | Does the child get a warning before "Lock now" takes effect? | AG-05, AG-07, WP-33 | Stage 3 |

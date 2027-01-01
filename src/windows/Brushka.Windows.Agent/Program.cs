@@ -8,17 +8,20 @@ namespace Brushka.Windows.Agent;
 internal static class Program
 {
     [STAThread]
-    public static int Main(string[] args)
-    {
-        if (AgentArguments.Parse(args) is not AgentArguments arguments)
-            return AgentExitCodes.NoChannel;
-
-        return AppBuilder
-            .Configure(() => new App { PipeName = arguments.PipeName })
-            .UsePlatformDetect()
-            .StartWithClassicDesktopLifetime(args, ShutdownMode.OnExplicitShutdown);
-    }
+    public static int Main(string[] args) =>
+        AgentArguments.Parse(args) switch
+        {
+            AgentArguments arguments => Run(() => new App { PipeName = arguments.PipeName }, args),
+            ResetArguments => Run(() => new App { IsReset = true }, args),
+            InvalidArgumentsError or null => AgentExitCodes.NoChannel,
+        };
 
     // Used by the Avalonia designer.
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UsePlatformDetect();
+
+    private static int Run(Func<App> create, string[] args) =>
+        AppBuilder
+            .Configure(create)
+            .UsePlatformDetect()
+            .StartWithClassicDesktopLifetime(args, ShutdownMode.OnExplicitShutdown);
 }

@@ -2,6 +2,15 @@ using System.IO.Pipes;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using Brushka.Windows.Agent.Connection;
+using Brushka.Windows.Application.Agents;
+using Brushka.Windows.Application.Broadcasting;
+using Brushka.Windows.Application.Pairing;
+using Brushka.Windows.Application.Time;
+using Brushka.Windows.Contracts.Channel;
+using Brushka.Windows.Contracts.Pairing;
+using Brushka.Windows.Infrastructure.Agents;
+using Brushka.Windows.IntegrationTests.Support;
+using Microsoft.Extensions.Logging.Testing;
 
 namespace Brushka.Windows.IntegrationTests.Agents;
 
@@ -62,7 +71,69 @@ public sealed class PipeConnectorTests
         result.Value.ShouldBeOfType<ServiceUnavailableError>();
     }
 
+    [Test]
+    public async Task Connect_ReceivesPairingStatus_WhenServiceReportsIt()
+    {
+        // Arrange
+        var pairing = new PairingState(new LatestValueBroadcaster<PairingStatus>());
+        using var channel = OpenChannel(pairing);
+        await using var serving = Serve(channel);
+        await using var stream = await Open(channel.PipeName);
+        await using var messages = Read(stream);
+        var welcome = await Greet(stream, messages);
+
+        // Act
+        pairing.Report(new PairingConnected("Smith"));
+
+        // Assert
+        var status = await Next(messages);
+        welcome.ShouldBe(new ServiceWelcome(ChannelProtocol.Version));
+        status.ShouldBe(new ServicePairing(new PairingConnected("Smith")));
+    }
+
+    private static IAgentChannel OpenChannel(PairingState pairing)
+    {
+        using var identity = WindowsIdentity.GetCurrent();
+        var factory = new AgentChannelFactory(
+            new WindowsAgentPipes(),
+            Substitute.For<IUnbiasedClock>(),
+            pairing,
+            TimeProvider.System,
+            new FakeLogger<AgentChannel>()
+        );
+        return factory.Open(sessionId: 1, identity.User!.Value).Value.ShouldBeOfType<AgentChannelOpened>().Channel;
+    }
+
+    private static BackgroundRun Serve(IAgentChannel channel) =>
+        new(token => channel.Serve(Environment.ProcessId, token), Token);
+
+    private static IAsyncEnumerator<ReadMessageResult<ServiceMessage>> Read(Stream stream) =>
+        MessageReader.ReadAll(stream, ChannelJsonContext.Default.ServiceMessage, Token).GetAsyncEnumerator(Token);
+
+    private static async Task<ServiceMessage> Greet(
+        Stream stream,
+        IAsyncEnumerator<ReadMessageResult<ServiceMessage>> messages
+    )
+    {
+        var type = ChannelJsonContext.Default.AgentMessage;
+        await MessageWriter.Write(stream, new AgentHello(ChannelProtocol.Version), type, Token);
+        return await Next(messages);
+    }
+
+    private static async Task<ServiceMessage> Next(IAsyncEnumerator<ReadMessageResult<ServiceMessage>> messages)
+    {
+        var moved = await messages.MoveNextAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5), Token);
+        moved.ShouldBeTrue();
+        return messages.Current.Value.ShouldBeOfType<MessageReceived<ServiceMessage>>().Message;
+    }
+
     private static CancellationToken Token => TestContext.CurrentContext.CancellationToken;
+
+    private async Task<Stream> Open(string pipeName)
+    {
+        var result = await _connector.Connect(pipeName, Token);
+        return result.Value.ShouldBeOfType<ServiceConnected>().Stream;
+    }
 
     private static string NewName() => $"Brushka.Tests.{Guid.NewGuid():N}";
 

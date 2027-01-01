@@ -8,6 +8,11 @@ namespace Brushka.Windows.IntegrationTests.Hosting;
 // The data root is created, as the service startup does before the host is built.
 internal sealed class ServiceHostFolders : IDisposable
 {
+    // For tests that write their own settings: the host does not start without this section.
+    public const string PairingSection = """
+        "Pairing": { "ConfirmationPage": "https://panel.example/devices/add" }
+        """;
+
     private readonly string _root = Path.Combine(Path.GetTempPath(), "brushka-service-" + Guid.NewGuid().ToString("N"));
 
     public ServiceHostFolders()
@@ -16,7 +21,7 @@ internal sealed class ServiceHostFolders : IDisposable
         Directory.CreateDirectory(DataRoot);
         File.WriteAllText(
             Path.Combine(ContentRoot, "appsettings.json"),
-            $$"""{ "Server": { "BaseUrl": "{{UnreachableServer}}" } }"""
+            $$"""{ "Server": { "BaseUrl": "{{UnreachableServer}}" }, {{PairingSection}} }"""
         );
     }
 

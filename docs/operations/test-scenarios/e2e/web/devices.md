@@ -1,6 +1,6 @@
 # Devices (web)
 
-A parent connects a PC to the family with the code that the PC shows. Source story: [E09-F06-S01](../../../../backlog/epics/E09-web-panel.md). Format: [catalog README](../README.md). Setup and parents as in [sign-in](sign-in.md). A PC is simulated: it starts a pairing through `POST /api/v1/devices/pairings` and polls it, as in the [server scenarios](../server/device-pairing.md).
+A parent connects a PC to the family with the code that the PC shows, sees the devices of the family, and links the accounts of a device to children. Source stories: [E09-F06-S01 and E09-F06-S02](../../../../backlog/epics/E09-web-panel.md). Format: [catalog README](../README.md). Setup and parents as in [sign-in](sign-in.md). A PC is simulated: it starts a pairing through `POST /api/v1/devices/pairings` and polls it, as in the [server scenarios](../server/device-pairing.md). Once paired, it reports its accounts through `PUT /api/v1/devices/me/accounts` and syncs through `POST /api/v1/devices/me/sync`.
 
 ### WEB-DEV-01 Connect a device by hand
 
@@ -113,3 +113,82 @@ Steps:
 - Then the page shows the code step with an empty field
 
 Observation: the page and its address.
+
+### WEB-DEV-07 The list of devices
+
+Status: Planned: E15-F03-S02
+Source: E09-F06-S02
+
+Preconditions:
+- The parent is signed in and has a family without devices.
+
+Steps:
+- When the parent opens `/devices`
+- Then the page says "No devices yet." and has the button "Add a device"
+- When a PC with the name `Potato PC` is paired to the family, and the parent loads the page again
+- Then the list has `Potato PC` with "Has not been in contact yet"
+- When the PC syncs, and the parent loads the page again
+- Then the list shows "Last contact: today" with the time of the sync in the time zone of the browser
+- When the parent presses `Potato PC`
+- Then the page of this device opens at `/devices/{deviceId}`
+
+Observation: the page. `GET /api/v1/families/{familyId}/devices` has the same `lastSyncAt`.
+
+### WEB-DEV-08 Link an account after adding a device
+
+Status: Planned: E15-F03-S02
+Source: E09-F06-S02
+
+Preconditions:
+- The parent is signed in and has a family with one child.
+- The parent has just connected a PC and is at its last step, as in `WEB-DEV-01`.
+
+Steps:
+- When the parent presses "Choose who uses it"
+- Then the page of the new device opens and says that the device has not reported its accounts yet
+- When the PC reports the account `masha` and the account `Dad` with administrator rights, and the parent presses "Check again"
+- Then the child "Does not use this device.", and both accounts are under "Not managed", `Dad` with the badge "Admin"
+- When the parent presses "Add an account" at the child
+- Then the page asks which account the child uses, and offers `masha` and `Dad`
+- When the parent presses `masha`
+- Then `masha` is at the child, and only `Dad` is under "Not managed"
+
+Observation: the page. `GET /api/v1/devices/{deviceId}/accounts` has the child's ID at `masha` and none at `Dad`.
+
+### WEB-DEV-09 Take an account from a child
+
+Status: Planned: E15-F03-S02
+Source: E09-F06-S02
+
+Preconditions:
+- The parent is signed in and has a family with one child.
+- A paired PC has reported the account `masha`, and it is the only account of the child on this device.
+
+Steps:
+- When the parent opens the page of the device and presses "Remove" at `masha`
+- Then the page asks whether to remove `masha`, and says that Brushka will stop limiting the time in this account and that the limit for this device is reset
+- When the parent presses "Do not remove"
+- Then `masha` is still at the child, and no request was sent
+- When the parent presses "Remove" and then "Remove" in the question
+- Then `masha` is under "Not managed", and the child "Does not use this device."
+
+Observation: the page and the requests of the browser. `GET /api/v1/devices/{deviceId}/accounts` has no child at `masha` at the end.
+
+### WEB-DEV-10 A device that has not reported accounts
+
+Status: Planned: E15-F03-S02
+Source: E09-F06-S02
+
+Preconditions:
+- The parent is signed in and has a family with one child.
+- A PC is paired to the family and has reported no accounts.
+
+Steps:
+- When the parent opens the page of the device
+- Then the page says that the device has not reported its accounts yet, and shows no child and no "Not managed"
+- When the parent presses "Check again"
+- Then the page says the same
+- When the PC reports the account `masha`, and the parent presses "Check again"
+- Then the page shows the child, and `masha` under "Not managed"
+
+Observation: the page and the requests of the browser: none is sent without a press.

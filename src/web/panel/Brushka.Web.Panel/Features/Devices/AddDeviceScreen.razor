@@ -201,7 +201,7 @@
     {
         _unfinished = null;
         ClearInput();
-        ShowAfterCode(new DeviceAdded(device.Name));
+        ShowAfterCode(new DeviceAdded(device.Id, device.Name));
     }
 
     private void RefuseCode()
@@ -327,7 +327,7 @@
             NameDevice => NameForm(familyId),
             UnfinishedPairing pairing => Unfinished(familyId, pairing),
             NoAttemptsLeft => @<NoAttemptsStep OnEnterNewCode="@ReturnToCode" />,
-            DeviceAdded added => @<DoneStep Name="@added.Name" OnAddAnother="@AddAnother" />,
+            DeviceAdded added => @<DoneStep DeviceId="@added.Id" Name="@added.Name" OnAddAnother="@AddAnother" />,
             null => null,
         };
 

@@ -1,6 +1,5 @@
 using System.Diagnostics;
-using System.Runtime.CompilerServices;
-using System.Threading.Channels;
+using Brushka.Windows.Application.Broadcasting;
 using Brushka.Windows.Application.Time;
 using Microsoft.Extensions.Logging;
 
@@ -16,8 +15,7 @@ internal sealed class SessionTracker : ISessionTracker
     private readonly IUnbiasedClock _clock;
     private readonly ILogger<SessionTracker> _logger;
     private readonly Lock _refreshGate = new();
-    private readonly Lock _subscribersGate = new();
-    private readonly List<Channel<IReadOnlyList<UserSession>>> _subscribers = [];
+    private readonly ILatestValueBroadcaster<IReadOnlyList<UserSession>> _changes;
     private volatile IReadOnlyList<UserSession> _current = [];
     private long _readAtTicks = NeverRead;
     private bool _readFailing;
@@ -25,11 +23,18 @@ internal sealed class SessionTracker : ISessionTracker
     private IReadOnlyList<UnreadSession> _unread = [];
     private Dictionary<SignIn, KnownLockState> _knownLockStates = [];
 
-    public SessionTracker(ISessionReader reader, IUnbiasedClock clock, ILogger<SessionTracker> logger)
+    public SessionTracker(
+        ISessionReader reader,
+        IUnbiasedClock clock,
+        ILatestValueBroadcaster<IReadOnlyList<UserSession>> changes,
+        ILogger<SessionTracker> logger
+    )
     {
         _reader = reader;
         _clock = clock;
+        _changes = changes;
         _logger = logger;
+        _changes.Publish(_current);
     }
 
     // Without the lock, so a read that does not return cannot stall the consumers.
@@ -46,7 +51,7 @@ internal sealed class SessionTracker : ISessionTracker
     }
 
     // The read is inside the lock, so an older read never replaces a newer one.
-    // Subscribers have their own lock, because a read may not return.
+    // Subscribers never wait for this lock, because a read may not return.
     public void Refresh()
     {
         lock (_refreshGate)
@@ -62,41 +67,8 @@ internal sealed class SessionTracker : ISessionTracker
         }
     }
 
-    public async IAsyncEnumerable<IReadOnlyList<UserSession>> Watch(
-        [EnumeratorCancellation] CancellationToken cancellationToken
-    )
-    {
-        var subscriber = Subscribe();
-        try
-        {
-            await foreach (var state in subscriber.Reader.ReadAllAsync(cancellationToken))
-                yield return state;
-        }
-        finally
-        {
-            Unsubscribe(subscriber);
-        }
-    }
-
-    private Channel<IReadOnlyList<UserSession>> Subscribe()
-    {
-        var subscriber = Channel.CreateBounded<IReadOnlyList<UserSession>>(
-            new BoundedChannelOptions(1) { FullMode = BoundedChannelFullMode.DropOldest }
-        );
-        lock (_subscribersGate)
-        {
-            _subscribers.Add(subscriber);
-            subscriber.Writer.TryWrite(_current);
-        }
-
-        return subscriber;
-    }
-
-    private void Unsubscribe(Channel<IReadOnlyList<UserSession>> subscriber)
-    {
-        lock (_subscribersGate)
-            _subscribers.Remove(subscriber);
-    }
+    public IAsyncEnumerable<IReadOnlyList<UserSession>> Watch(CancellationToken cancellationToken) =>
+        _changes.Watch(cancellationToken);
 
     private void ReportFailure(SessionsUnavailableError error)
     {
@@ -204,12 +176,8 @@ internal sealed class SessionTracker : ISessionTracker
             return;
 
         LogChanges(_current, sessions);
-        lock (_subscribersGate)
-        {
-            _current = sessions;
-            foreach (var subscriber in _subscribers)
-                subscriber.Writer.TryWrite(sessions);
-        }
+        _current = sessions;
+        _changes.Publish(sessions);
     }
 
     private void LogChanges(IReadOnlyList<UserSession> before, IReadOnlyList<UserSession> after)

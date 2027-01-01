@@ -22,6 +22,8 @@ E11-F01 note (hub contract, E01-F04-S07): the OpenAPI check does not cover hub m
 
 E11-F02 note: the templates for verification and "account already exists" have no caller since E02-F01-S06; remove them or say why they stay. The language of an email comes from E02-F01-S10.
 
+E11 note (reset on the PC, E07-F07-S01): tell the parents when an administrator resets the pairing of a PC locally. Start with a message in the panel, push messages come later. The PC does not tell the server about a reset today.
+
 ## Stories
 
 ### E11-F02-S01 Email layout compatibility

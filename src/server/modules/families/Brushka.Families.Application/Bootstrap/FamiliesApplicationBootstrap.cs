@@ -19,6 +19,7 @@ public static class FamiliesApplicationBootstrap
                 .AddScoped<ICallerResolver, CallerResolver>()
                 .AddScoped<IChildProfiles, ChildProfiles>()
                 .AddScoped<IFamilyTimeZones, FamilyTimeZones>()
+                .AddScoped<IFamilyNames, FamilyNames>()
                 .AddIntegrationEvent<ChildProfileRemovedDomainEvent, ChildProfileRemoved>(
                     "families.child-profile-removed",
                     removed => new ChildProfileRemoved(removed.FamilyId, removed.ChildId)

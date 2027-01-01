@@ -41,6 +41,8 @@ internal sealed class LinkFixture : IAsyncDisposable
 
     public void Start() => Running = _link.Run(PipeName, _cancellation.Token);
 
+    public void StartPairing() => _link.StartPairing();
+
     public Task Cancel() => _cancellation.CancelAsync();
 
     public Task<LinkEnd> End() => Running.WaitAsync(_waitLimit);

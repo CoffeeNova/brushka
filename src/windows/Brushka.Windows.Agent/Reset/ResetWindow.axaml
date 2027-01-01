@@ -1,0 +1,53 @@
+<Window
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:reset="clr-namespace:Brushka.Windows.Agent.Reset"
+  x:Class="Brushka.Windows.Agent.Reset.ResetWindow"
+  x:DataType="reset:IResetViewModel"
+  Title="{Binding Title}"
+  Icon="/Assets/brushka.ico"
+  SizeToContent="Height"
+  CanResize="False"
+  CanMinimize="False"
+  CanMaximize="False"
+  WindowStartupLocation="CenterScreen"
+  Background="{DynamicResource ColorBackgroundBrush}"
+  Foreground="{DynamicResource ColorOnBackgroundBrush}"
+  FontFamily="{DynamicResource FontFamilyBase}"
+  FontSize="{DynamicResource FontBodySize}"
+>
+  <StackPanel Margin="{DynamicResource Space6Thickness}" Spacing="{DynamicResource Space4}">
+    <TextBlock
+      Text="{Binding Title}"
+      FontSize="{DynamicResource FontTitleSize}"
+      FontWeight="{DynamicResource FontTitleWeight}"
+      LineHeight="{DynamicResource FontTitleLineHeight}"
+      TextWrapping="Wrap"
+    />
+    <TextBlock Text="{Binding Text}" LineHeight="{DynamicResource FontBodyLineHeight}" TextWrapping="Wrap" />
+    <TextBlock
+      Text="{Binding Problem}"
+      IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}"
+      Foreground="{DynamicResource ColorDangerBrush}"
+      LineHeight="{DynamicResource FontBodyLineHeight}"
+      TextWrapping="Wrap"
+      AutomationProperties.LiveSetting="Assertive"
+    />
+    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space3}" HorizontalAlignment="Right">
+      <Button
+        Content="{Binding ConfirmText}"
+        IsEnabled="{Binding !IsBusy}"
+        Padding="{DynamicResource Space3Thickness}"
+        Click="OnConfirmClicked"
+      />
+      <Button
+        x:Name="Cancel"
+        Content="{Binding CancelText}"
+        IsCancel="True"
+        IsEnabled="{Binding !IsBusy}"
+        Padding="{DynamicResource Space3Thickness}"
+        Click="OnCancelClicked"
+      />
+    </StackPanel>
+  </StackPanel>
+</Window>

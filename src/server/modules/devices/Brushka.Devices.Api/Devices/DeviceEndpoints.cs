@@ -4,6 +4,7 @@ using Brushka.BuildingBlocks.Contracts.Errors;
 using Brushka.Devices.Api.RateLimiting;
 using Brushka.Devices.Application;
 using Brushka.Devices.Application.Devices.GetCurrentDevice;
+using Brushka.Devices.Application.Devices.GetDevice;
 using Brushka.Devices.Application.Devices.ListFamilyDevices;
 using Brushka.Devices.Application.Devices.Models;
 using Brushka.Devices.Application.Devices.ReportClient;
@@ -33,6 +34,7 @@ internal static class DeviceEndpoints
                 .Produces(StatusCodes.Status401Unauthorized)
                 .Produces(StatusCodes.Status429TooManyRequests);
             group.MapGet("/families/{familyId:guid}/devices", List).RequireParentAccount();
+            group.MapGet("/devices/{deviceId:guid}", GetOne).RequireParentAccount();
             return group;
         }
     }
@@ -54,7 +56,22 @@ internal static class DeviceEndpoints
         };
     }
 
-    private static async Task<Results<Ok<DeviceResponse>, NotFound>> Get(
+    private static async Task<Results<Ok<DeviceResponse>, NotFound>> GetOne(
+        Guid deviceId,
+        IMediator mediator,
+        CancellationToken cancellationToken
+    )
+    {
+        var result = await mediator.Send(new GetDeviceQuery(deviceId), cancellationToken);
+        return result switch
+        {
+            DeviceModel device => TypedResults.Ok(DeviceResponseMapper.ToResponse(device)),
+            NotFoundError => TypedResults.NotFound(),
+            null => throw new UnreachableException(),
+        };
+    }
+
+    private static async Task<Results<Ok<CurrentDeviceResponse>, NotFound>> Get(
         IMediator mediator,
         CancellationToken cancellationToken
     )
@@ -62,7 +79,7 @@ internal static class DeviceEndpoints
         var result = await mediator.Send(new GetCurrentDeviceQuery(), cancellationToken);
         return result switch
         {
-            DeviceModel device => TypedResults.Ok(DeviceResponseMapper.ToResponse(device)),
+            CurrentDeviceModel device => TypedResults.Ok(DeviceResponseMapper.ToResponse(device)),
             NotFoundError => TypedResults.NotFound(),
             null => throw new UnreachableException(),
         };

@@ -1,10 +1,5 @@
+using Brushka.Windows.Agent.Windowing;
+
 namespace Brushka.Windows.Agent.About;
 
-internal interface IAboutWindow
-{
-    event EventHandler? Closed;
-
-    void Show();
-
-    void Activate();
-}
+internal interface IAboutWindow : IShownWindow;

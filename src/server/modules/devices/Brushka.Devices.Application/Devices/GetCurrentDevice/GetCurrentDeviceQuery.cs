@@ -6,4 +6,4 @@ namespace Brushka.Devices.Application.Devices.GetCurrentDevice;
 
 public sealed record GetCurrentDeviceQuery : IQuery<GetCurrentDeviceResult>;
 
-public union GetCurrentDeviceResult(DeviceModel, NotFoundError);
+public union GetCurrentDeviceResult(CurrentDeviceModel, NotFoundError);

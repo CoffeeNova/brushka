@@ -59,6 +59,12 @@ internal sealed class ServiceClock : IServiceClock
         }
     }
 
+    public void ForgetTimeZone()
+    {
+        lock (_gate)
+            _timeZoneId = null;
+    }
+
     private DateTimeOffset Now => _anchor + (_uptime.Elapsed - _anchoredAt);
 
     private static CurrentDay DayOf(DateTimeOffset now, string? timeZoneId)

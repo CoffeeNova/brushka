@@ -123,11 +123,11 @@ Preconditions:
 - The parent is signed in (`WEB-SIG-01`).
 
 Steps:
-- Given the panel is loaded at `/devices`
+- Given the panel is loaded at `/rules`
 - When the cookies whose name starts with `__Host-Http-brushka` are deleted, and the parent opens the section Family
 - Then the panel shows the welcome page with the message that the session has ended
 - And the address is `/family`, and the browser did not go to the provider
 - When the parent presses "Sign in" and signs in again
 - Then the browser is at `/family`, which shows the family or the form to create one
 
-Observation: the browser's address and page. Load the panel at `/devices`, because the section Family sends its first request only when it is opened.
+Observation: the browser's address and page. Load the panel at `/rules`: the sections Family and Devices load the family, which the panel then keeps, so opening Family would send no request.

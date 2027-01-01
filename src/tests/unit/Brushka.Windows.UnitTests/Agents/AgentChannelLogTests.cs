@@ -1,4 +1,5 @@
 using Brushka.Windows.Contracts.Channel;
+using Brushka.Windows.Contracts.Pairing;
 using Brushka.Windows.UnitTests.Channels;
 using Brushka.Windows.UnitTests.Support;
 using Microsoft.Extensions.Logging;
@@ -84,6 +85,45 @@ public sealed class AgentChannelLogTests
         warning.Level.ShouldBe(LogLevel.Warning);
         warning.GetStructuredStateValue("Problem").ShouldBe("Malformed");
         AssertNothingPrivate();
+    }
+
+    [Test]
+    public async Task Serve_EndsConnection_WhenStartPairingComesBeforeHello()
+    {
+        // Arrange
+        _fixture.Pairing.Report(new PairingStopped());
+        _fixture.Serve();
+        var agent = _fixture.Connect(ChannelFixture.ProcessId);
+
+        // Act
+        await agent.Send(new AgentStartPairing());
+
+        // Assert
+        var message = await agent.Receive();
+        message.ShouldBeNull();
+        Records.ShouldHaveSingleItem().GetStructuredStateValue("Problem").ShouldBe("StartBeforeHello");
+        _fixture.Pairing.Current.ShouldBe(new PairingStopped());
+    }
+
+    [Test]
+    public async Task Serve_LogsNoCodeOrFamily_WhenStatusIsSent()
+    {
+        // Arrange
+        _fixture.Pairing.Report(new PairingCode("BCDF-GHJK", "https://panel.example/x"));
+        _fixture.Serve();
+        var agent = await _fixture.Greet();
+        await agent.Receive();
+
+        // Act
+        _fixture.Pairing.Report(new PairingConnected("Smith"));
+        await agent.Receive();
+        agent.Leave();
+        await ChannelFixture.Until(() => Records.Count == 2);
+
+        // Assert
+        var texts = Records.SelectMany(LogTexts.Of).ToList();
+        string[] secrets = ["BCDF-GHJK", "panel.example", "Smith"];
+        texts.ShouldAllBe(text => !secrets.Any(secret => text.Contains(secret, StringComparison.Ordinal)));
     }
 
     private IReadOnlyList<FakeLogRecord> Records => _fixture.Logger.Collector.GetSnapshot();
