@@ -31,6 +31,35 @@ Acceptance criteria:
 
 Notes: behavior and rejected approaches are in [ADR-0005](../../architecture/decisions/0005-windows-client-service-agent.md), agent channel. Client path and signature validation are M2 (E08-F01). The service sends no time left yet (E06-F04-S01). The protocol must already treat agent messages as requests only. Define how pipe messages reach the UI thread (Avalonia dispatcher), how pending operations are cancelled on disconnect or shutdown, and the lifetime of view models for windows that open and close repeatedly (tray popup, overlay). The service starts the agent and restarts it on exit (E06-F08-S01): the one-instance rule must not let a copy started by the child replace or block the agent started by the service. The agent can start before the taskbar exists, so the tray icon must cope with that.
 
+### E07-F01-S02 Use .NET events only where Avalonia needs them
+Milestone: M1 | Status: Todo | Depends on: E07-F07-S01
+
+An event connects two classes outside of DI: the constructor does not show who listens, and every subscription raises the question who ends it. In the Windows client our own classes reach each other only through interfaces from DI or through return values. The behavior does not change.
+
+| Event today | Replacement |
+|---|---|
+| `IAgentState.Changed` | Handlers of the status (for example `IAgentStatusHandler`) registered in `AgentBootstrap` and called by a publisher that gets them through its constructor |
+| `IResetViewModel.Finished` | The result of `Confirm`; the window closes itself |
+| `IServiceConnection.SessionChanged` | An interface that `ServiceConnectionLifetime` hands to the connection when the host starts |
+
+Acceptance criteria:
+- In `src/windows/` the only declared events are `PropertyChanged` of the view models and `IShownWindow.Closed`, which the Avalonia `Window` raises. Code subscribes only to these two and to events of Avalonia types (`Click`, `Opened`, `Exit`, `ShutdownRequested`).
+- `IAgentState` only holds the current status. A new status is stored first and then given to every handler, in the order of registration, synchronously on the UI thread. No status is skipped (test).
+- `PairingPresenter` has no `Start` and needs no call before the connection starts. `IPairingPresenter` and its status handler are the same instance (test with the real registrations).
+- The open pairing window still follows the status, and a closed one gets none (test).
+- All services of the agent and of the reset process resolve from the real registrations without a circular dependency (test).
+- A session change that Windows reports after the host has started still refreshes the sessions, and one that arrives before or after the host runs does no harm (test).
+- `windows-client.md` has the rule: between our own classes use an interface from DI or a return value, and an event only where Avalonia raises or reads it. Its sentence on view models that subscribe to the state is updated.
+- Existing tests change only in how they report a status, a finished reset, or a session change, never in what they expect. `AgentStateTests` may be replaced by tests of the publisher.
+
+Notes:
+- Owner decision of 2027-01-01: no events between our own classes, because the connection is hard to see.
+- Circular dependencies to avoid: handlers depend on `IAgentState`, so `AgentState` cannot get them itself. `ServiceLink` would reach `TrayViewModel` and the pairing window through the handlers, and both need `IServiceLink` for `StartPairing`, so sending that request moves to an interface and class of its own.
+- `PairingViewModel` is created for each window, so it cannot be a registered handler. `PairingPresenter` passes the status on to the open window.
+- Do not use `Watch` with `IAsyncEnumerable` in the agent: it may skip values, and the pairing window opens on a transition between two statuses.
+- `ServiceConnection` is created before the host and its container, so it cannot get a handler through its constructor.
+- Do it before E04-F01-S03 and E07-F04-S01, which add more code that reacts to the status.
+- Out of scope: the web panel. `ISessionState.Changed` has one subscriber, the Blazor component `SessionGate`, which the renderer creates and DI cannot inject anywhere.
 ### E07-F09-S01 UI design brief
 Milestone: M1 | Status: Done | Depends on: none
 

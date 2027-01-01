@@ -71,13 +71,13 @@ Statuses: `Todo`, `In progress`, `Blocked`, `Done`, `Superseded by <ID>` (closed
 
 E01-F02-S01 (hosting cost and sizing spike) moved to M3: it needs the SignalR hub and the sync endpoint and must finish before prod is created ([ADR-0018](../architecture/decisions/0018-azure-container-apps-shared-vm-postgresql.md)).
 
-### M1 story order (68 stories, walking skeleton)
+### M1 story order (69 stories, walking skeleton)
 
 Three tracks; within a track follow the order, across tracks follow the `Depends on` fields.
 
 1. Server: E01-F04-S07, E10-F01-S01, E03-F01-S02, E02-F01-S01, E15-F01-S01, E01-F01-S06, E02-F01-S02, E02-F05-S05, E02-F05-S02, E02-F05-S06, E02-F01-S06, E02-F05-S03, E02-F05-S04, E02-F01-S08, E03-F01-S01, E02-F02-S01, E02-F02-S03, E03-F02-S01, E05-F01-S01, E04-F01-S01, E04-F01-S02, E04-F02-S01, E01-F01-S09, E04-F01-S04, E05-F02-S01, E01-F01-S12, E01-F03-S08, E01-F03-S09, E06-F06-S01, E05-F02-S02, E04-F03-S01, E15-F02-S01, E01-F01-S08, E01-F01-S11, E01-F01-S13, E01-F01-S14.
 2. Web panel: E09-F11-S01, E09-F11-S02, E09-F11-S03, E09-F01-S01, E01-F03-S10, E09-F01-S03, E09-F07-S01, E09-F06-S01, E09-F06-S02, E09-F03-S01, E15-F03-S01, E15-F03-S02.
-3. Windows: E06-F01-S01, E06-F01-S02, E01-F03-S04, E06-F05-S01, E06-F01-S04, E06-F02-S01, E06-F08-S01, E07-F01-S01, E07-F09-S01, E07-F07-S01, E04-F01-S03, E04-F02-S02, E06-F03-S01, E06-F01-S07, E06-F03-S02, E06-F06-S02, E07-F04-S01, E06-F04-S01.
+3. Windows: E06-F01-S01, E06-F01-S02, E01-F03-S04, E06-F05-S01, E06-F01-S04, E06-F02-S01, E06-F08-S01, E07-F01-S01, E07-F09-S01, E07-F07-S01, E07-F01-S02, E04-F01-S03, E04-F02-S02, E06-F03-S01, E06-F01-S07, E06-F03-S02, E06-F06-S02, E07-F04-S01, E06-F04-S01.
 4. Finish: E01-F03-S11 (the test VM reaches the local dev stack), E01-F03-S05 (M1 end-to-end scenario).
 
 Owner decision of 2027-01-01: M1 is accepted on the local dev stack. The deployment to `dev` is M1.5, and the design stories E07-F09-S02 and E07-F09-S03 moved to M2, because M1 screens do not wait for the design.
