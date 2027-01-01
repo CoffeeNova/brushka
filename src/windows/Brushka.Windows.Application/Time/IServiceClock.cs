@@ -9,6 +9,6 @@ internal interface IServiceClock
 
     void Synchronize(DateTimeOffset serverTime, string timeZoneId);
 
-    /// <summary>The day is unknown until the next time zone arrives.</summary>
+    // The day is unknown until the next time zone arrives.
     void ForgetTimeZone();
 }

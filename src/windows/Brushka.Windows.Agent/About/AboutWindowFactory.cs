@@ -1,3 +1,5 @@
+using Brushka.Windows.Agent.Browsing;
+
 namespace Brushka.Windows.Agent.About;
 
 internal sealed class AboutWindowFactory : IAboutWindowFactory

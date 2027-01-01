@@ -83,22 +83,17 @@ public sealed class AdministratorPipeTests
         Elevation.Require();
         var reset = Substitute.For<IPairingReset>();
         reset.Reset(default).ReturnsForAnyArgs(new PairingWasReset());
-        var listener = new ResetListener(_pipes, reset, TimeProvider.System, new FakeLogger<ResetListener>());
-        using var stop = CancellationTokenSource.CreateLinkedTokenSource(Token);
-        var listening = listener.Run(stop.Token);
+        await using var listening = Listen(reset);
 
         // Otherwise an installed service holds the pipe, and the request would reset this PC.
-        listening.IsCompleted.ShouldBeFalse();
-        var client = new ResetClient(new PipeConnector(), TimeProvider.System);
+        listening.Running.IsCompleted.ShouldBeFalse();
 
         // Act
-        var result = await client.Reset(Token);
+        var result = await new ResetClient(new PipeConnector(), TimeProvider.System).Reset(Token);
 
         // Assert
         result.Value.ShouldBeOfType<ResetConfirmed>();
         await reset.ReceivedWithAnyArgs(1).Reset(default);
-        await stop.CancelAsync();
-        await Should.ThrowAsync<OperationCanceledException>(() => listening);
     }
 
     [Test]
@@ -114,28 +109,32 @@ public sealed class AdministratorPipeTests
         // Read through the file API: without elevation this process may read the rules but not connect.
         var security = new FileSecurity($@"\\.\pipe\{name}", AccessControlSections.Access);
         security.AreAccessRulesProtected.ShouldBeTrue();
-        security
-            .GetAccessRules(includeExplicit: true, includeInherited: true, typeof(SecurityIdentifier))
-            .Cast<FileSystemAccessRule>()
-            .Select(rule => (rule.IdentityReference.Value, (int)rule.FileSystemRights, rule.AccessControlType))
-            .ShouldBe(
-                [
-                    Rule(WellKnownSidType.NetworkSid, PipeAccessRights.FullControl, AccessControlType.Deny),
-                    Rule(WellKnownSidType.LocalSystemSid, PipeAccessRights.FullControl, AccessControlType.Allow),
-                    Rule(
-                        WellKnownSidType.BuiltinAdministratorsSid,
-                        ChannelProtocol.ClientRights,
-                        AccessControlType.Allow
-                    ),
-                ],
-                ignoreOrder: true
-            );
+        Rules(security).ShouldBe(ExpectedRules(), ignoreOrder: true);
     }
 
     private static CancellationToken Token => TestContext.CurrentContext.CancellationToken;
 
+    private BackgroundRun Listen(IPairingReset reset)
+    {
+        var listener = new ResetListener(_pipes, reset, TimeProvider.System, new FakeLogger<ResetListener>());
+        return new BackgroundRun(listener.Run, Token);
+    }
+
     private static string CreatePipe(string name) =>
         $"$pipe = New-Object IO.Pipes.NamedPipeServerStream('{name}'); $pipe.Dispose()";
+
+    private static IEnumerable<(string, int, AccessControlType)> Rules(FileSecurity security) =>
+        security
+            .GetAccessRules(includeExplicit: true, includeInherited: true, typeof(SecurityIdentifier))
+            .Cast<FileSystemAccessRule>()
+            .Select(rule => (rule.IdentityReference.Value, (int)rule.FileSystemRights, rule.AccessControlType));
+
+    private static (string, int, AccessControlType)[] ExpectedRules() =>
+        [
+            Rule(WellKnownSidType.NetworkSid, PipeAccessRights.FullControl, AccessControlType.Deny),
+            Rule(WellKnownSidType.LocalSystemSid, PipeAccessRights.FullControl, AccessControlType.Allow),
+            Rule(WellKnownSidType.BuiltinAdministratorsSid, ChannelProtocol.ClientRights, AccessControlType.Allow),
+        ];
 
     private static IAgentPipe Created(CreatePipeResult result) => result.Value.ShouldBeOfType<AgentPipeCreated>().Pipe;
 

@@ -1,3 +1,4 @@
+using Brushka.Windows.Application.Broadcasting;
 using Brushka.Windows.Application.Pairing;
 using Brushka.Windows.Contracts.Pairing;
 
@@ -17,7 +18,7 @@ public sealed class PairingStateTests
     private PairingState _state = null!;
 
     [SetUp]
-    public void SetUp() => _state = new PairingState();
+    public void SetUp() => _state = new PairingState(new LatestValueBroadcaster<PairingStatus>());
 
     [Test]
     public void Current_IsNull_WhenNothingWasReported() => _state.Current.ShouldBeNull();
@@ -102,11 +103,12 @@ public sealed class PairingStateTests
 
         // Act
         _state.Report(Code("BCDF-GHJK"));
-
-        // Assert
-        pending.IsCompleted.ShouldBeFalse();
+        var wasPending = !pending.IsCompleted;
         _state.Report(new PairingUnavailable());
         var next = await pending;
+
+        // Assert
+        wasPending.ShouldBeTrue();
         next.ShouldBe(new PairingUnavailable());
     }
 

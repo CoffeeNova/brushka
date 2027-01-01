@@ -1,5 +1,4 @@
-using System.Runtime.CompilerServices;
-using System.Threading.Channels;
+using Brushka.Windows.Application.Broadcasting;
 using Brushka.Windows.Contracts.Pairing;
 
 namespace Brushka.Windows.Application.Pairing;
@@ -7,8 +6,13 @@ namespace Brushka.Windows.Application.Pairing;
 internal sealed class PairingState : IPairingState
 {
     private readonly Lock _gate = new();
-    private readonly List<Channel<PairingStatus>> _subscribers = [];
+    private readonly ILatestValueBroadcaster<PairingStatus> _changes;
     private PairingStatus? _current;
+
+    public PairingState(ILatestValueBroadcaster<PairingStatus> changes)
+    {
+        _changes = changes;
+    }
 
     public PairingStatus? Current
     {
@@ -19,19 +23,8 @@ internal sealed class PairingState : IPairingState
         }
     }
 
-    public async IAsyncEnumerable<PairingStatus> Watch([EnumeratorCancellation] CancellationToken cancellationToken)
-    {
-        var subscriber = Subscribe();
-        try
-        {
-            await foreach (var status in subscriber.Reader.ReadAllAsync(cancellationToken))
-                yield return status;
-        }
-        finally
-        {
-            Unsubscribe(subscriber);
-        }
-    }
+    public IAsyncEnumerable<PairingStatus> Watch(CancellationToken cancellationToken) =>
+        _changes.Watch(cancellationToken);
 
     public void Report(PairingStatus status)
     {
@@ -64,33 +57,7 @@ internal sealed class PairingState : IPairingState
     // An equal status still replaces the instance, because it can belong to another pairing.
     private void Publish(PairingStatus status)
     {
-        var isEqual = status == _current;
         _current = status;
-        if (isEqual)
-            return;
-
-        foreach (var subscriber in _subscribers)
-            subscriber.Writer.TryWrite(status);
-    }
-
-    private Channel<PairingStatus> Subscribe()
-    {
-        var subscriber = Channel.CreateBounded<PairingStatus>(
-            new BoundedChannelOptions(1) { FullMode = BoundedChannelFullMode.DropOldest }
-        );
-        lock (_gate)
-        {
-            _subscribers.Add(subscriber);
-            if (_current is not null)
-                subscriber.Writer.TryWrite(_current);
-        }
-
-        return subscriber;
-    }
-
-    private void Unsubscribe(Channel<PairingStatus> subscriber)
-    {
-        lock (_gate)
-            _subscribers.Remove(subscriber);
+        _changes.Publish(status);
     }
 }

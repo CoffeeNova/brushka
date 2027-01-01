@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Brushka.Windows.Application.Pairing;
 
-// The connected program is not checked: an administrator can delete the data of the service without it (ADR-0005).
+// Why the connected program is not checked: ADR-0005.
 internal sealed class ResetListener : IResetListener
 {
     private readonly IAgentPipes _pipes;
@@ -52,18 +52,7 @@ internal sealed class ResetListener : IResetListener
         using var connection = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, limit.Token);
         try
         {
-            await using var requests = MessageReader
-                .ReadAll(stream, ChannelJsonContext.Default.ResetRequest, connection.Token)
-                .GetAsyncEnumerator(connection.Token);
-            if (!await requests.MoveNextAsync() || requests.Current is not MessageReceived<ResetRequest>)
-                return;
-
-            // The limit is for the client. A reset that has begun is always answered.
-            limit.CancelAfter(Timeout.InfiniteTimeSpan);
-            var reply = await Reset(cancellationToken);
-            limit.CancelAfter(ResetProtocol.TimeLimit);
-            await MessageWriter.Write(stream, reply, ChannelJsonContext.Default.ResetReply, connection.Token);
-            await WaitUntilClientLeaves(requests);
+            await Answer(stream, limit, connection.Token, cancellationToken);
         }
         catch (IOException)
         {
@@ -73,6 +62,27 @@ internal sealed class ResetListener : IResetListener
         {
             // Nothing is lost: the time limit passed, and the next client is served.
         }
+    }
+
+    private async Task Answer(
+        Stream stream,
+        CancellationTokenSource limit,
+        CancellationToken connectionToken,
+        CancellationToken cancellationToken
+    )
+    {
+        await using var requests = MessageReader
+            .ReadAll(stream, ChannelJsonContext.Default.ResetRequest, connectionToken)
+            .GetAsyncEnumerator(connectionToken);
+        if (!await requests.MoveNextAsync() || requests.Current is not MessageReceived<ResetRequest>)
+            return;
+
+        // The limit is for the client. A reset that has begun is always answered.
+        limit.CancelAfter(Timeout.InfiniteTimeSpan);
+        var reply = await Reset(cancellationToken);
+        limit.CancelAfter(ResetProtocol.TimeLimit);
+        await MessageWriter.Write(stream, reply, ChannelJsonContext.Default.ResetReply, connectionToken);
+        await WaitUntilClientLeaves(requests);
     }
 
     private async Task<ResetReply> Reset(CancellationToken cancellationToken) =>

@@ -1,12 +1,8 @@
+using Brushka.Windows.Agent.Windowing;
+
 namespace Brushka.Windows.Agent.Pairing;
 
-internal interface IPairingWindow
+internal interface IPairingWindow : IShownWindow
 {
-    event EventHandler? Closed;
-
     IPairingViewModel ViewModel { get; }
-
-    void Show();
-
-    void Activate();
 }

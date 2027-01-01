@@ -45,11 +45,13 @@ internal sealed class TrayViewModel : ITrayViewModel
         _state.Current.Pairing switch
         {
             null => null,
-            PairingConnected => AgentText.Get("TrayConnectAgain", CultureInfo.CurrentUICulture),
-            _ => AgentText.Get("TrayConnect", CultureInfo.CurrentUICulture),
+            PairingConnected => AgentText.GetCurrent("TrayConnectAgain"),
+            PairingPreparing or PairingCode or PairingStopped or PairingUnavailable => AgentText.GetCurrent(
+                "TrayConnect"
+            ),
         };
 
-    public string AboutText => AgentText.Get("About", CultureInfo.CurrentUICulture);
+    public string AboutText => AgentText.GetCurrent("About");
 
     public async Task Pair()
     {
@@ -72,7 +74,7 @@ internal sealed class TrayViewModel : ITrayViewModel
     private static string TooltipOf(AgentStatus status) =>
         status.Pairing is null or PairingConnected
             ? TimeLeftText.Tooltip(status.MinutesLeft, CultureInfo.CurrentUICulture)
-            : AgentText.Get("TrayNotSetUp", CultureInfo.CurrentUICulture);
+            : AgentText.GetCurrent("TrayNotSetUp");
 
     private void Refresh()
     {

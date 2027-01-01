@@ -109,23 +109,44 @@ internal sealed class AgentChannel : IAgentChannel
     {
         // Ends the task that is started on this connection.
         using var connection = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        Task? statuses = null;
+        await using var messages = MessageReader
+            .ReadAll(stream, ChannelJsonContext.Default.AgentMessage, connection.Token)
+            .GetAsyncEnumerator(connection.Token);
+        if (await Greet(stream, messages, connection.Token))
+            await Converse(stream, messages, connection);
+    }
+
+    private async Task<bool> Greet(
+        Stream stream,
+        IAsyncEnumerator<ReadMessageResult<AgentMessage>> messages,
+        CancellationToken cancellationToken
+    )
+    {
+        while (await messages.MoveNextAsync() && Receive(messages.Current, connected: false))
+        {
+            if (await Welcome(stream, cancellationToken))
+                return true;
+        }
+
+        return false;
+    }
+
+    private async Task Converse(
+        Stream stream,
+        IAsyncEnumerator<ReadMessageResult<AgentMessage>> messages,
+        CancellationTokenSource connection
+    )
+    {
+        var statuses = SendStatuses(stream, connection);
         try
         {
-            var type = ChannelJsonContext.Default.AgentMessage;
-            await foreach (var result in MessageReader.ReadAll(stream, type, connection.Token))
-            {
-                if (!Receive(result, connected: statuses is not null))
-                    break;
-
-                if (statuses is null && await Welcome(stream, connection.Token))
-                    statuses = SendStatuses(stream, connection);
-            }
+            var isOpen = true;
+            while (isOpen)
+                isOpen = await messages.MoveNextAsync() && Receive(messages.Current, connected: true);
         }
         finally
         {
-            if (statuses is not null)
-                await Close(connection, statuses);
+            await Close(connection, statuses);
         }
     }
 

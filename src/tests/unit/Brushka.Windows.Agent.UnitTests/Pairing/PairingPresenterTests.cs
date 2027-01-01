@@ -1,5 +1,6 @@
 using Brushka.Windows.Agent.Pairing;
 using Brushka.Windows.Agent.State;
+using Brushka.Windows.Agent.Windowing;
 using Brushka.Windows.Contracts.Pairing;
 
 namespace Brushka.Windows.Agent.UnitTests.Pairing;
@@ -9,7 +10,7 @@ public sealed class PairingPresenterTests
     private static readonly PairingStatus[] _opening =
     [
         new PairingPreparing(),
-        Code("BCDF-GHJK"),
+        PairingCodes.Create("BCDF-GHJK"),
         new PairingUnavailable(),
     ];
 
@@ -29,7 +30,7 @@ public sealed class PairingPresenterTests
         _windows = Substitute.For<IPairingWindowFactory>();
         _windows.Create().Returns(_ => Open());
         _shown = new ShownCode();
-        _presenter = new PairingPresenter(_state, _windows, _shown);
+        _presenter = new PairingPresenter(_state, _windows, new SingleWindow<IPairingWindow>(), _shown);
         _presenter.Start();
     }
 
@@ -83,13 +84,13 @@ public sealed class PairingPresenterTests
     public void Start_DoesNotReopen_WhenUserClosedWindow()
     {
         // Arrange
-        Report(Code("BCDF-GHJK"));
+        Report(PairingCodes.Create("BCDF-GHJK"));
         Close(_opened[0]);
 
         // Act
-        Report(Code("LMNP-QRST"));
+        Report(PairingCodes.Create("LMNP-QRST"));
         Report(null);
-        Report(Code("LMNP-QRST"));
+        Report(PairingCodes.Create("LMNP-QRST"));
 
         // Assert
         _opened.ShouldHaveSingleItem();
@@ -99,7 +100,7 @@ public sealed class PairingPresenterTests
     public void Start_ClearsShownCode_WhenConnectedWhileWindowIsClosed()
     {
         // Arrange
-        Report(Code("BCDF-GHJK"));
+        Report(PairingCodes.Create("BCDF-GHJK"));
         _shown.Last = "BCDF-GHJK";
         Close(_opened[0]);
 
@@ -115,7 +116,7 @@ public sealed class PairingPresenterTests
     {
         // Act
         Report(new PairingPreparing());
-        Report(Code("BCDF-GHJK"));
+        Report(PairingCodes.Create("BCDF-GHJK"));
         Report(new PairingUnavailable());
 
         // Assert
@@ -152,9 +153,6 @@ public sealed class PairingPresenterTests
         _opened[0].ViewModel.Received(1).Dispose();
         _opened[1].ViewModel.DidNotReceive().Dispose();
     }
-
-    private static PairingCode Code(string userCode) =>
-        new(userCode, $"https://panel.example/devices/add?code={userCode}");
 
     private static void Close(IPairingWindow window) => window.Closed += Raise.Event();
 

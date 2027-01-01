@@ -1,4 +1,4 @@
-using Brushka.Windows.Agent.About;
+using Brushka.Windows.Agent.Browsing;
 using Brushka.Windows.Agent.Connection;
 using Brushka.Windows.Agent.State;
 

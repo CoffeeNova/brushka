@@ -51,7 +51,7 @@ public sealed class ResetClientTests
             .Connect(default!, default)
             .ReturnsForAnyArgs(new ServiceUnavailableError(), new ServiceConnected(_service.Stream));
         var resetting = _client.Reset(Token);
-        await PassDelay(_limit, advance: false);
+        await ExpectDelay(_limit);
 
         // Act
         await PassDelay(TimeSpan.FromSeconds(1));
@@ -81,7 +81,7 @@ public sealed class ResetClientTests
         // Arrange
         _connector.Connect(default!, default).ReturnsForAnyArgs(new ServiceUnavailableError());
         var resetting = _client.Reset(Token);
-        await PassDelay(_limit, advance: false);
+        await ExpectDelay(_limit);
 
         // Act
         for (var second = 0; second < 10; second++)
@@ -147,11 +147,16 @@ public sealed class ResetClientTests
         return resetting;
     }
 
-    private async Task PassDelay(TimeSpan expected, bool advance = true)
+    private async Task<TimeSpan> ExpectDelay(TimeSpan expected)
     {
         var delay = await _time.WaitForDelay(Token);
         delay.ShouldBe(expected);
-        if (advance)
-            _time.Advance(delay);
+        return delay;
+    }
+
+    private async Task PassDelay(TimeSpan expected)
+    {
+        var delay = await ExpectDelay(expected);
+        _time.Advance(delay);
     }
 }

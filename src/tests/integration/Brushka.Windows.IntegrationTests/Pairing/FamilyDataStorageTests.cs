@@ -48,22 +48,13 @@ public sealed class FamilyDataStorageTests
         Type[] kept = [typeof(ClockState)];
         await StoreFamilyData();
         var tables = await Tables();
-        foreach (var (_, table) in tables)
-        {
-            var filled = await Count(table);
-            filled.ShouldBePositive($"Fill the table {table} in this test.");
-        }
+        await AssertFilled(tables);
 
         // Act
-        await using (var scope = _host.Services.CreateAsyncScope())
-            await scope.ServiceProvider.GetRequiredService<ISender>().Send(new DeleteFamilyDataCommand(), Token);
+        await DeleteFamilyData();
 
         // Assert
-        foreach (var (_, table) in tables.Where(entry => !kept.Contains(entry.Type)))
-        {
-            var left = await Count(table);
-            left.ShouldBe(0, $"The table {table} has rows: empty it in the reset or add it to {nameof(kept)}.");
-        }
+        await AssertEmptied(tables.Where(entry => !kept.Contains(entry.Type)));
     }
 
     [Test]
@@ -139,6 +130,30 @@ public sealed class FamilyDataStorageTests
             Token
         );
         await _database.StoreClockState(_now, "Europe/Berlin", Token);
+    }
+
+    private async Task DeleteFamilyData()
+    {
+        await using var scope = _host.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<ISender>().Send(new DeleteFamilyDataCommand(), Token);
+    }
+
+    private async Task AssertFilled(IEnumerable<(Type Type, string Table)> tables)
+    {
+        foreach (var (_, table) in tables)
+        {
+            var filled = await Count(table);
+            filled.ShouldBePositive($"Fill the table {table} in this test.");
+        }
+    }
+
+    private async Task AssertEmptied(IEnumerable<(Type Type, string Table)> tables)
+    {
+        foreach (var (_, table) in tables)
+        {
+            var left = await Count(table);
+            left.ShouldBe(0, $"The table {table} has rows: empty it in the reset or keep it in the test.");
+        }
     }
 
     private async Task Commit(Func<IServiceProvider, Task> operation)

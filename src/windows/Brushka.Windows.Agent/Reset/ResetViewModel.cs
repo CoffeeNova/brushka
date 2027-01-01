@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Globalization;
 using Brushka.Windows.Agent.Resources;
 
 namespace Brushka.Windows.Agent.Reset;
@@ -19,15 +18,15 @@ internal sealed class ResetViewModel : IResetViewModel
         _client = client;
     }
 
-    public string Title => Get("ResetTitle");
+    public string Title => AgentText.GetCurrent("ResetTitle");
 
-    public string Text => Get("ResetText");
+    public string Text => AgentText.GetCurrent("ResetText");
 
-    public string? Problem => _hasProblem ? Get("ResetProblem") : null;
+    public string? Problem => _hasProblem ? AgentText.GetCurrent("ResetProblem") : null;
 
-    public string ConfirmText => Get(_hasFailedBefore ? "ResetRetry" : "ResetConfirm");
+    public string ConfirmText => AgentText.GetCurrent(_hasFailedBefore ? "ResetRetry" : "ResetConfirm");
 
-    public string CancelText => Get("ResetCancel");
+    public string CancelText => AgentText.GetCurrent("ResetCancel");
 
     public bool IsBusy { get; private set; }
 
@@ -44,8 +43,6 @@ internal sealed class ResetViewModel : IResetViewModel
         if (isDone)
             Finished?.Invoke(this, EventArgs.Empty);
     }
-
-    private static string Get(string key) => AgentText.Get(key, CultureInfo.CurrentUICulture);
 
     // The empty name stands for all properties.
     private void Update(bool isBusy, bool hasProblem)

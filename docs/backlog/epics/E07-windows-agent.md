@@ -105,6 +105,7 @@ Notes:
 - This story has no real pairing: the service shows real states only with E04-F01-S03. Until then a Debug build shows them in the [developer mode](../../operations/windows-service.md#pairing-in-the-developer-mode).
 - Decisions and rejected approaches: [ADR-0005](../../architecture/decisions/0005-windows-client-service-agent.md) (who sees the code, the reset), [ADR-0029](../../architecture/decisions/0029-windows-client-server-connection.md) (`Pairing:ConfirmationPage`), accepted risks in [security and privacy](../../architecture/security-and-privacy.md#4-authentication-and-authorization).
 - The window does not show the address as text, because nobody should type it. This replaces the earlier criterion.
+- The QR code stays dark on light in every theme, because a phone may not read an inverted code. It takes its colors from the surface tokens, so the work that adds a dark theme has to give it fixed ones.
 - `Net.Codecrete.QrCodeGenerator` (MIT) gives the modules of the QR code and the window draws them. QRCoder was rejected, because it brings `System.Drawing.Common` for some targets.
 - Before the status becomes Done, a person has to run the [pairing checklist](../../operations/test-scenarios/windows-pairing.md). Case 10 decides whether the elevated process is safe.
 

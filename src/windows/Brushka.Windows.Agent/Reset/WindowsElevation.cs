@@ -20,9 +20,9 @@ internal sealed class WindowsElevation : IElevation
         {
             return new ElevationDeclinedError();
         }
-        catch (Win32Exception exception)
+        catch (Win32Exception)
         {
-            return new ElevationFailedError(exception.NativeErrorCode);
+            return new ElevationFailedError();
         }
     }
 }

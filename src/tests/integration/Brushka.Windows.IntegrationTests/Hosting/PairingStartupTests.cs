@@ -1,4 +1,5 @@
 using System.Text;
+using Brushka.Windows.Application.Broadcasting;
 using Brushka.Windows.Application.Credentials;
 using Brushka.Windows.Application.Data;
 using Brushka.Windows.Application.Pairing;
@@ -36,7 +37,7 @@ public sealed class PairingStartupTests
         _host = ServiceHostFactory.CreateBuilder([], _folders.Paths).Build();
         _time = new FakeTimeProvider();
         _logger = new FakeLogger<PairingStartup>();
-        _pairing = new PairingState();
+        _pairing = new PairingState(new LatestValueBroadcaster<PairingStatus>());
         _startup = Create(_host.Services.GetRequiredService<ILocalDatabaseGuard>());
     }
 

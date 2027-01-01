@@ -1,4 +1,5 @@
 using Brushka.Windows.Application.Accounting;
+using Brushka.Windows.Application.Broadcasting;
 using Brushka.Windows.Application.Data;
 using Brushka.Windows.Application.Pairing;
 using Brushka.Windows.Application.Pairing.DeleteFamilyData;
@@ -40,7 +41,7 @@ public sealed class PairingResetTests
         _gate = new AccountingGate();
         _clock = new ServiceClock(new FakeTimeProvider(), new FakeUptimeClock(), new FakeLogger<ServiceClock>());
         _clock.Synchronize(DateTimeOffset.UnixEpoch, Zone);
-        _pairing = new PairingState();
+        _pairing = new PairingState(new LatestValueBroadcaster<PairingStatus>());
         _pairing.Report(_connected);
         _logger = new FakeLogger<PairingReset>();
         _reset = new PairingReset(
@@ -99,12 +100,14 @@ public sealed class PairingResetTests
 
         // Act
         var reset = _reset.Reset(Token);
-
-        // Assert
-        reset.IsCompleted.ShouldBeFalse();
-        _database.ReceivedCalls().ShouldBeEmpty();
+        var wasPending = !reset.IsCompleted;
+        var callsWhileHeld = _database.ReceivedCalls().Count();
         step.Dispose();
         await reset.WaitAsync(TimeSpan.FromSeconds(5), Token);
+
+        // Assert
+        wasPending.ShouldBeTrue();
+        callsWhileHeld.ShouldBe(0);
         _pairing.Current.ShouldBe(new PairingPreparing());
     }
 

@@ -2,6 +2,7 @@ using Brushka.Windows.Agent.Connection;
 using Brushka.Windows.Agent.State;
 using Brushka.Windows.Contracts.Channel;
 using Brushka.Windows.Contracts.Pairing;
+using Brushka.Windows.UnitTests.Channels;
 using NSubstitute.ExceptionExtensions;
 
 namespace Brushka.Windows.Agent.UnitTests.Connection;
@@ -224,23 +225,14 @@ public sealed class ServiceLinkTests
         var service = await _fixture.Greet();
 
         // Act
-        var requesting = Task.Run(async () =>
-        {
-            for (var request = 0; request < Requests; request++)
-            {
-                _fixture.StartPairing();
-                await Task.Yield();
-            }
-        });
+        var requesting = Task.Run(() => RequestPairings(Requests));
         for (var heartbeat = 0; heartbeat < 5; heartbeat++)
             await _fixture.Pass(5);
 
-        // Assert
         await requesting;
-        List<AgentMessage?> messages = [];
-        for (var message = 0; message < Requests + 5; message++)
-            messages.Add(await service.Receive());
 
+        // Assert
+        var messages = await Receive(service, Requests + 5);
         messages.OfType<AgentStartPairing>().Count().ShouldBe(Requests);
         messages.OfType<AgentHeartbeat>().Count().ShouldBe(5);
     }
@@ -400,5 +392,23 @@ public sealed class ServiceLinkTests
     {
         await Task.Delay(Timeout.Infinite, cancellationToken);
         return new ServiceUnavailableError();
+    }
+
+    private static async Task<List<AgentMessage?>> Receive(MessagePeer<ServiceMessage, AgentMessage> service, int count)
+    {
+        List<AgentMessage?> messages = [];
+        for (var message = 0; message < count; message++)
+            messages.Add(await service.Receive());
+
+        return messages;
+    }
+
+    private async Task RequestPairings(int count)
+    {
+        for (var request = 0; request < count; request++)
+        {
+            _fixture.StartPairing();
+            await Task.Yield();
+        }
     }
 }

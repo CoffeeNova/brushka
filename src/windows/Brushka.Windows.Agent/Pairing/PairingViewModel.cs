@@ -1,6 +1,6 @@
 using System.ComponentModel;
 using System.Globalization;
-using Brushka.Windows.Agent.About;
+using Brushka.Windows.Agent.Browsing;
 using Brushka.Windows.Agent.Connection;
 using Brushka.Windows.Agent.Resources;
 using Brushka.Windows.Agent.State;
@@ -29,35 +29,35 @@ internal sealed class PairingViewModel : IPairingViewModel
         state.Changed += OnStateChanged;
     }
 
-    public string Title => Get("PairingTitle");
+    public string Title => AgentText.GetCurrent("PairingTitle");
 
     public string Heading =>
         _status switch
         {
-            PairingPreparing => Get("PairingPreparing"),
-            PairingCode => Get("PairingCode"),
-            PairingStopped => Get("PairingStopped"),
-            PairingConnected => Get("PairingConnected"),
-            PairingUnavailable or null => Get("PairingUnavailable"),
+            PairingPreparing => AgentText.GetCurrent("PairingPreparing"),
+            PairingCode => AgentText.GetCurrent("PairingCode"),
+            PairingStopped => AgentText.GetCurrent("PairingStopped"),
+            PairingConnected => AgentText.GetCurrent("PairingConnected"),
+            PairingUnavailable or null => AgentText.GetCurrent("PairingUnavailable"),
         };
 
     public string Text =>
         _status switch
         {
-            PairingPreparing => Get("PairingPreparingText"),
-            PairingCode => Get("PairingCodeText"),
-            PairingStopped => Get("PairingStoppedText"),
-            PairingConnected => Get("PairingNextStep"),
-            PairingUnavailable or null => Get("PairingUnavailableText"),
+            PairingPreparing => AgentText.GetCurrent("PairingPreparingText"),
+            PairingCode => AgentText.GetCurrent("PairingCodeText"),
+            PairingStopped => AgentText.GetCurrent("PairingStoppedText"),
+            PairingConnected => AgentText.GetCurrent("PairingNextStep"),
+            PairingUnavailable or null => AgentText.GetCurrent("PairingUnavailableText"),
         };
 
     public string? Code => (_status as PairingCode)?.UserCode;
 
     public QrMatrix? Qr { get; private set; }
 
-    public string QrName => Get("PairingQrName");
+    public string QrName => AgentText.GetCurrent("PairingQrName");
 
-    public string? UpdatedNote => _status is PairingCode && _isUpdated ? Get("PairingUpdated") : null;
+    public string? UpdatedNote => _status is PairingCode && _isUpdated ? AgentText.GetCurrent("PairingUpdated") : null;
 
     public string? FamilyText =>
         _status is PairingConnected { FamilyName: { } name }
@@ -67,9 +67,9 @@ internal sealed class PairingViewModel : IPairingViewModel
     public string? ActionText =>
         _status switch
         {
-            PairingCode => Get("PairingOpen"),
-            PairingStopped => Get("PairingGetCode"),
-            _ => null,
+            PairingCode => AgentText.GetCurrent("PairingOpen"),
+            PairingStopped => AgentText.GetCurrent("PairingGetCode"),
+            PairingPreparing or PairingUnavailable or PairingConnected or null => null,
         };
 
     public Task Act()
@@ -84,8 +84,6 @@ internal sealed class PairingViewModel : IPairingViewModel
     }
 
     public void Dispose() => _state.Changed -= OnStateChanged;
-
-    private static string Get(string key) => AgentText.Get(key, CultureInfo.CurrentUICulture);
 
     // The empty name stands for all properties.
     private void OnStateChanged(object? sender, EventArgs e)

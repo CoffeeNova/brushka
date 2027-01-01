@@ -29,11 +29,12 @@ public sealed class ResetLauncherTests
 
         // Act
         var starting = _launcher.Start();
-
-        // Assert
-        starting.IsCompleted.ShouldBeFalse();
+        var wasPending = !starting.IsCompleted;
         _answered.Set();
         await starting.WaitAsync(_limit);
+
+        // Assert
+        wasPending.ShouldBeTrue();
         _elevation.Received(1).Start("--reset-pairing");
     }
 
@@ -46,11 +47,12 @@ public sealed class ResetLauncherTests
 
         // Act
         var second = _launcher.Start();
-
-        // Assert
-        second.IsCompletedSuccessfully.ShouldBeTrue();
+        var wasDone = second.IsCompletedSuccessfully;
         _answered.Set();
         await first.WaitAsync(_limit);
+
+        // Assert
+        wasDone.ShouldBeTrue();
         _elevation.ReceivedWithAnyArgs(1).Start(default!);
     }
 

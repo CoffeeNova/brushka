@@ -1,5 +1,6 @@
 using Brushka.Windows.Application.Accounting;
 using Brushka.Windows.Application.Agents;
+using Brushka.Windows.Application.Broadcasting;
 using Brushka.Windows.Application.Credentials;
 using Brushka.Windows.Application.Pairing;
 using Brushka.Windows.Application.Server;
@@ -17,6 +18,7 @@ public static class WindowsApplicationBootstrap
     {
         public IServiceCollection AddWindowsApplication(IConfiguration configuration, ServerAddressPolicy policy)
         {
+            services.AddTransient(typeof(ILatestValueBroadcaster<>), typeof(LatestValueBroadcaster<>));
             services.AddServer(configuration, policy);
             services.AddSessions(configuration);
             services.AddAccounting();

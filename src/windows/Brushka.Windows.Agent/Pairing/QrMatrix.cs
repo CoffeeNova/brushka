@@ -11,7 +11,7 @@ internal sealed class QrMatrix
         _code = code;
     }
 
-    /// <summary>Modules per side, without the quiet zone.</summary>
+    // Modules per side, without the quiet zone.
     public int Size => _code.Size;
 
     public static QrMatrix Encode(string text) => new(QrCode.EncodeText(text, QrCode.Ecc.Medium));

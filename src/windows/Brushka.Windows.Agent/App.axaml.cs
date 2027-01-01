@@ -50,9 +50,7 @@ public sealed partial class App : Application
     private static void StartReset(IClassicDesktopStyleApplicationLifetime desktop)
     {
         var services = new ServiceCollection().AddReset().BuildServiceProvider();
-        var viewModel = services.GetRequiredService<IResetViewModel>();
-        var window = new ResetWindow { DataContext = viewModel };
-        viewModel.Finished += (_, _) => window.Close();
+        var window = services.GetRequiredService<IResetWindowFactory>().Create();
         window.Closed += (_, _) => desktop.Shutdown();
         window.Show();
     }

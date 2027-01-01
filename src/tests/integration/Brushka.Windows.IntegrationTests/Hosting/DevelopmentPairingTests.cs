@@ -1,4 +1,5 @@
 #if DEBUG
+using Brushka.Windows.Application.Broadcasting;
 using Brushka.Windows.Application.Pairing;
 using Brushka.Windows.Contracts.Pairing;
 using Brushka.Windows.Service.Hosting;
@@ -26,7 +27,7 @@ public sealed class DevelopmentPairingTests
     [SetUp]
     public async Task SetUp()
     {
-        _pairing = new PairingState();
+        _pairing = new PairingState(new LatestValueBroadcaster<PairingStatus>());
         _time = new RecordingTimeProvider();
         var options = new PairingOptions { ConfirmationPage = "http://localhost:5090/devices/add" };
         _service = new DevelopmentPairing(_pairing, new ConfirmationLinks(Options.Create(options)), _time);

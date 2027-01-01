@@ -410,13 +410,14 @@ public class UsageMonitorTests
 
         // Act
         var step = _host.Step(Token);
-
-        // Assert
         var first = await Task.WhenAny(step, Task.Delay(TimeSpan.FromMilliseconds(300), Token));
-        first.ShouldNotBe(step);
-        await AssertIntervals((_step, false));
+        var whileReset = await _host.Intervals(Token);
         reset.Dispose();
         await step;
+
+        // Assert
+        first.ShouldNotBe(step);
+        whileReset.Select(interval => (interval.Duration, interval.IsClosed)).ShouldBe([(_step, false)]);
         await AssertIntervals((_step * 2, false));
     }
 
@@ -430,13 +431,14 @@ public class UsageMonitorTests
 
         // Act
         var stopping = _host.Stop(Token);
-
-        // Assert
         var first = await Task.WhenAny(stopping, Task.Delay(TimeSpan.FromMilliseconds(300), Token));
-        first.ShouldNotBe(stopping);
-        await AssertIntervals((_step, false));
+        var whileReset = await _host.Intervals(Token);
         reset.Dispose();
         await stopping;
+
+        // Assert
+        first.ShouldNotBe(stopping);
+        whileReset.Select(interval => (interval.Duration, interval.IsClosed)).ShouldBe([(_step, false)]);
         await AssertIntervals((_step, true));
     }
 

@@ -9,7 +9,7 @@ internal sealed partial class PairingWindow : Window, IPairingWindow
     public PairingWindow()
     {
         InitializeComponent();
-        TextWindow.SetWidth(this);
+        TextWindowWidth.Apply(this);
     }
 
     public IPairingViewModel ViewModel => (IPairingViewModel)DataContext!;

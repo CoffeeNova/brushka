@@ -39,7 +39,7 @@ internal sealed class QrCodeView : Control
         set => SetValue(MatrixProperty, value);
     }
 
-    /// <summary>Size of one module before it is rounded down to whole device pixels.</summary>
+    // Size of one module before it is rounded down to whole device pixels.
     public double ModuleSize
     {
         get => GetValue(ModuleSizeProperty);

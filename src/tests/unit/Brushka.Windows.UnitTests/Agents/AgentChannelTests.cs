@@ -1,5 +1,6 @@
 using Brushka.Windows.Contracts.Channel;
 using Brushka.Windows.Contracts.Pairing;
+using Brushka.Windows.UnitTests.Channels;
 
 namespace Brushka.Windows.UnitTests.Agents;
 
@@ -164,11 +165,12 @@ public sealed class AgentChannelTests
 
         // Act
         var pending = agent.Receive();
-
-        // Assert
-        pending.IsCompleted.ShouldBeFalse();
+        var wasPending = !pending.IsCompleted;
         _fixture.Pairing.Report(new PairingPreparing());
         var first = await pending;
+
+        // Assert
+        wasPending.ShouldBeTrue();
         first.ShouldBe(new ServicePairing(new PairingPreparing()));
     }
 
@@ -239,26 +241,17 @@ public sealed class AgentChannelTests
         var agent = _fixture.Connect(ChannelFixture.ProcessId);
 
         // Act
-        var reporting = Task.Run(async () =>
-        {
-            for (var change = 1; change <= Changes; change++)
-            {
-                _fixture.Pairing.Report(_code with { UserCode = $"CODE-{change}" });
-                await Task.Yield();
-            }
-        });
+        var reporting = Task.Run(() => ReportCodes(Changes));
         await agent.Send(new AgentHello(1));
         for (var heartbeat = 0; heartbeat < 10; heartbeat++)
             await agent.Send(new AgentHeartbeat());
 
+        await reporting;
+
         // Assert
         var first = await agent.Receive();
         first.ShouldBe(new ServiceWelcome(1));
-        await reporting;
-        var last = new ServicePairing(_code with { UserCode = $"CODE-{Changes}" });
-        ServiceMessage? message;
-        do message = (await agent.Receive()).ShouldBeOfType<ServicePairing>();
-        while (message != last);
+        await ReceiveUntil(agent, new ServicePairing(_code with { UserCode = $"CODE-{Changes}" }));
     }
 
     [Test]
@@ -439,5 +432,24 @@ public sealed class AgentChannelTests
         // Assert
         await _fixture.Time.WaitForDelay(TestContext.CurrentContext.CancellationToken);
         silence.IsCompleted.ShouldBeFalse();
+    }
+
+    private static async Task ReceiveUntil(MessagePeer<AgentMessage, ServiceMessage> agent, ServiceMessage last)
+    {
+        ServiceMessage? message;
+        do
+        {
+            var received = await agent.Receive();
+            message = received.ShouldBeOfType<ServicePairing>();
+        } while (message != last);
+    }
+
+    private async Task ReportCodes(int count)
+    {
+        for (var change = 1; change <= count; change++)
+        {
+            _fixture.Pairing.Report(_code with { UserCode = $"CODE-{change}" });
+            await Task.Yield();
+        }
     }
 }

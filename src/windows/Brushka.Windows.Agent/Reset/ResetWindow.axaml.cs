@@ -3,12 +3,12 @@ using Avalonia.Interactivity;
 
 namespace Brushka.Windows.Agent.Reset;
 
-internal sealed partial class ResetWindow : Window
+internal sealed partial class ResetWindow : Window, IResetWindow
 {
     public ResetWindow()
     {
         InitializeComponent();
-        TextWindow.SetWidth(this);
+        TextWindowWidth.Apply(this);
 
         // Enter pressed without reading must not reset the PC.
         Opened += (_, _) => Cancel.Focus();

@@ -1,4 +1,4 @@
-using Brushka.Windows.Agent.About;
+using Brushka.Windows.Agent.Browsing;
 using Brushka.Windows.Agent.Connection;
 using Brushka.Windows.Agent.Pairing;
 using Brushka.Windows.Agent.State;
@@ -55,7 +55,12 @@ public sealed class PairingViewModelTests
     public void TearDown() => _viewModel.Dispose();
 
     [TestCaseSource(nameof(_withoutCode))]
-    public void Texts_MatchStatus_WhenNoCodeIsShown(PairingStatus? status, string heading, string text, string? action)
+    public void Heading_MatchesStatus_WhenNoCodeIsShown(
+        PairingStatus? status,
+        string heading,
+        string text,
+        string? action
+    )
     {
         // Act
         Report(status);
@@ -71,10 +76,10 @@ public sealed class PairingViewModelTests
     }
 
     [Test]
-    public void Texts_MatchStatus_WhenCodeIsShown()
+    public void Heading_MatchesStatus_WhenCodeIsShown()
     {
         // Act
-        Report(Code(FirstCode));
+        Report(PairingCodes.Create(FirstCode));
 
         // Assert
         _viewModel.Title.ShouldBe("Connect this PC");
@@ -91,7 +96,7 @@ public sealed class PairingViewModelTests
     public void Code_IsShown_WhenStatusArrivedBeforeWindow()
     {
         // Arrange
-        Report(Code(FirstCode));
+        Report(PairingCodes.Create(FirstCode));
 
         // Act
         using var later = Open();
@@ -104,7 +109,7 @@ public sealed class PairingViewModelTests
     public async Task Act_OpensExactLink_WhenCodeIsShown()
     {
         // Arrange
-        var code = Code(FirstCode);
+        var code = PairingCodes.Create(FirstCode);
         Report(code);
 
         // Act
@@ -133,7 +138,7 @@ public sealed class PairingViewModelTests
     public void UpdatedNote_IsNull_WhenCodeIsFirst()
     {
         // Act
-        Report(Code(FirstCode));
+        Report(PairingCodes.Create(FirstCode));
 
         // Assert
         _viewModel.UpdatedNote.ShouldBeNull();
@@ -143,10 +148,10 @@ public sealed class PairingViewModelTests
     public void UpdatedNote_IsShown_WhenCodeChanges()
     {
         // Arrange
-        Report(Code(FirstCode));
+        Report(PairingCodes.Create(FirstCode));
 
         // Act
-        Report(Code(SecondCode));
+        Report(PairingCodes.Create(SecondCode));
 
         // Assert
         _viewModel.UpdatedNote.ShouldBe(Updated);
@@ -156,12 +161,12 @@ public sealed class PairingViewModelTests
     public void UpdatedNote_StaysAsItWas_WhenSameCodeArrivesAgain()
     {
         // Arrange
-        Report(Code(FirstCode));
-        Report(Code(SecondCode));
+        Report(PairingCodes.Create(FirstCode));
+        Report(PairingCodes.Create(SecondCode));
         Report(null);
 
         // Act
-        Report(Code(SecondCode));
+        Report(PairingCodes.Create(SecondCode));
 
         // Assert
         _viewModel.UpdatedNote.ShouldBe(Updated);
@@ -171,8 +176,8 @@ public sealed class PairingViewModelTests
     public void UpdatedNote_IsNull_WhenWindowOpensAgainWithSameCode()
     {
         // Arrange
-        Report(Code(FirstCode));
-        Report(Code(SecondCode));
+        Report(PairingCodes.Create(FirstCode));
+        Report(PairingCodes.Create(SecondCode));
         _viewModel.Dispose();
 
         // Act
@@ -187,14 +192,14 @@ public sealed class PairingViewModelTests
     public void UpdatedNote_IsNull_WhenFirstCodeComesAfterReset()
     {
         // Arrange
-        Report(Code(FirstCode));
-        Report(Code(SecondCode));
+        Report(PairingCodes.Create(FirstCode));
+        Report(PairingCodes.Create(SecondCode));
         Report(new PairingConnected("Smith"));
         _shown.Last = null;
         Report(new PairingPreparing());
 
         // Act
-        Report(Code(FirstCode));
+        Report(PairingCodes.Create(FirstCode));
 
         // Assert
         _viewModel.UpdatedNote.ShouldBeNull();
@@ -228,15 +233,12 @@ public sealed class PairingViewModelTests
     {
         // Act
         _viewModel.Dispose();
+        Report(PairingCodes.Create(FirstCode));
 
         // Assert
-        Report(Code(FirstCode));
         _changes.ShouldBe(0);
         _shown.Last.ShouldBeNull();
     }
-
-    private static PairingCode Code(string userCode) =>
-        new(userCode, $"https://panel.example/devices/add?code={userCode}");
 
     private PairingViewModel Open() => new(_state, _link, _browser, _shown);
 

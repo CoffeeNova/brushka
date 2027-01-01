@@ -24,7 +24,7 @@ public sealed class ResetViewModelTests
     }
 
     [Test]
-    public void Texts_AskForConfirmation_WhenWindowOpens()
+    public void ConfirmText_AsksForConfirmation_WhenWindowOpens()
     {
         // Assert
         _viewModel.Title.ShouldBe("Connect this PC again");
@@ -77,11 +77,11 @@ public sealed class ResetViewModelTests
 
         // Act
         await _viewModel.Confirm();
+        _answer.SetResult(new ResetConfirmed());
+        await first;
 
         // Assert
         wasBusy.ShouldBeTrue();
-        _answer.SetResult(new ResetConfirmed());
-        await first;
         await _client.ReceivedWithAnyArgs(1).Reset(default);
     }
 
@@ -95,12 +95,14 @@ public sealed class ResetViewModelTests
 
         // Act
         var second = _viewModel.Confirm();
-
-        // Assert
-        _viewModel.Problem.ShouldBeNull();
-        _viewModel.ConfirmText.ShouldBe("Try again");
+        var problem = _viewModel.Problem;
+        var confirmText = _viewModel.ConfirmText;
         _answer.SetResult(new ResetConfirmed());
         await second;
+
+        // Assert
+        problem.ShouldBeNull();
+        confirmText.ShouldBe("Try again");
         _finished.ShouldBe(1);
     }
 }

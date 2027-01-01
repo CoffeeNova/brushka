@@ -93,7 +93,7 @@ public sealed class TrayViewModelTests
     }
 
     [TestCaseSource(nameof(_rows))]
-    public void Texts_MatchStatus_WhenPairingArrives(PairingStatus? status, string tooltip, string? item)
+    public void Tooltip_MatchesStatus_WhenPairingArrives(PairingStatus? status, string tooltip, string? item)
     {
         // Act
         Report(status);
