@@ -460,7 +460,8 @@ Texts (a code or a family name is never part of a translated sentence except thr
 **Files:**
 - Modify: `src/windows/Brushka.Windows.Agent/Tray/ITrayViewModel.cs`, `TrayViewModel.cs`, `TrayPresenter.cs`, `Resources/AgentText*.resx`, `Bootstrap/AgentBootstrap.cs`
 - Create: `src/windows/Brushka.Windows.Agent/Reset/IResetLauncher.cs`, `ResetLauncher.cs`, `IElevation.cs`, `WindowsElevation.cs`
-- Test: `src/tests/unit/Brushka.Windows.Agent.UnitTests/Tray/TrayViewModelTests.cs`, `Reset/ResetLauncherTests.cs`
+- Modify: `src/tests/fitness/Brushka.ArchitectureTests/Code/CodeRules.InfrastructureCalls.cs`, `docs/architecture/decisions/0014-clean-architecture-modules.md` (Enforcement)
+- Test: `src/tests/unit/Brushka.Windows.Agent.UnitTests/Tray/TrayViewModelTests.cs`, `Reset/ResetLauncherTests.cs`; `src/tests/fitness/Brushka.ArchitectureTests/Code/InfrastructureCallRulesTests.cs`
 
 **Interfaces:**
 - Consumes: `IPairingPresenter.Show` (Task 9), `IServiceLink.StartPairing` (Task 8), `ResetProtocol.ResetArgument` (Task 6).
@@ -490,8 +491,8 @@ Texts: `TrayNotSetUp` "Brushka: this PC is not set up yet" / "Brushka: этот 
   - `Pair_ShowsWindow_WhenPreparing`; `Pair_StartsPairingAndShowsWindow_WhenStopped`; `Pair_StartsReset_WhenConnected`, and no window.
   - `PairingText_RaisesPropertyChanged_WhenStatusChanges`.
   - `ResetLauncherTests`: `Start_ReturnsBeforeElevationIsAnswered_WhenCalledOnUiThread`; `Start_StartsOnce_WhenCalledTwiceWhileDialogIsOpen`; `Start_StartsAgain_WhenFirstWasDeclined`; the argument is `--reset-pairing`.
-- [ ] **Step 2: Implement.** `TrayPresenter` puts the pairing item above "About" and hides or removes it when `PairingText` is null. `WindowsElevation` uses `Environment.ProcessPath` and `UseShellExecute`.
-- [ ] **Step 3: Run** Agent. Expected: pass.
+- [ ] **Step 2: Implement.** `TrayPresenter` puts the pairing item above "About" and hides or removes it when `PairingText` is null. `WindowsElevation` uses `Environment.ProcessPath` and `UseShellExecute`. It is exempt from `DirectInfrastructureCallViolations` by its exact path, `windows/Brushka.Windows.Agent/Reset/WindowsElevation.cs` (D18), like `ThemeFiles.cs`. Tests: `Process.Start` is allowed in this file and still reported in another file of the same folder. ADR-0014, Enforcement, names the second exemption and why: the agent has no `Infrastructure` layer.
+- [ ] **Step 3: Run** Agent and the architecture tests. Expected: pass.
 
 ### Task 11: The elevated process
 

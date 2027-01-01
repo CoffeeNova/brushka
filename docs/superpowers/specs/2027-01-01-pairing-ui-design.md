@@ -46,6 +46,7 @@ Must not happen: the normal agent, which runs as the child, can change or remove
 | D15 | The rights of the administrators' pipe are enough; the service does not check which program is connected. Recorded as an exception in ADR-0005 and the Windows client rules | An administrator can stop the service or delete its data anyway, so the check would protect almost nothing |
 | D16 | The step "Sign in as an administrator" is removed from the Add a device screen of the panel, in both languages | The code is visible in every account |
 | D17 | The code of the developer mode is compiled only in Debug builds | It must not be in the installed program |
+| D18 | The architecture test for direct infrastructure calls exempts one more file by its exact path, `windows/Brushka.Windows.Agent/Reset/WindowsElevation.cs` | The agent has no `Infrastructure` layer, and a new project for one call is too much. The rule stays for every other file of the agent |
 
 Accepted risks, to be recorded in the security document:
 
@@ -194,6 +195,7 @@ Checked by hand in the developer mode: layout in the longest language at 100% an
 | `security-and-privacy.md` | Replace the rule "code only in administrator sessions", the restart by an administrator, and the sentence about it in the risk of 2026-12-31. Add the three accepted risks, the family name on the PC, the reset, and the two exceptions in the row about the agent channel |
 | `.agents/rules/windows-client.md` | The administrators' pipe as a second exception from checking the connected process; `startPairing` and the reset in the rule about the agent |
 | `overview.md` | Pairing flow and the new setting of the service, where they are described |
+| ADR-0014 | Enforcement: the second named exemption (D18) |
 | ADR-0029 | The setting `Pairing:ConfirmationPage`, why the server does not send the address, and how a move to another domain works (D6) |
 | `E07-windows-agent.md` | Criteria and notes of this story as decided here; a note for E07-F05 about the PIN as a second way to the reset |
 | `E04-devices.md` | E04-F01-S03: codes in every account, restart without UAC, use of the status, request for the family name; stop after 24 hours stays and survives a restart (D5); results of waiting operations and the credential only when the pairing was not reset meanwhile |
@@ -204,7 +206,7 @@ Checked by hand in the developer mode: layout in the longest language at 100% an
 | `ui-design-brief.md` | AG-03, AG-08, AG-09, AG-10, and the answered open questions |
 | `docs/operations/` | Developer mode, the new setting of the service, manual checks of the reset |
 
-Approved by the owner: the dependency (D13), the family name on the PC (D7, D8), and the exceptions in ADR-0005 (D5, D15). No new ADR, no hosting cost, no new data about children.
+Approved by the owner: the dependency (D13), the family name on the PC (D7, D8), the exceptions in ADR-0005 (D5, D15), and the exemption in ADR-0014 (D18). No new ADR, no hosting cost, no new data about children.
 
 ## 13. Left to the developer
 
