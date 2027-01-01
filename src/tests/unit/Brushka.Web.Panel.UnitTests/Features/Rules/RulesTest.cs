@@ -7,6 +7,7 @@ using Brushka.Web.Panel.Session;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using static Brushka.Web.Panel.UnitTests.TestDevices;
 
 namespace Brushka.Web.Panel.UnitTests.Features.Rules;
 
@@ -29,8 +30,8 @@ public abstract class RulesTest
         [Mia, Adam]
     );
 
-    private protected static readonly DeviceResponse Laptop = NewDevice("Laptop", 5);
-    private protected static readonly DeviceResponse Den = NewDevice("Den", 20);
+    private protected static readonly DeviceResponse Laptop = NewDevice("Laptop", PanelContext.Now.AddMinutes(-5));
+    private protected static readonly DeviceResponse Den = NewDevice("Den", PanelContext.Now.AddMinutes(-20));
 
     private protected static readonly DeviceLimitsResponse LaptopLimits = new(
         Laptop.Id,
@@ -122,17 +123,6 @@ public abstract class RulesTest
 
     private protected static void AssertShowsNothing(IRenderedComponent<App> app) =>
         RenderedPage.MainText(app).Trim().ShouldBeEmpty();
-
-    private protected static DeviceResponse NewDevice(string name, int minutesSinceSync) =>
-        new(
-            Guid.NewGuid(),
-            name,
-            "windows",
-            "Windows 11",
-            "0.1.0",
-            DateTimeOffset.UnixEpoch,
-            new DateTimeOffset(2026, 12, 31, 13, 35, 0, TimeSpan.Zero).AddMinutes(-minutesSinceSync)
-        );
 
     private protected static DeviceStatusResponse NewStatus(Guid deviceId, long used, long? left) =>
         new(deviceId, used, left is null, left, true, DateTimeOffset.UnixEpoch);

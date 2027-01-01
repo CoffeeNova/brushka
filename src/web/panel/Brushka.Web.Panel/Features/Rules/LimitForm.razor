@@ -4,15 +4,13 @@
 @using Brushka.Web.Panel.Api
 @using Brushka.Web.Panel.CurrentFamily
 @using Brushka.Web.Panel.Ui
-@using Microsoft.JSInterop
 @implements IDisposable
 @inject IRulesClient Client
 @inject IParentFamily ParentFamily
 @inject ISavedLimit SavedLimit
 @inject NavigationManager Navigation
-@inject IJSRuntime Browser
+@inject IBrowserHistory History
 @inject IStringLocalizer<RulesText> Text
-@inject ILogger<LimitForm> Log
 
 @CurrentView()
 
@@ -24,6 +22,8 @@
     private LimitInput _input = LimitInput.Of(null);
     private IReadOnlyList<string> _messages = [];
     private SaveProblem _problem;
+    private ElementReference _save;
+    private bool _focusesSave;
     private bool _isOpenedFromLimits;
     private bool _isBusy;
     private bool _isClosing;
@@ -51,6 +51,15 @@
     {
         _isOpenedFromLimits = Navigation.HistoryEntryState == LimitFormEntry.OpenedFromLimits;
         await Load();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focusesSave)
+            return;
+
+        _focusesSave = false;
+        await _save.FocusAsync();
     }
 
     private bool HasLeft => _lifetime.IsCancellationRequested;
@@ -109,7 +118,27 @@
 
         _isBusy = false;
         await Finish(answer);
+        FocusSave();
     }
+
+    private async Task RetrySave()
+    {
+        await Submit();
+        FocusSave();
+    }
+
+    private async Task RetryRead()
+    {
+        await ReadAgain();
+        FocusSave();
+    }
+
+    // The disabled form or the removed "Try again" took the focus of a keyboard user.
+    private void FocusSave() =>
+        _focusesSave =
+            (_problem is not SaveProblem.None || _messages.Count > 0)
+            && _limits is LoadedLimits loaded
+            && Find(loaded) is not null;
 
     private IReadOnlyList<string> InputProblems()
     {
@@ -204,22 +233,8 @@
         // Stays busy: a second step back would leave the limits too.
         _isBusy = true;
         _isClosing = true;
-        if (!_isOpenedFromLimits || !await GoBack())
+        if (!_isOpenedFromLimits || !await History.GoBack(_lifetime.Token))
             OpenLimits();
-    }
-
-    private async Task<bool> GoBack()
-    {
-        try
-        {
-            await Browser.InvokeVoidAsync("history.back", _lifetime.Token);
-            return true;
-        }
-        catch (JSException exception)
-        {
-            Log.LogWarning(exception, "The browser did not go back.");
-            return false;
-        }
     }
 
     private void OpenLimits() =>
@@ -257,7 +272,7 @@
                     <FormMessages Messages="@_messages" />
                     @ProblemMessage()
                     <div class="actions">
-                        <button type="submit" class="primary">@(_isBusy && !_isClosing ? Text["Saving"] : Text["Save"])</button>
+                        <button type="submit" class="primary" @ref="_save">@(_isBusy && !_isClosing ? Text["Saving"] : Text["Save"])</button>
                         <button type="button" @onclick="Close">@Text["Cancel"]</button>
                     </div>
                 </fieldset>
@@ -268,9 +283,9 @@
         _problem switch
         {
             SaveProblem.None => null,
-            SaveProblem.Unavailable => @<ServiceUnavailableMessage OnRetry="@Submit" />,
+            SaveProblem.Unavailable => @<ServiceUnavailableMessage OnRetry="@RetrySave" />,
             SaveProblem.Changed => @<FormMessages Messages="@([Text["DataChanged"]])" />,
-            SaveProblem.ChangedAndUnread => @<ServiceUnavailableMessage OnRetry="@ReadAgain" />,
+            SaveProblem.ChangedAndUnread => @<ServiceUnavailableMessage OnRetry="@RetryRead" />,
             _ => throw new InvalidOperationException($"Unknown save problem {_problem}."),
         };
 }

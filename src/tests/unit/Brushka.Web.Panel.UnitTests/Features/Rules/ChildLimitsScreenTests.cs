@@ -228,24 +228,32 @@ public sealed class ChildLimitsScreenTests : RulesTest
         AssertLeadsToDevices(app);
     }
 
-    [TestCase(true)]
-    [TestCase(false)]
-    public void Retry_LoadsEverything_WhenReadWasUnavailable(bool isPolicy)
+    [Test]
+    public void Retry_LoadsEverything_WhenPolicyWasUnavailable()
     {
         // Arrange
-        if (isPolicy)
-            SetPolicy(new ServiceUnavailableError(), new PolicyRead(Policy, Tag));
-        else
-            SetDevices(new ServiceUnavailableError(), new DevicesListed([Laptop, Den]));
+        SetPolicy(new ServiceUnavailableError(), new PolicyRead(Policy, Tag));
         var app = Open(LimitsAddress(Den));
 
         // Act
         Press(app, TryAgain);
 
         // Assert
-        Week(app).ShouldBe(_denWeek);
-        app.FindAll("main [role=alert]").ShouldBeEmpty();
-        AssertCalls(policies: 2, devices: 2, statuses: 2);
+        AssertLoadedAgain(app);
+    }
+
+    [Test]
+    public void Retry_LoadsEverything_WhenListWasUnavailable()
+    {
+        // Arrange
+        SetDevices(new ServiceUnavailableError(), new DevicesListed([Laptop, Den]));
+        var app = Open(LimitsAddress(Den));
+
+        // Act
+        Press(app, TryAgain);
+
+        // Assert
+        AssertLoadedAgain(app);
     }
 
     [Test]
@@ -259,14 +267,25 @@ public sealed class ChildLimitsScreenTests : RulesTest
         AssertCalls(policies: 0, devices: 0);
     }
 
-    [TestCase(true)]
-    [TestCase(false)]
-    public void Open_SaysProfileIsGone_WhenApiDoesNotFindIt(bool isPolicy)
+    [Test]
+    public void Open_SaysProfileIsGone_WhenApiFindsNoPolicy()
+    {
+        // Arrange
+        SetPolicy(new ChildNotFoundError());
+        SetStatus(new ChildNotFoundError());
+
+        // Act
+        var app = Open(LimitsAddress(Mia.Id));
+
+        // Assert
+        AssertProfileIsGone(app, reports: 1);
+    }
+
+    [Test]
+    public void Open_SaysProfileIsGone_WhenApiFindsNoStatus()
     {
         // Arrange
         SetStatus(new ChildNotFoundError());
-        if (isPolicy)
-            SetPolicy(new ChildNotFoundError());
 
         // Act
         var app = Open(LimitsAddress(Mia.Id));
@@ -354,12 +373,24 @@ public sealed class ChildLimitsScreenTests : RulesTest
     }
 
     [Test]
+    public void Open_ShowsNoMessage_WhenOtherDeviceWasSaved()
+    {
+        // Arrange
+        SavedLimit.Report(Mia.Id, Den.Id);
+
+        // Act
+        var app = Open(LimitsAddress(Laptop));
+
+        // Assert
+        MainText(app).ShouldNotContain(SavedMessage);
+    }
+
+    [Test]
     public void Switch_ShowsNoMessage_WhenOtherDeviceWasSaved()
     {
         // Arrange
         SavedLimit.Report(Mia.Id, Den.Id);
         var app = Open(LimitsAddress(Laptop));
-        MainText(app).ShouldNotContain(SavedMessage);
 
         // Act
         Press(app, "Den");
@@ -459,6 +490,13 @@ public sealed class ChildLimitsScreenTests : RulesTest
         app.Find("main h1").TextContent.ShouldBe("<b>Mia</b>");
         ChosenDevice(app).ShouldBe("<b>Laptop</b>");
         app.FindAll("main b").ShouldBeEmpty();
+    }
+
+    private void AssertLoadedAgain(IRenderedComponent<App> app)
+    {
+        Week(app).ShouldBe(_denWeek);
+        app.FindAll("main [role=alert]").ShouldBeEmpty();
+        AssertCalls(policies: 2, devices: 2, statuses: 2);
     }
 
     private static void AssertLeadsToDevices(IRenderedComponent<App> app)

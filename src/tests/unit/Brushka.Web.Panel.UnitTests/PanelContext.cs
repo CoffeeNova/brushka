@@ -30,6 +30,8 @@ internal sealed class PanelContext : BunitContext
         SetDefaultAnswers();
     }
 
+    public static DateTimeOffset Now { get; } = new(2026, 12, 31, 13, 35, 0, TimeSpan.Zero);
+
     public ISessionStarter Starter { get; } = Substitute.For<ISessionStarter>();
 
     public ISignInPages SignInPages { get; } = Substitute.For<ISignInPages>();
@@ -44,7 +46,7 @@ internal sealed class PanelContext : BunitContext
 
     public Rules.IRulesClient RulesClient { get; } = Substitute.For<Rules.IRulesClient>();
 
-    public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 12, 31, 13, 35, 0, TimeSpan.Zero));
+    public FakeTimeProvider Clock { get; } = new(Now);
 
     public ISessionStatusWriter SessionWriter => Services.GetRequiredService<ISessionStatusWriter>();
 

@@ -7,7 +7,7 @@
     @foreach (var day in Weekdays.All)
     {
         <li @key="day">
-            @* The press keeps the address, so the link still opens in a new tab. *@
+            @* The press is handled in code to mark the history entry. The address serves the middle button and the context menu. *@
             <a
                 href="@AddressOf(day)"
                 aria-current="@(day == Today ? "date" : null)"

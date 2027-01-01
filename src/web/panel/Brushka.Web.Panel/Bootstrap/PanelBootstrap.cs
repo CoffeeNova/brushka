@@ -4,6 +4,7 @@ using Brushka.Web.Panel.Features.Devices;
 using Brushka.Web.Panel.Features.Family;
 using Brushka.Web.Panel.Features.Rules;
 using Brushka.Web.Panel.Session;
+using Brushka.Web.Panel.Ui;
 
 namespace Brushka.Web.Panel.Bootstrap;
 
@@ -21,6 +22,7 @@ internal static class PanelBootstrap
             services.AddFamily();
             services.AddDevices();
             services.AddRules();
+            services.AddScoped<IBrowserHistory, BrowserHistory>();
             services.AddSingleton(TimeProvider.System);
             services.AddLocalization();
             return services;

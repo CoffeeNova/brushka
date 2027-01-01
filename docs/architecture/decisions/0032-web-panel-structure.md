@@ -24,7 +24,7 @@ One project with vertical slices. A screen, its components, its API client, and 
 | `Live` | The SignalR connection and its nudges | `Session`, `Api` |
 | `Api` | HTTP setup, the CSRF header, translation of failed answers into errors | nothing |
 | `Addresses` | The addresses of the screens | nothing |
-| `Ui` | Components without knowledge of the product: buttons, fields, dialogs, error messages | nothing |
+| `Ui` | Components and services without knowledge of the product: buttons, fields, dialogs, error messages, the history of the browser | nothing |
 
 - Dependencies go only in the direction of the table, never in a circle.
 - A feature never uses another feature. It links to another feature's screen by an address from `Addresses`, not through a type. A component that two features need moves to `Ui` when it knows nothing about the product; otherwise each feature keeps its own.

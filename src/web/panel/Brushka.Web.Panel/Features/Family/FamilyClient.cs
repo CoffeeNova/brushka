@@ -137,7 +137,7 @@ internal sealed class FamilyClient : IFamilyClient
     // Null when the refusal has no text that the parent could act on.
     private static InvalidInputError? InvalidInput(RequestRefusedError refusal) =>
         refusal is { Status: HttpStatusCode.BadRequest, FieldErrors.Count: > 0 }
-            ? new InvalidInputError([.. refusal.FieldErrors.Values.SelectMany(texts => texts)])
+            ? new InvalidInputError(refusal.Messages)
             : null;
 
     private static ApiContent ProfileContent(ChildProfileRequest profile) =>

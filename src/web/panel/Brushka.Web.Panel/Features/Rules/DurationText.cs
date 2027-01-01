@@ -5,9 +5,6 @@ namespace Brushka.Web.Panel.Features.Rules;
 
 internal sealed class DurationText : IDurationText
 {
-    private const int MinutesPerHour = 60;
-    private const int SecondsPerMinute = 60;
-
     public DurationText(IStringLocalizer<RulesText> text)
     {
         Text = text;
@@ -22,7 +19,9 @@ internal sealed class DurationText : IDurationText
         };
 
     public string Used(long seconds) =>
-        seconds is > 0 and < SecondsPerMinute ? Text["LessThanMinute"] : Duration(seconds / SecondsPerMinute);
+        seconds is > 0 and < TimeSpan.SecondsPerMinute
+            ? Text["LessThanMinute"]
+            : Duration(seconds / TimeSpan.SecondsPerMinute);
 
     // Rounded up, so that used and left add up to the limit.
     public string Left(DeviceStatusResponse device) =>
@@ -30,16 +29,19 @@ internal sealed class DurationText : IDurationText
         {
             null => Text["NoLimitToday"],
             <= 0 => Text["NoTimeLeft"],
-            { } seconds => Text["LeftToday", Duration((seconds + SecondsPerMinute - 1) / SecondsPerMinute)],
+            { } seconds => Text["LeftToday", Duration(RoundedUpMinutes(seconds))],
         };
 
     // Not a field: a test finds the used keys by this name.
     private IStringLocalizer<RulesText> Text { get; }
 
+    private static long RoundedUpMinutes(long seconds) =>
+        (seconds + TimeSpan.SecondsPerMinute - 1) / TimeSpan.SecondsPerMinute;
+
     private string Duration(long minutes)
     {
-        var hours = minutes / MinutesPerHour;
-        var rest = minutes % MinutesPerHour;
+        var hours = minutes / TimeSpan.MinutesPerHour;
+        var rest = minutes % TimeSpan.MinutesPerHour;
         return (hours, rest) switch
         {
             (0, _) => Text["OnlyMinutes", rest],

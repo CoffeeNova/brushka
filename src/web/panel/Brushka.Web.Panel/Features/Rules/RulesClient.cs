@@ -92,9 +92,7 @@ internal sealed class RulesClient : IRulesClient
         {
             { Status: HttpStatusCode.PreconditionFailed } => new PolicyChangedError(),
             { Status: HttpStatusCode.NotFound } => new ChildNotFoundError(),
-            { Status: HttpStatusCode.BadRequest, FieldErrors.Count: > 0 } => new InvalidInputError([
-                .. refusal.FieldErrors.Values.SelectMany(texts => texts),
-            ]),
+            { Status: HttpStatusCode.BadRequest, FieldErrors.Count: > 0 } => new InvalidInputError(refusal.Messages),
             _ => new ServiceUnavailableError(),
         };
 }

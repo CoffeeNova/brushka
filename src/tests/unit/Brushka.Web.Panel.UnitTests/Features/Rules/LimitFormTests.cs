@@ -362,23 +362,30 @@ public sealed class LimitFormTests : LimitFormTest
         Context.RulesClient.Received(1).SavePolicy(Mia.Id, Arg.Any<ChildPolicyRequest>(), Tag, CancellationToken.None);
     }
 
-    [TestCase(true)]
-    [TestCase(false)]
-    public void Open_SaysDeviceIsNotUsed_WhenDeviceIsMissing(bool isPolicy)
+    [Test]
+    public void Open_SaysDeviceIsNotUsed_WhenPolicyLacksIt()
     {
         // Arrange
-        if (isPolicy)
-            SetPolicy(new PolicyRead(Policy with { Devices = [LaptopLimits] }, Tag));
-        else
-            SetDevices(Laptop);
+        SetPolicy(new PolicyRead(Policy with { Devices = [LaptopLimits] }, Tag));
 
         // Act
         var app = OpenForm("monday");
 
         // Assert
-        app.Find("main h1").TextContent.ShouldBe("The child no longer uses this device.");
-        app.FindAll($"main a[href='{LimitsAddress(Mia.Id)}']").ShouldHaveSingleItem();
-        app.FindAll("main form").ShouldBeEmpty();
+        AssertDeviceIsNotUsed(app);
+    }
+
+    [Test]
+    public void Open_SaysDeviceIsNotUsed_WhenListLacksIt()
+    {
+        // Arrange
+        SetDevices(Laptop);
+
+        // Act
+        var app = OpenForm("monday");
+
+        // Assert
+        AssertDeviceIsNotUsed(app);
     }
 
     [Test]
@@ -405,24 +412,32 @@ public sealed class LimitFormTests : LimitFormTest
         AssertCalls(policies: 0, devices: 0);
     }
 
-    [TestCase(true)]
-    [TestCase(false)]
-    public void Retry_LoadsForm_WhenReadWasUnavailable(bool isPolicy)
+    [Test]
+    public void Retry_LoadsForm_WhenPolicyWasUnavailable()
     {
         // Arrange
-        if (isPolicy)
-            SetPolicy(new ServiceUnavailableError(), new PolicyRead(Policy, Tag));
-        else
-            SetDevices(new ServiceUnavailableError(), new DevicesListed([Laptop, Den]));
+        SetPolicy(new ServiceUnavailableError(), new PolicyRead(Policy, Tag));
         var app = OpenForm("friday");
 
         // Act
         Press(app, TryAgain);
 
         // Assert
-        ChosenDays(app).ShouldBe(["Friday"]);
-        AssertTime(app, "1", "0");
-        AssertCalls(policies: 2, devices: 2);
+        AssertLoadedAgain(app);
+    }
+
+    [Test]
+    public void Retry_LoadsForm_WhenListWasUnavailable()
+    {
+        // Arrange
+        SetDevices(new ServiceUnavailableError(), new DevicesListed([Laptop, Den]));
+        var app = OpenForm("friday");
+
+        // Act
+        Press(app, TryAgain);
+
+        // Assert
+        AssertLoadedAgain(app);
     }
 
     [Test]
@@ -465,5 +480,19 @@ public sealed class LimitFormTests : LimitFormTest
         app.Find("main h1").TextContent.ShouldBe("<b>Den</b>: limit");
         MainText(app).ShouldContain("<b>Mia</b>");
         app.FindAll("main b").ShouldBeEmpty();
+    }
+
+    private static void AssertDeviceIsNotUsed(IRenderedComponent<App> app)
+    {
+        app.Find("main h1").TextContent.ShouldBe("The child no longer uses this device.");
+        app.FindAll($"main a[href='{LimitsAddress(Mia.Id)}']").ShouldHaveSingleItem();
+        app.FindAll("main form").ShouldBeEmpty();
+    }
+
+    private void AssertLoadedAgain(IRenderedComponent<App> app)
+    {
+        ChosenDays(app).ShouldBe(["Friday"]);
+        AssertTime(app, "1", "0");
+        AssertCalls(policies: 2, devices: 2);
     }
 }

@@ -71,13 +71,35 @@ public sealed class DurationTextTests
 
     [Test]
     [SetUICulture("ru")]
-    public void Texts_AreRussian_WhenBrowserIsRussian()
+    public void Limit_ReturnsRussianText_WhenBrowserIsRussian()
     {
         // Act
-        string[] texts = [_durations.Limit(90), _durations.Used(59), _durations.Left(Device(61))];
+        var text = _durations.Limit(90);
 
         // Assert
-        texts.ShouldBe(["1 ч 30 мин", "меньше минуты", "Осталось сегодня: 2 мин"]);
+        text.ShouldBe("1 ч 30 мин");
+    }
+
+    [Test]
+    [SetUICulture("ru")]
+    public void Used_ReturnsRussianText_WhenBrowserIsRussian()
+    {
+        // Act
+        var text = _durations.Used(59);
+
+        // Assert
+        text.ShouldBe("меньше минуты");
+    }
+
+    [Test]
+    [SetUICulture("ru")]
+    public void Left_ReturnsRussianText_WhenBrowserIsRussian()
+    {
+        // Act
+        var text = _durations.Left(Device(61));
+
+        // Assert
+        text.ShouldBe("Осталось сегодня: 2 мин");
     }
 
     private static DeviceStatusResponse Device(long? secondsLeft) =>

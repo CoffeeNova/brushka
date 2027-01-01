@@ -5,7 +5,7 @@ namespace Brushka.Web.Panel.Features.Rules;
 
 public sealed record LimitInput(string Hours, string Minutes, bool IsUnlimited)
 {
-    private const int MinutesPerHour = 60;
+    private const int MinutesPerHour = (int)TimeSpan.MinutesPerHour;
     private const int MaxHours = LimitFields.MaxMinutes / MinutesPerHour;
 
     public static LimitInput Of(int? minutes) =>

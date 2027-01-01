@@ -2,6 +2,7 @@ using Brushka.Shared.Contracts.Policies;
 using Brushka.Web.Panel.Api;
 using Brushka.Web.Panel.Features.Rules;
 using Bunit;
+using Microsoft.AspNetCore.Components;
 using static Brushka.Web.Panel.UnitTests.RenderedPage;
 
 namespace Brushka.Web.Panel.UnitTests.Features.Rules;
@@ -184,12 +185,25 @@ public sealed class LimitConflictTests : LimitFormTest
         AssertKeptInput(app);
     }
 
-    [TestCase(true)]
-    [TestCase(false)]
-    public void Submit_SaysProfileIsGone_WhenChildWasRemoved(bool isFoundBySave)
+    [Test]
+    public void Submit_SaysProfileIsGone_WhenSaveFindsNoChild()
     {
         // Arrange
-        Save().Returns(isFoundBySave ? new ChildNotFoundError() : new PolicyChangedError());
+        Save().Returns(new ChildNotFoundError());
+        var app = OpenWithInput();
+
+        // Act
+        Submit(app);
+
+        // Assert
+        AssertProfileIsGone(app, reports: 1);
+    }
+
+    [Test]
+    public void Submit_SaysProfileIsGone_WhenReadingAfterConflictFindsNoChild()
+    {
+        // Arrange
+        Save().Returns(new PolicyChangedError());
         SetPolicy(_read, new ChildNotFoundError());
         var app = OpenWithInput();
 
@@ -249,6 +263,67 @@ public sealed class LimitConflictTests : LimitFormTest
 
         // Assert
         app.FindAll("main [role=alert]").ShouldBeEmpty();
+    }
+
+    [Test]
+    public void Submit_FocusesSave_WhenSaveFails()
+    {
+        // Arrange
+        Save().Returns(new ServiceUnavailableError());
+        var app = OpenForm("monday");
+        var save = SaveReference(app);
+        TypeTime(app, "1", "15");
+
+        // Act
+        Submit(app);
+
+        // Assert
+        AssertSaveFocused(save, calls: 2);
+    }
+
+    [Test]
+    public void Submit_FocusesSave_WhenPolicyChanged()
+    {
+        // Arrange
+        Save().Returns(new PolicyChangedError());
+        var app = OpenForm("monday");
+        var save = SaveReference(app);
+        TypeTime(app, "1", "15");
+
+        // Act
+        Submit(app);
+
+        // Assert
+        AssertSaveFocused(save, calls: 2);
+    }
+
+    [Test]
+    public void Retry_FocusesSave_WhenInputIsRefused()
+    {
+        // Arrange
+        Save().Returns(new ServiceUnavailableError());
+        var app = OpenForm("monday");
+        var save = SaveReference(app);
+        TypeTime(app, "1", "15");
+        Submit(app);
+        ToggleDay(app, "Monday");
+
+        // Act
+        Press(app, TryAgain);
+
+        // Assert
+        AssertSaveFocused(save, calls: 3);
+    }
+
+    // Read right after opening: bUnit leaves the ID out of the markup after another render.
+    private static string SaveReference(IRenderedComponent<App> app) =>
+        app.Find("main button[type=submit]").GetAttribute("blazor:elementReference")!;
+
+    // The first call is the title of the form.
+    private void AssertSaveFocused(string reference, int calls)
+    {
+        var focus = Context.JSInterop.VerifyFocusAsyncInvoke(calls)[^1];
+        focus.Arguments[0].ShouldBeOfType<ElementReference>().Id.ShouldBe(reference);
     }
 
     private IRenderedComponent<App> OpenWithInput()
