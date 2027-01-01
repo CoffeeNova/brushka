@@ -72,7 +72,7 @@ Notes: a `pending` poll may outlive the shown code's `expiresAt` while a parent 
 
 Notes from E07-F07-S01:
 - The status Preparing is the signal to request a code. A start by an agent after the 24 hours and a reset both set it, and a reset also ends an open pairing. Neither needs another event, and the restart needs no UAC.
-- `PairingStartup` reports Preparing only after a successful read that found no credential, never after a failed read, so a paired PC never shows codes because of a fault.
+- `PairingStartup` reports only Connected today. Make it report Preparing after a successful read that found no credential, never after a failed read, so a paired PC never shows codes because of a fault.
 - Keep the key of an open pairing in memory. Commit the credential only on success, in one operation after `IFamilyDataRemoval.Remove`, which deletes leftovers of an earlier family. Commit it and report Connected under `IAccountingGate`, and only when the pairing was not reset meanwhile.
 - Report the result of everything that waits, such as the family name, with `TryReport`, so a late answer never overwrites a reset.
 - Build links with `IConfirmationLinks.ForCode`.

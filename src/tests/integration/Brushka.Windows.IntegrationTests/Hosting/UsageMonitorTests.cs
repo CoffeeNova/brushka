@@ -401,6 +401,26 @@ public class UsageMonitorTests
     }
 
     [Test]
+    public async Task ExecuteAsync_WaitsForReset_WhenResetRuns()
+    {
+        // Arrange
+        await _host.Start(Token);
+        await _host.Step(Token);
+        var reset = await _host.EnterGate(Token);
+
+        // Act
+        var step = _host.Step(Token);
+
+        // Assert
+        var first = await Task.WhenAny(step, Task.Delay(TimeSpan.FromMilliseconds(300), Token));
+        first.ShouldNotBe(step);
+        await AssertIntervals((_step, false));
+        reset.Dispose();
+        await step;
+        await AssertIntervals((_step * 2, false));
+    }
+
+    [Test]
     public async Task StopAsync_WaitsForReset_WhenResetRuns()
     {
         // Arrange

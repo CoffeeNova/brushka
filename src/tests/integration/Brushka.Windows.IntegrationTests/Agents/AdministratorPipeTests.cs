@@ -86,6 +86,9 @@ public sealed class AdministratorPipeTests
         var listener = new ResetListener(_pipes, reset, TimeProvider.System, new FakeLogger<ResetListener>());
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(Token);
         var listening = listener.Run(stop.Token);
+
+        // Otherwise an installed service holds the pipe, and the request would reset this PC.
+        listening.IsCompleted.ShouldBeFalse();
         var client = new ResetClient(new PipeConnector(), TimeProvider.System);
 
         // Act
