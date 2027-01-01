@@ -195,15 +195,7 @@
     {
         var free = accounts.Where(IsFree).ToList();
         return @<text>
-            @if (_isDataChanged)
-            {
-                <FormMessages Messages="@([Text["DataChanged"]])" />
-            }
-            @if (Family.Children.Count == 0)
-            {
-                <p>@Text["NoChildren"]</p>
-                <p><a class="button primary" href="@ScreenAddresses.Family">@Text["GoToFamily"]</a></p>
-            }
+            @Notices
             @foreach (var child in Family.Children)
             {
                 @SectionOf(child, accounts, free)
@@ -214,6 +206,19 @@
             }
         </text>;
     }
+
+    private RenderFragment Notices =>
+        @<text>
+            @if (_isDataChanged)
+            {
+                <FormMessages Messages="@([Text["DataChanged"]])" />
+            }
+            @if (Family.Children.Count == 0)
+            {
+                <p>@Text["NoChildren"]</p>
+                <p><a class="button primary" href="@ScreenAddresses.Family">@Text["GoToFamily"]</a></p>
+            }
+        </text>;
 
     private RenderFragment SectionOf(
         FamilyChildResponse child,

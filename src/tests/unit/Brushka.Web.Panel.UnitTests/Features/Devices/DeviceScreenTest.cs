@@ -33,6 +33,8 @@ public abstract class DeviceScreenTest
     private protected static readonly DeviceAccountResponse Dad = NewAccount("Dad") with { IsAdmin = true };
     private protected static readonly DeviceAccountResponse NoName = NewAccount(null);
 
+    private IReadOnlyList<IElement> _headings = [];
+
     private protected PanelContext Context { get; private set; }
 
     [SetUp]
@@ -48,7 +50,12 @@ public abstract class DeviceScreenTest
     [TearDown]
     public async Task DisposeContext() => await Context.DisposeAsync();
 
-    private protected IRenderedComponent<App> Open() => Context.Open($"/devices/{Den.Id}", new SignedIn("Anna"));
+    private protected IRenderedComponent<App> Open()
+    {
+        var app = Context.Open($"/devices/{Den.Id}", new SignedIn("Anna"));
+        _headings = [.. app.FindAll("main h2").Select(heading => (IElement)heading.Clone())];
+        return app;
+    }
 
     private protected Task<GetDeviceResult> Device() =>
         Context.DeviceClient.GetDevice(Arg.Any<Guid>(), Arg.Any<CancellationToken>());
@@ -75,6 +82,16 @@ public abstract class DeviceScreenTest
         calls.Count(name => name == nameof(IDeviceClient.ListAccounts)).ShouldBe(accounts);
         calls.Count(name => name == nameof(IDeviceClient.MapAccount)).ShouldBe(writes);
     }
+
+    // The last focus call went to this element; `calls` counts all of them since the page was opened.
+    private protected void AssertFocused(IElement element, int calls)
+    {
+        var focus = Context.JSInterop.VerifyFocusAsyncInvoke(calls);
+        focus[^1].Arguments[0].ShouldBeElementReferenceTo(element);
+    }
+
+    // As the page was opened: bUnit drops the element reference from the markup when a component renders again.
+    private protected IElement Heading(string child) => _headings.Single(heading => heading.TextContent == child);
 
     private protected static AccountsListed Listed(params IReadOnlyList<DeviceAccountResponse> accounts) =>
         new(accounts);

@@ -26,7 +26,7 @@ public sealed class LinkAccountTests : DeviceScreenTest
         choice.QuerySelectorAll(".name").Select(name => name.TextContent).ShouldBe(["Dad", Unnamed]);
         choice.QuerySelectorAll(".badge").Length.ShouldBe(1);
         Section(app, "Adam").QuerySelector(".question").ShouldNotBeNull();
-        Context.JSInterop.VerifyFocusAsyncInvoke();
+        AssertFocused(app.Find("main .question h3"), calls: 1);
         AssertCalls(devices: 1, accounts: 1, writes: 0);
     }
 
@@ -46,7 +46,7 @@ public sealed class LinkAccountTests : DeviceScreenTest
         AccountNames(app, "Adam").ShouldBe(["Dad"]);
         AccountNames(app, NotManaged).ShouldBe([Unnamed]);
         app.FindAll("main .question").ShouldBeEmpty();
-        Context.JSInterop.VerifyFocusAsyncInvoke(2);
+        AssertFocused(Heading("Adam"), calls: 2);
     }
 
     [Test]
@@ -76,7 +76,7 @@ public sealed class LinkAccountTests : DeviceScreenTest
 
         // Assert
         app.FindAll("main .question").ShouldBeEmpty();
-        Context.JSInterop.VerifyFocusAsyncInvoke(2);
+        AssertFocused(Heading("Adam"), calls: 2);
         AssertCalls(devices: 1, accounts: 1, writes: 0);
     }
 
@@ -240,7 +240,9 @@ public sealed class LinkAccountTests : DeviceScreenTest
         Choose(app, "Dad");
 
         // Assert
-        app.Find("main h1").TextContent.ShouldBe("This device is no longer in your family.");
+        var heading = app.Find("main h1");
+        heading.TextContent.ShouldBe("This device is no longer in your family.");
+        AssertFocused(heading, calls: 2);
         app.FindAll("main [role=alert]").ShouldBeEmpty();
     }
 

@@ -25,7 +25,7 @@ public sealed class UnlinkAccountTests : DeviceScreenTest
         question.TextContent.ShouldContain("Brushka will stop limiting the time in this account.");
         Button(app, Keep).ClassName.ShouldBe("primary");
         app.Find("main button.danger").TextContent.Trim().ShouldBe("Remove");
-        Context.JSInterop.VerifyFocusAsyncInvoke();
+        AssertFocused(app.Find("main .question h3"), calls: 1);
         AssertCalls(devices: 1, accounts: 1, writes: 0);
     }
 
@@ -84,7 +84,7 @@ public sealed class UnlinkAccountTests : DeviceScreenTest
         // Assert
         app.FindAll("main .question").ShouldBeEmpty();
         AccountNames(app, "Mia").ShouldBe(["mia"]);
-        Context.JSInterop.VerifyFocusAsyncInvoke(2);
+        AssertFocused(Heading("Mia"), calls: 2);
         AssertCalls(devices: 1, accounts: 1, writes: 0);
     }
 
@@ -103,7 +103,7 @@ public sealed class UnlinkAccountTests : DeviceScreenTest
         AssertCalls(devices: 1, accounts: 2, writes: 1);
         AccountNames(app, "Mia").ShouldBeEmpty();
         AccountNames(app, NotManaged).ShouldBe(["mia"]);
-        Context.JSInterop.VerifyFocusAsyncInvoke(2);
+        AssertFocused(Heading("Mia"), calls: 2);
     }
 
     [Test]
