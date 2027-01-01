@@ -10,6 +10,6 @@ internal sealed class SavedLimit : ISavedLimit
     {
         var saved = _saved;
         _saved = null;
-        return saved?.ChildId == childId ? saved?.DeviceId : null;
+        return saved is { } last && last.ChildId == childId ? last.DeviceId : null;
     }
 }

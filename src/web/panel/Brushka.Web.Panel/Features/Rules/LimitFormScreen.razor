@@ -19,7 +19,7 @@
     public string? Day { get; set; }
 
     private RenderFragment FormIn(FamilyResponse family) =>
-        family.Children.FirstOrDefault(child => child.Id == ChildId) is { } child
+        family.Children.FirstOrDefault(item => item.Id == ChildId) is { } child
             ? @<LimitForm
                 Child="@child"
                 FamilyId="@family.Id"

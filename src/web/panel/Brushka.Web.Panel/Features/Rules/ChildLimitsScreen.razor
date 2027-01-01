@@ -17,7 +17,7 @@
     public string? Device { get; set; }
 
     private RenderFragment LimitsIn(FamilyResponse family) =>
-        family.Children.FirstOrDefault(child => child.Id == ChildId) is { } child
+        family.Children.FirstOrDefault(item => item.Id == ChildId) is { } child
             ? @<ChildLimits
                 Child="@child"
                 HasSiblings="@(family.Children.Count > 1)"
