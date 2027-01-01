@@ -1,6 +1,7 @@
 using Brushka.Windows.Agent.Connection;
 using Brushka.Windows.Agent.State;
 using Brushka.Windows.Contracts.Channel;
+using Brushka.Windows.Contracts.Pairing;
 using NSubstitute.ExceptionExtensions;
 
 namespace Brushka.Windows.Agent.UnitTests.Connection;
@@ -121,6 +122,127 @@ public sealed class ServiceLinkTests
 
         // Assert
         await LinkFixture.Until(() => _fixture.State.Current == _disconnected);
+    }
+
+    [Test]
+    public async Task Run_UpdatesPairing_WhenStatusArrives()
+    {
+        // Arrange
+        var service = await _fixture.Greet();
+
+        // Act
+        await service.Send(new ServicePairing(new PairingPreparing()));
+
+        // Assert
+        await LinkFixture.Until(() => _fixture.State.Current == _connected with { Pairing = new PairingPreparing() });
+    }
+
+    [Test]
+    public async Task Run_KeepsTimeLeft_WhenPairingArrives()
+    {
+        // Arrange
+        var service = await _fixture.Greet();
+        await service.Send(new ServiceTimeLeft(80));
+
+        // Act
+        await service.Send(new ServicePairing(new PairingConnected("Smith")));
+
+        // Assert
+        var expected = new AgentStatus(IsConnected: true, MinutesLeft: 80, new PairingConnected("Smith"));
+        await LinkFixture.Until(() => _fixture.State.Current == expected);
+    }
+
+    [Test]
+    public async Task Run_KeepsPairing_WhenTimeLeftArrives()
+    {
+        // Arrange
+        var service = await _fixture.Greet();
+        await service.Send(new ServicePairing(new PairingConnected("Smith")));
+
+        // Act
+        await service.Send(new ServiceTimeLeft(80));
+
+        // Assert
+        var expected = new AgentStatus(IsConnected: true, MinutesLeft: 80, new PairingConnected("Smith"));
+        await LinkFixture.Until(() => _fixture.State.Current == expected);
+    }
+
+    [Test]
+    public async Task Run_ClearsPairing_WhenConnectionIsLost()
+    {
+        // Arrange
+        var service = await _fixture.Greet();
+        await service.Send(new ServicePairing(new PairingStopped()));
+        await LinkFixture.Until(() => _fixture.State.Current.Pairing is not null);
+
+        // Act
+        service.Leave();
+
+        // Assert
+        await LinkFixture.Until(() => _fixture.State.Current == _disconnected);
+    }
+
+    [Test]
+    public async Task StartPairing_SendsRequest_WhenConnected()
+    {
+        // Arrange
+        var service = await _fixture.Greet();
+
+        // Act
+        _fixture.StartPairing();
+
+        // Assert
+        var message = await service.Receive();
+        message.ShouldBe(new AgentStartPairing());
+    }
+
+    [Test]
+    public async Task StartPairing_SendsNothing_WhenNotConnected()
+    {
+        // Arrange
+        var first = await _fixture.Greet();
+        first.Leave();
+        await LinkFixture.Until(() => _fixture.State.Current == _disconnected);
+        var second = _fixture.Offer();
+
+        // Act
+        _fixture.StartPairing();
+
+        // Assert
+        await _fixture.Pass(1);
+        await LinkFixture.Welcome(second);
+        await _fixture.Pass(5);
+        var next = await second.Receive();
+        next.ShouldBe(new AgentHeartbeat());
+    }
+
+    [Test]
+    public async Task StartPairing_SendsWholeMessages_WhenHeartbeatIsSentAtTheSameTime()
+    {
+        // Arrange
+        const int Requests = 50;
+        var service = await _fixture.Greet();
+
+        // Act
+        var requesting = Task.Run(async () =>
+        {
+            for (var request = 0; request < Requests; request++)
+            {
+                _fixture.StartPairing();
+                await Task.Yield();
+            }
+        });
+        for (var heartbeat = 0; heartbeat < 5; heartbeat++)
+            await _fixture.Pass(5);
+
+        // Assert
+        await requesting;
+        List<AgentMessage?> messages = [];
+        for (var message = 0; message < Requests + 5; message++)
+            messages.Add(await service.Receive());
+
+        messages.OfType<AgentStartPairing>().Count().ShouldBe(Requests);
+        messages.OfType<AgentHeartbeat>().Count().ShouldBe(5);
     }
 
     [Test]
