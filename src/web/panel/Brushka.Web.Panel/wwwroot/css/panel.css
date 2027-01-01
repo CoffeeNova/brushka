@@ -85,6 +85,12 @@ button,
     color: var(--color-on-accent);
 }
 
+.danger {
+    border-color: var(--color-danger);
+    background: var(--color-danger);
+    color: var(--color-on-danger);
+}
+
 .field-hint {
     margin: var(--space-1) 0 0;
     color: var(--color-on-surface-variant);
@@ -108,7 +114,8 @@ button,
     }
 }
 
-button:disabled {
+button:disabled,
+button[aria-disabled='true'] {
     opacity: 0.6;
     cursor: default;
 }
@@ -118,8 +125,10 @@ button:disabled {
     outline-offset: var(--focus-offset);
 }
 
-/* Blazor focuses the heading after a navigation for screen readers. It is not a control. */
-h1:focus-visible {
+/* Headings take the focus for screen readers. They are not controls. */
+h1:focus-visible,
+h2:focus-visible,
+h3:focus-visible {
     outline: none;
 }
 

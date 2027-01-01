@@ -250,10 +250,12 @@ Accepted limits:
 - The sentence about the limit looks at the accounts that the parent sees. The server also counts an account that left the device but is still linked ([ADR-0027](../../architecture/decisions/0027-device-and-shared-daily-limits.md)), so in that rare case the limit stays although the text says that it is reset.
 
 Known limit, found in the code review: the page reads the accounts when it opens and after a change, not when a question opens. If the other parent gives an account to another child meanwhile, a page that was opened before still shows the old child, and "Remove" there takes the account from the new one. Live updates (E11-F01) make this rare.
+
 Checked on 2027-01-01, with Playwright on Windows:
 - The published (trimmed) panel with the real API and Zitadel, in Chromium, with a simulated PC: adding a device up to its page, "Check again" after the PC reported its accounts, linking, and removing the last account, which reset the limit for the device. Markup in a device name is shown as text, and the device and account names are in no log.
 - Changes made elsewhere while the page was open: a removed child leads to "The data has changed", and a child that was added and linked elsewhere appears with its account. A second session of the same parent stood for the other parent.
 - Chromium at 360 px and 1440 px, English and Russian, with scripted answers: every state, 10 accounts, and names of 60 wide letters without spaces. No sideways scrolling and no cut text. The flow works with the keyboard only.
+
 ### E09-F06-S03 Spike: where Brushka suggests playful names
 Milestone: M2 | Priority: Could | Status: Todo | Depends on: E09-F06-S01
 

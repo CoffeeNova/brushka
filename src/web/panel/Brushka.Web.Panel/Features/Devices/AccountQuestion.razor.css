@@ -12,8 +12,3 @@ h3 {
     line-height: var(--font-body-line-height);
     overflow-wrap: anywhere;
 }
-
-/* It takes the focus for screen readers. It is not a control. */
-h3:focus-visible {
-    outline: none;
-}

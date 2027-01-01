@@ -6,7 +6,6 @@
 
 <PageTitle>@Text["Title"]</PageTitle>
 
-@* Blazor keeps this screen when the parent jumps between devices in the browser's history. The key drops the open question and any late answer of the device that was left. *@
 <FamilyLoader @ref="_loader" @key="DeviceId">
     <DeviceEditor DeviceId="@DeviceId" Family="@context" ReloadFamily="@ReloadFamily" />
 </FamilyLoader>

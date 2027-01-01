@@ -1,6 +1,7 @@
 using Brushka.Web.Panel.Api;
 using Brushka.Web.Panel.Features.Devices;
 using Bunit;
+using static Brushka.Web.Panel.UnitTests.Features.Devices.DevicePages;
 
 namespace Brushka.Web.Panel.UnitTests.Features.Devices;
 
@@ -80,23 +81,32 @@ public sealed class LinkAccountTests : DeviceScreenTest
         AssertCalls(devices: 1, accounts: 1, writes: 0);
     }
 
-    [TestCase(true)]
-    [TestCase(false)]
-    public void Add_ClosesOtherQuestion_WhenOneIsOpen(bool isChoice)
+    [Test]
+    public void Add_ClosesOtherChoice_WhenChoiceIsOpen()
     {
         // Arrange
         var app = Open();
-        if (isChoice)
-            PressAdd(app, "Mia");
-        else
-            Press(app, Remove);
+        PressAdd(app, "Mia");
 
         // Act
         PressAdd(app, "Adam");
 
         // Assert
-        app.FindAll("main .question h3").ShouldHaveSingleItem().TextContent.ShouldBe(Question);
-        AssertCalls(devices: 1, accounts: 1, writes: 0);
+        AssertOnlyChoice(app);
+    }
+
+    [Test]
+    public void Add_ClosesConfirmation_WhenRemovalIsAsked()
+    {
+        // Arrange
+        var app = Open();
+        Press(app, Remove);
+
+        // Act
+        PressAdd(app, "Adam");
+
+        // Assert
+        AssertOnlyChoice(app);
     }
 
     [Test]
@@ -133,27 +143,32 @@ public sealed class LinkAccountTests : DeviceScreenTest
         app.FindAll("main .question").ShouldBeEmpty();
     }
 
-    [TestCase(true)]
-    [TestCase(false)]
-    public void Close_ReadsAccountsAgain_WhenSaveFailed(bool isCancelled)
+    [Test]
+    public void Cancel_ReadsAccountsAgain_WhenSaveFailed()
     {
         // Arrange
-        SetAccounts(Listed(MiaAccount, Dad, NoName), _linked);
-        Map().Returns(new ServiceUnavailableError());
-        var app = OpenChoice();
-        Choose(app, "Dad");
+        var app = OpenFailedChoice();
 
         // Act
-        if (isCancelled)
-            Press(app, Cancel);
-        else
-            PressAdd(app, "Mia");
+        Press(app, Cancel);
 
         // Assert
-        AssertCalls(devices: 1, accounts: 2, writes: 1);
-        AccountNames(app, "Adam").ShouldBe(["Dad"]);
-        app.FindAll("main [role=alert]").ShouldBeEmpty();
-        app.FindAll("main .question").Count.ShouldBe(isCancelled ? 0 : 1);
+        AssertReadAgain(app);
+        app.FindAll("main .question").ShouldBeEmpty();
+    }
+
+    [Test]
+    public void Add_ReadsAccountsAgain_WhenSaveFailed()
+    {
+        // Arrange
+        var app = OpenFailedChoice();
+
+        // Act
+        PressAdd(app, "Mia");
+
+        // Assert
+        AssertReadAgain(app);
+        app.FindAll("main .question").ShouldHaveSingleItem();
     }
 
     [Test]
@@ -321,6 +336,29 @@ public sealed class LinkAccountTests : DeviceScreenTest
         var app = Open();
         PressAdd(app, "Adam");
         return app;
+    }
+
+    // Linking "Dad" to Adam got no answer, but the next read shows that it was saved.
+    private IRenderedComponent<App> OpenFailedChoice()
+    {
+        SetAccounts(Listed(MiaAccount, Dad, NoName), _linked);
+        Map().Returns(new ServiceUnavailableError());
+        var app = OpenChoice();
+        Choose(app, "Dad");
+        return app;
+    }
+
+    private void AssertReadAgain(IRenderedComponent<App> app)
+    {
+        AssertCalls(devices: 1, accounts: 2, writes: 1);
+        AccountNames(app, "Adam").ShouldBe(["Dad"]);
+        app.FindAll("main [role=alert]").ShouldBeEmpty();
+    }
+
+    private void AssertOnlyChoice(IRenderedComponent<App> app)
+    {
+        app.FindAll("main .question h3").ShouldHaveSingleItem().TextContent.ShouldBe(Question);
+        AssertCalls(devices: 1, accounts: 1, writes: 0);
     }
 
     private static void Choose(IRenderedComponent<App> app, string account) =>

@@ -1,10 +1,10 @@
-using Brushka.Shared.Contracts.Devices;
 using Brushka.Shared.Contracts.Families;
 using Brushka.Web.Panel.Api;
 using Brushka.Web.Panel.CurrentFamily;
 using Brushka.Web.Panel.Features.Devices;
 using Brushka.Web.Panel.Session;
 using Bunit;
+using static Brushka.Web.Panel.UnitTests.Features.Devices.DevicePages;
 
 namespace Brushka.Web.Panel.UnitTests.Features.Devices;
 
@@ -31,7 +31,7 @@ public sealed class DevicesScreenTests
     {
         // Arrange
         var laptop = NewDevice("Laptop", new DateTimeOffset(2026, 12, 31, 13, 5, 0, TimeSpan.Zero));
-        var den = NewDevice("Den", null);
+        var den = NewDevice("Den");
         Devices().Returns(new DevicesListed([laptop, den]));
 
         // Act
@@ -112,7 +112,7 @@ public sealed class DevicesScreenTests
     public void Retry_ShowsDevices_WhenServiceWasUnavailable()
     {
         // Arrange
-        var den = NewDevice("Den", null);
+        var den = NewDevice("Den");
         Devices().Returns(new ServiceUnavailableError(), new DevicesListed([den]));
         var app = Open();
 
@@ -143,7 +143,7 @@ public sealed class DevicesScreenTests
     public void Open_ShowsText_WhenNameHoldsMarkup()
     {
         // Arrange
-        Devices().Returns(new DevicesListed([NewDevice("<b>Den</b>", null)]));
+        Devices().Returns(new DevicesListed([NewDevice("<b>Den</b>")]));
 
         // Act
         var app = Open();
@@ -159,9 +159,4 @@ public sealed class DevicesScreenTests
         _context.DeviceClient.ListDevices(Arg.Any<Guid>(), Arg.Any<CancellationToken>());
 
     private static string Heading(IRenderedComponent<App> app) => app.Find("main h1").TextContent;
-
-    private static string MainText(IRenderedComponent<App> app) => app.Find("main").TextContent;
-
-    private static DeviceResponse NewDevice(string name, DateTimeOffset? lastSyncAt) =>
-        new(Guid.NewGuid(), name, "windows", "Windows 11", "0.1.0", DateTimeOffset.UnixEpoch, lastSyncAt);
 }

@@ -69,7 +69,7 @@ internal sealed class DeviceClient : IDeviceClient
 
     public async Task<ListDevicesResult> ListDevices(Guid familyId, CancellationToken cancellationToken)
     {
-        var request = ApiRequest.Create(HttpMethod.Get, $"{FamilyApiPaths.Family(familyId)}/devices", "devices.list");
+        var request = ApiRequest.Create(HttpMethod.Get, FamilyApiPaths.Devices(familyId), "devices.list");
         var answer = await _api.Send(request, PanelJsonContext.Default.IReadOnlyListDeviceResponse, cancellationToken);
         return answer switch
         {

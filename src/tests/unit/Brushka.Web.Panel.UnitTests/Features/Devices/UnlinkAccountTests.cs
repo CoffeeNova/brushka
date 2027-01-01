@@ -1,6 +1,7 @@
 using Brushka.Web.Panel.Api;
 using Brushka.Web.Panel.Features.Devices;
 using Bunit;
+using static Brushka.Web.Panel.UnitTests.Features.Devices.DevicePages;
 
 namespace Brushka.Web.Panel.UnitTests.Features.Devices;
 

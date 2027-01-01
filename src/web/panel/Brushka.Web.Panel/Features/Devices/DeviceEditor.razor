@@ -15,11 +15,13 @@
     private readonly CancellationTokenSource _lifetime = new();
     private DeviceDetails _details;
     private OpenQuestion _question;
+    private ElementReference _name;
     private AccountLink? _failedLink;
     private Guid? _focusedChildId;
     private bool _isDataChanged;
     private bool _isBusy;
     private bool _isSaving;
+    private bool _focusesName;
 
     [Parameter, EditorRequired]
     public required Guid DeviceId { get; set; }
@@ -38,14 +40,41 @@
 
     protected override async Task OnInitializedAsync() => await Load();
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focusesName)
+            return;
+
+        _focusesName = false;
+        await _name.FocusAsync();
+    }
+
     private bool HasLeft => _lifetime.IsCancellationRequested;
 
     private async Task Load()
     {
         _details = default;
+        await Show(await Read());
+    }
+
+    private async Task<DeviceDetails> Read()
+    {
         var device = Client.GetDevice(DeviceId, _lifetime.Token);
         var accounts = Client.ListAccounts(DeviceId, _lifetime.Token);
-        await Show(DeviceDetails.Combine(await device, await accounts));
+        return DeviceDetails.Combine(await device, await accounts);
+    }
+
+    // The page stays, so that the pressed button keeps the focus.
+    private async Task CheckAgain()
+    {
+        if (_isBusy)
+            return;
+
+        _isBusy = true;
+        await Show(await Read());
+        // The button is gone together with the empty list.
+        _focusesName = !HasLeft && _details is LoadedDevice { Accounts.Count: > 0 };
+        _isBusy = false;
     }
 
     // The other parent can have added a child. Until the family is loaded again, its account would look free.
@@ -68,7 +97,6 @@
 
         ClearMessages();
         _isBusy = _isSaving = true;
-        // Not cancelled when the parent leaves: the API may save it anyway.
         var answer = await Client.MapAccount(DeviceId, link.AccountId, link.ChildId, CancellationToken.None);
         if (!HasLeft)
             await Finish(answer, link);
@@ -122,8 +150,7 @@
             await Show(DeviceDetails.WithAccounts(loaded.Device, accounts));
     }
 
-    // Opens the next question, or only closes the open one when there is none.
-    private async Task Move(OpenQuestion next)
+    private async Task SwitchQuestion(OpenQuestion next)
     {
         if (_isBusy)
             return;
@@ -178,7 +205,7 @@
     private RenderFragment Page(DeviceResponse device, RenderFragment content) =>
         @<text>
             <BackLink Address="@ScreenAddresses.Devices" Label="@Text["BackToDevices"]" />
-            <h1 class="name">@device.Name</h1>
+            <h1 class="name" @ref="_name" tabindex="-1">@device.Name</h1>
             <p>
                 <LastContact At="@device.LastSyncAt" Now="@Time.GetUtcNow()" TimeZone="@Time.LocalTimeZone" />
             </p>
@@ -188,7 +215,14 @@
     private RenderFragment NoAccounts =>
         @<text>
             <p>@Text["NoAccounts"]</p>
-            <button type="button" class="primary" @onclick="Load">@Text["CheckAgain"]</button>
+            @* Not disabled: the browser would take the focus from the button. *@
+            <button
+                type="button"
+                class="primary"
+                aria-disabled="@(_isBusy ? "true" : "false")"
+                @onclick="CheckAgain">
+                @Text["CheckAgain"]
+            </button>
         </text>;
 
     private RenderFragment Accounts(IReadOnlyList<DeviceAccountResponse> accounts)
@@ -236,10 +270,10 @@
             IsSaving="@_isSaving"
             IsUnavailable="@(_failedLink is not null)"
             TakesFocus="@(_focusedChildId == child.Id)"
-            OnAdd="@(() => Move(new ChoosingAccount(child.Id)))"
+            OnAdd="@(() => SwitchQuestion(new ChoosingAccount(child.Id)))"
             OnLink="@(accountId => Save(new AccountLink(accountId, child.Id)))"
-            OnRemove="@(accountId => Move(new RemovingAccount(child.Id, accountId)))"
+            OnRemove="@(accountId => SwitchQuestion(new RemovingAccount(child.Id, accountId)))"
             OnUnlink="@(accountId => Save(new AccountLink(accountId, null)))"
             OnRetry="@Retry"
-            OnClose="@(() => Move(default))" />;
+            OnClose="@(() => SwitchQuestion(default))" />;
 }

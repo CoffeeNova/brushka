@@ -1,8 +1,10 @@
+using AngleSharp.Dom;
 using Brushka.Shared.Contracts.Families;
 using Brushka.Web.Panel.Api;
 using Brushka.Web.Panel.CurrentFamily;
 using Brushka.Web.Panel.Features.Devices;
 using Bunit;
+using static Brushka.Web.Panel.UnitTests.Features.Devices.DevicePages;
 
 namespace Brushka.Web.Panel.UnitTests.Features.Devices;
 
@@ -121,6 +123,60 @@ public sealed class DeviceScreenTests : DeviceScreenTest
     }
 
     [Test]
+    public void CheckAgain_KeepsButton_WhenAnswerIsPending()
+    {
+        // Arrange
+        Accounts()
+            .Returns(
+                Task.FromResult<ListAccountsResult>(Listed()),
+                new TaskCompletionSource<ListAccountsResult>().Task
+            );
+        var app = Open();
+
+        // Act
+        Press(app, CheckAgain);
+
+        // Assert
+        app.Find("main h1").TextContent.ShouldBe("Den");
+        Button(app, CheckAgain).GetAttribute("aria-disabled").ShouldBe("true");
+        app.FindAll("main [role=status]").ShouldBeEmpty();
+    }
+
+    [Test]
+    public void CheckAgain_ReadsOnce_WhenPressedTwice()
+    {
+        // Arrange
+        Accounts()
+            .Returns(
+                Task.FromResult<ListAccountsResult>(Listed()),
+                new TaskCompletionSource<ListAccountsResult>().Task
+            );
+        var app = Open();
+        Press(app, CheckAgain);
+
+        // Act
+        Press(app, CheckAgain);
+
+        // Assert
+        AssertCalls(devices: 2, accounts: 2, writes: 0);
+    }
+
+    [Test]
+    public void CheckAgain_FocusesDeviceName_WhenAccountsAppear()
+    {
+        // Arrange
+        SetAccounts(Listed(), Listed(MiaAccount));
+        var app = Open();
+        var name = (IElement)app.Find("main h1").Clone();
+
+        // Act
+        Press(app, CheckAgain);
+
+        // Assert
+        AssertFocused(name, calls: 1);
+    }
+
+    [Test]
     public void Open_LinksToFamily_WhenThereAreNoChildren()
     {
         // Arrange
@@ -137,43 +193,58 @@ public sealed class DeviceScreenTests : DeviceScreenTest
         AccountNames(app, NotManaged).ShouldBe(["Dad"]);
     }
 
-    [TestCase(true)]
-    [TestCase(false)]
-    public void Open_SaysDeviceIsGone_WhenApiDoesNotFindIt(bool isDeviceFound)
+    [Test]
+    public void Open_SaysDeviceIsGone_WhenDeviceIsNotFound()
     {
         // Arrange
-        if (isDeviceFound)
-            SetAccounts(new DeviceNotFoundError());
-        else
-            Device().Returns(new DeviceNotFoundError());
+        Device().Returns(new DeviceNotFoundError());
 
         // Act
         var app = Open();
 
         // Assert
-        app.Find("main h1").TextContent.ShouldBe(Gone);
-        app.FindAll("main a[href='/devices']").ShouldHaveSingleItem();
-        SectionNames(app).ShouldBeEmpty();
+        AssertGone(app);
     }
 
-    [TestCase(true)]
-    [TestCase(false)]
-    public void Retry_LoadsBoth_WhenOneReadWasUnavailable(bool isDeviceRead)
+    [Test]
+    public void Open_SaysDeviceIsGone_WhenAccountsAreNotFound()
     {
         // Arrange
-        if (isDeviceRead)
-            SetAccounts(new ServiceUnavailableError(), Listed(MiaAccount));
-        else
-            Device().Returns(new ServiceUnavailableError(), Den);
+        SetAccounts(new DeviceNotFoundError());
+
+        // Act
+        var app = Open();
+
+        // Assert
+        AssertGone(app);
+    }
+
+    [Test]
+    public void Retry_LoadsBoth_WhenDeviceReadWasUnavailable()
+    {
+        // Arrange
+        Device().Returns(new ServiceUnavailableError(), Den);
         var app = Open();
 
         // Act
         Press(app, TryAgain);
 
         // Assert
-        app.FindAll("main [role=alert]").ShouldBeEmpty();
-        AccountNames(app, "Mia").ShouldBe(["mia"]);
-        AssertCalls(devices: 2, accounts: 2, writes: 0);
+        AssertLoadedAgain(app);
+    }
+
+    [Test]
+    public void Retry_LoadsBoth_WhenAccountsReadWasUnavailable()
+    {
+        // Arrange
+        SetAccounts(new ServiceUnavailableError(), Listed(MiaAccount));
+        var app = Open();
+
+        // Act
+        Press(app, TryAgain);
+
+        // Assert
+        AssertLoadedAgain(app);
     }
 
     [Test]
@@ -269,6 +340,20 @@ public sealed class DeviceScreenTests : DeviceScreenTest
         app.Find("main h1").TextContent.ShouldBe("<b>Den</b>");
         AccountNames(app, "<b>Mia</b>").ShouldBe(["<b>mia</b>"]);
         app.FindAll("main b").ShouldBeEmpty();
+    }
+
+    private static void AssertGone(IRenderedComponent<App> app)
+    {
+        app.Find("main h1").TextContent.ShouldBe(Gone);
+        app.FindAll("main a[href='/devices']").ShouldHaveSingleItem();
+        SectionNames(app).ShouldBeEmpty();
+    }
+
+    private void AssertLoadedAgain(IRenderedComponent<App> app)
+    {
+        app.FindAll("main [role=alert]").ShouldBeEmpty();
+        AccountNames(app, "Mia").ShouldBe(["mia"]);
+        AssertCalls(devices: 2, accounts: 2, writes: 0);
     }
 
     private static string[] ButtonsOf(IRenderedComponent<App> app, string heading) =>

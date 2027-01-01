@@ -4,6 +4,7 @@ using Brushka.Shared.Contracts.Families;
 using Brushka.Web.Panel.Features.Devices;
 using Brushka.Web.Panel.Session;
 using Bunit;
+using static Brushka.Web.Panel.UnitTests.Features.Devices.DevicePages;
 
 namespace Brushka.Web.Panel.UnitTests.Features.Devices;
 
@@ -96,16 +97,8 @@ public abstract class DeviceScreenTest
     private protected static AccountsListed Listed(params IReadOnlyList<DeviceAccountResponse> accounts) =>
         new(accounts);
 
-    private protected static DeviceResponse NewDevice(string name) =>
-        new(Guid.NewGuid(), name, "windows", "Windows 11", "0.1.0", DateTimeOffset.UnixEpoch, null);
-
     private protected static DeviceAccountResponse NewAccount(string? name, Guid? childId = null) =>
         new(Guid.NewGuid(), name, false, childId);
-
-    private protected static void Press(IRenderedComponent<App> app, string label) => Button(app, label).Click();
-
-    private protected static IElement Button(IRenderedComponent<App> app, string label) =>
-        app.FindAll("main button").Single(button => button.TextContent.Trim() == label);
 
     private protected static void PressAdd(IRenderedComponent<App> app, string child) =>
         Section(app, child).QuerySelectorAll("button").Single(button => button.TextContent.Trim() == Add).Click();
@@ -119,8 +112,6 @@ public abstract class DeviceScreenTest
     // The accounts of a child or of nobody, without those that an open choice offers.
     private protected static string[] AccountNames(IRenderedComponent<App> app, string heading) =>
         [.. Section(app, heading).QuerySelectorAll(".accounts .name").Select(name => name.TextContent)];
-
-    private protected static string MainText(IRenderedComponent<App> app) => app.Find("main").TextContent;
 
     private static string HeadingOf(IElement section) => section.QuerySelector("h2")!.TextContent.Trim();
 }
