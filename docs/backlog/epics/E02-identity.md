@@ -212,7 +212,7 @@ Milestone: M2 | Priority: Should | Status: Superseded by E02-F01-S09 | Depends o
 
 Provide a registration page consistent with the product design using Zitadel branding or a maintained Login V2 fork.
 
-Notes: superseded on 2027-01-01. E02-F01-S09 asks for the login after the first sign-in, and E09-F01-S02 brands the sign-in pages. Owner decision of 2026-12-14: registration stays on the Zitadel Login V2 page, so the login-instead-of-names criterion is blocked. Login V2 requires first and last name, and branding cannot hide them. A fork is rejected. A custom registration page with the login only is the remaining option; it would call Zitadel through a narrow endpoint of the API (the key stays in the API) and needs ADR-0016, ADR-0017, and ADR-0024 updates. Google and Microsoft sign-up gives Zitadel the same names from the provider.
+Notes: superseded on 2027-01-01. E02-F01-S09 renames the two name fields, so that no real name is needed, and E09-F01-S02 brands the sign-in pages. Owner decision of 2026-12-14: registration stays on the Zitadel Login V2 page, so the login-instead-of-names criterion is blocked. Login V2 requires first and last name, and branding cannot hide them. A fork is rejected. A custom registration page with the login only is the remaining option; it would call Zitadel through a narrow endpoint of the API (the key stays in the API) and needs ADR-0016, ADR-0017, and ADR-0024 updates. Google and Microsoft sign-up gives Zitadel the same names from the provider.
 
 Acceptance criteria:
 - The owner chooses between provider branding and a Login V2 fork; document the choice and its upgrade and maintenance costs.
@@ -236,25 +236,29 @@ Notes:
 - Architect's calls: the login is trimmed and cut to 200 characters; a `given_name` that is not a JSON string counts as missing; `IParentProfiles.List` leaves out unknown IDs; `GET /api/v1/parents/me` reads the login from the database.
 - The e2e scenario `SRV-PAR-05` is written and was not run against the dev compose in this story.
 
-### E02-F01-S09 Choose a login after sign-in
-Milestone: M2 | Priority: Should | Status: Todo | Depends on: E02-F01-S08, E02-F05-S02
+### E02-F01-S09 Name of two words instead of a real name
+Milestone: M2 | Priority: Should | Status: Todo | Depends on: E02-F01-S08, E02-F05-S02, E09-F07-S01
 
-Registration stays on the Zitadel Login V2 page, which asks for first and last name (owner decision of 2026-12-14, see E02-F01-S07). After the first sign-in the parent chooses a login in the panel, and the login becomes the sign-in name in Zitadel.
+Registration stays on the Zitadel Login V2 page, which requires a first and a last name. Brushka does not need real names, so the page asks for a made-up name of two words instead, and the family sees the parent under it. Sign-in stays by email.
 
 Acceptance criteria:
-- After the first sign-in, a parent without a chosen login sees one field in the panel to choose it. The page is in the product languages and gives the rules for a valid login.
-- The login is saved as the Zitadel username through the API. The web host calls a narrow API endpoint; the service account key stays in the API (owner decision of 2026-12-14, the proxy option).
-- The login is unique in the instance; a taken login gets a clear error without revealing other accounts.
-- Sign-in accepts the chosen login and the email while email sign-in stays enabled (test on the dev compose).
-- The login copy of E02-F01-S08 takes the chosen login from then on.
-- The endpoint names the parent authorization policy (the caller is signed in) and is rate limited per account and per IP.
-- [Security and privacy](../../architecture/security-and-privacy.md) and [ADR-0024](../../architecture/decisions/0024-external-identity-provider.md) describe the result; ADR-0016 and ADR-0017 are updated for the web host call.
+- On the registration page the two name fields are labelled as the first and the second word of a name, and the text above them says that the family sees this name and that a real name is not needed. This holds in every product language, and no other text of the sign-in pages asks for a first or last name.
+- The texts are set by the repeatable setup of the provider, not by hand in its console.
+- Both words together are the parent's name in Brushka, in our database. Other modules and the panel get it where they get the login today.
+- After the first sign-in the panel shows the name once, filled in from the provider, and the parent confirms or changes it. The parent can change it later in the panel.
+- After that, data from the provider never replaces the name (test).
+- Until the parent confirms the name, other family members do not see the last name that Google or Microsoft sent (test).
+- Two parents may have the same name, also in one family (test).
+- A parent can change only their own name (test). The name has a maximum length and never appears in logs (test).
+- [Security and privacy](../../architecture/security-and-privacy.md) sections 4 and 7 and [ADR-0024](../../architecture/decisions/0024-external-identity-provider.md) describe the result. The e2e scenarios of registration are updated.
 
 Notes:
-- Not verified: that `UpdateUser` in the Zitadel User API accepts a new `username` for an existing user. Check on the dev compose before the design.
-- Not verified: whether Zitadel lets the user change the username in its own settings.
-- The login is visible to family members as the copy from E02-F01-S08, so a login shown in the panel is never the email.
-- A login received before the parent's first choice is not trusted: a stranger who registered the email first may have chosen it. E02-F02-S03 records this residual risk.
+- Owner decision of 2027-01-01: a name of two words, no uniqueness, and nothing is written to the provider. This replaces the earlier plan of a unique login that is saved as the Zitadel username and works for sign-in. The name is seen only inside the family, so a "name is taken" answer would only get in the way and reveal other users.
+- Login V2 reads the labels from its translations (`register.labels.firstname`, `register.labels.lastname`, `register.description`), and `SetHostedLoginTranslation` of the [settings API](https://github.com/zitadel/zitadel/blob/v4.22.0/proto/zitadel/settings/v2/settings_service.proto) replaces them per language. Found in the source of v4.22.0, not tried on the dev compose yet: try it first. Also check the texts `register.missingdata` and `idp.completeRegister`.
+- Proposed labels: "First word" and "Second word". Avoid "second name", which people read as a real one.
+- The confirmation is also for a stranger who registered the parent's email first and chose the name (residual risk in E02-F02-S03).
+- Names from Google and Microsoft still reach Zitadel. Check in design whether they can be replaced there.
+- The later change of the name may be placed in the account settings (E09-F08) when they exist.
 
 ### E02-F01-S10 Keep the language of a parent
 Milestone: M2 | Status: Todo | Depends on: E02-F01-S08
@@ -341,7 +345,7 @@ Notes:
 - Throttling per client beyond per IP and an edge protection stay owner ideas (notes above).
 - At the provider level, first confirm a second authorization reuses the session without a password, then follow the end-session endpoint with `id_token_hint` and confirm the next authorization asks for a password. Sign-out through `/auth/logout` is E09-F11-S01.
 - Existing-email registration reveals an account; the owner accepted this residual risk on 2026-12-17. The test checks the refusal, unchanged email count, and original password, but does not prove that no second account exists. A one-time read of Zitadel v4.22.0 `projections.users14` on 2026-12-17 found exactly one user for the email.
-- A stranger can choose the first name when registering the parent's email; after a password reset, the E02-F01-S08 login copy may retain it. This residual risk is in [security and privacy](../../architecture/security-and-privacy.md) section 4; E02-F01-S09 resolves it by requiring the parent's choice.
+- A stranger can choose the first name when registering the parent's email; after a password reset, the E02-F01-S08 login copy may retain it. This residual risk is in [security and privacy](../../architecture/security-and-privacy.md) section 4; E02-F01-S09 resolves it: the parent confirms or changes the name after the first sign-in.
 - The live pre-hijacking check on 2026-12-17 received a reset email, and the owner chose to test that observed recovery path. The stranger's password no longer worked after the reset, and the next sign-in still required email verification.
 - On 2026-12-17, the complete suite passed against Zitadel v4.22.0 in 8 minutes 18 seconds.
 - The API refusal to create a family for an unverified email is covered by `UnverifiedParentFamilyEndpointsTests.PostFamilies_ReturnsForbidden_WhenEmailIsUnverified` in `Brushka.Host.IntegrationTests`; no e2e test is needed for it.

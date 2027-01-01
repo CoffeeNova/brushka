@@ -67,6 +67,8 @@ Update of 2026-12-13 (owner decision, E02-F01-S08): `identity.parents` also keep
 
 Update of 2026-12-14 (owner decision, E02-F01-S07): registration stays on the Zitadel Login V2 page, which requires first and last name and cannot hide them; branding does not change the fields and a fork is rejected. A custom registration page is not built for now. The login copy keeps the `given_name` source above.
 
+Update of 2027-01-01 (owner decision, E02-F01-S09, not built yet): the two name fields of the registration page get new labels through the translation settings of Zitadel and ask for a made-up name of two words. The name is kept in our database, is not unique, and is never written to the provider. Sign-in stays by email. Until then the login copy keeps the `given_name` source above.
+
 ### Zitadel baseline
 
 Owner decisions of 2026-12-09 and spike findings, applied in every environment:
