@@ -29,9 +29,9 @@ What the overlay does:
 
 - One borderless, topmost, full-screen window covers each monitor, the taskbar included. The text and the button are on the primary monitor, the others show only the background. Added, removed, and changed monitors are followed within a second.
 - Once per second, and at once when a window loses the focus, all windows go above other topmost windows again, and one that was minimized or moved is put back.
-- If none of the windows is the foreground window of Windows, the primary one takes the foreground. Avalonia's `IsActive` cannot tell this: it stayed true on the test VM while another program had the keyboard.
+- If none of the windows is the foreground window of Windows, the primary one takes the foreground, also at once after the windows open. Avalonia's `IsActive` cannot tell this: it stayed true on the test VM while another program had the keyboard.
 - The windows are [tool windows](https://learn.microsoft.com/en-us/windows/win32/winmsg/extended-window-styles). On the test VM a normal window stayed on its virtual desktop, so Win+Ctrl+D opened one without the overlay, while a tool window was on every desktop.
-- The button ignores a press in the first second after the overlay opens, because a child who is pressing Space or Enter in a game would lock the PC before seeing the overlay.
+- The button ignores a press in the first second after the overlay opens and in the first second after it takes the foreground, because a child who is pressing Space or Enter in a game would lock the PC before seeing the overlay.
 - When Windows refuses the lock, a text under the button names Ctrl+Alt+Del, which leads to the same choices.
 - Alt+F4 and Escape do nothing. A close because Windows or the application shuts down always goes through.
 

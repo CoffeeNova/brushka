@@ -43,18 +43,24 @@ internal sealed class OverlayPresenter : IOverlayPresenter
 
     private void OnChanged(object? sender, EventArgs e)
     {
-        if (!IsShown)
-        {
+        if (IsShown)
+            Show();
+        else
             Hide();
-            return;
-        }
+    }
 
+    private void Show()
+    {
         _checks ??= _time.CreateTimer(_ => _dispatcher.Post(Check), null, _checkInterval, _checkInterval);
+        var wasOpen = _open.Count > 0;
         CoverMonitors();
         // At every status: a hide between two orders to show may have been skipped, and the service then waits for
         // a new confirmation.
         if (_open.Count > 0)
             _link.ConfirmOverlay();
+
+        if (!wasOpen)
+            KeepInFront();
     }
 
     private void Hide()
@@ -117,6 +123,12 @@ internal sealed class OverlayPresenter : IOverlayPresenter
 
         // Windows may refuse: the next check tries again.
         if (_open.FirstOrDefault(pair => pair.Key.IsPrimary).Value is { } primary)
-            _foreground.Take(primary.Handle);
+            TakeForeground(primary);
+    }
+
+    private void TakeForeground(IOverlayWindow primary)
+    {
+        if (_foreground.Take(primary.Handle) is ForegroundTaken)
+            primary.RestartIgnoredTime();
     }
 }

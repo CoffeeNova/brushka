@@ -60,6 +60,20 @@ public sealed class OverlayViewModelTests
     }
 
     [Test]
+    public void Act_DoesNothing_WhenIgnoredTimeWasJustRestarted()
+    {
+        // Arrange
+        _time.Advance(TimeSpan.FromSeconds(1));
+        _viewModel.RestartIgnoredTime();
+
+        // Act
+        _viewModel.Act();
+
+        // Assert
+        _lock.DidNotReceive().Lock();
+    }
+
+    [Test]
     public void Act_TellsWhatToDo_WhenLockFails()
     {
         // Arrange

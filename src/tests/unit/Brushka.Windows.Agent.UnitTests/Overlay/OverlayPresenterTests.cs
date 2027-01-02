@@ -169,6 +169,7 @@ public sealed class OverlayPresenterTests
         Show();
         var primary = WindowOn(_primary);
         var handle = primary.Window.Handle;
+        ClearCalls();
 
         // Act
         primary.Deactivated();
@@ -187,6 +188,7 @@ public sealed class OverlayPresenterTests
         // Arrange
         Show();
         SetForeground(_left);
+        ClearCalls();
 
         // Act
         WindowOn(_primary).Deactivated();
@@ -201,6 +203,7 @@ public sealed class OverlayPresenterTests
         // Arrange
         Show();
         SetForeground(_primary);
+        ClearCalls();
 
         // Act
         _time.Advance(_second);
@@ -215,6 +218,7 @@ public sealed class OverlayPresenterTests
         // Arrange
         Show();
         SetForeground(_primary);
+        ClearCalls();
 
         // Act
         _time.Advance(_second);
@@ -230,8 +234,7 @@ public sealed class OverlayPresenterTests
         // Arrange
         _foreground.Take(default).ReturnsForAnyArgs(new ForegroundRefusedError());
         Show();
-        _time.Advance(_second);
-        _foreground.ClearReceivedCalls();
+        ClearCalls();
 
         // Act
         _time.Advance(_second);
@@ -245,6 +248,7 @@ public sealed class OverlayPresenterTests
     {
         // Arrange
         Show();
+        ClearCalls();
 
         // Act
         _time.Advance(_second);
@@ -253,6 +257,44 @@ public sealed class OverlayPresenterTests
         var primary = WindowOn(_primary).Window;
         primary.Received(1).BringToFront();
         _foreground.Received(1).Take(primary.Handle);
+    }
+
+    [Test]
+    public void Start_TakesForeground_WhenOverlayOpens()
+    {
+        // Act
+        Show();
+
+        // Assert
+        _foreground.Received(1).Take(WindowOn(_primary).Window.Handle);
+    }
+
+    [Test]
+    public void Start_RestartsIgnoredTime_WhenForegroundIsTakenLater()
+    {
+        // Arrange
+        _foreground.Take(default).ReturnsForAnyArgs(new ForegroundRefusedError());
+        Show();
+        _foreground.Take(default).ReturnsForAnyArgs(new ForegroundTaken());
+
+        // Act
+        _time.Advance(_second);
+
+        // Assert
+        WindowOn(_primary).Window.Received(1).RestartIgnoredTime();
+    }
+
+    [Test]
+    public void Start_KeepsIgnoredTime_WhenForegroundIsRefused()
+    {
+        // Arrange
+        _foreground.Take(default).ReturnsForAnyArgs(new ForegroundRefusedError());
+
+        // Act
+        Show();
+
+        // Assert
+        WindowOn(_primary).Window.DidNotReceive().RestartIgnoredTime();
     }
 
     [Test]
@@ -301,6 +343,7 @@ public sealed class OverlayPresenterTests
         _held = new Queue<Action>();
         _time.Advance(_second);
         Hide();
+        ClearCalls();
 
         // Act
         var ticks = _held.Count;
@@ -344,6 +387,13 @@ public sealed class OverlayPresenterTests
 
     private void SetForeground(MonitorArea monitor) =>
         _foreground.IsForeground(WindowOn(monitor).Window.Handle).Returns(true);
+
+    private void ClearCalls()
+    {
+        _foreground.ClearReceivedCalls();
+        foreach (var opened in _opened)
+            opened.Window.ClearReceivedCalls();
+    }
 
     private void AssertForegroundNotTaken() => _foreground.DidNotReceiveWithAnyArgs().Take(default);
 

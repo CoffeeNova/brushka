@@ -12,7 +12,7 @@ internal sealed class OverlayViewModel : IOverlayViewModel
 
     private readonly ISessionLock _sessionLock;
     private readonly TimeProvider _time;
-    private readonly long _openedAt;
+    private long _ignoredSince;
     private bool _hasProblem;
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -21,7 +21,7 @@ internal sealed class OverlayViewModel : IOverlayViewModel
     {
         _sessionLock = sessionLock;
         _time = time;
-        _openedAt = time.GetTimestamp();
+        _ignoredSince = time.GetTimestamp();
     }
 
     public string Heading => AgentText.GetCurrent(HeadingKey);
@@ -32,10 +32,11 @@ internal sealed class OverlayViewModel : IOverlayViewModel
 
     public string? Problem => _hasProblem ? AgentText.GetCurrent("OverlayProblem") : null;
 
+    public void RestartIgnoredTime() => _ignoredSince = _time.GetTimestamp();
+
     public void Act()
     {
-        // The key may have been meant for the program that the overlay has just covered.
-        if (_time.GetElapsedTime(_openedAt) < _ignoredTime)
+        if (_time.GetElapsedTime(_ignoredSince) < _ignoredTime)
             return;
 
         _hasProblem = _sessionLock.Lock() switch

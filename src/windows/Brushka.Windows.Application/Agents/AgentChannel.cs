@@ -169,7 +169,6 @@ internal sealed class AgentChannel : IAgentChannel
         }
     }
 
-    // The two senders take turns: messages must not mix.
     private async Task SendAll(Stream stream, CancellationTokenSource connection)
     {
         using var gate = new SemaphoreSlim(1);

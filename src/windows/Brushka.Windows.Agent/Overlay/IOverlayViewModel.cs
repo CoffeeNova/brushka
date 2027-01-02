@@ -12,5 +12,7 @@ internal interface IOverlayViewModel : INotifyPropertyChanged
 
     string? Problem { get; }
 
+    void RestartIgnoredTime();
+
     void Act();
 }

@@ -39,6 +39,8 @@ internal sealed partial class OverlayWindow : Window, IOverlayWindow
         ActionButton.Focus();
     }
 
+    public void RestartIgnoredTime() => ((IOverlayViewModel)DataContext!).RestartIgnoredTime();
+
     public void Release()
     {
         _isReleased = true;
