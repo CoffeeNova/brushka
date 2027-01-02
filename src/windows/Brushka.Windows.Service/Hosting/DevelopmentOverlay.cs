@@ -3,7 +3,6 @@ using Brushka.Windows.Application.Overlay;
 
 namespace Brushka.Windows.Service.Hosting;
 
-// Shows and hides the overlay without a limit. Debug builds only: it must not be in the installed program.
 internal sealed class DevelopmentOverlay : BackgroundService
 {
     public const string SwitchKey = "Development:Overlay";

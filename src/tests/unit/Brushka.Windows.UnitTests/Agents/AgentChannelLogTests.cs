@@ -4,6 +4,7 @@ using Brushka.Windows.UnitTests.Channels;
 using Brushka.Windows.UnitTests.Support;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
+using static Brushka.Windows.UnitTests.Support.Waiting;
 
 namespace Brushka.Windows.UnitTests.Agents;
 
@@ -28,7 +29,7 @@ public sealed class AgentChannelLogTests
 
         // Act
         agent.Leave();
-        await ChannelFixture.Until(() => Records.Count == 2);
+        await Until(() => Records.Count == 2);
 
         // Assert
         Records.ShouldAllBe(record => record.Level == LogLevel.Information);
@@ -49,7 +50,7 @@ public sealed class AgentChannelLogTests
         // Act
         var agent = await _fixture.Greet();
         agent.Leave();
-        await ChannelFixture.Until(() => Records.Count(record => record.Level == LogLevel.Debug) == 4);
+        await Until(() => Records.Count(record => record.Level == LogLevel.Debug) == 4);
 
         // Assert
         Records.Count(record => record.Level == LogLevel.Information).ShouldBe(2);
@@ -118,7 +119,7 @@ public sealed class AgentChannelLogTests
         _fixture.Pairing.Report(new PairingConnected("Smith"));
         await agent.Receive();
         agent.Leave();
-        await ChannelFixture.Until(() => Records.Count == 2);
+        await Until(() => Records.Count == 2);
 
         // Assert
         var texts = Records.SelectMany(LogTexts.Of).ToList();

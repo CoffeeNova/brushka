@@ -190,8 +190,9 @@ internal sealed class AgentChannel : IAgentChannel
     {
         try
         {
+            var type = ChannelJsonContext.Default.ServiceMessage;
             await foreach (var message in messages)
-                await SendInTurn(stream, gate, message, connection.Token);
+                await MessageWriter.WriteInTurn(stream, gate, message, type, connection.Token);
         }
         catch (IOException)
         {
@@ -201,24 +202,6 @@ internal sealed class AgentChannel : IAgentChannel
         {
             await connection.CancelAsync();
             throw;
-        }
-    }
-
-    private static async Task SendInTurn(
-        Stream stream,
-        SemaphoreSlim gate,
-        ServiceMessage message,
-        CancellationToken cancellationToken
-    )
-    {
-        await gate.WaitAsync(cancellationToken);
-        try
-        {
-            await MessageWriter.Write(stream, message, ChannelJsonContext.Default.ServiceMessage, cancellationToken);
-        }
-        finally
-        {
-            gate.Release();
         }
     }
 

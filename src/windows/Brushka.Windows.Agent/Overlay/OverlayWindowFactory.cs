@@ -4,15 +4,18 @@ internal sealed class OverlayWindowFactory : IOverlayWindowFactory
 {
     private readonly ISessionLock _sessionLock;
 
-    public OverlayWindowFactory(ISessionLock sessionLock)
+    private readonly TimeProvider _time;
+
+    public OverlayWindowFactory(ISessionLock sessionLock, TimeProvider time)
     {
         _sessionLock = sessionLock;
+        _time = time;
     }
 
     public IOverlayWindow CreateWithContent(MonitorArea monitor, Action deactivated)
     {
         var window = Create(monitor, deactivated);
-        window.DataContext = new OverlayViewModel(_sessionLock);
+        window.DataContext = new OverlayViewModel(_sessionLock, _time);
         return window;
     }
 

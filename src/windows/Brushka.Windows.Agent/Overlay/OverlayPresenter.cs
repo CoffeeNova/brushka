@@ -109,11 +109,9 @@ internal sealed class OverlayPresenter : IOverlayPresenter
 
     private void KeepInFront()
     {
-        // Always: another topmost window can lie above the overlay without having the foreground.
         foreach (var window in _open.Values)
             window.BringToFront();
 
-        // Only when it is lost, because taking it counts as input of the user.
         if (_open.Values.Any(window => _foreground.IsForeground(window.Handle)))
             return;
 

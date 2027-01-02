@@ -4,6 +4,7 @@ using Brushka.Windows.Contracts.Channel;
 using Brushka.Windows.Contracts.Pairing;
 using Brushka.Windows.UnitTests.Channels;
 using NSubstitute.ExceptionExtensions;
+using static Brushka.Windows.UnitTests.Support.Waiting;
 
 namespace Brushka.Windows.Agent.UnitTests.Connection;
 
@@ -92,7 +93,7 @@ public sealed class ServiceLinkTests
         await service.Send(new ServiceTimeLeft(80));
 
         // Assert
-        await LinkFixture.Until(() => _fixture.State.Current == new AgentStatus(IsConnected: true, MinutesLeft: 80));
+        await Until(() => _fixture.State.Current == new AgentStatus(IsConnected: true, MinutesLeft: 80));
     }
 
     [Test]
@@ -116,13 +117,13 @@ public sealed class ServiceLinkTests
         // Arrange
         var service = await _fixture.Greet();
         await service.Send(new ServiceTimeLeft(80));
-        await LinkFixture.Until(() => _fixture.State.Current.MinutesLeft == 80);
+        await Until(() => _fixture.State.Current.MinutesLeft == 80);
 
         // Act
         service.Leave();
 
         // Assert
-        await LinkFixture.Until(() => _fixture.State.Current == _disconnected);
+        await Until(() => _fixture.State.Current == _disconnected);
     }
 
     [Test]
@@ -135,7 +136,7 @@ public sealed class ServiceLinkTests
         await service.Send(new ServicePairing(new PairingPreparing()));
 
         // Assert
-        await LinkFixture.Until(() => _fixture.State.Current == _connected with { Pairing = new PairingPreparing() });
+        await Until(() => _fixture.State.Current == _connected with { Pairing = new PairingPreparing() });
     }
 
     [Test]
@@ -150,7 +151,7 @@ public sealed class ServiceLinkTests
 
         // Assert
         var expected = new AgentStatus(IsConnected: true, MinutesLeft: 80, new PairingConnected("Smith"));
-        await LinkFixture.Until(() => _fixture.State.Current == expected);
+        await Until(() => _fixture.State.Current == expected);
     }
 
     [Test]
@@ -165,7 +166,7 @@ public sealed class ServiceLinkTests
 
         // Assert
         var expected = new AgentStatus(IsConnected: true, MinutesLeft: 80, new PairingConnected("Smith"));
-        await LinkFixture.Until(() => _fixture.State.Current == expected);
+        await Until(() => _fixture.State.Current == expected);
     }
 
     [Test]
@@ -174,13 +175,13 @@ public sealed class ServiceLinkTests
         // Arrange
         var service = await _fixture.Greet();
         await service.Send(new ServicePairing(new PairingStopped()));
-        await LinkFixture.Until(() => _fixture.State.Current.Pairing is not null);
+        await Until(() => _fixture.State.Current.Pairing is not null);
 
         // Act
         service.Leave();
 
         // Assert
-        await LinkFixture.Until(() => _fixture.State.Current == _disconnected);
+        await Until(() => _fixture.State.Current == _disconnected);
     }
 
     [Test]
@@ -191,11 +192,11 @@ public sealed class ServiceLinkTests
 
         // Act
         await service.Send(new ServiceOverlay(true));
-        await LinkFixture.Until(() => _fixture.State.Current == _connected with { IsOverlayShown = true });
+        await Until(() => _fixture.State.Current == _connected with { IsOverlayShown = true });
         await service.Send(new ServiceOverlay(false));
 
         // Assert
-        await LinkFixture.Until(() => _fixture.State.Current == _connected);
+        await Until(() => _fixture.State.Current == _connected);
     }
 
     [Test]
@@ -210,7 +211,7 @@ public sealed class ServiceLinkTests
 
         // Assert
         var expected = _connected with { Pairing = new PairingPreparing(), IsOverlayShown = true };
-        await LinkFixture.Until(() => _fixture.State.Current == expected);
+        await Until(() => _fixture.State.Current == expected);
     }
 
     [Test]
@@ -225,7 +226,7 @@ public sealed class ServiceLinkTests
 
         // Assert
         var expected = _connected with { Pairing = new PairingPreparing(), IsOverlayShown = true };
-        await LinkFixture.Until(() => _fixture.State.Current == expected);
+        await Until(() => _fixture.State.Current == expected);
     }
 
     [Test]
@@ -234,13 +235,13 @@ public sealed class ServiceLinkTests
         // Arrange
         var service = await _fixture.Greet();
         await service.Send(new ServiceOverlay(true));
-        await LinkFixture.Until(() => _fixture.State.Current.IsOverlayShown);
+        await Until(() => _fixture.State.Current.IsOverlayShown);
 
         // Act
         service.Leave();
 
         // Assert
-        await LinkFixture.Until(() => _fixture.State.Current == _disconnected);
+        await Until(() => _fixture.State.Current == _disconnected);
     }
 
     [Test]
@@ -263,7 +264,7 @@ public sealed class ServiceLinkTests
         // Arrange
         var first = await _fixture.Greet();
         first.Leave();
-        await LinkFixture.Until(() => _fixture.State.Current == _disconnected);
+        await Until(() => _fixture.State.Current == _disconnected);
         var second = _fixture.Offer();
 
         // Act
@@ -297,7 +298,7 @@ public sealed class ServiceLinkTests
         // Arrange
         var first = await _fixture.Greet();
         first.Leave();
-        await LinkFixture.Until(() => _fixture.State.Current == _disconnected);
+        await Until(() => _fixture.State.Current == _disconnected);
         var second = _fixture.Offer();
 
         // Act

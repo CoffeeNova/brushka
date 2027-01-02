@@ -15,7 +15,7 @@ Manual checks of the time-is-up overlay. They need real focus, monitors, games, 
 | 2 | While it is shown: Alt+F4, Escape, Alt+Tab, Win+D, Win+Tab, Win+Ctrl+D (a new virtual desktop), the Windows key, start another program | The overlay stays or is back within a second, also on the new desktop. An open Start menu or Task View may stay above it until the next key or click |
 | 3 | Let a program with a topmost window run, for example Task Manager with "Always on top" | The overlay is above it again within a second |
 | 4 | Press the button | The lock screen appears and offers the other accounts and the power button. After unlocking, the overlay is still there |
-| 5 | Use only the keyboard | The button has the focus, Enter and Space press it |
+| 5 | Use only the keyboard | The button has the focus, Enter and Space press it. A press in the first second does nothing |
 | 6 | Two monitors with different scaling; press Win+Shift+Left and Right, then unplug one monitor and plug it in again while the overlay is shown | Both are covered completely, the text is on the primary one, and the windows follow within a second |
 | 7 | A game in borderless and in exclusive full screen | Write down whether the overlay is visible and takes the input, also into ADR-0006 |
 | 8 | Lock, unlock, user switch, and sleep while the overlay is shown; then sign out and shut down while it is shown | The overlay is there again, and it does not hold up the sign-out or the shutdown |

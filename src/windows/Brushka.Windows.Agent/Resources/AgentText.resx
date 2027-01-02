@@ -120,4 +120,7 @@
   <data name="OverlayAction" xml:space="preserve">
     <value>Switch user or shut down</value>
   </data>
+  <data name="OverlayProblem" xml:space="preserve">
+    <value>Windows could not lock the PC. Press Ctrl+Alt+Del to switch user or shut down.</value>
+  </data>
 </root>

@@ -120,4 +120,7 @@
   <data name="OverlayAction" xml:space="preserve">
     <value>Changer d'utilisateur ou éteindre</value>
   </data>
+  <data name="OverlayProblem" xml:space="preserve">
+    <value>Windows n'a pas pu verrouiller le PC. Appuyez sur Ctrl+Alt+Suppr pour changer d'utilisateur ou éteindre.</value>
+  </data>
 </root>

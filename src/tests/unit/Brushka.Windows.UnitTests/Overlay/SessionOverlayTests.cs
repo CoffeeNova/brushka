@@ -1,5 +1,6 @@
 using Brushka.Windows.Application.Broadcasting;
 using Brushka.Windows.Application.Overlay;
+using static Brushka.Windows.UnitTests.Support.Waiting;
 
 namespace Brushka.Windows.UnitTests.Overlay;
 
@@ -138,13 +139,6 @@ public sealed class SessionOverlayTests
     }
 
     private static CancellationToken Token => TestContext.CurrentContext.CancellationToken;
-
-    private static async Task<OverlayOrder> Next(IAsyncEnumerator<OverlayOrder> orders)
-    {
-        var moved = await orders.MoveNextAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5), Token);
-        moved.ShouldBeTrue();
-        return orders.Current;
-    }
 
     private IAsyncEnumerator<OverlayOrder> Subscribe() => _overlay.Watch(Token).GetAsyncEnumerator(Token);
 }

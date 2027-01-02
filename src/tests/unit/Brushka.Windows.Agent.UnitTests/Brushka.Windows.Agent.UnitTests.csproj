@@ -12,5 +12,6 @@
   <ItemGroup>
     <Compile Include="..\Brushka.Windows.UnitTests\Agents\RecordingTimeProvider.cs" LinkBase="Shared" />
     <Compile Include="..\Brushka.Windows.UnitTests\Channels\MessagePeer.cs" LinkBase="Shared" />
+    <Compile Include="..\Brushka.Windows.UnitTests\Support\Waiting.cs" LinkBase="Shared" />
   </ItemGroup>
 </Project>

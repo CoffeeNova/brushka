@@ -95,13 +95,6 @@ internal sealed class LinkFixture : IAsyncDisposable
         Time.Advance(due);
     }
 
-    public static async Task Until(Func<bool> condition)
-    {
-        using var limit = new CancellationTokenSource(_waitLimit);
-        while (!condition())
-            await Task.Delay(TimeSpan.FromMilliseconds(5), limit.Token);
-    }
-
     public async ValueTask DisposeAsync()
     {
         await _cancellation.CancelAsync();

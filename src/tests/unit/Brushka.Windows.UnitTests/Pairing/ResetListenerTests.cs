@@ -8,6 +8,7 @@ using Brushka.Windows.UnitTests.Agents;
 using Brushka.Windows.UnitTests.Channels;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
+using static Brushka.Windows.UnitTests.Support.Waiting;
 
 namespace Brushka.Windows.UnitTests.Pairing;
 
@@ -167,7 +168,7 @@ public sealed class ResetListenerTests
         // Assert
         await client.Receive();
         client.Leave();
-        await ChannelFixture.Until(IsDisconnected);
+        await Until(IsDisconnected);
         await _reset.ReceivedWithAnyArgs(1).Reset(default);
     }
 
@@ -187,7 +188,7 @@ public sealed class ResetListenerTests
 
         // Assert
         wasDisconnected.ShouldBeFalse();
-        await ChannelFixture.Until(IsDisconnected);
+        await Until(IsDisconnected);
     }
 
     [Test]

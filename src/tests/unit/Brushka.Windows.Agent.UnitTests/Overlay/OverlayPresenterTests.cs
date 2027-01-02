@@ -220,7 +220,6 @@ public sealed class OverlayPresenterTests
         _time.Advance(_second);
 
         // Assert
-        // Another topmost window can lie above the overlay without the foreground.
         WindowOn(_primary).Window.Received(1).BringToFront();
         WindowOn(_left).Window.Received(1).BringToFront();
     }

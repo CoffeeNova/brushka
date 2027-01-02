@@ -13,9 +13,8 @@ internal sealed partial class OverlayWindow : Window, IOverlayWindow
     public OverlayWindow()
     {
         InitializeComponent();
-        Title = AgentText.GetCurrent("OverlayHeading");
-        // Windows shows a tool window on every virtual desktop, and not in Alt+Tab. Any other window stays on the
-        // desktop where it was opened, and Win+Ctrl+D would open one without the overlay.
+        Title = AgentText.GetCurrent(OverlayViewModel.HeadingKey);
+        // Shown on every virtual desktop (ADR-0006).
         Win32Properties.AddWindowStylesCallback(this, (style, extended) => (style, extended | ToolWindowStyle));
     }
 

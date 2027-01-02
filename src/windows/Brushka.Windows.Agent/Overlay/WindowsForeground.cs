@@ -7,8 +7,7 @@ internal sealed partial class WindowsForeground : IForeground
 {
     public bool IsForeground(nint window) => window == GetForegroundWindow();
 
-    // Windows lets only the process of the last input take the foreground. A mouse event without movement and buttons
-    // makes that this process.
+    // Makes this process the one of the last input (ADR-0006).
     public TakeForegroundResult Take(nint window)
     {
         Input[] nothing = [default];

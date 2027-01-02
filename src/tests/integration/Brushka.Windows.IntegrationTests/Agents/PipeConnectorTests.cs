@@ -11,7 +11,9 @@ using Brushka.Windows.Contracts.Channel;
 using Brushka.Windows.Contracts.Pairing;
 using Brushka.Windows.Infrastructure.Agents;
 using Brushka.Windows.IntegrationTests.Support;
+using Brushka.Windows.UnitTests.Support;
 using Microsoft.Extensions.Logging.Testing;
+using static Brushka.Windows.UnitTests.Support.Waiting;
 
 namespace Brushka.Windows.IntegrationTests.Agents;
 
@@ -149,19 +151,10 @@ public sealed class PipeConnectorTests
     private static Task Send(Stream stream, AgentMessage message) =>
         MessageWriter.Write(stream, message, ChannelJsonContext.Default.AgentMessage, Token);
 
-    private static async Task Until(Func<bool> condition)
-    {
-        using var limit = CancellationTokenSource.CreateLinkedTokenSource(Token);
-        limit.CancelAfter(TimeSpan.FromSeconds(5));
-        while (!condition())
-            await Task.Delay(TimeSpan.FromMilliseconds(5), limit.Token);
-    }
-
     private static async Task<ServiceMessage> Next(IAsyncEnumerator<ReadMessageResult<ServiceMessage>> messages)
     {
-        var moved = await messages.MoveNextAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5), Token);
-        moved.ShouldBeTrue();
-        return messages.Current.Value.ShouldBeOfType<MessageReceived<ServiceMessage>>().Message;
+        var result = await Waiting.Next(messages);
+        return result.Value.ShouldBeOfType<MessageReceived<ServiceMessage>>().Message;
     }
 
     private static CancellationToken Token => TestContext.CurrentContext.CancellationToken;

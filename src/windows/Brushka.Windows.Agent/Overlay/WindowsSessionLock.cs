@@ -9,10 +9,10 @@ internal sealed partial class WindowsSessionLock : ISessionLock
         if (LockWorkStation())
             return new SessionLockStarted();
 
-        return new SessionLockFailedError(Marshal.GetLastPInvokeError());
+        return new SessionLockFailedError();
     }
 
-    [LibraryImport("user32.dll", SetLastError = true)]
+    [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool LockWorkStation();
 }

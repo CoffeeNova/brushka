@@ -48,5 +48,14 @@
       HorizontalAlignment="Center"
       Click="OnActionClicked"
     />
+    <TextBlock
+      Text="{Binding Problem}"
+      IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}"
+      Foreground="{DynamicResource ColorDangerBrush}"
+      LineHeight="{DynamicResource FontBodyLineHeight}"
+      TextAlignment="Center"
+      TextWrapping="Wrap"
+      AutomationProperties.LiveSetting="Assertive"
+    />
   </StackPanel>
 </Window>

@@ -16,4 +16,24 @@ public static class MessageWriter
         await stream.WriteAsync(line, cancellationToken);
         await stream.FlushAsync(cancellationToken);
     }
+
+    // Senders of one stream share the turns, because messages must not mix.
+    public static async Task WriteInTurn<T>(
+        Stream stream,
+        SemaphoreSlim turns,
+        T message,
+        JsonTypeInfo<T> type,
+        CancellationToken cancellationToken
+    )
+    {
+        await turns.WaitAsync(cancellationToken);
+        try
+        {
+            await Write(stream, message, type, cancellationToken);
+        }
+        finally
+        {
+            turns.Release();
+        }
+    }
 }

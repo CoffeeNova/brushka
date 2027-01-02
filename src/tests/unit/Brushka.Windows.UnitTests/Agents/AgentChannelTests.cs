@@ -1,6 +1,7 @@
 using Brushka.Windows.Contracts.Channel;
 using Brushka.Windows.Contracts.Pairing;
 using Brushka.Windows.UnitTests.Channels;
+using static Brushka.Windows.UnitTests.Support.Waiting;
 
 namespace Brushka.Windows.UnitTests.Agents;
 
@@ -287,7 +288,7 @@ public sealed class AgentChannelTests
         await agent.Send(new AgentHeartbeat());
 
         // Assert
-        await ChannelFixture.Until(() => _fixture.Channel.HasHeartbeat);
+        await Until(() => _fixture.Channel.HasHeartbeat);
         _fixture.Pairing.Current.ShouldBeSameAs(connected);
     }
 
@@ -301,7 +302,7 @@ public sealed class AgentChannelTests
         var silence = _fixture.WatchSilence();
         await _fixture.Pass(5);
         await agent.Send(new AgentStartPairing());
-        await ChannelFixture.Until(() => _fixture.Pairing.Current is PairingPreparing);
+        await Until(() => _fixture.Pairing.Current is PairingPreparing);
 
         // Act
         await _fixture.Pass(1);
@@ -372,7 +373,7 @@ public sealed class AgentChannelTests
 
         // Act
         await agent.SendText(Heartbeat);
-        await ChannelFixture.Until(() => _fixture.Channel.HasHeartbeat);
+        await Until(() => _fixture.Channel.HasHeartbeat);
         await _fixture.Pass(5);
 
         // Assert
@@ -388,7 +389,7 @@ public sealed class AgentChannelTests
         var silence = _fixture.WatchSilence();
         await _fixture.Pass(5);
         await agent.SendText(Heartbeat);
-        await ChannelFixture.Until(() => _fixture.Channel.HasHeartbeat);
+        await Until(() => _fixture.Channel.HasHeartbeat);
         await _fixture.Pass(5);
 
         // Act
@@ -445,7 +446,7 @@ public sealed class AgentChannelTests
         var silence = _fixture.WatchSilence();
         await _fixture.Pass(5);
         await agent.Send(new AgentOverlayShown());
-        await ChannelFixture.Until(() => _fixture.Overlay.IsConfirmed);
+        await Until(() => _fixture.Overlay.IsConfirmed);
 
         // Act
         await _fixture.Pass(1);

@@ -120,4 +120,7 @@
   <data name="OverlayAction" xml:space="preserve">
     <value>切换用户或关机</value>
   </data>
+  <data name="OverlayProblem" xml:space="preserve">
+    <value>Windows 无法锁定电脑。请按 Ctrl+Alt+Del 切换用户或关机。</value>
+  </data>
 </root>

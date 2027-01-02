@@ -1,4 +1,5 @@
 using Brushka.Windows.Agent.Overlay;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Brushka.Windows.Agent.UnitTests.Overlay;
 
@@ -6,6 +7,7 @@ namespace Brushka.Windows.Agent.UnitTests.Overlay;
 public sealed class OverlayViewModelTests
 {
     private ISessionLock _lock = null!;
+    private FakeTimeProvider _time = null!;
     private OverlayViewModel _viewModel = null!;
 
     [SetUp]
@@ -14,7 +16,8 @@ public sealed class OverlayViewModelTests
         _lock = Substitute.For<ISessionLock>();
         _lock.Lock().Returns(new SessionLockStarted());
         _lock.ClearReceivedCalls();
-        _viewModel = new OverlayViewModel(_lock);
+        _time = new FakeTimeProvider();
+        _viewModel = new OverlayViewModel(_lock, _time);
     }
 
     [Test]
@@ -32,19 +35,53 @@ public sealed class OverlayViewModelTests
     [Test]
     public void Act_LocksSession_WhenPressed()
     {
+        // Arrange
+        _time.Advance(TimeSpan.FromSeconds(1));
+
         // Act
         _viewModel.Act();
 
         // Assert
         _lock.Received(1).Lock();
+        _viewModel.Problem.ShouldBeNull();
+    }
+
+    [Test]
+    public void Act_DoesNothing_WhenOverlayHasJustOpened()
+    {
+        // Arrange
+        _time.Advance(TimeSpan.FromMilliseconds(999));
+
+        // Act
+        _viewModel.Act();
+
+        // Assert
+        _lock.DidNotReceive().Lock();
+    }
+
+    [Test]
+    public void Act_TellsWhatToDo_WhenLockFails()
+    {
+        // Arrange
+        RefuseLock();
+        var changed = new List<string?>();
+        _viewModel.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        _time.Advance(TimeSpan.FromSeconds(1));
+
+        // Act
+        _viewModel.Act();
+
+        // Assert
+        _viewModel.Problem.ShouldBe("Windows could not lock the PC. Press Ctrl+Alt+Del to switch user or shut down.");
+        changed.ShouldBe(["Problem"]);
     }
 
     [Test]
     public void Act_LocksAgain_WhenFirstLockFailed()
     {
         // Arrange
-        _lock.Lock().Returns(new SessionLockFailedError(5));
-        _lock.ClearReceivedCalls();
+        RefuseLock();
+        _time.Advance(TimeSpan.FromSeconds(1));
         _viewModel.Act();
 
         // Act
@@ -52,5 +89,11 @@ public sealed class OverlayViewModelTests
 
         // Assert
         _lock.Received(2).Lock();
+    }
+
+    private void RefuseLock()
+    {
+        _lock.Lock().Returns(new SessionLockFailedError());
+        _lock.ClearReceivedCalls();
     }
 }

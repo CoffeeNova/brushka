@@ -28,9 +28,8 @@ internal sealed class ChannelFixture : IAsyncDisposable
     private Task? _silence;
 
     // Channels that share the pairing state are the agents of several sessions.
-    public ChannelFixture(PairingState? pairing = null, SessionOverlay? overlay = null)
+    public ChannelFixture(PairingState? pairing = null)
     {
-        Overlay = overlay ?? new SessionOverlay(new LatestValueBroadcaster<OverlayOrder>());
         Pairing = pairing ?? new PairingState(new LatestValueBroadcaster<PairingStatus>());
         _pipe.Accept(default).ReturnsForAnyArgs(call => Accept(call.Arg<CancellationToken>()));
         _pipe.When(pipe => pipe.Disconnect()).Do(_ => _current?.Dispose());
@@ -45,7 +44,7 @@ internal sealed class ChannelFixture : IAsyncDisposable
 
     public PairingState Pairing { get; }
 
-    public SessionOverlay Overlay { get; }
+    public SessionOverlay Overlay { get; } = new(new LatestValueBroadcaster<OverlayOrder>());
 
     public AgentChannel Channel { get; }
 
@@ -79,13 +78,6 @@ internal sealed class ChannelFixture : IAsyncDisposable
             Clock.Advance(delay);
             Time.Advance(delay);
         }
-    }
-
-    public static async Task Until(Func<bool> condition)
-    {
-        using var limit = new CancellationTokenSource(_waitLimit);
-        while (!condition())
-            await Task.Delay(TimeSpan.FromMilliseconds(5), limit.Token);
     }
 
     // Also proves that neither task failed.

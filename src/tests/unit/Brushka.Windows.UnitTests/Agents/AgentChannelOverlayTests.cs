@@ -1,6 +1,7 @@
 using Brushka.Windows.Contracts.Channel;
 using Brushka.Windows.Contracts.Pairing;
 using Brushka.Windows.UnitTests.Channels;
+using static Brushka.Windows.UnitTests.Support.Waiting;
 
 namespace Brushka.Windows.UnitTests.Agents;
 
@@ -104,7 +105,7 @@ public sealed class AgentChannelOverlayTests
         await agent.Send(new AgentOverlayShown());
 
         // Assert
-        await ChannelFixture.Until(() => _fixture.Overlay.IsConfirmed);
+        await Until(() => _fixture.Overlay.IsConfirmed);
     }
 
     [Test]
@@ -119,7 +120,7 @@ public sealed class AgentChannelOverlayTests
         await agent.Send(new AgentHeartbeat());
 
         // Assert
-        await ChannelFixture.Until(() => _fixture.Channel.HasHeartbeat);
+        await Until(() => _fixture.Channel.HasHeartbeat);
         _fixture.Overlay.IsConfirmed.ShouldBeTrue();
     }
 
@@ -133,7 +134,7 @@ public sealed class AgentChannelOverlayTests
         // Act
         await agent.Send(new AgentOverlayShown());
         await agent.Send(new AgentHeartbeat());
-        await ChannelFixture.Until(() => _fixture.Channel.HasHeartbeat);
+        await Until(() => _fixture.Channel.HasHeartbeat);
         _fixture.Pairing.Report(new PairingPreparing());
 
         // Assert
@@ -148,7 +149,7 @@ public sealed class AgentChannelOverlayTests
         // Arrange
         var agent = await GreetShown();
         await agent.Send(new AgentOverlayShown());
-        await ChannelFixture.Until(() => _fixture.Overlay.IsConfirmed);
+        await Until(() => _fixture.Overlay.IsConfirmed);
         _fixture.Overlay.Hide();
         _fixture.Overlay.Show();
 
@@ -156,7 +157,7 @@ public sealed class AgentChannelOverlayTests
         await agent.Send(new AgentOverlayShown());
 
         // Assert
-        await ChannelFixture.Until(() => _fixture.Overlay.IsConfirmed);
+        await Until(() => _fixture.Overlay.IsConfirmed);
     }
 
     [Test]
@@ -165,13 +166,13 @@ public sealed class AgentChannelOverlayTests
         // Arrange
         var agent = await GreetShown();
         await agent.Send(new AgentOverlayShown());
-        await ChannelFixture.Until(() => _fixture.Overlay.IsConfirmed);
+        await Until(() => _fixture.Overlay.IsConfirmed);
 
         // Act
         agent.Leave();
 
         // Assert
-        await ChannelFixture.Until(() => !_fixture.Overlay.IsConfirmed);
+        await Until(() => !_fixture.Overlay.IsConfirmed);
     }
 
     [TestCaseSource(nameof(_invalidLines))]
