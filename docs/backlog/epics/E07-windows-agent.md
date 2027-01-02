@@ -40,14 +40,14 @@ An event connects two classes outside of DI: the constructor does not show who l
 
 | Event today | Replacement |
 |---|---|
-| `IAgentState.Changed` | Handlers of the status (for example `IAgentStatusHandler`) registered in `AgentBootstrap` and called by a publisher that gets them through its constructor |
+| `IAgentState.Changed`, which `PairingPresenter`, `OverlayPresenter`, and the view models follow | Handlers of the status (for example `IAgentStatusHandler`) registered in `AgentBootstrap` and called by a publisher that gets them through its constructor |
 | `IResetViewModel.Finished` | The result of `Confirm`; the window closes itself |
 | `IServiceConnection.SessionChanged` | An interface that `ServiceConnectionLifetime` hands to the connection when the host starts |
 
 Acceptance criteria:
-- In `src/windows/` the only declared events are `PropertyChanged` of the view models and `IShownWindow.Closed`, which the Avalonia `Window` raises. Code subscribes only to these two and to events of Avalonia types (`Click`, `Opened`, `Exit`, `ShutdownRequested`).
+- In `src/windows/` the only declared events are `PropertyChanged` of the view models and `IShownWindow.Closed`, which the Avalonia `Window` raises. Code subscribes only to these two and to events of Avalonia types (`Click`, `Opened`, `Deactivated`, `Exit`, `ShutdownRequested`).
 - `IAgentState` only holds the current status. A new status is stored first and then given to every handler, in the order of registration, synchronously on the UI thread. No status is skipped (test).
-- `PairingPresenter` has no `Start` and needs no call before the connection starts. `IPairingPresenter` and its status handler are the same instance (test with the real registrations).
+- `PairingPresenter` and `OverlayPresenter` have no `Start` and need no call before the connection starts. `IPairingPresenter` and its status handler are the same instance (test with the real registrations).
 - The open pairing window still follows the status, and a closed one gets none (test).
 - All services of the agent and of the reset process resolve from the real registrations without a circular dependency (test).
 - A session change that Windows reports after the host has started still refreshes the sessions, and one that arrives before or after the host runs does no harm (test).
@@ -60,7 +60,7 @@ Notes:
 - `PairingViewModel` is created for each window, so it cannot be a registered handler. `PairingPresenter` passes the status on to the open window.
 - Do not use `Watch` with `IAsyncEnumerable` in the agent: it may skip values, and the pairing window opens on a transition between two statuses.
 - `ServiceConnection` is created before the host and its container, so it cannot get a handler through its constructor.
-- Do it before E04-F01-S03 and E07-F04-S01, which add more code that reacts to the status.
+- Do it before E04-F01-S03, which adds more code that reacts to the status.
 - Out of scope: the web panel. `ISessionState.Changed` has one subscriber, the Blazor component `SessionGate`, which the renderer creates and DI cannot inject anywhere.
 
 ### E07-F01-S03 Move the Windows adapters of the agent to their own project
@@ -172,13 +172,34 @@ Notes:
 - The [pairing checklist](../../operations/test-scenarios/windows-pairing.md) passed on the test VM and with a phone. Case 10 showed that the elevated process gets no variable of the standard account.
 
 ### E07-F04-S01 Time-is-up overlay
-Milestone: M1 | Status: Todo | Depends on: E07-F01-S01
+Milestone: M1 | Status: In progress | Depends on: E07-F01-S01
 
 Acceptance criteria:
 - On command from the service, a borderless, topmost, full-screen window covers every monitor, re-asserts focus when lost, and cannot be closed with Alt+F4 or Escape.
 - The agent confirms to the service that the overlay is visible, and hides it on command.
+- One button, "Switch user or shut down", locks the session, so a sibling can use the PC. Nothing is closed.
+- Without a connection to the service there is no overlay, and it never holds up a sign-out or a shutdown of Windows.
 - Checked on a real PC with a game in borderless and in exclusive full screen: whether the overlay is visible and takes the input. The result is recorded in [ADR-0006](../../architecture/decisions/0006-avalonia-agent-ui.md), because the warnings (E07-F03) have the same limit. The sign-out by the service does not depend on it.
 - Each new message type from the agent has hostile-input tests (malformed, oversized, repeated, and out of order): it ends at most its own connection, never the service.
 - Text and layout use theme tokens and resource strings (all supported languages, following the Windows display language).
 
 Notes: PIN prompt and "request more time" buttons are M2. The confirmation is a hint that a child can forge; it must not cancel the sign-out by the service (E06-F04-S01).
+
+Open before the story is done (owner decision of 2027-01-02): the check with the games, recorded in ADR-0006, and the open cases of the [overlay checklist](../../operations/test-scenarios/windows-overlay.md): 6 and 7, which need two monitors and a game on a real PC, and from case 8 the switch to another account and sleep. Case 9 waits for a service that sets an order by itself (E06-F04-S01).
+
+### E07-F04-S02 Overlay that a child cannot end
+Milestone: M2 | Status: Todo | Depends on: E07-F04-S01, E06-F04-S01
+
+The overlay of E07-F04-S01 is a window of the agent, which runs as the child. A child can end it in Task Manager and use the PC for some seconds until the service starts the agent again.
+
+Acceptance criteria:
+- While time is up, a standard user cannot end, close, or minimize the overlay, and cannot use another program, Task Manager included.
+- Ctrl+Alt+Del keeps working, and from there a user can switch the account, sign out, and shut down the PC.
+- A failure of the overlay never leaves an empty or blocked screen.
+- The text, the button, and the service's orders of E07-F04-S01 stay as they are.
+- Checked on the Windows test VM from a standard account. The approach and the rejected ones are recorded in [ADR-0005](../../architecture/decisions/0005-windows-client-service-agent.md) and [ADR-0006](../../architecture/decisions/0006-avalonia-agent-ui.md) before the implementation.
+
+Notes:
+- Owner decision of 2027-01-02: split from E07-F04-S01. Disconnecting the session automatically instead of an overlay is rejected.
+- The owner's reference is Microsoft Family Safety, checked by hand on Windows 11: its overlay has three buttons, one of which leads to the choice of accounts. Ctrl+Alt+Del shows its usual menu, and choosing Task Manager there shows nothing.
+- Start with a throwaway prototype on the test VM. The child must not own the process that shows the overlay, so the service has to run it under another account. That window then needs as little input as possible and nothing from the child's environment.

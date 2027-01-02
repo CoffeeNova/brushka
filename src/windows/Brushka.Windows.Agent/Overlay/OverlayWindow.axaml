@@ -1,0 +1,61 @@
+<Window
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:overlay="clr-namespace:Brushka.Windows.Agent.Overlay"
+  x:Class="Brushka.Windows.Agent.Overlay.OverlayWindow"
+  x:DataType="overlay:IOverlayViewModel"
+  Icon="/Assets/brushka.ico"
+  WindowDecorations="None"
+  Topmost="True"
+  ShowInTaskbar="False"
+  CanResize="False"
+  CanMinimize="False"
+  WindowStartupLocation="Manual"
+  Background="{DynamicResource ColorBackgroundBrush}"
+  Foreground="{DynamicResource ColorOnBackgroundBrush}"
+  FontFamily="{DynamicResource FontFamilyBase}"
+  FontSize="{DynamicResource FontBodySize}"
+>
+  <!-- Without a view model the window shows only the background. -->
+  <StackPanel
+    IsVisible="{Binding Converter={x:Static ObjectConverters.IsNotNull}}"
+    Margin="{DynamicResource Space7Thickness}"
+    Spacing="{DynamicResource Space5}"
+    HorizontalAlignment="Center"
+    VerticalAlignment="Center"
+  >
+    <!-- Not clipped: the line height of the token is lower than the font, which cuts off the letters p and y. -->
+    <TextBlock
+      Text="{Binding Heading}"
+      ClipToBounds="False"
+      FontSize="{DynamicResource FontDisplaySize}"
+      FontWeight="{DynamicResource FontDisplayWeight}"
+      LineHeight="{DynamicResource FontDisplayLineHeight}"
+      TextAlignment="Center"
+      TextWrapping="Wrap"
+      AutomationProperties.LiveSetting="Assertive"
+    />
+    <TextBlock
+      Text="{Binding Text}"
+      LineHeight="{DynamicResource FontBodyLineHeight}"
+      TextAlignment="Center"
+      TextWrapping="Wrap"
+    />
+    <Button
+      x:Name="ActionButton"
+      Content="{Binding ActionText}"
+      Padding="{DynamicResource Space3Thickness}"
+      HorizontalAlignment="Center"
+      Click="OnActionClicked"
+    />
+    <TextBlock
+      Text="{Binding Problem}"
+      IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}"
+      Foreground="{DynamicResource ColorDangerBrush}"
+      LineHeight="{DynamicResource FontBodyLineHeight}"
+      TextAlignment="Center"
+      TextWrapping="Wrap"
+      AutomationProperties.LiveSetting="Assertive"
+    />
+  </StackPanel>
+</Window>

@@ -3,6 +3,7 @@ using Brushka.Windows.UnitTests.Support;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 using static Brushka.Windows.UnitTests.Sessions.TestSessions;
+using static Brushka.Windows.UnitTests.Support.Waiting;
 
 namespace Brushka.Windows.UnitTests.Agents;
 
@@ -206,7 +207,7 @@ public class AgentSupervisorLogTests
 
         // Assert
         // The line is written after the delay has started.
-        await ChannelFixture.Until(() => Records[^1].Message.Contains("session is ending", StringComparison.Ordinal));
+        await Until(() => Records[^1].Message.Contains("session is ending", StringComparison.Ordinal));
         var record = Records[^1];
         record.Level.ShouldBe(LogLevel.Information);
         record.GetStructuredStateValue("DelaySeconds").ShouldBe("30");

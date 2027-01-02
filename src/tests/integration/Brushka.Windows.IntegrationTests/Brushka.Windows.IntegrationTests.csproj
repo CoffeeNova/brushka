@@ -15,5 +15,6 @@
   <!-- Shared source: this project references no other test project. -->
   <ItemGroup>
     <Compile Include="..\..\unit\Brushka.Windows.UnitTests\Agents\RecordingTimeProvider.cs" LinkBase="Shared" />
+    <Compile Include="..\..\unit\Brushka.Windows.UnitTests\Support\Waiting.cs" LinkBase="Shared" />
   </ItemGroup>
 </Project>

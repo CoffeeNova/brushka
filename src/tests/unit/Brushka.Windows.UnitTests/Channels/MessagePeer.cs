@@ -16,6 +16,7 @@ internal sealed class MessagePeer<TSent, TReceived>
     private readonly Pipe _toTest = new();
     private readonly JsonTypeInfo<TSent> _sentType;
     private readonly IAsyncEnumerator<ReadMessageResult<TReceived>> _received;
+    private int _writes;
 
     public MessagePeer(JsonTypeInfo<TSent> sentType, JsonTypeInfo<TReceived> receivedType)
     {
@@ -58,7 +59,7 @@ internal sealed class MessagePeer<TSent, TReceived>
         Stream
             .Configure()
             .WriteAsync(default!, default, default, default)
-            .ReturnsForAnyArgs(call => output.WriteAsync(Buffer(call), call.Arg<CancellationToken>()).AsTask());
+            .ReturnsForAnyArgs(call => WriteAlone(output, Buffer(call), call.Arg<CancellationToken>()));
         Stream
             .When(stream => stream.Close())
             .Do(_ =>
@@ -66,6 +67,17 @@ internal sealed class MessagePeer<TSent, TReceived>
                 input.Dispose();
                 output.Dispose();
             });
+    }
+
+    // Takes a moment, and fails when another write is not finished: a real pipe could mix the two messages.
+    private async Task WriteAlone(Stream output, ReadOnlyMemory<byte> line, CancellationToken cancellationToken)
+    {
+        if (Interlocked.Increment(ref _writes) > 1)
+            throw new InvalidOperationException("Two messages were written at the same time.");
+
+        await Task.Delay(TimeSpan.FromMilliseconds(1), cancellationToken);
+        await output.WriteAsync(line, cancellationToken);
+        Interlocked.Decrement(ref _writes);
     }
 
     private static Memory<byte> Buffer(CallInfo call) =>

@@ -111,4 +111,16 @@
   <data name="ResetRetry" xml:space="preserve">
     <value>Tentar de novo</value>
   </data>
+  <data name="OverlayHeading" xml:space="preserve">
+    <value>O tempo de hoje acabou</value>
+  </data>
+  <data name="OverlayText" xml:space="preserve">
+    <value>O tempo de tela de hoje já foi todo usado.</value>
+  </data>
+  <data name="OverlayAction" xml:space="preserve">
+    <value>Trocar de usuário ou desligar</value>
+  </data>
+  <data name="OverlayProblem" xml:space="preserve">
+    <value>O Windows não conseguiu bloquear o PC. Pressione Ctrl+Alt+Del para trocar de usuário ou desligar.</value>
+  </data>
 </root>

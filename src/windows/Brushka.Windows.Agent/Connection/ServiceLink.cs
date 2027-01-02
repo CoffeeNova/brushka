@@ -47,7 +47,11 @@ internal sealed class ServiceLink : IServiceLink
         }
     }
 
-    public void StartPairing() => _requests?.Writer.TryWrite(new AgentStartPairing());
+    public void StartPairing() => Request(new AgentStartPairing());
+
+    public void ConfirmOverlay() => Request(new AgentOverlayShown());
+
+    private void Request(AgentMessage message) => _requests?.Writer.TryWrite(message);
 
     private async Task Connect(string pipeName, CancellationTokenSource unwelcomed, CancellationToken cancellationToken)
     {
@@ -121,6 +125,7 @@ internal sealed class ServiceLink : IServiceLink
             {
                 ServiceTimeLeft timeLeft => status => status with { MinutesLeft = timeLeft.Minutes },
                 ServicePairing pairing => status => status with { Pairing = pairing.Status },
+                ServiceOverlay overlay => status => status with { IsOverlayShown = overlay.IsShown },
                 ServiceWelcome => null,
             }
             : null;
@@ -178,7 +183,8 @@ internal sealed class ServiceLink : IServiceLink
         while (!cancellationToken.IsCancellationRequested)
         {
             await _dispatcher.Run(static () => { }, cancellationToken);
-            await SendInTurn(stream, gate, new AgentHeartbeat(), cancellationToken);
+            var type = ChannelJsonContext.Default.AgentMessage;
+            await MessageWriter.WriteInTurn<AgentMessage>(stream, gate, new AgentHeartbeat(), type, cancellationToken);
             await Task.Delay(_heartbeatInterval, _time, cancellationToken);
         }
 
@@ -192,26 +198,9 @@ internal sealed class ServiceLink : IServiceLink
         CancellationToken cancellationToken
     )
     {
+        var type = ChannelJsonContext.Default.AgentMessage;
         await foreach (var request in requests.ReadAllAsync(cancellationToken))
-            await SendInTurn(stream, gate, request, cancellationToken);
-    }
-
-    private static async Task SendInTurn(
-        Stream stream,
-        SemaphoreSlim gate,
-        AgentMessage message,
-        CancellationToken cancellationToken
-    )
-    {
-        await gate.WaitAsync(cancellationToken);
-        try
-        {
-            await Send(stream, message, cancellationToken);
-        }
-        finally
-        {
-            gate.Release();
-        }
+            await MessageWriter.WriteInTurn(stream, gate, request, type, cancellationToken);
     }
 
     private static Task Send(Stream stream, AgentMessage message, CancellationToken cancellationToken) =>

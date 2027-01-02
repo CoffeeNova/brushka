@@ -260,7 +260,7 @@ To connect a paired PC again, an administrator confirms UAC in the tray menu. Th
 
 ### 8.4a Overlay strength
 
-The overlay is a topmost, full-screen, borderless window that re-asserts focus and covers all monitors. It is not a secure desktop. If the child gets around it (task switching, killing the agent), the service backstop applies: when use is not allowed and the agent does not confirm the overlay is shown, the session is logged off after the grace period.
+The overlay is a topmost, full-screen, borderless window that re-asserts focus and covers all monitors. Its button "Switch user or shut down" locks the session, which leads to the other accounts and the power button. Without a connection to the service there is no overlay, so a fault never leaves it on the screen. It is not a secure desktop. The agent tells the service that the overlay is visible, but a child can forge that, so nothing is ever allowed because of it. If the child gets around it (task switching, killing the agent), the service backstop applies: while use is not allowed, the session is logged off after a fixed time whatever the agent reports, and a missing confirmation can only make it earlier.
 
 ### 8.5 Offline behavior
 

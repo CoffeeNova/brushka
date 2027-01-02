@@ -13,6 +13,7 @@ namespace Brushka.Windows.IntegrationTests.Hosting;
 public class ServiceHostFactoryTests
 {
     private const string Key = "Test:Value";
+    private const string OverlaySwitch = "--Development:Overlay=true";
 
     private ServiceHostFolders _folders = null!;
 
@@ -147,7 +148,35 @@ public class ServiceHostFactoryTests
         string[] expected = ["PairingStartup", "DevelopmentPairing"];
         services.Where(expected.Contains).ShouldBe(expected);
     }
+
+    [Test]
+    public void CreateBuilder_HasDevelopmentOverlay_WhenItIsSwitchedOn()
+    {
+        // Arrange
+        string[] args = ["--console", "--environment", "Development", OverlaySwitch];
+        using var host = ServiceHostFactory.CreateBuilder(args, _folders.Paths).Build();
+
+        // Act
+        var services = HostedServiceNames(host);
+
+        // Assert
+        services.ShouldContain("DevelopmentOverlay");
+    }
 #else
+    [Test]
+    public void CreateBuilder_HasNoDevelopmentOverlay_WhenBuiltForRelease()
+    {
+        // Arrange
+        string[] args = ["--console", "--environment", "Development", OverlaySwitch];
+        using var host = ServiceHostFactory.CreateBuilder(args, _folders.Paths).Build();
+
+        // Act
+        var services = HostedServiceNames(host);
+
+        // Assert
+        services.ShouldNotContain("DevelopmentOverlay");
+    }
+
     [Test]
     public void CreateBuilder_HasNoDevelopmentPairing_WhenBuiltForRelease()
     {
@@ -162,6 +191,22 @@ public class ServiceHostFactoryTests
         services.ShouldNotContain("DevelopmentPairing");
     }
 #endif
+
+    [TestCase("--console", "--environment", "Development")]
+    [TestCase("--console", "--environment", "Development", "--Development:Overlay=false")]
+    [TestCase("--console", OverlaySwitch)]
+    [TestCase("--environment", "Development", OverlaySwitch)]
+    public void CreateBuilder_HasNoDevelopmentOverlay_WhenOneConditionIsMissing(params string[] args)
+    {
+        // Arrange
+        using var host = ServiceHostFactory.CreateBuilder(args, _folders.Paths).Build();
+
+        // Act
+        var services = HostedServiceNames(host);
+
+        // Assert
+        services.ShouldNotContain("DevelopmentOverlay");
+    }
 
     [Test]
     public void CreateBuilder_HasNoDevelopmentPairing_WhenConsoleInProduction()

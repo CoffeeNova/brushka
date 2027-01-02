@@ -1,6 +1,7 @@
 using Brushka.Windows.Contracts.Channel;
 using Brushka.Windows.Contracts.Pairing;
 using Brushka.Windows.UnitTests.Channels;
+using static Brushka.Windows.UnitTests.Support.Waiting;
 
 namespace Brushka.Windows.UnitTests.Agents;
 
@@ -36,6 +37,7 @@ public sealed class AgentChannelTests
 
     [TestCase("""{"type":"hello","protocolVersion":2}""" + "\n")]
     [TestCase(Heartbeat)]
+    [TestCase("""{"type":"overlayShown"}""" + "\n")]
     [TestCase("{\n")]
     public async Task Serve_Disconnects_WhenFirstMessageIsRefused(string text)
     {
@@ -286,7 +288,7 @@ public sealed class AgentChannelTests
         await agent.Send(new AgentHeartbeat());
 
         // Assert
-        await ChannelFixture.Until(() => _fixture.Channel.HasHeartbeat);
+        await Until(() => _fixture.Channel.HasHeartbeat);
         _fixture.Pairing.Current.ShouldBeSameAs(connected);
     }
 
@@ -300,7 +302,7 @@ public sealed class AgentChannelTests
         var silence = _fixture.WatchSilence();
         await _fixture.Pass(5);
         await agent.Send(new AgentStartPairing());
-        await ChannelFixture.Until(() => _fixture.Pairing.Current is PairingPreparing);
+        await Until(() => _fixture.Pairing.Current is PairingPreparing);
 
         // Act
         await _fixture.Pass(1);
@@ -371,7 +373,7 @@ public sealed class AgentChannelTests
 
         // Act
         await agent.SendText(Heartbeat);
-        await ChannelFixture.Until(() => _fixture.Channel.HasHeartbeat);
+        await Until(() => _fixture.Channel.HasHeartbeat);
         await _fixture.Pass(5);
 
         // Assert
@@ -387,7 +389,7 @@ public sealed class AgentChannelTests
         var silence = _fixture.WatchSilence();
         await _fixture.Pass(5);
         await agent.SendText(Heartbeat);
-        await ChannelFixture.Until(() => _fixture.Channel.HasHeartbeat);
+        await Until(() => _fixture.Channel.HasHeartbeat);
         await _fixture.Pass(5);
 
         // Act
@@ -432,6 +434,26 @@ public sealed class AgentChannelTests
         // Assert
         await _fixture.Time.WaitForDelay(TestContext.CurrentContext.CancellationToken);
         silence.IsCompleted.ShouldBeFalse();
+    }
+
+    [Test]
+    public async Task WaitForSilence_Ends_WhenAgentSendsOnlyOverlayShown()
+    {
+        // Arrange
+        _fixture.Overlay.Show();
+        _fixture.Serve();
+        var agent = await _fixture.Greet();
+        var silence = _fixture.WatchSilence();
+        await _fixture.Pass(5);
+        await agent.Send(new AgentOverlayShown());
+        await Until(() => _fixture.Overlay.IsConfirmed);
+
+        // Act
+        await _fixture.Pass(1);
+
+        // Assert
+        await silence.WaitAsync(TimeSpan.FromSeconds(5));
+        _fixture.Channel.HasHeartbeat.ShouldBeFalse();
     }
 
     private static async Task ReceiveUntil(MessagePeer<AgentMessage, ServiceMessage> agent, ServiceMessage last)

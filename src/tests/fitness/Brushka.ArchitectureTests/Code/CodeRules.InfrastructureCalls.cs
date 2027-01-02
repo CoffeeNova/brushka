@@ -12,8 +12,10 @@ public static partial class CodeRules
     // The theme generator has no Infrastructure project, so its one adapter is named here.
     private const string ThemeFilesAdapter = "shared/theming/Brushka.Shared.Theming/Cli/ThemeFiles.cs";
 
-    // The agent has no Infrastructure layer, so its one adapter that starts a process is named here.
+    // The agent has no Infrastructure layer, so its adapters that call Windows are named here.
     private const string ElevationAdapter = "windows/Brushka.Windows.Agent/Reset/WindowsElevation.cs";
+    private const string ForegroundAdapter = "windows/Brushka.Windows.Agent/Overlay/WindowsForeground.cs";
+    private const string SessionLockAdapter = "windows/Brushka.Windows.Agent/Overlay/WindowsSessionLock.cs";
 
     public static async Task<IReadOnlyList<Violation>> DirectInfrastructureCallViolations(
         string sourceRoot,
@@ -57,5 +59,7 @@ public static partial class CodeRules
         path.StartsWith(TestsPrefix, StringComparison.Ordinal)
         || path.Contains(InfrastructureProject, StringComparison.Ordinal)
         || string.Equals(path, ThemeFilesAdapter, StringComparison.Ordinal)
-        || string.Equals(path, ElevationAdapter, StringComparison.Ordinal);
+        || string.Equals(path, ElevationAdapter, StringComparison.Ordinal)
+        || string.Equals(path, ForegroundAdapter, StringComparison.Ordinal)
+        || string.Equals(path, SessionLockAdapter, StringComparison.Ordinal);
 }

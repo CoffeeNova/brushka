@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Brushka.Windows.Application.Overlay;
 using Brushka.Windows.Application.Pairing;
 using Brushka.Windows.Application.Time;
 using Brushka.Windows.Contracts.Channel;
@@ -12,6 +13,7 @@ internal sealed class AgentChannel : IAgentChannel
     private readonly int _sessionId;
     private readonly IUnbiasedClock _clock;
     private readonly IPairingState _pairing;
+    private readonly ISessionOverlay _overlay;
     private readonly TimeProvider _time;
     private readonly ILogger<AgentChannel> _logger;
 
@@ -31,6 +33,7 @@ internal sealed class AgentChannel : IAgentChannel
         int sessionId,
         IUnbiasedClock clock,
         IPairingState pairing,
+        ISessionOverlay overlay,
         TimeProvider time,
         ILogger<AgentChannel> logger
     )
@@ -40,6 +43,7 @@ internal sealed class AgentChannel : IAgentChannel
         _sessionId = sessionId;
         _clock = clock;
         _pairing = pairing;
+        _overlay = overlay;
         _time = time;
         _logger = logger;
     }
@@ -137,7 +141,7 @@ internal sealed class AgentChannel : IAgentChannel
         CancellationTokenSource connection
     )
     {
-        var statuses = SendStatuses(stream, connection);
+        var sending = SendAll(stream, connection);
         try
         {
             var isOpen = true;
@@ -146,33 +150,48 @@ internal sealed class AgentChannel : IAgentChannel
         }
         finally
         {
-            await Close(connection, statuses);
+            await Close(connection, sending);
         }
     }
 
-    private async Task Close(CancellationTokenSource connection, Task statuses)
+    private async Task Close(CancellationTokenSource connection, Task sending)
     {
         LogDisconnected();
+        _overlay.WithdrawConfirmation();
         await connection.CancelAsync();
         try
         {
-            await statuses;
+            await sending;
         }
         catch (OperationCanceledException) when (connection.IsCancellationRequested)
         {
-            // Nothing is lost: the agent gets the current status when it connects again.
+            // Nothing is lost: the agent gets the current values when it connects again.
         }
     }
 
-    // The only writer after the welcome. A second one needs a lock: messages must not mix.
+    private async Task SendAll(Stream stream, CancellationTokenSource connection)
+    {
+        using var gate = new SemaphoreSlim(1);
+        var statuses = _pairing.Watch(connection.Token).Select(status => (ServiceMessage)new ServicePairing(status));
+        var orders = _overlay
+            .Watch(connection.Token)
+            .Select(order => (ServiceMessage)new ServiceOverlay(order.IsShown));
+        await Task.WhenAll(SendEach(stream, gate, statuses, connection), SendEach(stream, gate, orders, connection));
+    }
+
     // A failure that is not a lost connection has to surface at once, so it also ends the reading.
-    private async Task SendStatuses(Stream stream, CancellationTokenSource connection)
+    private static async Task SendEach(
+        Stream stream,
+        SemaphoreSlim gate,
+        IAsyncEnumerable<ServiceMessage> messages,
+        CancellationTokenSource connection
+    )
     {
         try
         {
             var type = ChannelJsonContext.Default.ServiceMessage;
-            await foreach (var status in _pairing.Watch(connection.Token))
-                await MessageWriter.Write(stream, new ServicePairing(status), type, connection.Token);
+            await foreach (var message in messages)
+                await MessageWriter.WriteInTurn(stream, gate, message, type, connection.Token);
         }
         catch (IOException)
         {
@@ -223,14 +242,19 @@ internal sealed class AgentChannel : IAgentChannel
             AgentHeartbeat => null,
             AgentStartPairing when !connected => ChannelProblem.StartBeforeHello,
             AgentStartPairing => null,
+            AgentOverlayShown when !connected => ChannelProblem.OverlayShownBeforeHello,
+            AgentOverlayShown => null,
         };
 
     private void Record(AgentMessage message)
     {
-        if (message is AgentStartPairing)
-            _pairing.RequestStart();
-        else
-            RecordSign(message);
+        Action record = message switch
+        {
+            AgentStartPairing => _pairing.RequestStart,
+            AgentOverlayShown => _overlay.Confirm,
+            AgentHello or AgentHeartbeat => () => RecordSign(message),
+        };
+        record();
     }
 
     // Only the first hello counts: an agent that hangs could reconnect again and again.
@@ -293,6 +317,7 @@ internal sealed class AgentChannel : IAgentChannel
         OtherVersion,
         HeartbeatBeforeHello,
         StartBeforeHello,
+        OverlayShownBeforeHello,
         RepeatedHello,
     }
 }

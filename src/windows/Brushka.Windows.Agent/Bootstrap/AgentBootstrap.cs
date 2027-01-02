@@ -3,6 +3,7 @@ using Brushka.Windows.Agent.About;
 using Brushka.Windows.Agent.Browsing;
 using Brushka.Windows.Agent.Connection;
 using Brushka.Windows.Agent.Hosting;
+using Brushka.Windows.Agent.Overlay;
 using Brushka.Windows.Agent.Pairing;
 using Brushka.Windows.Agent.Reset;
 using Brushka.Windows.Agent.State;
@@ -26,6 +27,7 @@ internal static class AgentBootstrap
             services.AddSingleton(typeof(ISingleWindow<>), typeof(SingleWindow<>));
             services.AddAbout();
             services.AddPairing();
+            services.AddOverlay();
             services.AddSingleton<IElevation, WindowsElevation>();
             services.AddSingleton<IResetLauncher, ResetLauncher>();
             services.AddSingleton<ITrayViewModel, TrayViewModel>();
@@ -69,6 +71,15 @@ internal static class AgentBootstrap
             services.AddSingleton<IShownCode, ShownCode>();
             services.AddSingleton<IPairingWindowFactory, PairingWindowFactory>();
             services.AddSingleton<IPairingPresenter, PairingPresenter>();
+        }
+
+        private void AddOverlay()
+        {
+            services.AddSingleton<ISessionLock, WindowsSessionLock>();
+            services.AddSingleton<IForeground, WindowsForeground>();
+            services.AddSingleton<IMonitors, AvaloniaMonitors>();
+            services.AddSingleton<IOverlayWindowFactory, OverlayWindowFactory>();
+            services.AddSingleton<IOverlayPresenter, OverlayPresenter>();
         }
     }
 

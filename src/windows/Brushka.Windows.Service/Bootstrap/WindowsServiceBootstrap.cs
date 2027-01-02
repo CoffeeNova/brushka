@@ -98,7 +98,7 @@ internal static class WindowsServiceBootstrap
             builder.Services.AddHostedService<PairingStartup>();
 #if DEBUG
             if (runMode == ServiceRunMode.Console && builder.Environment.IsDevelopment())
-                builder.Services.AddHostedService<DevelopmentPairing>();
+                builder.AddDevelopmentModes();
 #endif
             if (runMode == ServiceRunMode.Service)
                 builder.Services.AddHostedService<AgentSupervision>();
@@ -108,6 +108,15 @@ internal static class WindowsServiceBootstrap
             builder.Services.AddHostedService<ResetListening>();
             builder.Services.AddHostedService<ServerReachabilityCheck>();
         }
+
+#if DEBUG
+        private void AddDevelopmentModes()
+        {
+            builder.Services.AddHostedService<DevelopmentPairing>();
+            if (builder.Configuration.GetValue<bool>(DevelopmentOverlay.SwitchKey))
+                builder.Services.AddHostedService<DevelopmentOverlay>();
+        }
+#endif
 
         // Kept for the Event Log provider it adds under the service control manager. UseServiceConnection replaces its
         // lifetime.

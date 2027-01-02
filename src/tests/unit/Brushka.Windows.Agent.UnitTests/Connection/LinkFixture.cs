@@ -43,6 +43,8 @@ internal sealed class LinkFixture : IAsyncDisposable
 
     public void StartPairing() => _link.StartPairing();
 
+    public void ConfirmOverlay() => _link.ConfirmOverlay();
+
     public Task Cancel() => _cancellation.CancelAsync();
 
     public Task<LinkEnd> End() => Running.WaitAsync(_waitLimit);
@@ -91,13 +93,6 @@ internal sealed class LinkFixture : IAsyncDisposable
         while (next != due);
 
         Time.Advance(due);
-    }
-
-    public static async Task Until(Func<bool> condition)
-    {
-        using var limit = new CancellationTokenSource(_waitLimit);
-        while (!condition())
-            await Task.Delay(TimeSpan.FromMilliseconds(5), limit.Token);
     }
 
     public async ValueTask DisposeAsync()

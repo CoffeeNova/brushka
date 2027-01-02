@@ -42,7 +42,11 @@ In a Debug build, `--console --environment Development` shows every pairing stat
 
 The codes are not real: the panel refuses them. The reset works only when the console runs as administrator, and it deletes the local data of your PC: the device credential, the controlled accounts, the usage, and the family time zone.
 
-A Release build contains none of this. CI builds only Debug, so run `dotnet test --project tests/integration/Brushka.Windows.IntegrationTests/Brushka.Windows.IntegrationTests.csproj -c Release` by hand after a change of the host.
+### Overlay in the developer mode
+
+Add `--Development:Overlay=true` to the arguments above to see the time-is-up overlay. It is off by default, because it covers every monitor. The service repeats 10 seconds without the overlay and 30 seconds with it. Its button locks your session. Stopping the service removes the overlay, also while it is shown.
+
+A Release build contains none of the developer mode. CI builds only Debug, so run `dotnet test --project tests/integration/Brushka.Windows.IntegrationTests/Brushka.Windows.IntegrationTests.csproj -c Release` by hand after a change of the host.
 
 ## Install as a service
 

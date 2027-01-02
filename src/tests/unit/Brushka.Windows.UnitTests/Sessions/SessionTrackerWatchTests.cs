@@ -1,5 +1,6 @@
 using Brushka.Windows.Application.Sessions;
 using static Brushka.Windows.UnitTests.Sessions.TestSessions;
+using static Brushka.Windows.UnitTests.Support.Waiting;
 
 namespace Brushka.Windows.UnitTests.Sessions;
 
@@ -118,11 +119,4 @@ public class SessionTrackerWatchTests
 
     private IAsyncEnumerator<IReadOnlyList<UserSession>> Subscribe() =>
         _fixture.Tracker.Watch(Token).GetAsyncEnumerator(Token);
-
-    private static async Task<IReadOnlyList<UserSession>> Next(IAsyncEnumerator<IReadOnlyList<UserSession>> states)
-    {
-        var moved = await states.MoveNextAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5), Token);
-        moved.ShouldBeTrue();
-        return states.Current;
-    }
 }

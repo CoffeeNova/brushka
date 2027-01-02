@@ -1,6 +1,7 @@
 using Brushka.Windows.Application.Broadcasting;
 using Brushka.Windows.Application.Pairing;
 using Brushka.Windows.Contracts.Pairing;
+using static Brushka.Windows.UnitTests.Support.Waiting;
 
 namespace Brushka.Windows.UnitTests.Pairing;
 
@@ -202,13 +203,6 @@ public sealed class PairingStateTests
 
     private static PairingCode Code(string userCode) =>
         new(userCode, $"https://panel.example/devices/add?code={userCode}");
-
-    private static async Task<PairingStatus> Next(IAsyncEnumerator<PairingStatus> statuses)
-    {
-        var moved = await statuses.MoveNextAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5), Token);
-        moved.ShouldBeTrue();
-        return statuses.Current;
-    }
 
     private IAsyncEnumerator<PairingStatus> Subscribe() => _state.Watch(Token).GetAsyncEnumerator(Token);
 }

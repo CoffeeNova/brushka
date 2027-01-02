@@ -111,4 +111,16 @@
   <data name="ResetRetry" xml:space="preserve">
     <value>Try again</value>
   </data>
+  <data name="OverlayHeading" xml:space="preserve">
+    <value>Time is up for today</value>
+  </data>
+  <data name="OverlayText" xml:space="preserve">
+    <value>Your screen time for today is used up.</value>
+  </data>
+  <data name="OverlayAction" xml:space="preserve">
+    <value>Switch user or shut down</value>
+  </data>
+  <data name="OverlayProblem" xml:space="preserve">
+    <value>Windows could not lock the PC. Press Ctrl+Alt+Del to switch user or shut down.</value>
+  </data>
 </root>

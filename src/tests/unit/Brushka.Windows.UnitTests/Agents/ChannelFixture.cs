@@ -1,6 +1,7 @@
 using System.Threading.Channels;
 using Brushka.Windows.Application.Agents;
 using Brushka.Windows.Application.Broadcasting;
+using Brushka.Windows.Application.Overlay;
 using Brushka.Windows.Application.Pairing;
 using Brushka.Windows.Contracts.Channel;
 using Brushka.Windows.Contracts.Pairing;
@@ -32,7 +33,7 @@ internal sealed class ChannelFixture : IAsyncDisposable
         Pairing = pairing ?? new PairingState(new LatestValueBroadcaster<PairingStatus>());
         _pipe.Accept(default).ReturnsForAnyArgs(call => Accept(call.Arg<CancellationToken>()));
         _pipe.When(pipe => pipe.Disconnect()).Do(_ => _current?.Dispose());
-        Channel = new AgentChannel(_pipe, PipeName, sessionId: 1, Clock, Pairing, Time, Logger);
+        Channel = new AgentChannel(_pipe, PipeName, sessionId: 1, Clock, Pairing, Overlay, Time, Logger);
     }
 
     public FakeUnbiasedClock Clock { get; } = new();
@@ -42,6 +43,8 @@ internal sealed class ChannelFixture : IAsyncDisposable
     public FakeLogger<AgentChannel> Logger { get; } = new();
 
     public PairingState Pairing { get; }
+
+    public SessionOverlay Overlay { get; } = new(new LatestValueBroadcaster<OverlayOrder>());
 
     public AgentChannel Channel { get; }
 
@@ -75,13 +78,6 @@ internal sealed class ChannelFixture : IAsyncDisposable
             Clock.Advance(delay);
             Time.Advance(delay);
         }
-    }
-
-    public static async Task Until(Func<bool> condition)
-    {
-        using var limit = new CancellationTokenSource(_waitLimit);
-        while (!condition())
-            await Task.Delay(TimeSpan.FromMilliseconds(5), limit.Token);
     }
 
     // Also proves that neither task failed.
