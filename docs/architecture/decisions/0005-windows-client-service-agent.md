@@ -135,3 +135,18 @@ Owner decisions.
 | Show the code only to administrators | The service must find out who is an administrator, and a parent who installs from the child's account sees nothing | Rejected |
 | Let the normal agent reset the pairing | It runs as the child, so the child could remove the PC from the family | Rejected |
 | UAC for starting codes again after 24 hours | The code was visible in every account before, so UAC would protect nothing | Rejected |
+
+## Update 2027-01-02: overlay orders
+
+Owner decisions.
+
+- The service keeps one overlay order per sign-in, shown or hidden, hidden at first. The agent of that sign-in gets it after the welcome and at every change; a slow agent gets the latest order, not every step. The order survives a restart of the agent and a reconnect, and is forgotten when the sign-in ends, because Windows reuses session numbers.
+- The agent answers with `overlayShown` once its windows are open. The service keeps this confirmation until it hides the overlay or the connection is lost. A child can forge it, so nothing may be allowed because of it. The message causes no action, so `startPairing` stays the only exception.
+- `overlayShown` while the order is "hidden" is ignored without ending the connection, because a hide can cross a confirmation on the way.
+- Without a connection to the service the agent shows no overlay. A fault counts in favour of the child. After a short loss the overlay is gone for about a second.
+
+| Approach | Reason | Outcome |
+|---|---|---|
+| The overlay is a window of the agent | Needs no new process or rights. A child can remove it for some seconds by ending the agent | Chosen for the first version |
+| An overlay that a child cannot end | Needs a prototype and another process | A later step |
+| Disconnect the session when time is up | Works without an overlay, but acts for the user | Rejected |

@@ -40,14 +40,14 @@ An event connects two classes outside of DI: the constructor does not show who l
 
 | Event today | Replacement |
 |---|---|
-| `IAgentState.Changed` | Handlers of the status (for example `IAgentStatusHandler`) registered in `AgentBootstrap` and called by a publisher that gets them through its constructor |
+| `IAgentState.Changed`, which `PairingPresenter`, `OverlayPresenter`, and the view models follow | Handlers of the status (for example `IAgentStatusHandler`) registered in `AgentBootstrap` and called by a publisher that gets them through its constructor |
 | `IResetViewModel.Finished` | The result of `Confirm`; the window closes itself |
 | `IServiceConnection.SessionChanged` | An interface that `ServiceConnectionLifetime` hands to the connection when the host starts |
 
 Acceptance criteria:
-- In `src/windows/` the only declared events are `PropertyChanged` of the view models and `IShownWindow.Closed`, which the Avalonia `Window` raises. Code subscribes only to these two and to events of Avalonia types (`Click`, `Opened`, `Exit`, `ShutdownRequested`).
+- In `src/windows/` the only declared events are `PropertyChanged` of the view models and `IShownWindow.Closed`, which the Avalonia `Window` raises. Code subscribes only to these two and to events of Avalonia types (`Click`, `Opened`, `Deactivated`, `Exit`, `ShutdownRequested`).
 - `IAgentState` only holds the current status. A new status is stored first and then given to every handler, in the order of registration, synchronously on the UI thread. No status is skipped (test).
-- `PairingPresenter` has no `Start` and needs no call before the connection starts. `IPairingPresenter` and its status handler are the same instance (test with the real registrations).
+- `PairingPresenter` and `OverlayPresenter` have no `Start` and need no call before the connection starts. `IPairingPresenter` and its status handler are the same instance (test with the real registrations).
 - The open pairing window still follows the status, and a closed one gets none (test).
 - All services of the agent and of the reset process resolve from the real registrations without a circular dependency (test).
 - A session change that Windows reports after the host has started still refreshes the sessions, and one that arrives before or after the host runs does no harm (test).
@@ -60,7 +60,7 @@ Notes:
 - `PairingViewModel` is created for each window, so it cannot be a registered handler. `PairingPresenter` passes the status on to the open window.
 - Do not use `Watch` with `IAsyncEnumerable` in the agent: it may skip values, and the pairing window opens on a transition between two statuses.
 - `ServiceConnection` is created before the host and its container, so it cannot get a handler through its constructor.
-- Do it before E04-F01-S03 and E07-F04-S01, which add more code that reacts to the status.
+- Do it before E04-F01-S03, which adds more code that reacts to the status.
 - Out of scope: the web panel. `ISessionState.Changed` has one subscriber, the Blazor component `SessionGate`, which the renderer creates and DI cannot inject anywhere.
 ### E07-F09-S01 UI design brief
 Milestone: M1 | Status: Done | Depends on: none
@@ -146,6 +146,8 @@ Milestone: M1 | Status: Todo | Depends on: E07-F01-S01
 Acceptance criteria:
 - On command from the service, a borderless, topmost, full-screen window covers every monitor, re-asserts focus when lost, and cannot be closed with Alt+F4 or Escape.
 - The agent confirms to the service that the overlay is visible, and hides it on command.
+- One button, "Switch user or shut down", locks the session, so a sibling can use the PC. Nothing is closed.
+- Without a connection to the service there is no overlay, and it never holds up a sign-out or a shutdown of Windows.
 - Checked on a real PC with a game in borderless and in exclusive full screen: whether the overlay is visible and takes the input. The result is recorded in [ADR-0006](../../architecture/decisions/0006-avalonia-agent-ui.md), because the warnings (E07-F03) have the same limit. The sign-out by the service does not depend on it.
 - Each new message type from the agent has hostile-input tests (malformed, oversized, repeated, and out of order): it ends at most its own connection, never the service.
 - Text and layout use theme tokens and resource strings (all supported languages, following the Windows display language).

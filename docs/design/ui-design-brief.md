@@ -210,11 +210,11 @@ Stages 1, 2, and 3, see the states | Planned | Ref E07-F04, E06-F04
 The most important screen for the child. It appears over a game or a video.
 
 - Content: what happened, when there is time again, and that the PC will sign out by itself.
-- Actions: "Request more time" and "Parent PIN". The internal version has no buttons.
+- Actions: "Switch user or shut down", which locks the session and so leads to the other accounts and the power button, "Request more time", and "Parent PIN". The internal version has only the first one.
 - The child cannot close it. There is no "OK" and no "Close".
 - States:
-  - Time is up for today, with both buttons (stage 1, the trial screen)
-  - Time is up for today, without buttons (stage 2)
+  - Time is up for today, with all buttons (stage 1, the trial screen)
+  - Time is up for today, only with "Switch user or shut down" (stage 2)
   - Countdown before the PC signs the child out (stage 2)
   - The child signs in and has no time today (stage 2)
   - The next time is not known, for example because tomorrow has no time either (stage 2)
