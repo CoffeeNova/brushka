@@ -53,17 +53,15 @@ public sealed class InfrastructureCallRulesTests
         violations.ShouldHaveSingleItem().Project.ShouldBe(Service);
     }
 
-    [Test]
-    public void DirectInfrastructureCallViolations_ReportsFile_WhenItIsNextToExemptAdapter()
+    [TestCase("windows/Brushka.Windows.Agent/Reset/ResetLauncher.cs", "Process.Start(info);")]
+    [TestCase("windows/Brushka.Windows.Agent/Overlay/OverlayPresenter.cs", "[LibraryImport(\"user32.dll\")]")]
+    public void DirectInfrastructureCallViolations_ReportsFile_WhenItIsNextToExemptAdapter(string path, string line)
     {
-        // Arrange
-        const string Neighbor = "windows/Brushka.Windows.Agent/Reset/ResetLauncher.cs";
-
         // Act
-        var violations = CodeRules.DirectInfrastructureCallViolations([(Neighbor, "Process.Start(info);")]);
+        var violations = CodeRules.DirectInfrastructureCallViolations([(path, line)]);
 
         // Assert
-        violations.ShouldHaveSingleItem().Project.ShouldBe(Neighbor);
+        violations.ShouldHaveSingleItem().Project.ShouldBe(path);
     }
 
     [TestCase(Service, "// File.ReadAllText would follow the link.")]
@@ -76,6 +74,7 @@ public sealed class InfrastructureCallRulesTests
     [TestCase("tests/unit/Any.cs", "File.Delete(path);")]
     [TestCase("shared/theming/Brushka.Shared.Theming/Cli/ThemeFiles.cs", "File.Delete(path);")]
     [TestCase("windows/Brushka.Windows.Agent/Reset/WindowsElevation.cs", "using var process = Process.Start(info);")]
+    [TestCase("windows/Brushka.Windows.Agent/Overlay/WindowsSessionLock.cs", "[LibraryImport(\"user32.dll\")]")]
     public void DirectInfrastructureCallViolations_ReturnsNone_WhenLineIsAllowed(string path, string line)
     {
         // Act
