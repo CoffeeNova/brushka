@@ -7,6 +7,7 @@ namespace Brushka.Windows.Contracts.Channel;
 [JsonDerivedType(typeof(ServiceWelcome), "welcome")]
 [JsonDerivedType(typeof(ServiceTimeLeft), "timeLeft")]
 [JsonDerivedType(typeof(ServicePairing), "pairing")]
+[JsonDerivedType(typeof(ServiceOverlay), "overlay")]
 public closed record ServiceMessage;
 
 public sealed record ServiceWelcome(int ProtocolVersion) : ServiceMessage;
@@ -15,3 +16,5 @@ public sealed record ServiceWelcome(int ProtocolVersion) : ServiceMessage;
 public sealed record ServiceTimeLeft(int? Minutes) : ServiceMessage;
 
 public sealed record ServicePairing(PairingStatus Status) : ServiceMessage;
+
+public sealed record ServiceOverlay(bool IsShown) : ServiceMessage;

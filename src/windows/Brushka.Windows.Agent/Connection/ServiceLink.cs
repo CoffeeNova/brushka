@@ -121,6 +121,7 @@ internal sealed class ServiceLink : IServiceLink
             {
                 ServiceTimeLeft timeLeft => status => status with { MinutesLeft = timeLeft.Minutes },
                 ServicePairing pairing => status => status with { Pairing = pairing.Status },
+                ServiceOverlay => static status => status,
                 ServiceWelcome => null,
             }
             : null;

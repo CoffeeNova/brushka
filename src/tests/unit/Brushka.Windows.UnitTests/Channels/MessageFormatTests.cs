@@ -12,6 +12,7 @@ public sealed class MessageFormatTests
         new(new AgentHello(1), """{"type":"hello","protocolVersion":1}"""),
         new(new AgentHeartbeat(), """{"type":"heartbeat"}"""),
         new(new AgentStartPairing(), """{"type":"startPairing"}"""),
+        new(new AgentOverlayShown(), """{"type":"overlayShown"}"""),
     ];
 
     private static readonly TestCaseData[] _serviceMessages =
@@ -19,6 +20,7 @@ public sealed class MessageFormatTests
         new(new ServiceWelcome(1), """{"type":"welcome","protocolVersion":1}"""),
         new(new ServiceTimeLeft(80), """{"type":"timeLeft","minutes":80}"""),
         new(new ServiceTimeLeft(null), """{"type":"timeLeft","minutes":null}"""),
+        new(new ServiceOverlay(true), """{"type":"overlay","isShown":true}"""),
         new(new ServicePairing(new PairingPreparing()), """{"type":"pairing","status":{"state":"preparing"}}"""),
         new(
             new ServicePairing(new PairingCode("BCDF-GHJK", "https://panel.example/devices/add?code=BCDF-GHJK")),

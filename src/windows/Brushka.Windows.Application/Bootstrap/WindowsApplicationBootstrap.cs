@@ -2,6 +2,7 @@ using Brushka.Windows.Application.Accounting;
 using Brushka.Windows.Application.Agents;
 using Brushka.Windows.Application.Broadcasting;
 using Brushka.Windows.Application.Credentials;
+using Brushka.Windows.Application.Overlay;
 using Brushka.Windows.Application.Pairing;
 using Brushka.Windows.Application.Server;
 using Brushka.Windows.Application.Sessions;
@@ -23,6 +24,7 @@ public static class WindowsApplicationBootstrap
             services.AddSessions(configuration);
             services.AddAccounting();
             services.AddAgents();
+            services.AddOverlay();
             services.AddPairing(configuration, policy);
             return services;
         }
@@ -64,6 +66,12 @@ public static class WindowsApplicationBootstrap
             services.AddSingleton<ISessionAgentFactory, SessionAgentFactory>();
             services.AddSingleton<ILeftoverAgents, LeftoverAgents>();
             services.AddSingleton<IAgentSupervisor, AgentSupervisor>();
+        }
+
+        private void AddOverlay()
+        {
+            services.AddSingleton<ISessionOverlayFactory, SessionOverlayFactory>();
+            services.AddSingleton<IOverlayOrders, OverlayOrders>();
         }
 
         private void AddPairing(IConfiguration configuration, ServerAddressPolicy policy)

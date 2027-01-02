@@ -223,13 +223,15 @@ internal sealed class AgentChannel : IAgentChannel
             AgentHeartbeat => null,
             AgentStartPairing when !connected => ChannelProblem.StartBeforeHello,
             AgentStartPairing => null,
+            AgentOverlayShown when !connected => ChannelProblem.OverlayShownBeforeHello,
+            AgentOverlayShown => null,
         };
 
     private void Record(AgentMessage message)
     {
         if (message is AgentStartPairing)
             _pairing.RequestStart();
-        else
+        else if (message is not AgentOverlayShown)
             RecordSign(message);
     }
 
@@ -293,6 +295,7 @@ internal sealed class AgentChannel : IAgentChannel
         OtherVersion,
         HeartbeatBeforeHello,
         StartBeforeHello,
+        OverlayShownBeforeHello,
         RepeatedHello,
     }
 }
