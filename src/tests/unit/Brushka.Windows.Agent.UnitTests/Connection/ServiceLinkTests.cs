@@ -184,6 +184,100 @@ public sealed class ServiceLinkTests
     }
 
     [Test]
+    public async Task Run_UpdatesOverlay_WhenOrderArrives()
+    {
+        // Arrange
+        var service = await _fixture.Greet();
+
+        // Act
+        await service.Send(new ServiceOverlay(true));
+        await LinkFixture.Until(() => _fixture.State.Current == _connected with { IsOverlayShown = true });
+        await service.Send(new ServiceOverlay(false));
+
+        // Assert
+        await LinkFixture.Until(() => _fixture.State.Current == _connected);
+    }
+
+    [Test]
+    public async Task Run_KeepsOverlay_WhenPairingArrives()
+    {
+        // Arrange
+        var service = await _fixture.Greet();
+        await service.Send(new ServiceOverlay(true));
+
+        // Act
+        await service.Send(new ServicePairing(new PairingPreparing()));
+
+        // Assert
+        var expected = _connected with { Pairing = new PairingPreparing(), IsOverlayShown = true };
+        await LinkFixture.Until(() => _fixture.State.Current == expected);
+    }
+
+    [Test]
+    public async Task Run_KeepsPairing_WhenOverlayArrives()
+    {
+        // Arrange
+        var service = await _fixture.Greet();
+        await service.Send(new ServicePairing(new PairingPreparing()));
+
+        // Act
+        await service.Send(new ServiceOverlay(true));
+
+        // Assert
+        var expected = _connected with { Pairing = new PairingPreparing(), IsOverlayShown = true };
+        await LinkFixture.Until(() => _fixture.State.Current == expected);
+    }
+
+    [Test]
+    public async Task Run_HidesOverlay_WhenConnectionIsLost()
+    {
+        // Arrange
+        var service = await _fixture.Greet();
+        await service.Send(new ServiceOverlay(true));
+        await LinkFixture.Until(() => _fixture.State.Current.IsOverlayShown);
+
+        // Act
+        service.Leave();
+
+        // Assert
+        await LinkFixture.Until(() => _fixture.State.Current == _disconnected);
+    }
+
+    [Test]
+    public async Task ConfirmOverlay_SendsMessage_WhenConnected()
+    {
+        // Arrange
+        var service = await _fixture.Greet();
+
+        // Act
+        _fixture.ConfirmOverlay();
+
+        // Assert
+        var message = await service.Receive();
+        message.ShouldBe(new AgentOverlayShown());
+    }
+
+    [Test]
+    public async Task ConfirmOverlay_SendsNothing_WhenNotConnected()
+    {
+        // Arrange
+        var first = await _fixture.Greet();
+        first.Leave();
+        await LinkFixture.Until(() => _fixture.State.Current == _disconnected);
+        var second = _fixture.Offer();
+
+        // Act
+        _fixture.ConfirmOverlay();
+        await _fixture.Pass(1);
+        await LinkFixture.Welcome(second);
+        await _fixture.Pass(5);
+        var next = await second.Receive();
+
+        // Assert
+        next.ShouldBe(new AgentHeartbeat());
+    }
+
+    [Test]
     public async Task StartPairing_SendsRequest_WhenConnected()
     {
         // Arrange

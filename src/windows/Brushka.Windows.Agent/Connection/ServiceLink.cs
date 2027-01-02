@@ -47,7 +47,11 @@ internal sealed class ServiceLink : IServiceLink
         }
     }
 
-    public void StartPairing() => _requests?.Writer.TryWrite(new AgentStartPairing());
+    public void StartPairing() => Request(new AgentStartPairing());
+
+    public void ConfirmOverlay() => Request(new AgentOverlayShown());
+
+    private void Request(AgentMessage message) => _requests?.Writer.TryWrite(message);
 
     private async Task Connect(string pipeName, CancellationTokenSource unwelcomed, CancellationToken cancellationToken)
     {
@@ -121,7 +125,7 @@ internal sealed class ServiceLink : IServiceLink
             {
                 ServiceTimeLeft timeLeft => status => status with { MinutesLeft = timeLeft.Minutes },
                 ServicePairing pairing => status => status with { Pairing = pairing.Status },
-                ServiceOverlay => static status => status,
+                ServiceOverlay overlay => status => status with { IsOverlayShown = overlay.IsShown },
                 ServiceWelcome => null,
             }
             : null;
