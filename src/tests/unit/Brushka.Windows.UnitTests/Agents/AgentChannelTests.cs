@@ -36,6 +36,7 @@ public sealed class AgentChannelTests
 
     [TestCase("""{"type":"hello","protocolVersion":2}""" + "\n")]
     [TestCase(Heartbeat)]
+    [TestCase("""{"type":"overlayShown"}""" + "\n")]
     [TestCase("{\n")]
     public async Task Serve_Disconnects_WhenFirstMessageIsRefused(string text)
     {
@@ -432,6 +433,26 @@ public sealed class AgentChannelTests
         // Assert
         await _fixture.Time.WaitForDelay(TestContext.CurrentContext.CancellationToken);
         silence.IsCompleted.ShouldBeFalse();
+    }
+
+    [Test]
+    public async Task WaitForSilence_Ends_WhenAgentSendsOnlyOverlayShown()
+    {
+        // Arrange
+        _fixture.Overlay.Show();
+        _fixture.Serve();
+        var agent = await _fixture.Greet();
+        var silence = _fixture.WatchSilence();
+        await _fixture.Pass(5);
+        await agent.Send(new AgentOverlayShown());
+        await ChannelFixture.Until(() => _fixture.Overlay.IsConfirmed);
+
+        // Act
+        await _fixture.Pass(1);
+
+        // Assert
+        await silence.WaitAsync(TimeSpan.FromSeconds(5));
+        _fixture.Channel.HasHeartbeat.ShouldBeFalse();
     }
 
     private static async Task ReceiveUntil(MessagePeer<AgentMessage, ServiceMessage> agent, ServiceMessage last)

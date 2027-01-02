@@ -1,5 +1,6 @@
 using Brushka.Windows.Application.Agents;
 using Brushka.Windows.Application.Broadcasting;
+using Brushka.Windows.Application.Overlay;
 using Brushka.Windows.Application.Pairing;
 using Brushka.Windows.Application.Time;
 using Brushka.Windows.Contracts.Pairing;
@@ -12,6 +13,7 @@ public sealed class AgentChannelFactoryTests
     private const string Sid = "S-1-5-21-1-2-3-1001";
 
     private IAgentPipes _pipes = null!;
+    private IOverlayOrders _overlays = null!;
     private AgentChannelFactory _factory = null!;
 
     [SetUp]
@@ -22,10 +24,12 @@ public sealed class AgentChannelFactoryTests
         _pipes
             .CreateForCurrentUser(default!)
             .ReturnsForAnyArgs(_ => new AgentPipeCreated(Substitute.For<IAgentPipe>()));
+        _overlays = Substitute.For<IOverlayOrders>();
         _factory = new AgentChannelFactory(
             _pipes,
             Substitute.For<IUnbiasedClock>(),
             new PairingState(new LatestValueBroadcaster<PairingStatus>()),
+            _overlays,
             TimeProvider.System,
             new FakeLogger<AgentChannel>()
         );
@@ -53,6 +57,28 @@ public sealed class AgentChannelFactoryTests
         // Assert
         channel.PipeName.ShouldBe("brushka-dev");
         _pipes.Received(1).CreateForCurrentUser("brushka-dev");
+    }
+
+    [Test]
+    public void Open_UsesOverlayOfSignIn_WhenCalled()
+    {
+        // Act
+        Opened(_factory.Open(1, Sid));
+
+        // Assert
+        _overlays.Received(1).OfSignIn(1, Sid);
+        _overlays.DidNotReceive().ForDevelopment();
+    }
+
+    [Test]
+    public void OpenForDevelopment_UsesDevelopmentOverlay_WhenCalled()
+    {
+        // Act
+        Opened(_factory.OpenForDevelopment());
+
+        // Assert
+        _overlays.Received(1).ForDevelopment();
+        _overlays.DidNotReceiveWithAnyArgs().OfSignIn(default, default!);
     }
 
     [Test]

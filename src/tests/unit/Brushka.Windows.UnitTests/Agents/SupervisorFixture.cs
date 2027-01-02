@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Threading.Channels;
 using Brushka.Windows.Application.Agents;
+using Brushka.Windows.Application.Overlay;
 using Brushka.Windows.UnitTests.Sessions;
 using Microsoft.Extensions.Logging.Testing;
 using NSubstitute.ExceptionExtensions;
@@ -31,12 +32,14 @@ internal sealed class SupervisorFixture : IAsyncDisposable
             Time,
             Logger
         );
-        _supervisor = new AgentSupervisor(Sessions.Tracker, Leftovers, agents);
+        _supervisor = new AgentSupervisor(Sessions.Tracker, Leftovers, agents, Overlays);
     }
 
     public TrackerFixture Sessions { get; } = new();
 
     public ILeftoverAgents Leftovers { get; } = Substitute.For<ILeftoverAgents>();
+
+    public IOverlayOrders Overlays { get; } = Substitute.For<IOverlayOrders>();
 
     public IAgentProcesses Processes { get; } = Substitute.For<IAgentProcesses>();
 

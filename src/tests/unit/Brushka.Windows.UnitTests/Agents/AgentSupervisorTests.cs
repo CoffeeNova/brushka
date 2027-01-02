@@ -543,6 +543,40 @@ public class AgentSupervisorTests
         agent.Process.Received(1).Terminate();
     }
 
+    [Test]
+    public async Task Run_ForgetsOverlay_WhenSignInEnds()
+    {
+        // Arrange
+        _fixture.Sessions.Read(ChildA(), ChildB());
+        _fixture.Start();
+        await _fixture.WaitForStart(1);
+        await _fixture.WaitForStart(2);
+
+        // Act
+        // The start of session 3 shows that the sign-out of session 1 has been applied.
+        _fixture.Sessions.Read(ChildB(), new SessionReading(3, SidA, IsActiveConsole: false, SessionLockState.Locked));
+        await _fixture.WaitForStart(3);
+
+        // Assert
+        _fixture.Overlays.Received().Forget(1, SidA);
+        _fixture.Overlays.DidNotReceive().Forget(2, SidB);
+    }
+
+    [Test]
+    public async Task Run_KeepsOverlay_WhenAgentRestarts()
+    {
+        // Arrange
+        _fixture.Sessions.Read(ChildA());
+        _fixture.Start();
+
+        // Act
+        await ExitRepeatedly(2);
+        await _fixture.WaitForStart(1);
+
+        // Assert
+        _fixture.Overlays.DidNotReceiveWithAnyArgs().Forget(default, default!);
+    }
+
     private static CancellationToken Token => TestContext.CurrentContext.CancellationToken;
 
     // Returns the delay before the next start.

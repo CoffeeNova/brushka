@@ -1,6 +1,7 @@
 using System.Threading.Channels;
 using Brushka.Windows.Application.Agents;
 using Brushka.Windows.Application.Broadcasting;
+using Brushka.Windows.Application.Overlay;
 using Brushka.Windows.Application.Pairing;
 using Brushka.Windows.Contracts.Channel;
 using Brushka.Windows.Contracts.Pairing;
@@ -27,12 +28,13 @@ internal sealed class ChannelFixture : IAsyncDisposable
     private Task? _silence;
 
     // Channels that share the pairing state are the agents of several sessions.
-    public ChannelFixture(PairingState? pairing = null)
+    public ChannelFixture(PairingState? pairing = null, SessionOverlay? overlay = null)
     {
+        Overlay = overlay ?? new SessionOverlay(new LatestValueBroadcaster<OverlayOrder>());
         Pairing = pairing ?? new PairingState(new LatestValueBroadcaster<PairingStatus>());
         _pipe.Accept(default).ReturnsForAnyArgs(call => Accept(call.Arg<CancellationToken>()));
         _pipe.When(pipe => pipe.Disconnect()).Do(_ => _current?.Dispose());
-        Channel = new AgentChannel(_pipe, PipeName, sessionId: 1, Clock, Pairing, Time, Logger);
+        Channel = new AgentChannel(_pipe, PipeName, sessionId: 1, Clock, Pairing, Overlay, Time, Logger);
     }
 
     public FakeUnbiasedClock Clock { get; } = new();
@@ -42,6 +44,8 @@ internal sealed class ChannelFixture : IAsyncDisposable
     public FakeLogger<AgentChannel> Logger { get; } = new();
 
     public PairingState Pairing { get; }
+
+    public SessionOverlay Overlay { get; }
 
     public AgentChannel Channel { get; }
 

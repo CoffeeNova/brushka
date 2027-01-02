@@ -4,6 +4,7 @@ using System.Security.Principal;
 using Brushka.Windows.Agent.Connection;
 using Brushka.Windows.Application.Agents;
 using Brushka.Windows.Application.Broadcasting;
+using Brushka.Windows.Application.Overlay;
 using Brushka.Windows.Application.Pairing;
 using Brushka.Windows.Application.Time;
 using Brushka.Windows.Contracts.Channel;
@@ -75,8 +76,8 @@ public sealed class PipeConnectorTests
     public async Task Connect_ReceivesPairingStatus_WhenServiceReportsIt()
     {
         // Arrange
-        var pairing = new PairingState(new LatestValueBroadcaster<PairingStatus>());
-        using var channel = OpenChannel(pairing);
+        var pairing = NewPairing();
+        using var channel = OpenChannel(pairing, Substitute.For<ISessionOverlay>());
         await using var serving = Serve(channel);
         await using var stream = await Open(channel.PipeName);
         await using var messages = Read(stream);
@@ -91,13 +92,39 @@ public sealed class PipeConnectorTests
         status.ShouldBe(new ServicePairing(new PairingConnected("Smith")));
     }
 
-    private static IAgentChannel OpenChannel(PairingState pairing)
+    [Test]
+    public async Task Connect_CarriesOverlayAndConfirmation_WhenPipeIsReal()
     {
+        // Arrange
+        var overlay = new SessionOverlay(new LatestValueBroadcaster<OverlayOrder>());
+        using var channel = OpenChannel(NewPairing(), overlay);
+        await using var serving = Serve(channel);
+        await using var stream = await Open(channel.PipeName);
+        await using var messages = Read(stream);
+        await Greet(stream, messages);
+
+        // Act
+        overlay.Show();
+        var order = await Next(messages);
+        await Send(stream, new AgentOverlayShown());
+
+        // Assert
+        order.ShouldBe(new ServiceOverlay(true));
+        await Until(() => overlay.IsConfirmed);
+    }
+
+    private static PairingState NewPairing() => new(new LatestValueBroadcaster<PairingStatus>());
+
+    private static IAgentChannel OpenChannel(PairingState pairing, ISessionOverlay overlay)
+    {
+        var overlays = Substitute.For<IOverlayOrders>();
+        overlays.OfSignIn(default, default!).ReturnsForAnyArgs(overlay);
         using var identity = WindowsIdentity.GetCurrent();
         var factory = new AgentChannelFactory(
             new WindowsAgentPipes(),
             Substitute.For<IUnbiasedClock>(),
             pairing,
+            overlays,
             TimeProvider.System,
             new FakeLogger<AgentChannel>()
         );
@@ -115,9 +142,19 @@ public sealed class PipeConnectorTests
         IAsyncEnumerator<ReadMessageResult<ServiceMessage>> messages
     )
     {
-        var type = ChannelJsonContext.Default.AgentMessage;
-        await MessageWriter.Write(stream, new AgentHello(ChannelProtocol.Version), type, Token);
+        await Send(stream, new AgentHello(ChannelProtocol.Version));
         return await Next(messages);
+    }
+
+    private static Task Send(Stream stream, AgentMessage message) =>
+        MessageWriter.Write(stream, message, ChannelJsonContext.Default.AgentMessage, Token);
+
+    private static async Task Until(Func<bool> condition)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(Token);
+        limit.CancelAfter(TimeSpan.FromSeconds(5));
+        while (!condition())
+            await Task.Delay(TimeSpan.FromMilliseconds(5), limit.Token);
     }
 
     private static async Task<ServiceMessage> Next(IAsyncEnumerator<ReadMessageResult<ServiceMessage>> messages)

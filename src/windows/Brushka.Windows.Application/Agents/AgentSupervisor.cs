@@ -1,3 +1,4 @@
+using Brushka.Windows.Application.Overlay;
 using Brushka.Windows.Application.Sessions;
 
 namespace Brushka.Windows.Application.Agents;
@@ -7,12 +8,19 @@ internal sealed class AgentSupervisor : IAgentSupervisor
     private readonly ISessionTracker _sessions;
     private readonly ILeftoverAgents _leftovers;
     private readonly ISessionAgentFactory _agents;
+    private readonly IOverlayOrders _overlays;
 
-    public AgentSupervisor(ISessionTracker sessions, ILeftoverAgents leftovers, ISessionAgentFactory agents)
+    public AgentSupervisor(
+        ISessionTracker sessions,
+        ILeftoverAgents leftovers,
+        ISessionAgentFactory agents,
+        IOverlayOrders overlays
+    )
     {
         _sessions = sessions;
         _leftovers = leftovers;
         _agents = agents;
+        _overlays = overlays;
     }
 
     public async Task Run(CancellationToken cancellationToken)
@@ -60,7 +68,10 @@ internal sealed class AgentSupervisor : IAgentSupervisor
         RemoveEnded(supervisions);
         var signIns = sessions.Select(session => session.SignIn).ToHashSet();
         foreach (var gone in supervisions.Where(supervision => !signIns.Contains(supervision.SignIn)))
+        {
             await gone.Cancellation.CancelAsync();
+            _overlays.Forget(gone.SignIn.SessionId, gone.SignIn.UserSid);
+        }
 
         signIns.ExceptWith(supervisions.Where(IsActive).Select(supervision => supervision.SignIn));
         foreach (var signIn in signIns)
