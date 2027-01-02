@@ -1,6 +1,6 @@
 # ADR-0018: Azure Container Apps with PostgreSQL on a shared VM
 
-Status: Accepted
+Status: Superseded by [ADR-0035](0035-docker-compose-servers.md). Nothing of it was built.
 
 Supersedes [ADR-0003](0003-single-vm-docker-compose.md).
 

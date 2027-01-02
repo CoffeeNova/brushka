@@ -20,7 +20,7 @@ Owner decisions of 2026-12-09 and 2026-12-10: parents and devices authenticate w
 ### One provider
 
 - Parents and devices authenticate with one external OpenID Connect provider: **Zitadel**, run as containers. The server is under AGPL-3.0 ([LICENSE](https://github.com/zitadel/zitadel/blob/main/LICENSE)), Login V2 under MIT ([LICENSE](https://github.com/zitadel/zitadel/blob/main/apps/login/LICENSE)). The API issues no tokens.
-- For now Zitadel runs only in local development. Where it runs for the deployed `dev` and `prod` environments is decided in E02-F05-S07, before the first deployment that needs sign-in. Options: Zitadel on the owner's VM, Zitadel in Container Apps, Zitadel Cloud, another hosted provider, a built-in provider.
+- Every deployed environment (`dev`, `preprod`, `prod`) runs its own Zitadel on its server, next to the API ([ADR-0035](0035-docker-compose-servers.md), owner decision of 2027-01-02). Rejected: Zitadel Cloud, whose free plan has no custom domain and 100 daily active users, and whose paid plan costs more than the whole budget ([pricing](https://zitadel.com/pricing)).
 
 ### Switching stays cheap
 

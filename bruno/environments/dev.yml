@@ -2,7 +2,7 @@ name: dev
 variables:
   - name: baseUrl
     value: https://dev-api.invalid
-    description: Placeholder until E01-F05 provisions dev; replace with the default Container Apps host name (docs/architecture/deployment.md).
+    description: Placeholder until E01-F05 provisions dev; replace with the API domain (docs/architecture/deployment.md).
   - name: parentAccessToken
     value: ""
     description: Parent access token for this run; keep it out of committed files.
@@ -11,7 +11,7 @@ variables:
     description: Device access token for this run; keep it out of committed files.
   - name: identityProviderUrl
     value: https://dev-identity.invalid
-    description: Placeholder until E02-F05-S07 decides where the dev identity provider runs.
+    description: Placeholder until E02-F05-S08 sets up the dev identity provider.
   - name: identityProviderProjectId
     value: ""
     description: ID of the project `Brushka` at the dev identity provider. Not a secret; fill in when dev is provisioned.

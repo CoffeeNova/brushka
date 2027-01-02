@@ -57,7 +57,7 @@ Notes:
 - After the merge the owner makes `Build and scan web image` a required check in the repository settings, and after the first push checks that the package `brushka-web` is public (GitHub may [create it private](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility)).
 - Verified manually on 2026-12-27 against the compose service `web`, in headless Chromium: [`WEB-SIG-01` to `WEB-SIG-04`](../../operations/test-scenarios/e2e/web/sign-in.md) behave as described, and the session survives `docker compose restart web` and `up --build --force-recreate web`. Without the client secret in `.env` only `web` stops, and its log names `Oidc:ClientSecret`.
 - Verified manually on 2026-12-27: with a vault address that does not resolve, the host exits with a non-zero code after 14 seconds and never listens. The frontend loop works as documented.
-- Not verified: a real Key Vault and the ingress of Container Apps (E01-F05).
+- Not verified: the reverse proxy of a server (E01-F05); a real Key Vault is no longer needed (E01-F05-S08).
 
 ### E09-F11-S03 Stricter provider address and quieter HTTP logs in the panel host
 Milestone: M1 | Status: Done | Depends on: E09-F11-S02

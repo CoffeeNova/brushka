@@ -38,14 +38,14 @@ Post-MVP epics: [post-mvp.md](epics/post-mvp.md).
 |---|---|---|
 | M0 Foundation | E01-F01, E01-F03, E01-F04, E02-F05 spike on OpenIddict flows | Skeleton builds in CI |
 | M1 Walking skeleton | Thin slice through E02, E03, E04, E05, E06, E07: register, create family, pair a PC, map an account, set a daily limit, PC enforces with a basic overlay. Runs on the local dev stack, with the temporary look | The Windows 11 test VM is controlled end to end from the web panel of the local dev stack |
-| M1.5 Dev deployment | E01-F05 and E01-F06 for `dev`, the place of the identity provider (E02-F05-S07, S08), the email provider (E11-F02-S02), the decision where prod runs (E01-F05-S01) | The M1 scenario passes against `dev` in Azure |
+| M1.5 Dev deployment | E01-F05 and E01-F06 for `dev` on an Azure VM, the identity provider (E02-F05-S08), the email provider (E11-F02-S02) | The M1 scenario passes against `dev` |
 | M2 Feature complete | All remaining `Must` features | Every MVP `Must` feature accepted |
-| M3 Beta hardening | E08 bypass test suite, E12 updates, E13 privacy, E01 hosting cost spike (E01-F02) before production deploy, backups, monitoring | Bypass checklist passes, hosting cost within budget or escalated to owner, restore test passes, auto-update tested from N-1 to N |
-| M4 Beta launch | E14 onboarding of families | First families onboarded |
+| M3 Beta hardening | `preprod` at a host in the EU (E01-F05-S09, S10), backups (E01-F07), monitoring (E01-F08), runbooks (E01-F09), then the family beta on `preprod` with the owner's family. E08 bypass test suite, E12 updates, E13 privacy, load test (E01-F02), then prod (E01-F05-S07, E01-F06-S02) | Bypass checklist passes, load test passes, restore test passes, an alert reached the owner, downtime of the family beta within 99.5 %, auto-update tested from N-1 to N, the family beta left no open blocker, prod runs |
+| M4 Beta launch | E14 onboarding of families on `prod` | First external families onboarded |
 
 ## Stories
 
-Stories are written per milestone, just before the milestone starts. Current coverage: **M0, M1, and M1.5**. M2 and M3 have single stories only.
+Stories are written per milestone, just before the milestone starts. Current coverage: **M0, M1, M1.5**, and the platform part of **M3** (E01). M2 and the rest of M3 have single stories only.
 
 Story format (in the epic file, under `## Stories`):
 
@@ -69,7 +69,7 @@ Statuses: `Todo`, `In progress`, `Blocked`, `Done`, `Superseded by <ID>` (closed
 2. In parallel: E01-F03-S01..S02 (dev environment), E01-F04-S01..S06 (CI, code inspection, and images).
 3. E02-F05-S01 (OpenIddict spike).
 
-E01-F02-S01 (hosting cost and sizing spike) moved to M3: it needs the SignalR hub and the sync endpoint and must finish before prod is created ([ADR-0018](../architecture/decisions/0018-azure-container-apps-shared-vm-postgresql.md)).
+E01-F02-S01 (load test of the server) moved to M3: it needs the SignalR hub and the sync endpoint and must finish before prod is created ([ADR-0035](../architecture/decisions/0035-docker-compose-servers.md)).
 
 ### M1 story order (70 stories, walking skeleton)
 
@@ -86,14 +86,21 @@ Owner decision of 2027-01-01: M1 is accepted on the local dev stack. The deploym
 
 On the local dev stack: a parent registers, verifies email (dev mail catcher), creates a family and a child, pairs a Windows 11 test VM with a code, maps a standard Windows account to the child, sets today's limit to 2 minutes. The child signs in on the VM, after 2 minutes the overlay appears; killing the agent leads to logoff within the grace period; disconnecting the network does not stop enforcement; usage appears in the database after reconnect.
 
-### M1.5 story order (11 stories, dev deployment)
+### M1.5 story order (12 stories, dev deployment)
 
-1. Decisions: E01-F05-S01 (where prod runs), E02-F05-S07 (where the identity provider runs), E11-F02-S02 (email provider).
-2. Environment: E01-F05-S02, E01-F05-S03, E01-F05-S04, E01-F05-S05, E02-F05-S08.
-3. Deployment: E01-F06-S01, E01-F05-S06.
-4. Finish: E01-F06-S03 (the M1 scenario against `dev`).
+1. Decisions: E01-F05-S01 and E02-F05-S07 (done: one Linux server per environment, Zitadel on it), E11-F02-S02 (email provider).
+2. Code: E01-F05-S08 (session keys without Key Vault).
+3. Environment: E01-F05-S02, E01-F05-S03, E02-F05-S08, E01-F05-S04, E01-F05-S05.
+4. Deployment: E01-F06-S01, E01-F05-S06.
+5. Finish: E01-F06-S03 (the M1 scenario against `dev`).
 
-E01-F05-S02 and E01-F05-S03 do not wait for the decisions: development and testing are what the current subscription is for. E01-F05-S04 needs the address of the identity provider, so it waits for E02-F05-S07 and, through it, for E01-F05-S01.
+### M3 platform story order (14 stories)
+
+1. Preprod: E01-F05-S09 (choose the host), E01-F05-S10 (server).
+2. Before the family beta: E01-F07-S01, E01-F07-S02, E01-F07-S03 (backups), E01-F08-S01, E01-F08-S03, E01-F08-S02 (monitoring), E01-F09-S01 (operate a server).
+3. Before the first external family: E01-F02-S01 (load test), E01-F09-S02 (rotate secrets), E01-F05-S07 (prod), E01-F06-S02 (promote a tag).
+
+E01-F08-S04 (client error reports) does not block either.
 
 ## MVP scope summary
 

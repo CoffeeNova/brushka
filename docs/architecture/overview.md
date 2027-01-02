@@ -8,7 +8,7 @@ This document is the architecture source of truth. Decisions are recorded as ADR
 
 A free parental-control product that joins parents' and children's devices (desktop and mobile) into one family group. Parents control how long a child uses a device, when, and later which apps. The product is free, so hosting cost is a first-class constraint.
 
-The MVP proves the core value on one platform: **screen time control on Windows 11 PCs, per Windows user account, managed remotely by parents through a cloud service.** The MVP release target is a **closed beta for about 10 families in the EU**.
+The MVP proves the core value on one platform: **screen time control on Windows 11 PCs, per Windows user account, managed remotely by parents through a cloud service.** The MVP release target is a **closed beta for about 10 families in the EU**. Before it, the owner's family uses the product for a short time (family beta).
 
 ## 2. Goals, non-goals, anti-goals
 
@@ -20,7 +20,7 @@ Goals (MVP):
 - The Windows client updates itself automatically from the first release.
 - The Windows client enforces the rules reliably, including offline, and resists common bypass attempts by a child with a standard (non-admin) Windows account.
 - The UI design is easy to change and the theme can be switched at runtime without restart.
-- The backend is containerized, portable between clouds, and costs at most **$20/month for all Brushka resources (dev and prod together)** for up to ~10 families.
+- The backend is containerized, portable between clouds, and costs at most **15 euros per month for all Brushka resources (preprod and prod together)** for up to ~10 families.
 
 Non-goals (MVP):
 
@@ -34,7 +34,7 @@ Non-goals (MVP):
 Anti-goals (a failure even if it works):
 
 - Collecting more data about children than needed for time control. No window titles, URLs, keystrokes, or screenshots in the MVP.
-- Monthly hosting cost above $20 for Brushka, or application code that requires a cloud-proprietary service to function. One exception: the panel host stores its session keys in Azure Key Vault, behind one replaceable class ([ADR-0016](decisions/0016-web-panel-bff.md#session-keys)).
+- Monthly hosting cost above 15 euros for Brushka, or application code that requires a cloud-proprietary service to function. The session keys of the panel host still need Azure Key Vault until E01-F05-S08 replaces it ([ADR-0016](decisions/0016-web-panel-bff.md#update-2027-01-02-session-keys-without-key-vault)).
 - Lock-in to a cloud-proprietary runtime service (Cosmos DB, Azure SignalR, Azure Functions) without an explicit ADR.
 - A client that blocks a child from the PC because the server is down or the network is gone, when the child still has time left.
 
@@ -42,9 +42,8 @@ Anti-goals (a failure even if it works):
 
 | Constraint | Source |
 |---|---|
-| Brushka hosting cost <= $20/month (dev and prod together) at <= 10 families, inside a $50/month Azure credit shared with the owner's VM | Owner |
+| Brushka hosting cost <= 15 euros per month (preprod and prod together) until the product earns money | Owner |
 | All server-side services run in Docker containers, portable to any cloud | Owner |
-| Start on Azure (existing subscription) | Owner |
 | One developer plus AI agents, one Git repository | Owner |
 | Public GitHub repository under AGPL-3.0-or-later; dependencies only from the compatible allowlist ([ADR-0011](decisions/0011-license-agpl.md)) | Owner |
 | Complex domain logic lives in backend code, not in the database | Owner |
@@ -56,42 +55,39 @@ Anti-goals (a failure even if it works):
 
 ## 4. Approaches considered
 
-| Approach | Brushka $/month | Verdict |
+| Approach | Per month | Verdict |
 |---|---|---|
-| A. Container Apps in our own VNet + PostgreSQL on the owner's VM over the private network | ~69 | Rejected: load balancer and public IPs per environment |
-| **A'. Container Apps without own VNet + PostgreSQL on the owner's VM, TLS with client certificates** | **~18** | **Chosen** ([ADR-0018](decisions/0018-azure-container-apps-shared-vm-postgresql.md)) |
-| B. App Service B1 Linux + PostgreSQL on the owner's VM over VNet integration | ~13.5 | Rejected by the owner (stay on a container platform); fallback |
-| C. Container Apps + Azure Database for PostgreSQL Flexible B1ms | ~32-34 | Rejected: over budget |
+| **One Linux server per environment with Docker Compose** | **~9 to 15 euros with VAT for preprod and prod** | **Chosen** ([ADR-0035](decisions/0035-docker-compose-servers.md)) |
+| Azure Container Apps + PostgreSQL on the owner's VM | ~$18 | Chosen first ([ADR-0018](decisions/0018-azure-container-apps-shared-vm-postgresql.md)), never built: the subscription does not allow production |
+| Azure Container Apps + managed PostgreSQL | ~$32-34 | Rejected: over budget |
+| Oracle Cloud Always Free | 0 | Rejected: no guarantees |
 
-Open since 2027-01-01: the subscription behind these prices does not allow production, so E01-F05-S01 decides where prod runs ([ADR-0018](decisions/0018-azure-container-apps-shared-vm-postgresql.md#update-2027-01-01-prod-is-open)). `dev` stays as described.
-
-The owner chose A': a managed container platform with revisions and scale to zero, and an internet-reachable database with strong authentication accepted for the MVP. The earlier single-VM Docker Compose design ([ADR-0003](decisions/0003-single-vm-docker-compose.md)) is superseded. Details in [deployment.md](deployment.md).
+Details in [deployment.md](deployment.md).
 
 ## 5. System context
 
 ```mermaid
 flowchart LR
     Parent[Parent<br/>browser on PC or phone] -->|HTTPS| Web
-    Parent -->|sign-in pages| Idp[Identity provider<br/>Zitadel, hosting decided in E02-F05-S07]
-    subgraph Env[Azure Container Apps environment, dev and prod each]
-        Web[web app<br/>panel host: SPA files + BFF]
-        Api[api app<br/>ASP.NET Core modular monolith<br/>REST + SignalR]
-        Backup[backup job, prod]
+    Parent -->|sign-in pages| Idp
+    subgraph Env[One server per environment: dev, preprod, prod]
+        Idp[Identity provider<br/>Zitadel]
+        Web[web<br/>panel host: SPA files + BFF]
+        Api[api<br/>ASP.NET Core modular monolith<br/>REST + SignalR]
+        Backup[backup job, nightly]
         Cleanup[cleanup job, hourly]
+        Db[(PostgreSQL)]
         Web --> Api
     end
     Web -->|OIDC code + PKCE| Idp
     Api -.->|signing keys| Idp
-    subgraph VM[Owner's VM]
-        Db[(PostgreSQL container)]
-    end
-    Api -->|TLS + client cert| Db
+    Api --> Db
+    Idp --> Db
     Backup --> Db
     Cleanup --> Db
-    Backup -->|nightly encrypted dump| Blob[(Azure Blob Storage)]
+    Backup -->|nightly encrypted dump| Blob[(Backup storage<br/>at another provider)]
     Api -->|SMTP| Mail[Transactional email provider]
-    Api -.-> Obs[Application Insights]
-    KV[Key Vault] -.->|secrets| Env
+    Env -.-> Obs[Monitoring outside the server]
     subgraph PC[Child's Windows 11 PC]
         Svc[Windows Service<br/>LocalSystem]
         Agent1[Session agent<br/>child A]
@@ -132,9 +128,9 @@ API style: REST with JSON, versioned under `/api/v1`, described by a committed O
 
 PostgreSQL in a container, accessed through EF Core (Npgsql). One database, one schema per module. Flexible data (policy rules, theme preferences) is stored as JSONB. Business rules live in code; the database provides transactions and basic integrity (keys, uniqueness).
 
-### 6.3 Edge: Container Apps ingress
+### 6.3 Edge: Traefik
 
-Each app has its own ingress with TLS and free managed certificates ([ADR-0018](decisions/0018-azure-container-apps-shared-vm-postgresql.md)): the parent web panel's domain points to the panel host (`web`); the Windows client reaches `/api` and `/hubs` (WebSocket) on the `api` app and the token endpoint of the identity provider. The identity provider has its own domain; where it runs for `dev` and `prod` is decided in E02-F05-S07 ([ADR-0024](decisions/0024-external-identity-provider.md)). Windows client update artifacts are served on our own domain (host decided in E12-F03).
+Traefik is the only public entry of a server and gets its certificates from Let's Encrypt ([ADR-0035](decisions/0035-docker-compose-servers.md)): the parent web panel's domain points to the panel host (`web`); the Windows client reaches `/api` and `/hubs` (WebSocket) on the `api` app and the token endpoint of the identity provider. The identity provider has its own domain and runs on the same server ([ADR-0024](decisions/0024-external-identity-provider.md)). Windows client update artifacts are served on our own domain (host decided in E12-F03).
 
 ### 6.4 Parent web panel ([ADR-0007](decisions/0007-blazor-wasm-web-panel.md), [ADR-0016](decisions/0016-web-panel-bff.md), [ADR-0032](decisions/0032-web-panel-structure.md))
 
@@ -289,9 +285,9 @@ Full detail in [deployment.md](deployment.md).
 
 | Stage | Trigger (indicative) | Change |
 |---|---|---|
-| 0 | MVP, <= tens of families | Container Apps, one prod `api` replica, PostgreSQL on the owner's VM |
-| 1 | CPU or memory pressure on `api` | Larger `api` size (owner approval for budget) |
-| 2 | Need for availability or more than one API instance | Two or more `api` replicas with a Redis backplane or Azure SignalR; managed or dedicated PostgreSQL (needs owner approval) |
+| 0 | MVP, <= tens of families | One server per environment, one `api` container |
+| 1 | CPU or memory pressure | Larger server type (owner approval for budget) |
+| 2 | Need for availability or more than one API instance | Two or more `api` replicas with a Redis backplane on several servers or a managed platform; managed or dedicated PostgreSQL (needs owner approval) |
 | 3 | Realtime load dominates | Split Realtime module into its own container, message broker between modules |
 
 Rules that keep this path open: stateless API (no local files, no in-memory session state except SignalR connections), configuration only through environment variables (local development also reads user secrets, [ADR-0019](decisions/0019-local-development-configuration.md)), all background jobs safe to run on several instances (database-based locking), no direct module-to-module table access.
@@ -308,7 +304,7 @@ Rules that keep this path open: stateless API (no local files, no in-memory sess
 /src/windows/               Windows client: layers per ADR-0014, service, agent, installer
 /src/shared/                Contracts, policy engine, theming tokens
 /src/tests/                 Tests by category: unit/, integration/, e2e/, fitness/
-/deploy/                    Bicep, PostgreSQL compose for the VM, Dockerfiles, dev compose
+/deploy/                    Server files (compose, systemd, cloud-init), Dockerfiles, dev compose
 /build/                     CI and build scripts
 /bruno/                     Bruno API collection for manual calls
 ```
@@ -318,13 +314,14 @@ Details and naming rules: [ADR-0021](decisions/0021-repository-layout.md).
 ## 11. Decided by the owner
 
 - Cloud-backed product from the MVP, not local-only.
-- Containers everywhere on the server side, start on Azure, keep portability.
-- Hosting budget $20/month for all Brushka resources (dev and prod together), sized for <= 10 families at launch.
-- Hosting on Azure Container Apps with PostgreSQL on the owner's VM, reachable over the internet with TLS and client certificates; separate `dev` and `prod` resource groups; nightly prod backups ([ADR-0018](decisions/0018-azure-container-apps-shared-vm-postgresql.md)).
+- Containers everywhere on the server side, keep portability.
+- Hosting budget 15 euros per month for all Brushka resources (preprod and prod together) until the product earns money, sized for <= 10 families at launch.
+- Hosting on one Linux server per environment with Docker Compose: `dev` on demand in Azure, `preprod` as a copy of `prod` at a host in the EU, nightly encrypted backups at another provider, no Kubernetes for now ([ADR-0035](decisions/0035-docker-compose-servers.md)).
+- Goal for the availability of `prod`: 99.5 % per month.
 - PostgreSQL; domain logic in backend code.
 - SignalR inside the API process, modular monolith in one container.
 - Target market EU (GDPR, EU hosting). Russia out of scope.
-- MVP release target: closed beta for about 10 families.
+- MVP release target: closed beta for about 10 families on `prod`, after a short family beta on `preprod` with the owner's family only.
 - Code signing: free only (self-signed, pinned).
 - Each PC of a child has its own daily limit, and a shared daily limit covers all PCs of the child; both default to unlimited ([ADR-0027](decisions/0027-device-and-shared-daily-limits.md)).
 - Several PINs per family.
@@ -337,7 +334,7 @@ Details and naming rules: [ADR-0021](decisions/0021-repository-layout.md).
 
 ## 12. Decided by the architect (owner may override)
 
-- Prod is created before the first external family joins; changes on the owner's VM and in its resource group only by runbook; telemetry exporter chosen in the host composition ([ADR-0018](decisions/0018-azure-container-apps-shared-vm-postgresql.md)).
+- Prod is created before the first external family joins; backups at another provider than the servers; alerts from outside the servers ([ADR-0035](decisions/0035-docker-compose-servers.md)).
 - PCs are machine identities at the identity provider with key pairs generated on the PC; the API issues the pairing codes. The Identity module owns parent and device IDs and maps the provider's subjects to them ([ADR-0024](decisions/0024-external-identity-provider.md)).
 - Blazor WebAssembly for the parent panel; Avalonia for the Windows agent.
 - Design tokens as the single theme source.
@@ -349,7 +346,7 @@ Details and naming rules: [ADR-0021](decisions/0021-repository-layout.md).
 - Update security: signed manifest (Ed25519) plus pinned self-signed publisher certificate.
 - External providers in the MVP: Google and Microsoft. Apple and others later.
 - Recovery through password reset, the external provider, or the second Admin; manual support runbook as last resort.
-- Hosting region: Azure North Europe.
+- Hosting region: a host in the EU, chosen in E01-F05-S09.
 
 ## 13. Left to the builder
 
