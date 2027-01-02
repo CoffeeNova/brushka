@@ -6,12 +6,17 @@ namespace Brushka.Windows.Agent.Overlay;
 
 internal sealed partial class OverlayWindow : Window, IOverlayWindow
 {
+    private const uint ToolWindowStyle = 0x80;
+
     private bool _isReleased;
 
     public OverlayWindow()
     {
         InitializeComponent();
         Title = AgentText.GetCurrent("OverlayHeading");
+        // Windows shows a tool window on every virtual desktop, and not in Alt+Tab. Any other window stays on the
+        // desktop where it was opened, and Win+Ctrl+D would open one without the overlay.
+        Win32Properties.AddWindowStylesCallback(this, (style, extended) => (style, extended | ToolWindowStyle));
     }
 
     public required MonitorArea Monitor
@@ -57,7 +62,8 @@ internal sealed partial class OverlayWindow : Window, IOverlayWindow
     // Windows gives a full-screen window the exact bounds of the monitor it is on, whatever its scaling is.
     private void Cover()
     {
-        if (WindowState == WindowState.FullScreen)
+        // Win+Shift+arrow can move the window to another monitor.
+        if (WindowState == WindowState.FullScreen && Position == Monitor.Bounds.Position)
             return;
 
         // A minimized window does not become full-screen directly.
