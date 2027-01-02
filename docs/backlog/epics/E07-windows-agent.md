@@ -62,6 +62,37 @@ Notes:
 - `ServiceConnection` is created before the host and its container, so it cannot get a handler through its constructor.
 - Do it before E04-F01-S03 and E07-F04-S01, which add more code that reacts to the status.
 - Out of scope: the web panel. `ISessionState.Changed` has one subscriber, the Blazor component `SessionGate`, which the renderer creates and DI cannot inject anywhere.
+
+### E07-F01-S03 Move the Windows adapters of the agent to their own project
+Milestone: M1 | Status: Todo | Depends on: E07-F04-S01
+
+The adapters through which the agent calls Windows move to a new project, `Brushka.Windows.Agent.Infrastructure`. Today the rule against direct infrastructure calls (`DirectInfrastructureCallViolations`) exempts them one by one by their path, and every new adapter needs another exemption and a change of ADR-0014. The behavior does not change.
+
+| Folder | Port | Adapter |
+|---|---|---|
+| `Connection/` | `IPipeConnector` | `PipeConnector` |
+| `Overlay/` | `IForeground` | `WindowsForeground` |
+| `Overlay/` | `ISessionLock` | `WindowsSessionLock` |
+| `Reset/` | `IElevation` | `WindowsElevation` |
+
+Acceptance criteria:
+- The four ports, their result types, and their adapters are in the new project. Ports and result types are `public`, adapters are `internal` and registered by `AddAgentInfrastructure()`.
+- The new project references only `Brushka.Windows.Contracts` and has no Avalonia package. Only the agent references it among the production projects. The reference rules check both, with a planted violation for each (test).
+- `DirectInfrastructureCallViolations` has no exemption for a file of the agent; only `ThemeFiles` stays. A direct call in any file of `Brushka.Windows.Agent` is reported (test).
+- The rule also reports named pipes (`NamedPipeClientStream`, `NamedPipeServerStream`, `NamedPipeServerStreamAcl`) outside `*.Infrastructure` projects (test).
+- `Brushka.Windows.Agent` no longer sets `AllowUnsafeBlocks`.
+- Existing tests change only in namespaces, references, and the cases for the removed exemptions, never in what they expect of the agent.
+- [ADR-0014](../../architecture/decisions/0014-clean-architecture-modules.md) (layout, Windows client, Enforcement) and `windows-client.md` describe the new project and the rejected approaches below.
+
+Notes:
+- Owner decision of 2027-01-02.
+- The ports stay next to their adapters, unlike in the other layers, where they are in `Application`. ADR-0014 has to name this exception.
+- `AvaloniaBrowser`, `AvaloniaUiDispatcher`, and `AvaloniaMonitors` stay in the agent, because they wrap the UI framework.
+- Rejected: exempting the whole agent project, because the rule keeps direct calls out of the rest of its code.
+- Rejected: `Brushka.Windows.Infrastructure`. It belongs to the service and would bring the service's `Application` and `Domain`, EF Core, and SQLite into the agent, which must not see accounting or enforcement code.
+- Rejected: a folder `Infrastructure/` inside the agent, because the compiler would not keep the adapters away from the UI code, and `AllowUnsafeBlocks` would stay.
+- Rejected: `Domain` and `Application` projects for the agent. It decides nothing, so `Domain` would be empty, and most of the rest is UI. Consider `Application` again when a second process needs the same logic, for example an overlay that runs outside the agent.
+
 ### E07-F09-S01 UI design brief
 Milestone: M1 | Status: Done | Depends on: none
 
