@@ -134,7 +134,7 @@ Rejected: Blob storage with a Key Vault key, and an Azure Files volume with a ce
 
 ### Update 2027-01-02: session keys without Key Vault
 
-The servers of [ADR-0035](0035-hetzner-docker-compose.md) have no Key Vault and no managed identity. E01-F05-S08 replaces the storage, and until it is done the code works as described above.
+The servers of [ADR-0035](0035-docker-compose-servers.md) have no Key Vault and no managed identity. E01-F05-S08 replaces the storage, and until it is done the code works as described above.
 
 - The keys are files in a volume that only the container `web` mounts. The setting `SessionKeys:Directory` names the folder and is required outside `Development`.
 - The rules stay: the host checks at the start that it can encrypt, a failed read is an error and never "no keys", and the framework rotates the keys.
@@ -179,7 +179,7 @@ The host serves the panel with `MapStaticAssets` and a fallback to `index.html`.
 ## Consequences
 
 - The parent's experience does not change (same sign-in page, same sign-out). The session is shared by all tabs and survives reloads, which `sessionStorage` did not.
-- The panel host runs as its own container `web` ([ADR-0035](0035-hetzner-docker-compose.md)).
+- The panel host runs as its own container `web` ([ADR-0035](0035-docker-compose-servers.md)).
 - The panel and its host share one origin. The reverse proxy sends the panel's domain to `web`; the API's OAuth and device endpoints stay on `api`.
 - The panel's cookie grows with the tokens (several kilobytes, split by ASP.NET Core). The measured size is in the notes of [E09-F11-S01](../../backlog/epics/E09-web-panel.md).
 - The panel host references no server project (no module, no building block), and the architecture tests check it ([ADR-0014](0014-clean-architecture-modules.md) Enforcement). Small pieces that the API host also has (configuration sources, logging filters, exception handler, HTTP logger) are therefore written again in the panel host.

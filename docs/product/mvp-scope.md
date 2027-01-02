@@ -13,7 +13,7 @@ Release: **closed beta, about 10 families, EU.** Before it, the owner's family a
 - Parent web panel: phone-friendly, live updates, usage reports for 7 and 30 days, alerts.
 - Themes: light, dark, child-friendly, switched at runtime in the panel and the agent. English and Russian UI.
 - Privacy: privacy notice and beta terms, data export, deletion, retention jobs. EU hosting.
-- Operations: one Hetzner server each for `preprod` and `prod`, at most 15 euros per month together, CI/CD, encrypted backups, monitoring.
+- Operations: one Linux server each for `preprod` and `prod`, at most 15 euros per month together, CI/CD, encrypted backups, monitoring, 99.5 % availability as the goal for `prod`.
 
 ## Should-have (ship if it fits)
 

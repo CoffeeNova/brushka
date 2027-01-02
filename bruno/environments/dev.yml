@@ -1,0 +1,26 @@
+name: dev
+variables:
+  - name: baseUrl
+    value: https://dev-api.invalid
+    description: Placeholder until E01-F05 provisions dev; replace with the API domain (docs/architecture/deployment.md).
+  - name: parentAccessToken
+    value: ""
+    description: Parent access token for this run; keep it out of committed files.
+  - name: deviceAccessToken
+    value: ""
+    description: Device access token for this run; keep it out of committed files.
+  - name: identityProviderUrl
+    value: https://dev-identity.invalid
+    description: Placeholder until E02-F05-S08 sets up the dev identity provider.
+  - name: identityProviderProjectId
+    value: ""
+    description: ID of the project `Brushka` at the dev identity provider. Not a secret; fill in when dev is provisioned.
+  - name: webPanelClientId
+    value: ""
+    description: Client ID of the client `web-panel` at the dev identity provider. Not a secret; fill in when dev is provisioned.
+  - name: webPanelClientSecret
+    value: "{{process.env.DEV_WEB_PANEL_CLIENT_SECRET}}"
+    description: Client secret of `web-panel` at the dev identity provider, from bruno/.env (DEV_ prefix). Never commit it.
+  - name: accounts
+    value: '[{ "sid": "S-1-5-21-1004336348-1177238915-682003330-1001", "displayName": "Masha", "isAdmin": false }]'
+    description: JSON array of Windows accounts that Report Windows accounts sends.

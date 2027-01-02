@@ -20,7 +20,7 @@ Brushka (product name and code name, [ADR-0033](docs/architecture/decisions/0033
 - Never use em-dashes. Never hard-wrap Markdown paragraphs.
 - Specs and plans under `docs/superpowers/` are temporary working documents that will be removed or archived. Nothing outside that folder (code comments, ADRs, backlog, architecture docs, rules, skills, Dockerfiles, workflows) may link to or mention them. Put every lasting decision, rationale, and note into an ADR, the architecture docs, or the backlog story itself.
 - Follow `.editorconfig` for formatting. It wins over surrounding code.
-- Hosting budget is 15 euros per month for all Brushka resources (preprod and prod together). Never add a paid resource or cloud-proprietary runtime service without owner approval, an ADR, and an update to `docs/architecture/cost-model.md`.
+- Hosting budget is 15 euros per month for all Brushka resources (preprod and prod together); dev uses the owner's Azure credit. Never add a paid resource or cloud-proprietary runtime service without owner approval, an ADR, and an update to `docs/architecture/cost-model.md`.
 - Every server-side component runs in a container and must stay portable between clouds.
 - Domain logic lives in backend code, not in the database.
 - Modules never access another module's tables or internals.

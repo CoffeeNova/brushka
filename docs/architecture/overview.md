@@ -57,7 +57,7 @@ Anti-goals (a failure even if it works):
 
 | Approach | Per month | Verdict |
 |---|---|---|
-| **One Hetzner server per environment with Docker Compose** | **~12 euros without VAT** | **Chosen** ([ADR-0035](decisions/0035-hetzner-docker-compose.md)) |
+| **One Linux server per environment with Docker Compose** | **~9 to 15 euros with VAT for preprod and prod** | **Chosen** ([ADR-0035](decisions/0035-docker-compose-servers.md)) |
 | Azure Container Apps + PostgreSQL on the owner's VM | ~$18 | Chosen first ([ADR-0018](decisions/0018-azure-container-apps-shared-vm-postgresql.md)), never built: the subscription does not allow production |
 | Azure Container Apps + managed PostgreSQL | ~$32-34 | Rejected: over budget |
 | Oracle Cloud Always Free | 0 | Rejected: no guarantees |
@@ -70,7 +70,7 @@ Details in [deployment.md](deployment.md).
 flowchart LR
     Parent[Parent<br/>browser on PC or phone] -->|HTTPS| Web
     Parent -->|sign-in pages| Idp
-    subgraph Env[One server per environment, preprod and prod]
+    subgraph Env[One server per environment: dev, preprod, prod]
         Idp[Identity provider<br/>Zitadel]
         Web[web<br/>panel host: SPA files + BFF]
         Api[api<br/>ASP.NET Core modular monolith<br/>REST + SignalR]
@@ -130,7 +130,7 @@ PostgreSQL in a container, accessed through EF Core (Npgsql). One database, one 
 
 ### 6.3 Edge: Traefik
 
-Traefik is the only public entry of a server and gets its certificates from Let's Encrypt ([ADR-0035](decisions/0035-hetzner-docker-compose.md)): the parent web panel's domain points to the panel host (`web`); the Windows client reaches `/api` and `/hubs` (WebSocket) on the `api` app and the token endpoint of the identity provider. The identity provider has its own domain and runs on the same server ([ADR-0024](decisions/0024-external-identity-provider.md)). Windows client update artifacts are served on our own domain (host decided in E12-F03).
+Traefik is the only public entry of a server and gets its certificates from Let's Encrypt ([ADR-0035](decisions/0035-docker-compose-servers.md)): the parent web panel's domain points to the panel host (`web`); the Windows client reaches `/api` and `/hubs` (WebSocket) on the `api` app and the token endpoint of the identity provider. The identity provider has its own domain and runs on the same server ([ADR-0024](decisions/0024-external-identity-provider.md)). Windows client update artifacts are served on our own domain (host decided in E12-F03).
 
 ### 6.4 Parent web panel ([ADR-0007](decisions/0007-blazor-wasm-web-panel.md), [ADR-0016](decisions/0016-web-panel-bff.md), [ADR-0032](decisions/0032-web-panel-structure.md))
 
@@ -316,7 +316,8 @@ Details and naming rules: [ADR-0021](decisions/0021-repository-layout.md).
 - Cloud-backed product from the MVP, not local-only.
 - Containers everywhere on the server side, keep portability.
 - Hosting budget 15 euros per month for all Brushka resources (preprod and prod together) until the product earns money, sized for <= 10 families at launch.
-- Hosting on one Hetzner server per environment with Docker Compose, `preprod` as a copy of `prod`, nightly encrypted backups outside Hetzner ([ADR-0035](decisions/0035-hetzner-docker-compose.md)).
+- Hosting on one Linux server per environment with Docker Compose: `dev` on demand in Azure, `preprod` as a copy of `prod` at a host in the EU, nightly encrypted backups at another provider, no Kubernetes for now ([ADR-0035](decisions/0035-docker-compose-servers.md)).
+- Goal for the availability of `prod`: 99.5 % per month.
 - PostgreSQL; domain logic in backend code.
 - SignalR inside the API process, modular monolith in one container.
 - Target market EU (GDPR, EU hosting). Russia out of scope.
@@ -333,7 +334,7 @@ Details and naming rules: [ADR-0021](decisions/0021-repository-layout.md).
 
 ## 12. Decided by the architect (owner may override)
 
-- Prod is created before the first external family joins; backups at another provider than the servers; alerts from outside the servers ([ADR-0035](decisions/0035-hetzner-docker-compose.md)).
+- Prod is created before the first external family joins; backups at another provider than the servers; alerts from outside the servers ([ADR-0035](decisions/0035-docker-compose-servers.md)).
 - PCs are machine identities at the identity provider with key pairs generated on the PC; the API issues the pairing codes. The Identity module owns parent and device IDs and maps the provider's subjects to them ([ADR-0024](decisions/0024-external-identity-provider.md)).
 - Blazor WebAssembly for the parent panel; Avalonia for the Windows agent.
 - Design tokens as the single theme source.
@@ -345,7 +346,7 @@ Details and naming rules: [ADR-0021](decisions/0021-repository-layout.md).
 - Update security: signed manifest (Ed25519) plus pinned self-signed publisher certificate.
 - External providers in the MVP: Google and Microsoft. Apple and others later.
 - Recovery through password reset, the external provider, or the second Admin; manual support runbook as last resort.
-- Hosting region: Hetzner in Germany or Finland.
+- Hosting region: a host in the EU, chosen in E01-F05-S09.
 
 ## 13. Left to the builder
 

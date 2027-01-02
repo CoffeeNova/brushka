@@ -2,28 +2,43 @@
 
 Budget: **at most 15 euros per month for all Brushka resources (preprod and prod together)** until the product earns money (owner decision of 2027-01-02). Any new paid resource requires owner approval and an update to this file.
 
-Hosting design: [ADR-0035](decisions/0035-hetzner-docker-compose.md). The Azure credit of the owner's Visual Studio subscription is [for development and testing only](https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0059p/) and is not used.
+Hosting design: [ADR-0035](decisions/0035-docker-compose-servers.md). `dev` is paid by the Azure credit of the owner's Visual Studio subscription, which is [for development and testing only](https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0059p/).
 
 ## 1. Hosting
 
-Prices without VAT, retrieved 2027-01-02.
+### dev: Azure credit
 
-| Item | Source | Euros per month |
+Prices for North Europe, retrieved 2027-01-02 from the [Azure Retail Prices API](https://prices.azure.com/api/retail/prices).
+
+| Item | Calculation | $ per month |
 |---|---|---|
-| Server CX23 for `preprod` | [Hetzner Cloud](https://www.hetzner.com/cloud/) | 5.49 |
-| IPv4 address for `preprod` | third-party price lists, checked when ordering | 0.50 |
-| **Until prod exists** | | **5.99** |
-| Server CX23 and IPv4 address for `prod` | as above | 5.99 |
-| **Both environments** | | **11.98** |
+| Disk (Standard SSD E6) and static IPv4 address | 4.80 + 730 h x 0.005, always billed | 8.45 |
+| VM B2als_v2 (2 vCPU, 4 GB), 8 hours on every day | 240 h x 0.0408 | 9.79 |
+| **`dev`** | | **~18** |
+| The owner's own VM | [ADR-0018](decisions/0018-azure-container-apps-shared-vm-postgresql.md) | ~26.5 |
+| **Used of the credit of $50** | | **~45** |
+
+Running all the time, the VM alone costs $29.78 and the credit is not enough. When the credit is used up, everything in the subscription stops until the next month, the owner's own VM included. Therefore the VM switches off at night, and a budget alert warns the owner (E01-F05-S02).
+
+### preprod and prod: real money
+
+Candidates with 4 GB memory, prices from the sites of the hosts, retrieved 2027-01-02. E01-F05-S09 decides.
+
+| Host | One server | Two servers with VAT (19 to 23 %) | State on 2027-01-02 |
+|---|---|---|---|
+| [OVHcloud VPS-1](https://www.ovhcloud.com/en-ie/vps/) | from 3.81 euros without VAT | ~9.1 to 9.4 euros | First candidate. Contract length behind "from", availability, and processor agreement not checked |
+| [Hetzner CX23](https://www.hetzner.com/cloud/cost-optimized/) | 5.99 euros without VAT, with IPv4 | ~14.3 to 14.7 euros | Second candidate. Not available, like the other types of this line |
+| [netcup VPS 500](https://www.netcup.com/en/server/vps) | 9.50 euros with 19 % VAT | ~19 euros | Over budget |
+
+Until prod exists, only one server is paid.
+
+| Other item | Source | Euros per month |
+|---|---|---|
 | Backup storage | free or nearly free, chosen in E01-F07-S01 | to be verified |
 | Monitoring | free plan, chosen in E01-F08-S01 | to be verified |
 | Email provider | free plan, chosen in E11-F02-S02 | to be verified |
 | Images on GitHub Container Registry | [free for public packages](https://docs.github.com/en/billing/concepts/product-billing/github-packages) | 0 |
-| Domain name | estimate, depends on registrar and TLD | ~1 |
-
-With VAT both servers cost about 14.3 euros (19 %) to 14.7 euros (23 %). With the domain the total is at the limit or slightly above it, so there is no room for another paid service. Servers are billed by the hour, so a test server costs cents.
-
-If CX23 is not available, CAX11 (arm64, 5.99 euros, same source) is the replacement: the images support arm64.
+| Domain name | the owner has one | 0 |
 
 ## 2. Load assumptions
 
@@ -31,7 +46,7 @@ If CX23 is not available, CAX11 (arm64, 5.99 euros, same source) is the replacem
 
 ## 3. Sizing (estimate, not measured)
 
-A CX23 has [2 shared vCPU, 4 GB memory, 40 GB disk, and 20 TB traffic](https://sparecores.com/server/hcloud/cx23).
+All candidates have 2 shared vCPU, 4 GB memory, and at least 40 GB disk.
 
 | Use | Memory |
 |---|---|
@@ -48,8 +63,9 @@ Azure prices are list prices in US dollars, region North Europe, retrieved 2026-
 | Option | Monthly | Reason |
 |---|---|---|
 | Azure Container Apps for prod, without a database | ~$16 | One `api` that always runs ($14.31) and `web` with scale to zero (~$1.4), after the free grant |
-| Oracle Cloud Always Free | 0 | No guarantees ([ADR-0035](decisions/0035-hetzner-docker-compose.md)) |
-| One Hetzner server for both environments | ~6 euros | A test on preprod can take prod down |
+| Oracle Cloud Always Free | 0 | No guarantees ([ADR-0035](decisions/0035-docker-compose-servers.md)) |
+| One server for preprod and prod | half the price | A test on preprod can take prod down |
+| Kubernetes (k3s) on each server | a server with 8 GB instead of 4 GB | No gain with one server per environment ([ADR-0035](decisions/0035-docker-compose-servers.md#alternatives)) |
 | Zitadel Cloud | $0 or from $100 | The free plan has 100 daily active users, and each PC probably counts as one ([pricing](https://zitadel.com/pricing)) |
 | Container Apps environment in our own VNet (private access to the VM) | ~$25 per environment | One Standard load balancer and two static Standard public IPs ($3.65 each) per external environment ([managed resources](https://learn.microsoft.com/en-us/azure/container-apps/custom-virtual-networks#managed-resources)); load balancer price estimated, not verified through the price API |
 | Azure Database for PostgreSQL Flexible B1ms + 32 GB | ~$17.2 | Over budget alone ($0.018/hour plus $0.1265/GB-month) |

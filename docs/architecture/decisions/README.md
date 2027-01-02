@@ -38,6 +38,6 @@ Format: Status, Context, Decision, Alternatives, Consequences. File name: `NNNN-
 | [0032](0032-web-panel-structure.md) | Structure of the web panel | Accepted |
 | [0033](0033-product-name.md) | Product name Brushka | Accepted |
 | [0034](0034-windows-client-versioning.md) | Versioning of the Windows client | Accepted |
-| [0035](0035-hetzner-docker-compose.md) | Docker Compose on Hetzner servers | Accepted |
+| [0035](0035-docker-compose-servers.md) | Docker Compose on Linux servers | Accepted |
 
 Accepted: confirmed by the owner. Proposed: architect's call, pending owner review.

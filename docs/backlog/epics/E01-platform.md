@@ -1,22 +1,22 @@
 # E01 Platform foundation
 
-Goal: a repository, build, and hosting platform that one developer and AI agents can work in safely, within 15 euros per month for preprod and prod ([ADR-0035](../../architecture/decisions/0035-hetzner-docker-compose.md)).
+Goal: a repository, build, and hosting platform that one developer and AI agents can work in safely, within 15 euros per month for preprod and prod ([ADR-0035](../../architecture/decisions/0035-docker-compose-servers.md)).
 
 Architecture: [overview](../../architecture/overview.md), [deployment](../../architecture/deployment.md), [cost model](../../architecture/cost-model.md).
 
 | ID | Feature | Description | Release | Priority | Depends on |
 |---|---|---|---|---|---|
 | E01-F01 | Solution skeleton | `.editorconfig`, solution and project structure per the repository layout, module skeletons, shared projects, architecture tests that enforce module boundaries, AGENTS.md commands | MVP | Must | |
-| E01-F02 | Load test of the server | Simulated load of 10 families on the preprod server for at least 3 days; record CPU, memory, disk, and latency in the cost model; must finish before prod is created | MVP | Must | E01-F05, E01-F06, E11-F01, E06-F06, E09-F11 |
+| E01-F02 | Load test of the server | Simulated load of 10 families on a server of the type of prod for at least 3 days; record CPU, memory, disk, and latency in the cost model; must finish before prod is created | MVP | Must | E01-F05, E01-F06, E11-F01, E06-F06, E09-F11 |
 | E01-F03 | Local development environment | Docker Compose for dev, one-command start, Windows client pointing to local API | MVP | Must | E01-F01 |
 | E01-F04 | CI pipeline | Build, unit and integration tests (Testcontainers), formatting check, code inspection gate, vulnerability scan, multi-arch images to GitHub Container Registry, OpenAPI contract check | MVP | Must | E01-F01 |
-| E01-F05 | Servers | One Hetzner server per environment with Docker Compose from `deploy/server/` (ADR-0035): reverse proxy with TLS, PostgreSQL, Zitadel, `web`, `api`, and jobs. `preprod` first; `prod` before the first external family joins, after E01-F02-S01, never earlier | MVP | Must | E01-F04 |
-| E01-F06 | Deployment pipeline | CD workflow with GitHub environments and one restricted SSH key each, `migrate` before the app update, `cleanup` updated before `api` and rolled back after it (ADR-0031), smoke test, promotion of the same tag from preprod to prod with owner approval, rollback by image tag without down migrations (ADR-0002); `web` and `api` deploy and roll back independently (ADR-0017) | MVP | Must | E01-F04, E01-F05 |
+| E01-F05 | Servers | One Linux server per environment with Docker Compose from `deploy/server/` (ADR-0035): reverse proxy with TLS, PostgreSQL, Zitadel, `web`, `api`, and jobs. First `dev` in Azure on demand, then `preprod` at a host in the EU before the family beta, then `prod` before the first external family joins, after E01-F02-S01, never earlier | MVP | Must | E01-F04 |
+| E01-F06 | Deployment pipeline | CD workflow with GitHub environments and one restricted SSH key each, `migrate` before the app update, `cleanup` updated before `api` and rolled back after it (ADR-0031), switch without a visible pause, smoke test, promotion of the same tag from preprod to prod with owner approval, rollback by image tag without down migrations (ADR-0002); `web` and `api` deploy and roll back independently (ADR-0017) | MVP | Must | E01-F04, E01-F05 |
 | E01-F07 | Backups and restore | Nightly encrypted dump of our database and of Zitadel's, stored at another provider in the EU, fully gone within 21 days; monthly restore test, never into a running environment; offline copy of Zitadel's masterkey: without it parents and PCs cannot sign in after a loss | MVP | Must | E01-F05, E02-F05 |
 | E01-F08 | Observability | Alerts to the owner from outside the server (uptime, jobs, disk, memory, certificates), OpenTelemetry SDK with the exporter chosen in the host composition, structured logs without personal data, client error reports endpoint | MVP | Must | E01-F06 |
 | E01-F09 | Operations runbooks | Operate and rebuild a server, rotate secrets, move to another host, account recovery support process (E01-F09-S03, written before the closed beta) | MVP | Should | E01-F06, E01-F07 |
 
-Notes on E01-F05: the notes collected from other stories are now the criteria of E01-F05-S02 to E01-F05-S06. The stories were rewritten on 2027-01-02, when [ADR-0035](../../architecture/decisions/0035-hetzner-docker-compose.md) replaced Azure.
+Notes on E01-F05: the notes collected from other stories are now the criteria of E01-F05-S02 to E01-F05-S06. The stories were rewritten on 2027-01-02, when [ADR-0035](../../architecture/decisions/0035-docker-compose-servers.md) replaced Azure Container Apps.
 
 Notes on running two or more `api` replicas (from E04-F01-S02, owner decision of 2026-12-22): move the rate limit counters to a store shared by all replicas before adding the second one. All limits are in memory per instance (pairing start, poll, preview, confirm, and device client reports), so N replicas allow up to N times each limit. No story is needed while prod runs one replica ([scaling stages](../../architecture/deployment.md#6-scaling-stages)).
 
@@ -294,9 +294,9 @@ Notes:
 - Do it before E04-F01-S03 and E09-F07-S01: they add callers of the API clients, which makes the renames larger.
 
 ### E01-F02-S01 Load test of the server
-Milestone: M3 | Status: Todo | Depends on: E01-F05-S05, E01-F06-S01, E01-F08-S03, E11-F01, E06-F06-S01, E09-F11-S02
+Milestone: M3 | Status: Todo | Depends on: E01-F05-S10, E01-F06-S01, E01-F08-S03, E11-F01, E06-F06-S01, E09-F11-S02
 
-Show that a CX23 carries 10 families before prod is created ([ADR-0035](../../architecture/decisions/0035-hetzner-docker-compose.md)).
+Show that a server with 2 vCPU and 4 GB carries 10 families before prod is created ([ADR-0035](../../architecture/decisions/0035-docker-compose-servers.md)).
 
 Acceptance criteria:
 - A load script runs outside the server for at least 3 days and simulates 70 SignalR connections, a sync every 5 minutes per device, token requests of the PCs, and panel requests of parents.
@@ -305,7 +305,7 @@ Acceptance criteria:
 - Limits: no container is killed for memory, p95 of the API stays below 500 ms, at least 500 MB of memory stay free. If one is missed, the owner decides about a larger server type.
 - The result for the double load is recorded too, so that the next limit is known.
 
-Notes: the script lives in the git-ignored `.scratch/`; only the findings are committed ([ADR-0021](../../architecture/decisions/0021-repository-layout.md)). The limits are proposals and can be changed by the owner. The test uses its own families and removes them, and it does not run while the owner's family depends on `preprod`; a second server for 3 days costs under one euro.
+Notes: the script lives in the git-ignored `.scratch/`; only the findings are committed ([ADR-0021](../../architecture/decisions/0021-repository-layout.md)). The limits are proposals and can be changed by the owner. The test uses its own families and removes them, and it does not run while the owner's family depends on `preprod`; if the host bills by the month, run it on `preprod` before the family beta starts.
 
 ### E01-F03-S01 Development compose stack
 Milestone: M0 | Status: Done | Depends on: E01-F01-S02
@@ -354,7 +354,7 @@ Milestone: M1 | Status: Todo | Depends on: all other M1 stories
 Acceptance criteria:
 - The M1 acceptance scenario in [backlog README](../README.md) is written as a step-by-step manual test in `docs/operations/test-scenarios/m1-walking-skeleton.md` and passes on the Windows 11 test VM against the local dev stack (owner decision of 2027-01-01).
 
-Notes: the server and panel parts of the path are written as e2e scenarios story by story ([catalog](../../operations/test-scenarios/e2e/README.md), E15) and automated there; Windows steps are covered only by this manual test. The same scenario runs against `preprod` in E01-F06-S03.
+Notes: the server and panel parts of the path are written as e2e scenarios story by story ([catalog](../../operations/test-scenarios/e2e/README.md), E15) and automated there; Windows steps are covered only by this manual test. The same scenario runs against `dev` in E01-F06-S03.
 
 ### E01-F03-S06 API run profiles and local secrets
 Milestone: M0 | Status: Done | Depends on: E01-F03-S02
@@ -381,7 +381,7 @@ Acceptance criteria:
 - [API requests](../../operations/api-requests.md) documents the app, the CLI, environments, secrets, and how to add a request; `backend.md` requires updating the request with every endpoint change.
 
 Notes:
-- The environment `dev` was renamed to `preprod` later (owner decision of 2027-01-02).
+- The environment `preprod` was added later (owner decision of 2027-01-02).
 - Only `local` can be verified; `dev` and `prod` hold `.invalid` placeholder URLs until E01-F05.
 - Verified without a database with `@usebruno/cli@4.4.0`: `/health/live` 200, `/health/ready` 503, registration 500 (no database), each printed with status and body; `{{$timestamp}}` makes the registration email unique; `dev` fails with a DNS error and exit code 1; a `bruno/.env` stays untracked. Against a local stub server: a folder run, `--env-var baseUrl=...`, and an empty 202 body print correctly; a refused connection exits with 1; a run outside `bruno/` exits with 4. Verified by the owner with the dev stack running: registration 202 and `/health/ready` 200 on `local`.
 
@@ -440,7 +440,7 @@ Notes:
 - Not automated: the scripts in `deploy/` have no test project, and the emulator does not run in CI. The commands were checked by hand on the emulator, with killed Chrome, emulator, and script, and on the owner's phone over Wi-Fi: sign-in, the three sections, both orientations, a lost connection, and the cleanup.
 - Limit of the criterion about other tabs: to find its own tab, the script gets the titles and addresses of open tabs of the panel and Zitadel from the page tool. It does not print them. It never gets the content of these tabs, and a touch needs a proof from Android that the tab of the check is on the screen.
 - Guide with the measured sizes and times: [check the panel on Android](../../operations/android-check.md). Skill: `android-check`.
-- An iPhone simulator is not possible on Windows: it is part of Xcode. WebKit in Playwright covers the engine of Safari, real Safari is checked after the deployment to `preprod`.
+- An iPhone simulator is not possible on Windows: it is part of Xcode. WebKit in Playwright covers the engine of Safari, real Safari is checked after the deployment to `dev`.
 
 ### E01-F03-S11 The test VM reaches the local dev stack
 Milestone: M1 | Status: Todo | Depends on: E01-F03-S04, E04-F01-S03
@@ -588,34 +588,35 @@ Notes: compare Dependabot and Renovate in design. Zitadel updates stay manual: t
 ### E01-F05-S01 Spike: where prod and preprod run
 Milestone: M1.5 | Status: Done | Depends on: none
 
-[ADR-0018](../../architecture/decisions/0018-azure-container-apps-shared-vm-postgresql.md) put prod into a Visual Studio Professional subscription, whose credit is [for development and testing only](https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0059p/). Find a place that is allowed and affordable. `preprod` copies prod, so it runs on the same platform.
+[ADR-0018](../../architecture/decisions/0018-azure-container-apps-shared-vm-postgresql.md) put prod into a Visual Studio Professional subscription, whose credit is [for development and testing only](https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0059p/). Find a place that is allowed and affordable.
 
-Result (owner decisions of 2027-01-02): one Hetzner server with Docker Compose per environment, at most 15 euros per month together. Comparison and reasons: [ADR-0035](../../architecture/decisions/0035-hetzner-docker-compose.md). Prices and sizing: [cost model](../../architecture/cost-model.md).
+Result (owner decisions of 2027-01-02): one Linux server with Docker Compose per environment. `dev` in Azure on demand, `preprod` and `prod` at a host in the EU for at most 15 euros per month together. Comparison and reasons: [ADR-0035](../../architecture/decisions/0035-docker-compose-servers.md). Prices and sizing: [cost model](../../architecture/cost-model.md).
 
 Notes:
-- Compared: Azure Container Apps, Oracle Cloud Always Free, and Hetzner with one or two servers. A Hetzner processor agreement exists and is concluded in the customer account.
-- Not verified: the server under load (E01-F02-S01), and whether CX23 can be ordered at the time (E01-F05-S02).
+- Compared: Azure Container Apps, Oracle Cloud Always Free, Hetzner, OVHcloud, netcup, Contabo, and Kubernetes on one server.
+- The host itself stays open until E01-F05-S09: on 2027-01-02 no suitable type was available at Hetzner.
+- Not verified: the server under load (E01-F02-S01).
 
-### E01-F05-S02 Server of preprod
+### E01-F05-S02 Server of dev
 Milestone: M1.5 | Status: Todo | Depends on: E01-F04-S05, E01-F05-S01
 
 Acceptance criteria:
-- A CX23 in Germany or Finland is created from a cloud-init file in `deploy/server/`. A second server from the same file is equal (checked once, then deleted).
-- SSH accepts keys only, and root cannot sign in. The Hetzner firewall opens 22, 80, and 443 and nothing else, checked from outside for IPv4 and IPv6.
-- Security updates install themselves, and a needed reboot happens at a fixed time at night. Docker and its containers start again after it.
+- A VM with 4 GB memory in the resource group `brushka-dev` is created from a cloud-init file in `deploy/server/`, which has no part that works only in Azure.
+- The VM switches off every night in a way that Azure stops billing it (checked on the bill), and the owner starts it with one documented command. After a start every container runs without help.
+- A budget alert warns the owner before the credit is used up, because that also stops the owner's own VM.
+- SSH accepts keys only, and root cannot sign in. The firewall outside the server opens 22, 80, and 443 and nothing else, checked from outside.
+- Security updates install themselves, and a needed reboot does not wait for the owner.
 - Container logs have a size limit, so that they cannot fill the disk.
-- The domain is registered, and DNS names for panel, API, and identity provider of `preprod` point to the server.
-- The processor agreement with Hetzner is concluded and noted for the privacy notice (E13-F01).
-- Decided and recorded in [security and privacy](../../architecture/security-and-privacy.md): whether the data volume is encrypted.
-- A runbook in `docs/operations/` lists every step that is done by hand.
+- DNS names for panel, API, and identity provider of `dev` point to the server.
+- A runbook in `docs/operations/` lists every step that is done by hand, with the Azure part in a section of its own.
 
-Notes: the domain is a cost (about 1 euro per month), so the owner chooses it. If CX23 is not available, take CAX11 (arm64). Docker [publishes ports past `ufw`](https://docs.docker.com/engine/network/packet-filtering-firewalls/), so the firewall outside the server is the one that counts.
+Notes: the owner has a domain; agree on the names first. Docker [publishes ports past `ufw`](https://docs.docker.com/engine/network/packet-filtering-firewalls/), so the firewall outside the server is the one that counts. Never change the owner's own VM or its resource group. `dev` holds test data only.
 
-### E01-F05-S03 PostgreSQL and reverse proxy of preprod
+### E01-F05-S03 PostgreSQL and reverse proxy of dev
 Milestone: M1.5 | Status: Todo | Depends on: E01-F05-S02
 
 Acceptance criteria:
-- The compose file in `deploy/server/` runs PostgreSQL and Traefik with pinned digests, memory limits, and no Docker socket. The same file serves prod; only settings and secrets differ.
+- The compose file in `deploy/server/` runs PostgreSQL and Traefik with pinned digests, memory limits, and no Docker socket. The same file serves every environment; only settings and secrets differ.
 - PostgreSQL publishes no port. Every role has its own password (`scram-sha-256`), and no application uses the superuser.
 - The database `brushka` has an owner role for `migrate`, an application role, a role for `cleanup`, and a read-only role for `backup`. The role of `cleanup` has the data rights of the application role in every publishing and subscribing schema, because the job delivers integration events ([ADR-0031](../../architecture/decisions/0031-transactional-outbox.md)).
 - Traefik gets and renews certificates from Let's Encrypt, sends HTTP to HTTPS, and keeps the certificates over a restart.
@@ -623,19 +624,20 @@ Acceptance criteria:
 
 Notes: the routes and limits of the identity provider come from `docker-compose.dev.yml`. Use the test environment of Let's Encrypt first, because the real one limits repeated requests.
 
-### E01-F05-S04 Apps of preprod
+### E01-F05-S04 Apps of dev
 Milestone: M1.5 | Status: Todo | Depends on: E01-F05-S03, E01-F05-S08, E02-F05-S08
 
 Acceptance criteria:
 - `api` and `web` run from the images of `Images` with health checks, memory limits, a read-only file system where possible, and restart after a failure and after a reboot.
+- A container that runs but does not answer `/health/live` for 2 minutes is restarted (checked with a paused container). An outage of the database or the identity provider does not cause restarts.
 - Each container gets only its own secrets: `api` has no session keys, and `web` has no secret of the API (checked).
 - The panel opens under its domain, a parent signs in, and a restart of `web` keeps the session.
 - `Devices__Pairing__MaxPending` and the SMTP settings are set explicitly. `Notifications__Smtp__Port` and `Notifications__Smtp__Security` must not keep their defaults, which are those of Mailpit.
 - Memory of every container after one day is recorded in the [cost model](../../architecture/cost-model.md).
 
-Notes: the images have no shell or `curl`, so a health check needs a command in the host or a check by Traefik.
+Notes: the images have no shell or `curl`, so a health check needs a command in the host or a check from outside the container. Docker [restarts only containers that exit](https://docs.docker.com/engine/containers/start-containers-automatically/). The check must not need the Docker socket inside a container.
 
-### E01-F05-S05 Migrate and cleanup jobs of preprod
+### E01-F05-S05 Migrate and cleanup jobs of dev
 Milestone: M1.5 | Status: Todo | Depends on: E01-F05-S04
 
 Acceptance criteria:
@@ -651,7 +653,7 @@ Milestone: M1.5 | Status: Todo | Depends on: E01-F06-S01
 
 Acceptance criteria:
 - The internal network of the compose project has a fixed range, and `Proxy__TrustedNetworks__0` on `api` and `web` names it.
-- Measured on `preprod`: the rate limiter of the API sees the address of the client for a direct call and for a call through `web`, over IPv4 and IPv6, and ignores an `X-Forwarded-For` that the client sent.
+- Measured on `dev`: the rate limiter of the API sees the address of the client for a direct call and for a call through `web`, over IPv4 and IPv6, and ignores an `X-Forwarded-For` that the client sent.
 - The failed-attempt limit per network for pairing preview and confirmation is back (test), because the API now sees the address of the parent.
 - The reverse proxy logs no query of a request: the link that a PC shows holds a pairing code (`/devices/add?code=...`).
 - [Security and privacy](../../architecture/security-and-privacy.md) sections 4 and 5 describe the measured result instead of the hypotheses.
@@ -659,13 +661,14 @@ Acceptance criteria:
 Notes: Docker can replace the address of an IPv6 client with its own (hypothesis, check it first).
 
 ### E01-F05-S07 Prod server
-Milestone: M3 | Status: Todo | Depends on: E01-F05-S06, E01-F02-S01, E02-F05-S08, E01-F01-S10, E01-F07-S03, E01-F08-S03, E01-F09-S01, E01-F09-S02
+Milestone: M3 | Status: Todo | Depends on: E01-F05-S10, E01-F02-S01, E01-F01-S10, E01-F07-S03, E01-F08-S03, E01-F09-S01, E01-F09-S02
 
 Acceptance criteria:
-- Prod is a new server from the files and the runbook of `preprod`. Every step that the runbook missed is added to it.
-- It shares no secret, key, role, or data with `preprod`, and no data of the family beta is copied.
-- The checks of E01-F05-S02 to E01-F05-S06 are repeated on prod.
+- Prod is a new server of the type of `preprod`, from the same files and runbook. Every step that the runbook missed is added to it.
+- It shares no secret, key, role, or data with another environment, and no data of the family beta is copied.
+- The checks of E01-F05-S02 to E01-F05-S06 that do not belong to Azure are repeated on prod.
 - Backups and alerts work before the first family joins: a restore from a prod backup and a test alert.
+- The downtime of `preprod` during the family beta is compared with the goal of 99.5 % ([ADR-0035](../../architecture/decisions/0035-docker-compose-servers.md)), and the owner decides whether prod can start.
 - The cost of both servers is checked against the [cost model](../../architecture/cost-model.md).
 
 Notes: before the first external family joins, never earlier. If the owner's family moves from `preprod` to prod, it pairs its PCs again.
@@ -684,35 +687,65 @@ Acceptance criteria:
 
 Notes: security-sensitive code, so negative tests are required. No key may appear in a log. Decide in design whether the files are encrypted with a certificate: whoever reads the volume as root can also read the certificate, so it may protect nothing.
 
-### E01-F06-S01 Deploy to preprod
+### E01-F05-S09 Choose the host of preprod and prod
+Milestone: M3 | Status: Todo | Depends on: E01-F05-S01
+
+Prices and availability change, so the host is chosen right before `preprod` is created.
+
+Acceptance criteria:
+- OVHcloud, Hetzner, and at least one more host in the EU are compared on the day: price of two servers with 2 vCPU and 4 GB with VAT, contract length, availability, larger types for later, firewall outside the server, IPv4 and IPv6, and what the host promises about its own availability.
+- A processor agreement exists, and the data stays in the EU.
+- The owner decides. [ADR-0035](../../architecture/decisions/0035-docker-compose-servers.md), [cost model](../../architecture/cost-model.md), and the list of sub-processors (E13-F01) record it.
+
+Notes: prices of 2027-01-02 are in the cost model. Two servers with VAT and the other paid items stay within 15 euros per month.
+
+### E01-F05-S10 Preprod server
+Milestone: M3 | Status: Todo | Depends on: E01-F05-S09, E01-F05-S06, E01-F06-S03
+
+The family beta needs a server that always runs, and every release needs a rehearsal on a copy of prod.
+
+Acceptance criteria:
+- The server is created from the files and the runbook of `dev`. The runbook gets a section for the new host, and every missing step is added.
+- It shares no secret, key, role, or data with `dev`.
+- The checks of E01-F05-S02 to E01-F05-S06 that do not belong to Azure are repeated.
+- CD deploys to it with the GitHub environment `preprod`, and a second release keeps the data of the first.
+- The processor agreement with the host is concluded.
+- Decided and recorded in [security and privacy](../../architecture/security-and-privacy.md): whether the data volume is encrypted.
+- The owner decides whether `dev` is deleted. If it stays, the reason is recorded.
+
+Notes: the family beta starts after backups, alerts, and the runbook for operation (E01-F07, E01-F08, E01-F09-S01), because it holds real data of the owner's family.
+
+### E01-F06-S01 Deploy to dev
 Milestone: M1.5 | Status: Todo | Depends on: E01-F05-S05
 
 Acceptance criteria:
-- A CD workflow deploys a tag that `Images` pushed to `preprod`. Its SSH key is a secret of the GitHub environment `preprod`, and the workflow checks the host key of the server.
+- A CD workflow, started by hand, deploys a tag that `Images` pushed to `dev`. When the VM is off, it fails with a message that says so. Its SSH key is a secret of the GitHub environment `dev`, and the workflow checks the host key of the server.
 - The key can only start the deployment script, and the script accepts only the full SHA of a commit on `main`. Checked: a shell, another command, and another argument are refused.
 - Order: `migrate` runs and succeeds, then `cleanup`, then `api` and `web`, then a smoke test of `/health/ready`. A failed migration stops the deployment, and the old version keeps running (checked with a planted failure).
 - The compose file and the other server files come from the same commit as the images.
-- A deployment keeps the data of `preprod`, so `migrate` runs against the database of the previous release (checked with existing data).
+- A deployment keeps the data of `dev`, so `migrate` runs against the database of the previous release (checked with existing data).
 - Rollback to an earlier tag works without down migrations, with `cleanup` last ([ADR-0031](../../architecture/decisions/0031-transactional-outbox.md)).
 - `web` and `api` can be deployed and rolled back alone ([ADR-0017](../../architecture/decisions/0017-independent-web-panel.md)).
-- Old images are removed, except the ones needed for a rollback. The time without service is measured and recorded.
+- The new container of `api` or `web` starts next to the old one and gets requests only when it is healthy. During a deployment a request every 200 ms to the API and the panel never fails (measured).
+- When the new container does not become healthy, or the smoke test fails, the previous version serves again without help (checked with a planted failure).
+- Old images are removed, except the ones needed for a rollback.
 - Deploying and rolling back are described in a runbook.
 
-Notes: the server has no .NET SDK, so the script is short Bash.
+Notes: the server has no .NET SDK, so the script is short Bash. Two `api` containers at the same time are acceptable for seconds: rate limits count per container, and SignalR clients reconnect. Use a maintained tool for the switch only if its license is on the allowlist and it needs no Docker socket inside a container.
 
 ### E01-F06-S02 Promote a tag to prod
 Milestone: M3 | Status: Todo | Depends on: E01-F06-S01, E01-F05-S07
 
 Acceptance criteria:
 - The tag that runs on `preprod` is deployed to prod with the same steps, only from `main` and only after the owner's approval.
-- A job outside the GitHub environment `prod` cannot read the key of prod (checked), and the key of `preprod` does not open prod.
+- A job outside the GitHub environment `prod` cannot read the key of prod (checked), and the keys of the other environments do not open prod.
 - Before the migration a backup is made, and the deployment stops when it fails.
 
-### E01-F06-S03 Check the product on preprod
+### E01-F06-S03 Check the product on dev
 Milestone: M1.5 | Status: Todo | Depends on: E01-F03-S05, E01-F05-S06, E02-F05-S08
 
 Acceptance criteria:
-- The [M1 acceptance scenario](../README.md) passes against `preprod`, with the installed service in its production configuration over `https`.
+- The [M1 acceptance scenario](../README.md) passes against `dev`, with the installed service in its production configuration over `https`.
 - Signing in, using, and signing out of the panel work in real Safari on an iPhone.
 - The load time of the panel on a phone is measured, with a cold and a warm start, and recorded in this story.
 - Every defect found becomes an issue or a story.
@@ -720,16 +753,16 @@ Acceptance criteria:
 Notes: collects the open checks of E09-F01-S01 and E09-F11-S02.
 
 ### E01-F07-S01 Choose the backup storage
-Milestone: M3 | Status: Todo | Depends on: E01-F05-S01
+Milestone: M3 | Status: Todo | Depends on: E01-F05-S09
 
 Acceptance criteria:
-- At least three providers outside Hetzner are compared: price for under 5 GB, EU location, processor agreement, a key that can add but not change or delete, automatic deletion after a set time, and what happens when a free plan ends.
+- At least three providers other than the host of the servers are compared: price for under 5 GB, EU location, processor agreement, a key that can add but not change or delete, automatic deletion after a set time, and what happens when a free plan ends.
 - The owner decides. [Cost model](../../architecture/cost-model.md), [security and privacy](../../architecture/security-and-privacy.md), and the list of sub-processors (E13-F01) record it.
 
-Notes: the owner's Visual Studio subscription is not an option for prod ([ADR-0035](../../architecture/decisions/0035-hetzner-docker-compose.md)).
+Notes: the owner's Visual Studio subscription is not an option for prod ([ADR-0035](../../architecture/decisions/0035-docker-compose-servers.md)).
 
 ### E01-F07-S02 Nightly encrypted backup
-Milestone: M3 | Status: Todo | Depends on: E01-F07-S01, E01-F05-S05, E02-F05-S08
+Milestone: M3 | Status: Todo | Depends on: E01-F07-S01, E01-F05-S10
 
 Acceptance criteria:
 - A systemd timer starts the container `backup` every night. It dumps the databases `brushka` and `zitadel` with a role that can only read, encrypts the dumps with a public key, and uploads them.
@@ -774,13 +807,14 @@ Acceptance criteria:
 - One view shows requests, errors, p95 latency, connected PCs, and failed syncs. The amount of data stays inside the free plan.
 
 ### E01-F08-S03 Alerts for server and jobs
-Milestone: M3 | Status: Todo | Depends on: E01-F08-S01, E01-F05-S05, E01-F07-S02
+Milestone: M3 | Status: Todo | Depends on: E01-F08-S01, E01-F05-S10, E01-F07-S02
 
 Acceptance criteria:
 - The owner gets a message when the panel, the API, or the identity provider is not reachable for 5 minutes, and another one when it is back.
 - The owner gets a message when `cleanup` or `backup` failed or did not run in time.
 - The owner gets a message for little disk space (20 % free), little memory, a container that restarts again and again, and a certificate with less than 14 days left.
 - Every alert was triggered once on `preprod`, and the message names the environment and what to do, or links to the runbook.
+- The time without service is recorded per month and compared with the goal of 99.5 %, also during the family beta.
 - No alert and no check contains personal data.
 
 ### E01-F08-S04 Error reports of the Windows client

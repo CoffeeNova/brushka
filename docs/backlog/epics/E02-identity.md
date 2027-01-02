@@ -353,23 +353,23 @@ Notes:
 ### E02-F05-S07 Choose where the parent identity provider runs
 Milestone: M1.5 | Status: Done | Depends on: E02-F05-S02, E01-F05-S01
 
-Decide how `preprod` and `prod` get the parent identity provider before the first deployment that needs sign-in (E01-F05-S04). This story only decides; E02-F05-S08 deploys.
+Decide how the deployed environments get the parent identity provider before the first deployment that needs sign-in (E01-F05-S04). This story only decides; E02-F05-S08 deploys.
 
-Result (owner decision of 2027-01-02, together with E01-F05-S01): each environment runs its own Zitadel on its server ([ADR-0035](../../architecture/decisions/0035-hetzner-docker-compose.md)). The sizing includes it.
+Result (owner decision of 2027-01-02, together with E01-F05-S01): each environment runs its own Zitadel on its server ([ADR-0035](../../architecture/decisions/0035-docker-compose-servers.md)). The sizing includes it.
 
 Notes:
 - Zitadel Cloud was rejected for its price and limits ([ADR-0024](../../architecture/decisions/0024-external-identity-provider.md)). Other hosted providers were compared in ADR-0024 on 2026-12-09 and not again. A built-in provider would bring back the code that ADR-0024 removed.
 - Left to other stories: updates and hardening (E02-F05-S08), backup and restore (E01-F07), erasure of personal data in old events (E13-F03).
 
-### E02-F05-S08 Identity provider for preprod
+### E02-F05-S08 Identity provider for dev
 Milestone: M1.5 | Status: Todo | Depends on: E02-F05-S07, E01-F05-S03, E11-F02-S02
 
 Acceptance criteria:
-- Zitadel and Login V2 run on the server of `preprod`, with the baseline of [ADR-0024](../../architecture/decisions/0024-external-identity-provider.md), its own domain, and TLS. The setup is repeatable from files and a runbook.
-- A parent registers with a real mailbox, gets the code by email, and signs in to the panel on `preprod`. A PC gets a token.
+- Zitadel and Login V2 run on the server of `dev`, with the baseline of [ADR-0024](../../architecture/decisions/0024-external-identity-provider.md), its own domain, and TLS. The setup is repeatable from files and a runbook.
+- A parent registers with a real mailbox, gets the code by email, and signs in to the panel on `dev`. A PC gets a token.
 - The secrets of the provider, the `web-panel` client secret, and the key of the API's service account are in the secret files of the server and never in a log or output.
 - A request from outside shows that the reverse proxy sees the real client address, which the rate limit per address needs. Only the required OpenID Connect endpoints and Login V2 are public, and every other path is closed, checked from outside.
 - Zitadel's database and masterkey can be restored on an empty host, and sign-in works afterwards (checked once). Regular backups are E01-F07.
 - The runbook says how to update the provider after a security advisory.
 
-Notes: prod repeats the runbook in E01-F05-S07. `zitadel-bootstrap.cs` configures only the local stack; work out how the same settings reach a server.
+Notes: preprod and prod repeat the runbook (E01-F05-S10, E01-F05-S07). `zitadel-bootstrap.cs` configures only the local stack; work out how the same settings reach a server.
