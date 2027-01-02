@@ -151,3 +151,20 @@ Acceptance criteria:
 - Text and layout use theme tokens and resource strings (all supported languages, following the Windows display language).
 
 Notes: PIN prompt and "request more time" buttons are M2. The confirmation is a hint that a child can forge; it must not cancel the sign-out by the service (E06-F04-S01).
+
+### E07-F04-S02 Overlay that a child cannot end
+Milestone: M2 | Status: Todo | Depends on: E07-F04-S01, E06-F04-S01
+
+The overlay of E07-F04-S01 is a window of the agent, which runs as the child. A child can end it in Task Manager and use the PC for some seconds until the service starts the agent again.
+
+Acceptance criteria:
+- While time is up, a standard user cannot end, close, or minimize the overlay, and cannot use another program, Task Manager included.
+- Ctrl+Alt+Del keeps working, and from there a user can switch the account, sign out, and shut down the PC.
+- A failure of the overlay never leaves an empty or blocked screen.
+- The text, the button, and the service's orders of E07-F04-S01 stay as they are.
+- Checked on the Windows test VM from a standard account. The approach and the rejected ones are recorded in [ADR-0005](../../architecture/decisions/0005-windows-client-service-agent.md) and [ADR-0006](../../architecture/decisions/0006-avalonia-agent-ui.md) before the implementation.
+
+Notes:
+- Owner decision of 2027-01-02: split from E07-F04-S01. Disconnecting the session automatically instead of an overlay is rejected.
+- The owner's reference is Microsoft Family Safety, checked by hand on Windows 11: its overlay has three buttons, one of which leads to the choice of accounts. Ctrl+Alt+Del shows its usual menu, and choosing Task Manager there shows nothing.
+- Start with a throwaway prototype on the test VM. The child must not own the process that shows the overlay, so the service has to run it under another account. That window then needs as little input as possible and nothing from the child's environment.
