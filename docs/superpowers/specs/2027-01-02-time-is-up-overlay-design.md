@@ -49,6 +49,13 @@ Of the designer, approved by the owner on 2027-01-02:
 | P4 | The text and the button are on the primary monitor. The other monitors show only the background | One place to look at, one button for the keyboard |
 | P5 | `WindowsSessionLock.cs` of the agent becomes the third exact-path exemption of the rule against direct infrastructure calls (ADR-0014) | Same reason as for `WindowsElevation`: the agent has no `Infrastructure` layer. |
 
+Of the owner, after a question of the developer on 2027-01-02:
+
+| # | Decision | Reason |
+|---|---|---|
+| P6 | `Overlay/WindowsForeground.cs` of the agent becomes the fourth exact-path exemption of the same rule. It tells whether a window of the overlay is the real foreground window, and takes the foreground with an empty mouse event (`SendInput`) and `SetForegroundWindow` | Windows refuses the foreground to the overlay while the child uses another program, and the keyboard keeps going there. Avalonia's `IsActive` does not show this. Rejected: exempting the whole agent project, because the rule keeps direct calls out of the rest of its code; exempting all `Windows*.cs` files of the agent; `AttachThreadInput`, because a hung game would hang the agent |
+| P7 | The pull request opens before the owner's check with a game and two monitors. The story becomes `Done` only after the result is in ADR-0006, before the merge | The review does not have to wait |
+
 ## 4. Behavior
 
 ### Service
@@ -64,7 +71,7 @@ Of the designer, approved by the owner on 2027-01-02:
 - The overlay is shown exactly while the agent is connected and the last order is "shown".
 - It opens one borderless, topmost window per monitor, which covers the taskbar and is not in the taskbar. When monitors are added, removed, or changed, the windows follow within a second.
 - The agent confirms after all windows have opened, and again at every later status it receives while the overlay is shown. A slow agent can miss a "hidden" between two "shown", and the service has withdrawn the confirmation by then. Repeated confirmations do no harm.
-- When none of the overlay's windows is active, it activates the primary one again. It does this at once when focus is lost and checks once per second while shown, which also restores the topmost state.
+- When none of the overlay's windows is the foreground window of Windows, it takes the foreground for the primary one again. The empty mouse event is sent only then, never while the overlay has the foreground, because it counts as user input. It does this at once when focus is lost and checks once per second while shown, which also restores the topmost state.
 - Alt+F4 and Escape do nothing. Only the agent itself closes the windows. A close because Windows or the application shuts down always goes through.
 - A failed lock leaves the overlay as it is. The button stays usable.
 
@@ -109,7 +116,7 @@ Unit tests unless marked. Levels follow `.agents/rules/tests.md`.
 |---|---|---|
 | A1 | Shown and hidden on command | Presenter: shown, hidden, repeated orders open no second set of windows |
 | A2 | Covers every monitor | Presenter: one window per monitor, content only on the primary one, a monitor added and removed while shown |
-| A3 | Returns to the front | Presenter with a fake clock: activates when no own window is active, not when one of them is. Real focus: manual |
+| A3 | Returns to the front | Presenter with a fake clock: takes the foreground when no own window has it, and does nothing when one of them has it. Real focus: manual |
 | A4 | Cannot be closed with Alt+F4 or Escape, never blocks Windows | The close rule for every close reason. Real keys and a sign-out while shown: manual |
 | A5 | Confirms visibility | Presenter: after the last window opened, again at a repeated "shown", never while hidden. Link: the message is sent |
 | A6 | No connection, no overlay | Presenter: hidden on loss; shown and confirmed again after the reconnect |
@@ -136,8 +143,8 @@ Manual checklist `docs/operations/test-scenarios/windows-overlay.md`, because re
 | Document | Change |
 |---|---|
 | ADR-0005 | Update: the overlay order per sign-in, the confirmation as a hint, no connection means no overlay |
-| ADR-0006 | Update: what the overlay window does, and the result of the check with games |
-| ADR-0014 | Enforcement: the third named exemption (P5) |
+| ADR-0006 | Update: what the overlay window does, how it takes the foreground and the rejected ways (P6), the limit that an open Start menu stays above it until the next key or click, and the result of the check with games |
+| ADR-0014 | Enforcement: the third and the fourth named exemption (P5, P6) |
 | `overview.md` | Section 8.4a: the button, and that the confirmation never decides anything |
 | `.agents/rules/windows-client.md` | `overlayShown` is a hint. Overlay orders only through the new service type |
 | `.agents/rules/tests.md` | New reusable test helpers, if any |

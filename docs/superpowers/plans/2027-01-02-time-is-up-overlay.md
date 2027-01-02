@@ -12,7 +12,7 @@ Communication: branch `comm/e07-f04-s01` (local channel, never pushed; found by 
 
 **Tech Stack:** .NET 11, C# 15, Avalonia 12.2, named pipes, NUnit, Shouldly, NSubstitute.
 
-**Spec:** `docs/superpowers/specs/2027-01-02-time-is-up-overlay-design.md`. Read it first: the tasks cite its decisions (D1 to D3, P1 to P5) and criteria (A1 to A14).
+**Spec:** `docs/superpowers/specs/2027-01-02-time-is-up-overlay-design.md`. Read it first: the tasks cite its decisions (D1 to D3, P1 to P7) and criteria (A1 to A14).
 
 ## Global Constraints
 
@@ -273,6 +273,7 @@ Texts:
   - `Start_WaitsForMonitor_WhenThereIsNone`: no window and no confirmation; after a monitor appears and a second passes, both.
   - `Start_OpensNothing_WhenTickArrivesAfterHide`: a dispatcher that holds the posted tick until after the hide.
 - [ ] **Step 2: Implement.** The presenter subscribes to `IAgentState.Changed` like `PairingPresenter`. Shown means `IsConnected && IsOverlayShown`. While shown, a timer of `TimeProvider` with a period of one second posts one check to the UI thread: compare the monitors with the open windows (by `MonitorArea` equality), then bring the primary window to the front when no window is active. `deactivated` posts the focus part only, because the next window is not active yet when it is called. Confirm after every status change that leaves at least one window open, and after a check that opened the first window. Hiding disposes the timer.
+  - Changed after Q1 of the developer (P6): "active" in this task means the foreground window of Windows, read through the port `IForeground` (`Overlay/WindowsForeground.cs`), not Avalonia's `IsActive`. The port has two operations: is this window in the foreground, and take the foreground. The decision stays in the presenter. Add the test `Start_DoesNotTakeForeground_WhenOverlayHasIt`, the exemption by exact path with its case in `InfrastructureCallRulesTests`, and the fourth adapter in ADR-0014.
 - [ ] **Step 3: Implement `AvaloniaMonitors`** over `Screens` of a window that is never shown. No test: it needs a real desktop.
 - [ ] **Step 4: Run** Agent (whole project). Expected: pass.
 - [ ] **Step 5: Commit** `feat: Show the overlay on every monitor`
