@@ -179,7 +179,6 @@ public sealed class OverlayPresenterTests
             primary.Window.BringToFront();
             _foreground.Take(handle);
         });
-        WindowOn(_left).Window.DidNotReceive().BringToFront();
     }
 
     [Test]
@@ -208,6 +207,22 @@ public sealed class OverlayPresenterTests
 
         // Assert
         AssertForegroundNotTaken();
+    }
+
+    [Test]
+    public void Start_BringsEveryWindowToFront_WhenOverlayHasForeground()
+    {
+        // Arrange
+        Show();
+        SetForeground(_primary);
+
+        // Act
+        _time.Advance(_second);
+
+        // Assert
+        // Another topmost window can lie above the overlay without the foreground.
+        WindowOn(_primary).Window.Received(1).BringToFront();
+        WindowOn(_left).Window.Received(1).BringToFront();
     }
 
     [Test]
@@ -331,12 +346,7 @@ public sealed class OverlayPresenterTests
     private void SetForeground(MonitorArea monitor) =>
         _foreground.IsForeground(WindowOn(monitor).Window.Handle).Returns(true);
 
-    private void AssertForegroundNotTaken()
-    {
-        _foreground.DidNotReceiveWithAnyArgs().Take(default);
-        foreach (var opened in _opened)
-            opened.Window.DidNotReceive().BringToFront();
-    }
+    private void AssertForegroundNotTaken() => _foreground.DidNotReceiveWithAnyArgs().Take(default);
 
     private void AssertReleased(params MonitorArea[] expected)
     {

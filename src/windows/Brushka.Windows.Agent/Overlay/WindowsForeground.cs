@@ -30,7 +30,7 @@ internal sealed partial class WindowsForeground : IForeground
 
     // INPUT with the largest member of its union, which gives the size that Windows checks. Type 0 is a mouse event.
     [StructLayout(LayoutKind.Sequential)]
-    private readonly struct Input
+    internal readonly struct Input
     {
         private readonly uint _type;
         private readonly MouseInput _mouse;
