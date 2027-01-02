@@ -4,6 +4,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using Brushka.Windows.Agent.Bootstrap;
 using Brushka.Windows.Agent.Hosting;
+using Brushka.Windows.Agent.Overlay;
 using Brushka.Windows.Agent.Pairing;
 using Brushka.Windows.Agent.Reset;
 using Brushka.Windows.Agent.Tray;
@@ -39,6 +40,7 @@ public sealed partial class App : Application
         var lifetime = services.GetRequiredService<IAgentLifetime>();
         services.GetRequiredService<ITrayPresenter>().Start();
         services.GetRequiredService<IPairingPresenter>().Start();
+        services.GetRequiredService<IOverlayPresenter>().Start();
 
         // Only Windows raises ShutdownRequested here: the agent's own Shutdown does not.
         desktop.ShutdownRequested += (_, _) => lifetime.SessionEnding();
