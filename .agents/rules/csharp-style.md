@@ -75,7 +75,7 @@ The owner's house style. Applies together with `csharp.md` (language features); 
 - A helper returns its result instead of filling a collection passed in. When it can fail, return a `union` of the value and the problem (`union TokenValueResult(TokenValue, ValueProblem)`); only the top-level method collects problems.
 - Never return a placeholder (always `null`, always `false`) only to fit a `switch` expression arm or an expression body. If a branch produces nothing, use `if (result is SomeError error) { ...; return; }` or a statement. This does not apply to branching over every case of a `union` or `closed` hierarchy: there the `switch` expression picks an `Action` (see `csharp.md`, C# 15), so the compiler still checks that every case is handled.
 - No Boolean parameters that select behavior (`Refusal(pair: true, deactivate: false)`); use an enum or separate methods.
-- This applies to tests too: a `[TestCase]` value is data (an input or an expected value) and never chooses between two steps with `if`. Write two tests instead.
+- This applies to tests too: a `[TestCase]` value is data (an input or an expected value) and never chooses between two steps with `if` or `?:`. Write two tests instead. Before finishing, search the added tests for `[TestCase(true` and `[TestCase(false`, and check that the Boolean is only passed on or compared.
 - Performance wins over these limits only when the cost of splitting is measurable: do not allocate in a hot loop or add an extra pass over data just to shorten a method.
 
 ## Asynchronous calls

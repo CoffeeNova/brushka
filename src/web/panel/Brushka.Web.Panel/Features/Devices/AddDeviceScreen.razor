@@ -4,16 +4,14 @@
 @using Brushka.Web.Panel.Api
 @using Brushka.Web.Panel.CurrentFamily
 @using Brushka.Web.Panel.Ui
-@using Microsoft.JSInterop
 @attribute [Route(ScreenAddresses.AddDevice)]
 @implements IDisposable
 @inject IDeviceClient Client
 @inject IParentFamily ParentFamily
 @inject NavigationManager Navigation
-@inject IJSRuntime Browser
+@inject IBrowserHistory History
 @inject TimeProvider Time
 @inject IStringLocalizer<DevicesText> Text
-@inject ILogger<AddDeviceScreen> Log
 
 <PageTitle>@Text["AddDevice"]</PageTitle>
 
@@ -265,18 +263,9 @@
 
     private async Task LeaveMarkedEntry()
     {
-        if (!_isMarkedEntry)
-            return;
-
-        try
-        {
-            await Browser.InvokeVoidAsync("history.back", _lifetime.Token);
-        }
-        catch (JSException exception)
-        {
-            // The code step is shown anyway. Only the next "Back" of the parent stays on it.
-            Log.LogWarning(exception, "The browser did not go back.");
-        }
+        // A refused call loses nothing: the code step is shown anyway, only the next "Back" stays on it.
+        if (_isMarkedEntry)
+            await History.GoBack(_lifetime.Token);
     }
 
     private async Task RefuseDevice()

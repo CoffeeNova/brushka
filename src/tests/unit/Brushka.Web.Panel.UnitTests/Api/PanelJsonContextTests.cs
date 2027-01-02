@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Brushka.Shared.Contracts.Devices;
 using Brushka.Shared.Contracts.Families;
+using Brushka.Shared.Contracts.Policies;
 using Brushka.Web.Panel.Api;
 
 namespace Brushka.Web.Panel.UnitTests.Api;
@@ -207,6 +208,72 @@ public sealed class PanelJsonContextTests
         // Assert
         var id = Guid.Parse(Id);
         accounts.ShouldBe([new(id, null, true, null), new(id, "mia", false, id)]);
+    }
+
+    [Test]
+    public void Serialize_WritesEveryDay_WhenOneIsUnlimited()
+    {
+        // Arrange
+        var limits = new WeekdayLimits(null, 60, 60, 60, 60, 60, 60);
+        var request = new ChildPolicyRequest(limits, [new DeviceLimitsRequest(Guid.Parse(Id), limits)]);
+
+        // Act
+        var json = JsonSerializer.Serialize(request, PanelJsonContext.Default.ChildPolicyRequest);
+
+        // Assert
+        const string Days =
+            """{"monday":null,"tuesday":60,"wednesday":60,"thursday":60,"friday":60,"saturday":60,"sunday":60}""";
+        json.ShouldBe($$"""{"shared":{{Days}},"devices":[{"deviceId":"{{Id}}","limits":{{Days}}}]}""");
+    }
+
+    [Test]
+    public void Deserialize_ReadsPolicy_WhenDaysDiffer()
+    {
+        // Arrange
+        const string Shared =
+            """{"monday":1,"tuesday":2,"wednesday":3,"thursday":4,"friday":5,"saturday":null,"sunday":0}""";
+        const string Unlimited =
+            """{"monday":null,"tuesday":null,"wednesday":null,"thursday":null,"friday":null,"saturday":null,"sunday":null}""";
+        var json = $$"""{"shared":{{Shared}},"devices":[{"deviceId":"{{Id}}","limits":{{Unlimited}}}]}""";
+
+        // Act
+        var policy = JsonSerializer.Deserialize(json, PanelJsonContext.Default.ChildPolicyResponse);
+
+        // Assert
+        policy.ShouldNotBeNull();
+        policy.Shared.ShouldBe(new WeekdayLimits(1, 2, 3, 4, 5, null, 0));
+        var unlimited = new WeekdayLimits(null, null, null, null, null, null, null);
+        policy.Devices.ShouldBe([new DeviceLimitsResponse(Guid.Parse(Id), unlimited)]);
+    }
+
+    [Test]
+    public void Deserialize_ReadsStatus_WhenOneDeviceIsUnlimited()
+    {
+        // Arrange
+        var json = $$"""
+            {
+              "localDate": "2027-01-01", "usedSeconds": 1200,
+              "devices": [
+                { "deviceId": "{{Id}}", "usedSeconds": 0, "isUnlimited": true, "secondsLeft": null,
+                  "allowedNow": true, "nextChangeAt": "1970-01-01T00:00:00+00:00" },
+                { "deviceId": "{{Id}}", "usedSeconds": 1200, "isUnlimited": false, "secondsLeft": 2400,
+                  "allowedNow": true, "nextChangeAt": "1970-01-01T00:00:00+00:00" }
+              ]
+            }
+            """;
+
+        // Act
+        var status = JsonSerializer.Deserialize(json, PanelJsonContext.Default.ChildStatusResponse);
+
+        // Assert
+        status.ShouldNotBeNull();
+        status.LocalDate.ShouldBe(new DateOnly(2027, 1, 1));
+        status.UsedSeconds.ShouldBe(1200);
+        var id = Guid.Parse(Id);
+        status.Devices.ShouldBe([
+            new(id, 0, true, null, true, DateTimeOffset.UnixEpoch),
+            new(id, 1200, false, 2400, true, DateTimeOffset.UnixEpoch),
+        ]);
     }
 
     private static string Serialize(ChildProfileRequest request) =>

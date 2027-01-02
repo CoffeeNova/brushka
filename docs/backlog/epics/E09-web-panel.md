@@ -275,12 +275,53 @@ Acceptance criteria:
 - Every name that can be suggested passes the name rules (test).
 
 ### E09-F03-S01 Daily limit editor
-Milestone: M1 | Status: Todo | Depends on: E09-F07-S01, E05-F02-S01, E05-F02-S02, E04-F03-S01
+Milestone: M1 | Status: Done | Depends on: E09-F07-S01, E05-F02-S01, E05-F02-S02, E04-F03-S01, E09-F06-S02
 
 Acceptance criteria:
-- Per child: a limit per weekday (hours and minutes, or unlimited), "same every day" shortcut, save with validation messages.
-- Shows today's usage and time left as returned by the child status endpoint; the panel computes nothing itself ([ADR-0017](../../architecture/decisions/0017-independent-web-panel.md)).
+- For each device of a child: a limit per weekday (hours and minutes, or no limit), several days at once with "Select all days", save with validation messages.
+- Today's usage and time left of each device as returned by the child status endpoint, with the last contact; the panel computes nothing itself ([ADR-0017](../../architecture/decisions/0017-independent-web-panel.md)).
+- A change made elsewhere in the meantime is never overwritten silently, and the parent's input stays.
 
-Notes: `PUT /api/v1/children/{id}/policy` needs the `ETag` of the last read in `If-Match` (E05-F02-S01). On `412`, load the policy again and tell the parent that the data changed. Show when each PC synced last (E04-F03-S01), because the numbers of the child status are from then. "Unlimited" comes from `isUnlimited`. With several PCs, also show the child's total `usedSeconds`.
+Notes: `PUT /api/v1/children/{id}/policy` needs the `ETag` of the last read in `If-Match` (E05-F02-S01). The numbers of the child status are from the last contact of each device (E04-F03-S01). "No limit today" comes from `isUnlimited`, and today is the `localDate` of the status, not the date of the browser.
 
-Notes (from E09-F06-S02): the e2e scenario `WEB-SIG-07` loads the panel at `/rules`, because that section does not load the family yet. When it does, the scenario and its test need another start address.
+Owner decisions of 2027-01-01:
+- Only limits per device. The shared limit is E09-F03-S02, because until E05-F04 each PC counts only its own time, so a shared limit would not do what its name says.
+- Devices can have different limits. A switch at the top chooses the device, so one device is shown at a time.
+- The week is a list of days, because most visits are a look and not a change. A press on a day opens a form with an address of its own, so "Back" on a phone closes it. "Save" applies at once.
+- The schedule of allowed hours is E09-F03-S03, with its rules in E05-F03.
+- An only child opens at once, without the list of children. After a save the page says that the device applies the limit when it is in contact. After a conflict the input stays. 0 minutes show a hint that the device cannot be used on this day. The limits can be changed also when today's numbers cannot be loaded.
+- The web scenarios [`WEB-RUL-01` to `04`](../../operations/test-scenarios/e2e/web/rules.md) are written here and automated in E15-F03-S02, because that story builds the family and the simulated PC for the web tests.
+- Changes between summer and winter time need no work here: the family's day already respects them ([ADR-0028](../../architecture/decisions/0028-nodatime-time-zone-rules.md)), and the panel takes the day from the server.
+
+Behavior that is easy to miss:
+- Every save sends the whole policy as it was read, with the shared limit and the other devices unchanged.
+- When a save answers `412` and the policy read again already has the chosen values, it counts as saved: the answer of an earlier save was lost.
+
+Accepted limits:
+- The numbers do not change while the page is open, until E11-F01.
+- A `412` also comes when a device was linked or unlinked, so the message does not name the other parent.
+- A shared limit that was set through the API lowers the time left, and the panel does not explain it until E09-F03-S02.
+- After a reload of the form, closing it can leave two equal pages in the history once, because Blazor does not know the state of the entry after a reload.
+
+Checked on 2027-01-02, with Playwright on Windows:
+- The published (trimmed) panel with the real API and Zitadel, in Chromium, with a simulated PC: a limit set for all days, changed for one day, and lifted for another; the time used and left after the PC uploaded its usage. In a conflict the input stayed, and both changes were there after the second save. A second session of the same parent stood for the other parent.
+- Chromium at 360 px and 1440 px, English and Russian, with scripted answers: every state, five devices, and names of 60 wide letters without spaces. No sideways scrolling and no cut text. The flow works with the keyboard only, and after a switch of the device the focus stays on the switch.
+- Chrome on the Android emulator with the real API: the form in portrait and landscape with the open keyboard. The focused field is visible, and "Save" is visible or can be reached by scrolling. The "Back" button of Android closes the form, and after a save it leaves the limits at once.
+- On the last code commit before the merge, a debug build in Chromium at 360 px with the real API, Zitadel, and two simulated PCs: `WEB-RUL-01` to `04` by hand. The input stayed when the API was stopped before a save, and "Try again" saved it after the restart. A save whose answer was lost counted as saved. A device unlinked while the form was open, a lost session, and a parent of another family were handled as designed. "Today" followed the family's day when the browser had another date. No defects found.
+
+### E09-F03-S02 Shared limit in the limit editor
+Milestone: M2 | Status: Todo | Depends on: E09-F03-S01, E05-F04
+
+Acceptance criteria:
+- A parent sets a limit per weekday for all devices of the child together.
+- The page explains that the smaller of the two remainders counts.
+- A shared limit that was set through the API becomes visible.
+
+### E09-F03-S03 Schedule of allowed hours
+Milestone: M2 | Status: Todo | Depends on: E09-F03-S01, E05-F03
+
+Acceptance criteria:
+- The form of a day gets one or more time ranges, which can be added and removed.
+- Overlapping ranges are merged, and the page says so.
+- The list of days shows the ranges.
+- Usable at 360 px.

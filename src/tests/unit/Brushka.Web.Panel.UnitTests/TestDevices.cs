@@ -1,6 +1,6 @@
 using Brushka.Shared.Contracts.Devices;
 
-namespace Brushka.Web.Panel.UnitTests.Features.Devices;
+namespace Brushka.Web.Panel.UnitTests;
 
 internal static class TestDevices
 {

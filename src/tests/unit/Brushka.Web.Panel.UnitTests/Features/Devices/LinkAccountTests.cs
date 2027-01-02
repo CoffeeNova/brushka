@@ -27,7 +27,7 @@ public sealed class LinkAccountTests : DeviceScreenTest
         choice.QuerySelectorAll(".name").Select(name => name.TextContent).ShouldBe(["Dad", Unnamed]);
         choice.QuerySelectorAll(".badge").Length.ShouldBe(1);
         Section(app, "Adam").QuerySelector(".question").ShouldNotBeNull();
-        AssertFocused(app.Find("main .question h3"), calls: 1);
+        Context.AssertFocused(app.Find("main .question h3"), calls: 1);
         AssertCalls(devices: 1, accounts: 1, writes: 0);
     }
 
@@ -47,7 +47,7 @@ public sealed class LinkAccountTests : DeviceScreenTest
         AccountNames(app, "Adam").ShouldBe(["Dad"]);
         AccountNames(app, NotManaged).ShouldBe([Unnamed]);
         app.FindAll("main .question").ShouldBeEmpty();
-        AssertFocused(Heading("Adam"), calls: 2);
+        Context.AssertFocused(Heading("Adam"), calls: 2);
     }
 
     [Test]
@@ -77,7 +77,7 @@ public sealed class LinkAccountTests : DeviceScreenTest
 
         // Assert
         app.FindAll("main .question").ShouldBeEmpty();
-        AssertFocused(Heading("Adam"), calls: 2);
+        Context.AssertFocused(Heading("Adam"), calls: 2);
         AssertCalls(devices: 1, accounts: 1, writes: 0);
     }
 
@@ -138,7 +138,7 @@ public sealed class LinkAccountTests : DeviceScreenTest
         Choose(app, "Dad");
 
         // Assert
-        AssertFocused(title, calls: 2);
+        Context.AssertFocused(title, calls: 2);
     }
 
     [Test]
@@ -156,7 +156,7 @@ public sealed class LinkAccountTests : DeviceScreenTest
         app.InvokeAsync(() => answer.SetResult(new ServiceUnavailableError()));
 
         // Assert
-        AssertFocused(title, calls: 3);
+        Context.AssertFocused(title, calls: 3);
     }
 
     [Test]
@@ -286,7 +286,7 @@ public sealed class LinkAccountTests : DeviceScreenTest
         // Assert
         var heading = app.Find("main h1");
         heading.TextContent.ShouldBe("This device is no longer in your family.");
-        AssertFocused(heading, calls: 2);
+        Context.AssertFocused(heading, calls: 2);
         app.FindAll("main [role=alert]").ShouldBeEmpty();
     }
 

@@ -29,5 +29,7 @@ internal sealed record RequestRefusedError(HttpStatusCode Status, string? Proble
     public IReadOnlyDictionary<string, IReadOnlyList<string>> FieldErrors { get; init; } =
         ReadOnlyDictionary<string, IReadOnlyList<string>>.Empty;
 
+    public IReadOnlyList<string> Messages => [.. FieldErrors.Values.SelectMany(texts => texts)];
+
     public bool IsEmailUnconfirmed => Status == HttpStatusCode.Forbidden && ProblemType == EmailVerificationRequired;
 }

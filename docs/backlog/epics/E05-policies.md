@@ -19,6 +19,7 @@ Architecture: [overview](../../architecture/overview.md) sections 6.5, 7, 8.2 to
 Notes:
 - E05-F04 needs a test that the PC and the server give the same result for a child with two PCs.
 - E05-F03, E05-F05, and E05-F07 add their rule to the evaluation in Policies (`IChildTimeLeft`), not to Usage ([ADR-0027](../../architecture/decisions/0027-device-and-shared-daily-limits.md#update-2026-12-28-child-status)).
+- E05-F03: a day can have several ranges, and overlapping ones are merged (owner decision of 2027-01-01, as in Microsoft Family Safety). Its design decides whether a schedule applies to every device of the child, as the overview says now, or to each device. The panel part is E09-F03-S03.
 
 ## Stories
 

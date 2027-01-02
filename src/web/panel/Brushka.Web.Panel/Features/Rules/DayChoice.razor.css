@@ -1,0 +1,62 @@
+fieldset {
+    min-width: 0;
+    margin: 0 0 var(--space-5);
+    padding: 0;
+    border: none;
+}
+
+legend {
+    margin-bottom: var(--space-2);
+    padding: 0;
+    font-weight: var(--font-label-weight);
+}
+
+.days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+}
+
+label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--space-7);
+    min-height: var(--space-7);
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-thin) solid var(--color-outline);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-on-surface);
+    cursor: pointer;
+}
+
+/* Over the whole label and invisible, so it still takes the press and the focus. */
+input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+label:has(input:checked) {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+}
+
+label:has(input:focus-visible) {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+}
+
+label:has(input:disabled) {
+    opacity: 0.6;
+    cursor: default;
+}

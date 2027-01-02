@@ -3,8 +3,8 @@ using Brushka.Web.Panel.CurrentFamily;
 using Brushka.Web.Panel.Features.Devices;
 using Bunit;
 using Microsoft.AspNetCore.Components;
-using static Brushka.Web.Panel.UnitTests.Features.Devices.TestDevices;
 using static Brushka.Web.Panel.UnitTests.RenderedPage;
+using static Brushka.Web.Panel.UnitTests.TestDevices;
 
 namespace Brushka.Web.Panel.UnitTests.Features.Devices;
 
@@ -432,7 +432,7 @@ public sealed class AddDeviceHistoryTests : AddDeviceTest
         var answer = new TaskCompletionSource<ConfirmPairingResult>();
         Confirm().Returns(answer.Task);
         var app = OpenConfirmed();
-        app.InvokeAsync(() => Context.Navigation.NavigateTo("/rules"));
+        app.InvokeAsync(() => Context.Navigation.NavigateTo(PanelContext.UnknownAddress));
 
         // Act
         app.InvokeAsync(() => answer.SetResult(new FamilyNotFoundError()));
@@ -440,7 +440,7 @@ public sealed class AddDeviceHistoryTests : AddDeviceTest
         // Assert
         Context.ParentFamily.Received(1).ReportChange();
         Context.ParentFamily.Received(1).Get(Arg.Any<CancellationToken>());
-        Context.Navigation.Uri.ShouldEndWith("/rules");
+        Context.Navigation.Uri.ShouldEndWith(PanelContext.UnknownAddress);
     }
 
     [Test]
@@ -493,8 +493,7 @@ public sealed class AddDeviceHistoryTests : AddDeviceTest
         var app = OpenCheck();
 
         // Assert
-        var focus = Context.JSInterop.VerifyFocusAsyncInvoke();
-        focus.Arguments[0].ShouldBeElementReferenceTo(app.Find("main h1"));
+        Context.AssertFocused(app.Find("main h1"), calls: 1);
     }
 
     [Test]
@@ -507,8 +506,7 @@ public sealed class AddDeviceHistoryTests : AddDeviceTest
         GoBack(app);
 
         // Assert
-        var focus = Context.JSInterop.VerifyFocusAsyncInvoke(2);
-        focus[^1].Arguments[0].ShouldBeElementReferenceTo(app.Find("main h1"));
+        Context.AssertFocused(app.Find("main h1"), calls: 2);
     }
 
     // bUnit has no browser history, so "Back" is a navigation to the same address without the mark.

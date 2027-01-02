@@ -4,8 +4,8 @@ using Brushka.Web.Panel.Api;
 using Brushka.Web.Panel.CurrentFamily;
 using Brushka.Web.Panel.Features.Devices;
 using Bunit;
-using static Brushka.Web.Panel.UnitTests.Features.Devices.TestDevices;
 using static Brushka.Web.Panel.UnitTests.RenderedPage;
+using static Brushka.Web.Panel.UnitTests.TestDevices;
 
 namespace Brushka.Web.Panel.UnitTests.Features.Devices;
 
@@ -167,7 +167,7 @@ public sealed class DeviceScreenTests : DeviceScreenTest
         Press(app, CheckAgain);
 
         // Assert
-        AssertFocused(name, calls: 1);
+        Context.AssertFocused(name, calls: 1);
     }
 
     [Test]

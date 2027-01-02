@@ -24,15 +24,6 @@
   <data name="GoToFamily" xml:space="preserve">
     <value>Перейти к семье</value>
   </data>
-  <data name="LastContact" xml:space="preserve">
-    <value>Последняя связь: {0}</value>
-  </data>
-  <data name="Today" xml:space="preserve">
-    <value>сегодня, {0}</value>
-  </data>
-  <data name="NoContact" xml:space="preserve">
-    <value>Ещё не выходило на связь</value>
-  </data>
   <data name="UsesNoAccount" xml:space="preserve">
     <value>Не пользуется этим устройством.</value>
   </data>

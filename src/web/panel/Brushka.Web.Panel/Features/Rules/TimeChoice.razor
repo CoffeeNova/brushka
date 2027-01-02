@@ -1,0 +1,42 @@
+@using Brushka.Web.Panel.Ui
+@inject IStringLocalizer<RulesText> Text
+
+<fieldset>
+    <legend>@Text["TimePerDay"]</legend>
+    <div class="time">
+        <TextField
+            Label="@Text["Hours"]"
+            Value="@Input.Hours"
+            ValueChanged="@(hours => InputChanged.InvokeAsync(Input with { Hours = hours }))"
+            inputmode="numeric"
+            disabled="@Input.IsUnlimited" />
+        <TextField
+            Label="@Text["Minutes"]"
+            Value="@Input.Minutes"
+            ValueChanged="@(minutes => InputChanged.InvokeAsync(Input with { Minutes = minutes }))"
+            inputmode="numeric"
+            disabled="@Input.IsUnlimited" />
+    </div>
+    <div class="unlimited">
+        <input
+            id="@_unlimitedId"
+            type="checkbox"
+            checked="@Input.IsUnlimited"
+            @onchange="@(change => InputChanged.InvokeAsync(Input with { IsUnlimited = change.Value is true }))" />
+        <label for="@_unlimitedId">@Text["NoLimit"]</label>
+    </div>
+    @if (Input.Read() is LimitValue { Minutes: 0 })
+    {
+        <p class="hint" role="status">@Text["ZeroHint"]</p>
+    }
+</fieldset>
+
+@code {
+    private readonly string _unlimitedId = $"unlimited-{Guid.NewGuid():N}";
+
+    [Parameter, EditorRequired]
+    public required LimitInput Input { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<LimitInput> InputChanged { get; set; }
+}

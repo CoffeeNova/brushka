@@ -15,7 +15,163 @@
   <data name="Title" xml:space="preserve">
     <value>Правила</value>
   </data>
-  <data name="NotReady" xml:space="preserve">
-    <value>Эта страница ещё не готова.</value>
+  <data name="CreateFamilyFirst" xml:space="preserve">
+    <value>Сначала создайте семью.</value>
+  </data>
+  <data name="AddChildFirst" xml:space="preserve">
+    <value>Сначала добавьте ребёнка.</value>
+  </data>
+  <data name="GoToFamily" xml:space="preserve">
+    <value>Перейти к семье</value>
+  </data>
+  <data name="AllChildren" xml:space="preserve">
+    <value>Все дети</value>
+  </data>
+  <data name="UsedOnAllDevices" xml:space="preserve">
+    <value>Использовано сегодня на всех устройствах: {0}</value>
+  </data>
+  <data name="LeftToday" xml:space="preserve">
+    <value>Осталось сегодня: {0}</value>
+  </data>
+  <data name="NoTimeLeft" xml:space="preserve">
+    <value>Сегодня время закончилось</value>
+  </data>
+  <data name="NoLimitToday" xml:space="preserve">
+    <value>Сегодня без ограничений</value>
+  </data>
+  <data name="UsedToday" xml:space="preserve">
+    <value>Использовано сегодня: {0}</value>
+  </data>
+  <data name="TimeUnknown" xml:space="preserve">
+    <value>Сегодняшнее время неизвестно.</value>
+  </data>
+  <data name="HoursAndMinutes" xml:space="preserve">
+    <value>{0} ч {1} мин</value>
+  </data>
+  <data name="OnlyHours" xml:space="preserve">
+    <value>{0} ч</value>
+  </data>
+  <data name="OnlyMinutes" xml:space="preserve">
+    <value>{0} мин</value>
+  </data>
+  <data name="LessThanMinute" xml:space="preserve">
+    <value>меньше минуты</value>
+  </data>
+  <data name="NoLimit" xml:space="preserve">
+    <value>Без ограничений</value>
+  </data>
+  <data name="NotAllowed" xml:space="preserve">
+    <value>Нельзя пользоваться</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>сегодня</value>
+  </data>
+  <data name="Monday" xml:space="preserve">
+    <value>Понедельник</value>
+  </data>
+  <data name="Tuesday" xml:space="preserve">
+    <value>Вторник</value>
+  </data>
+  <data name="Wednesday" xml:space="preserve">
+    <value>Среда</value>
+  </data>
+  <data name="Thursday" xml:space="preserve">
+    <value>Четверг</value>
+  </data>
+  <data name="Friday" xml:space="preserve">
+    <value>Пятница</value>
+  </data>
+  <data name="Saturday" xml:space="preserve">
+    <value>Суббота</value>
+  </data>
+  <data name="Sunday" xml:space="preserve">
+    <value>Воскресенье</value>
+  </data>
+  <data name="MondayShort" xml:space="preserve">
+    <value>Пн</value>
+  </data>
+  <data name="TuesdayShort" xml:space="preserve">
+    <value>Вт</value>
+  </data>
+  <data name="WednesdayShort" xml:space="preserve">
+    <value>Ср</value>
+  </data>
+  <data name="ThursdayShort" xml:space="preserve">
+    <value>Чт</value>
+  </data>
+  <data name="FridayShort" xml:space="preserve">
+    <value>Пт</value>
+  </data>
+  <data name="SaturdayShort" xml:space="preserve">
+    <value>Сб</value>
+  </data>
+  <data name="SundayShort" xml:space="preserve">
+    <value>Вс</value>
+  </data>
+  <data name="ChooseDevice" xml:space="preserve">
+    <value>Устройство</value>
+  </data>
+  <data name="NoDevices" xml:space="preserve">
+    <value>Чтобы задать лимит, сначала укажите, каким устройством пользуется ребёнок.</value>
+  </data>
+  <data name="GoToDevices" xml:space="preserve">
+    <value>Перейти к устройствам</value>
+  </data>
+  <data name="FormTitle" xml:space="preserve">
+    <value>{0}: лимит</value>
+  </data>
+  <data name="WhichDays" xml:space="preserve">
+    <value>Для каких дней</value>
+  </data>
+  <data name="SelectAllDays" xml:space="preserve">
+    <value>Выбрать все дни</value>
+  </data>
+  <data name="TimePerDay" xml:space="preserve">
+    <value>Сколько времени в день</value>
+  </data>
+  <data name="Hours" xml:space="preserve">
+    <value>Часы</value>
+  </data>
+  <data name="Minutes" xml:space="preserve">
+    <value>Минуты</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="Saving" xml:space="preserve">
+    <value>Сохраняем</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="ZeroHint" xml:space="preserve">
+    <value>В этот день устройством нельзя будет пользоваться.</value>
+  </data>
+  <data name="NoDayChosen" xml:space="preserve">
+    <value>Выберите хотя бы один день.</value>
+  </data>
+  <data name="TimeEmpty" xml:space="preserve">
+    <value>Укажите время или выберите «Без ограничений».</value>
+  </data>
+  <data name="NotWholeNumbers" xml:space="preserve">
+    <value>Используйте целые числа: часы от 0 до 24, минуты от 0 до 59.</value>
+  </data>
+  <data name="TooLong" xml:space="preserve">
+    <value>В сутках не больше 24 часов.</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Сохранено. Устройство применит лимит, когда выйдет на связь.</value>
+  </data>
+  <data name="DataChanged" xml:space="preserve">
+    <value>Данные за это время изменились. Ваш ввод на месте: проверьте его и сохраните ещё раз.</value>
+  </data>
+  <data name="ProfileGone" xml:space="preserve">
+    <value>Этого профиля больше нет.</value>
+  </data>
+  <data name="DeviceNotUsed" xml:space="preserve">
+    <value>Ребёнок больше не пользуется этим устройством.</value>
+  </data>
+  <data name="BackToLimits" xml:space="preserve">
+    <value>Назад к лимитам</value>
   </data>
 </root>
