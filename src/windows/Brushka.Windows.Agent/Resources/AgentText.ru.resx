@@ -111,4 +111,13 @@
   <data name="ResetRetry" xml:space="preserve">
     <value>Повторить</value>
   </data>
+  <data name="OverlayHeading" xml:space="preserve">
+    <value>Время на сегодня закончилось</value>
+  </data>
+  <data name="OverlayText" xml:space="preserve">
+    <value>Экранное время на сегодня израсходовано.</value>
+  </data>
+  <data name="OverlayAction" xml:space="preserve">
+    <value>Сменить пользователя или выключить ПК</value>
+  </data>
 </root>
