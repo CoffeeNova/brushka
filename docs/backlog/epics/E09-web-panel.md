@@ -307,6 +307,8 @@ Checked on 2027-01-02, with Playwright on Windows:
 - The published (trimmed) panel with the real API and Zitadel, in Chromium, with a simulated PC: a limit set for all days, changed for one day, and lifted for another; the time used and left after the PC uploaded its usage. In a conflict the input stayed, and both changes were there after the second save. A second session of the same parent stood for the other parent.
 - Chromium at 360 px and 1440 px, English and Russian, with scripted answers: every state, five devices, and names of 60 wide letters without spaces. No sideways scrolling and no cut text. The flow works with the keyboard only, and after a switch of the device the focus stays on the switch.
 - Chrome on the Android emulator with the real API: the form in portrait and landscape with the open keyboard. The focused field is visible, and "Save" is visible or can be reached by scrolling. The "Back" button of Android closes the form, and after a save it leaves the limits at once.
+- On the last code commit before the merge, a debug build in Chromium at 360 px with the real API, Zitadel, and two simulated PCs: `WEB-RUL-01` to `04` by hand. The input stayed when the API was stopped before a save, and "Try again" saved it after the restart. A save whose answer was lost counted as saved. A device unlinked while the form was open, a lost session, and a parent of another family were handled as designed. "Today" followed the family's day when the browser had another date. No defects found.
+
 ### E09-F03-S02 Shared limit in the limit editor
 Milestone: M2 | Status: Todo | Depends on: E09-F03-S01, E05-F04
 
