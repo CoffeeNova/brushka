@@ -26,3 +26,10 @@ Manual checks of the time-is-up overlay. They need real focus, monitors, games, 
 
 | Date | Windows build | Commit | Case | Result |
 |---|---|---|---|---|
+| 2027-01-02 | 26300 | b9f101d | 1 | Pass, test VM, one monitor with 1024 x 768 at 100%, standard account. A script played the service. The overlay had the foreground within a second |
+| 2027-01-02 | 26300 | b9f101d | 2 | Pass, test VM. The Start menu stayed above the overlay until Escape |
+| 2027-01-02 | 26300 | b9f101d | 3 | Pass, test VM, with a topmost window of a script instead of Task Manager. Before this commit it stayed above the overlay |
+| 2027-01-02 | 26300 | 78275ba | 4 | Pass, test VM, pressed with the keyboard |
+| 2027-01-02 | 26300 | 78275ba | 5 | Pass, test VM, Enter and Space |
+| 2027-01-02 | 26300 | 78275ba | 8 | Partly, test VM: pass for lock, unlock, sign-out (7 seconds), and shutdown (10 seconds). User switch and sleep are open |
+| 2027-01-02 | 26300 | 78275ba | 10 | Partly, test VM: nothing cut off in Russian and French at 1024 x 768 with 100%. The language was set in the agent process. 175% is open |

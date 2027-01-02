@@ -141,7 +141,7 @@ Notes:
 - The [pairing checklist](../../operations/test-scenarios/windows-pairing.md) passed on the test VM and with a phone. Case 10 showed that the elevated process gets no variable of the standard account.
 
 ### E07-F04-S01 Time-is-up overlay
-Milestone: M1 | Status: Todo | Depends on: E07-F01-S01
+Milestone: M1 | Status: In progress | Depends on: E07-F01-S01
 
 Acceptance criteria:
 - On command from the service, a borderless, topmost, full-screen window covers every monitor, re-asserts focus when lost, and cannot be closed with Alt+F4 or Escape.
@@ -153,6 +153,8 @@ Acceptance criteria:
 - Text and layout use theme tokens and resource strings (all supported languages, following the Windows display language).
 
 Notes: PIN prompt and "request more time" buttons are M2. The confirmation is a hint that a child can forge; it must not cancel the sign-out by the service (E06-F04-S01).
+
+Open before the story is done (owner decision of 2027-01-02): the check with the games, recorded in ADR-0006, and cases 6 and 7 of the [overlay checklist](../../operations/test-scenarios/windows-overlay.md), which need a real PC with a game and two monitors.
 
 ### E07-F04-S02 Overlay that a child cannot end
 Milestone: M2 | Status: Todo | Depends on: E07-F04-S01, E06-F04-S01
