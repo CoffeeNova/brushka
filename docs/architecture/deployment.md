@@ -1,91 +1,69 @@
 # Deployment and Scaling
 
-Decision: [ADR-0018](decisions/0018-azure-container-apps-shared-vm-postgresql.md). Costs: [cost-model.md](cost-model.md).
+Decision: [ADR-0035](decisions/0035-hetzner-docker-compose.md). Costs: [cost-model.md](cost-model.md).
 
-Open: the current subscription does not allow production, so everything about prod in this document is a plan until E01-F05-S01 decides where prod runs. `dev` is not affected.
+Nothing is deployed yet. Sections 1, 2, 4, and the CD part of section 3 are the plan for E01-F05 to E01-F09.
 
 ## 1. Topology
 
-Two Azure Container Apps environments, `dev` and `prod`, in North Europe, without own VNet. PostgreSQL runs as a container on the owner's VM `Vpn` and serves both environments.
+| Environment | Purpose |
+|---|---|
+| `local` | Development and tests on the development PC ([server development](../operations/server-development.md)) |
+| `preprod` | Rehearsal of every release, and the family beta: the owner's family uses it. Never data of other families. The database is kept between releases, so that migrations run against existing data |
+| `prod` | External families. Created before the first one joins |
+
+`preprod` and `prod` are one Hetzner Cloud server each (CX23, EU, `linux/amd64`), built from the same files in `deploy/server/`:
 
 ```mermaid
 flowchart LR
-    Parent[Parent browser] -->|HTTPS| WebP
-    PC[Windows service] -->|HTTPS REST + WebSocket| ApiP
-    subgraph EnvP[Container Apps environment prod]
-        WebP[web, min 0, max 1]
-        ApiP[api, min 1, max 1]
-        MigP[migrate job]
-        ClnP[cleanup job, hourly]
-        BakP[backup job, nightly]
+    Parent[Parent browser] -->|HTTPS| Proxy
+    PC[Windows service] -->|HTTPS REST + WebSocket| Proxy
+    subgraph Server[One server per environment]
+        Proxy[Traefik, ports 80 and 443]
+        Web[web]
+        Api[api]
+        Idp[Zitadel + Login V2]
+        Pg[(PostgreSQL<br/>brushka, zitadel)]
+        Jobs[Jobs: migrate, cleanup hourly, backup nightly]
+        Proxy --> Web
+        Proxy --> Api
+        Proxy --> Idp
+        Web --> Api
+        Api --> Pg
+        Idp --> Pg
+        Jobs --> Pg
     end
-    subgraph EnvD[Container Apps environment dev]
-        WebD[web, min 0]
-        ApiD[api, min 0]
-        MigD[migrate job]
-        ClnD[cleanup job, hourly]
-    end
-    subgraph VM[VM Vpn, public IP]
-        Pg[(PostgreSQL container<br/>brushka_prod, brushka_dev)]
-        Outline[Outline VPN and owner workloads]
-    end
-    WebP --> ApiP
-    WebD --> ApiD
-    ApiP -->|TLS + client cert| Pg
-    ApiD -->|TLS + client cert| Pg
-    MigP --> Pg
-    MigD --> Pg
-    ClnP --> Pg
-    ClnD --> Pg
-    BakP --> Pg
-    BakP -->|encrypted dump| Blob[(Blob Storage, prod backups)]
-    ApiP -.->|OpenTelemetry| AI[Application Insights + Log Analytics]
-    ApiD -.-> AI
-    KV[Key Vault per environment] -.->|secret references| EnvP
-    KV -.-> EnvD
+    Jobs -->|encrypted dump| Store[(Backup storage at another provider)]
+    Server -.->|alerts, telemetry| Mon[Monitoring outside the server]
 ```
 
-Resource groups (dev and prod share nothing; the VM stays in its own group and serves both):
+Containers:
 
-| Resource group | Resources |
-|---|---|
-| `brushka-prod` | Container Apps environment (workload profiles type, Consumption profile only, no own VNet), apps `api` and `web`, jobs `migrate`, `cleanup`, and `backup`, Key Vault, two user-assigned managed identities (one only for `web`), Log Analytics workspace, Application Insights (workspace-based), storage account for backups |
-| `brushka-dev` | Container Apps environment, apps `api` and `web`, jobs `migrate` and `cleanup`, Key Vault, two user-assigned managed identities (one only for `web`), Log Analytics workspace, Application Insights (workspace-based) |
-| `proxy_group` (owner's) | VM `Vpn` with the PostgreSQL container. Brushka adds two NSG inbound rules and a DNS name label on the public IP |
-
-Container Apps:
-
-| App or job | prod | dev |
+| Container | Memory limit | Notes |
 |---|---|---|
-| `api` | 0.25 vCPU / 0.5 GiB, min 1, max 1 replica, single revision mode, external ingress with WebSocket, health probes on `/health/live` and `/health/ready` | same size, min 0, max 1 |
-| `web` (panel host, BFF) | 0.25 vCPU / 0.5 GiB, min 0, max 1, external ingress, health probes on `/health/live` and `/health/ready`; calls `api` over the environment's internal address | same |
-| `migrate` (job, manual trigger) | API image with `migrate`, owner role | same |
-| `cleanup` (job, cron hourly) | API image with `cleanup`, never an older image than `api` | same |
-| `backup` (job, cron nightly) | see section 4 | none |
+| `proxy` (Traefik) | 256 MB | The only published ports. TLS certificates from Let's Encrypt. Routes from a file, no Docker socket, the rate limits and closed paths of the dev compose |
+| `web` (panel host, BFF) | 256 MB | Calls `api` over the internal network |
+| `api` | 256 MB | One replica, so SignalR needs no backplane ([ADR-0004](decisions/0004-self-hosted-signalr.md)) |
+| `postgres` | 256 MB | Version 18, no published port, data on a named volume |
+| `zitadel`, `zitadel-login` | 384 MB, 256 MB | Hardened as in the dev compose |
+| `migrate`, `cleanup` | 256 MB | API image, run and exit |
+| `backup` | set in E01-F07-S02 | Runs and exits |
 
-- Scheduled work runs as container jobs, not inside `api` ([ADR-0022](decisions/0022-scheduled-jobs-as-container-jobs.md)). `cleanup` runs every registered job: `devices-pairings` and `devices-accounts` delete expired pairings and removed device accounts, and `<schema>-outbox` delivers integration events that were not delivered after their commit ([ADR-0031](decisions/0031-transactional-outbox.md)). A failed job does not stop the others, and the run exits with 1 when at least one failed. Its replica timeout is 30 minutes: the pairing compensation limits itself to 10 minutes, the rest is for the other work. Its retry limit is 0, because the next hourly run is the retry. Jobs must be idempotent, so a repeated or overlapping run is harmless. Event handlers run inside the job, so its database role needs the data rights of the application role in every publishing and subscribing schema, not only the right to delete.
-- `web` needs `SessionKeys__VaultUri` and `SessionKeys__ManagedIdentityClientId` (its own managed identity) and does not start without readable session keys ([ADR-0016](decisions/0016-web-panel-bff.md#session-keys)). `Proxy__TrustedNetworks__0` names the ingress, so that the API gets the parent's address. All settings: [server development](../operations/server-development.md#run-the-panel-host). E01-F05 sets them.
-- `migrate` and `cleanup` build the same host as `api` and validate all start-validated options, including ones they do not use. Both jobs therefore need the `api` settings that have no default: `IdentityProvider__Authority`, `IdentityProvider__Audience`, `IdentityProvider__ParentClientId`, `Notifications__Smtp__Host`, and `Notifications__Smtp__SenderAddress`. The SMTP password comes from Key Vault like the other secrets. E01-F05 sets them on the jobs.
-- Max 1 API replica keeps SignalR on one instance, so no backplane is needed ([ADR-0004](decisions/0004-self-hosted-signalr.md)). During a revision switch WebSocket clients reconnect; nudges are not the source of truth.
-- The panel and dev scale to zero; the first request after idle waits for a cold start (measured by E01-F02-S01).
-- Domains: dev runs on the default `*.azurecontainerapps.io` names. Prod gets custom domains with free managed certificates (panel and an API host name for the client); the domain is bought before prod is created. No Windows client given to a family points at a default name.
-- Rate limiting per client IP reads the client address that the ingress forwards (`X-Forwarded-For`, forwarded headers middleware with the ingress as trusted proxy).
-- Images are multi-arch (`linux/amd64`, `linux/arm64`); Container Apps and the VM run `linux/amd64`.
+The limits are those of the dev compose, about 1.9 GB together with one running job. E01-F02-S01 measures them under load.
 
-PostgreSQL on the VM:
-
-- Official `postgres` image (major 18), pinned by digest, run by a compose file in `deploy/vm/` with `restart: unless-stopped`, a memory limit, and the data directory on a named volume on the OS disk. Listens on a non-default port.
-- Exposure: the public IP has a DNS name label used by connection strings and the server certificate. NSG `Vpnnsg835` allows the port only from the service tag `AzureCloud.NorthEurope` and denies it from any other source, with a priority below the existing rule 350. The NSG only filters scanners; authentication is the protection.
-- Authentication: only `hostssl` lines, `scram-sha-256` plus `clientcert=verify-full`, TLS 1.3 minimum. A private CA (key kept offline by the owner) signs the server certificate and one client certificate per role; the certificate's common name must match the role name, and role names differ per environment, so a dev certificate cannot log in as a prod role. Clients connect with `SSL Mode=VerifyFull` and the CA certificate, so they verify the server's name and certificate; `Require` or weaker is not allowed. The `postgres` superuser only over the local socket.
-- Databases `brushka_prod` and `brushka_dev`. Roles per environment: owner role (`migrate`), application role (`api`), and in prod a read-only backup role (`backup`). A role has `CONNECT` only on its own database.
-- Tuned for a small shared VM; target under 250 MB RAM. Failed authentications are logged.
-- To verify in E01-F05: the outbound IPs of a Container Apps environment without own VNet fall inside `AzureCloud.NorthEurope`; if not, the rule is widened to `AzureCloud`.
+- Domains per environment: panel, API, and identity provider. The domain is bought before preprod is created, because TLS, the issuer address of Zitadel, and the email sender need it.
+- Scheduled work runs as containers that a systemd timer starts ([ADR-0022](decisions/0022-scheduled-jobs-as-container-jobs.md)). `cleanup` runs every registered job: `devices-pairings` and `devices-accounts` delete expired pairings and removed device accounts, and `<schema>-outbox` delivers integration events that were not delivered after their commit ([ADR-0031](decisions/0031-transactional-outbox.md)). A failed job does not stop the others, and the run exits with 1 when at least one failed. A run is stopped after 30 minutes and not repeated: the next hourly run is the retry. Jobs must be idempotent. Event handlers run inside the job, so its database role needs the data rights of the application role in every publishing and subscribing schema, not only the right to delete.
+- `migrate` and `cleanup` build the same host as `api` and validate all start-validated options, including ones they do not use: `IdentityProvider__Authority`, `IdentityProvider__Audience`, `IdentityProvider__ParentClientId`, `Notifications__Smtp__Host`, and `Notifications__Smtp__SenderAddress`.
+- `web` does not start without readable session keys. They are in a volume that only `web` mounts ([ADR-0016](decisions/0016-web-panel-bff.md#update-2027-01-02-session-keys-without-key-vault)).
+- Rate limits per client address read `X-Forwarded-For` only from the networks in `Proxy__TrustedNetworks`, which is the internal network of the compose project.
+- PostgreSQL holds the databases `brushka` and `zitadel`. Roles with a password each: owner role (`migrate`), application role (`api`), a role for `cleanup`, a read-only role for `backup`, and the roles of Zitadel. Nothing uses the superuser at run time.
 
 ## 2. Provisioning
 
-- Brushka resource groups: Bicep under `/deploy/azure`, applied by the CD workflow in the target GitHub environment (prod after the owner's approval).
-- Everything outside the Brushka resource groups is done by a runbook in `/docs/operations/`, executed by the owner or by an agent session the owner runs: resource provider registration, NSG rules and DNS label in `proxy_group`, subscription budget, role assignments for the CD identities, and on the VM the PostgreSQL compose file from `/deploy/vm`, CA and certificates, databases and roles. No pipeline has rights in `proxy_group` or access to the VM.
-- `dev` is created with the platform stories. `prod` is created before the first external family joins, after E01-F02-S01.
+- `deploy/server/` holds the cloud-init file, the compose file, the proxy routes, the systemd units, and the deployment script. Secrets are never in it.
+- A runbook in `docs/operations/` covers what is done by hand: the Hetzner project and firewall, DNS, the server, the secret files, and the first start of Zitadel.
+- Public ports: 80, 443, and 22. The Hetzner firewall enforces this, because Docker [publishes container ports past `ufw`](https://docs.docker.com/engine/network/packet-filtering-firewalls/).
+- Secrets: files on the server, readable only by root, with a copy in the owner's password manager.
 
 ## 3. CI/CD (GitHub Actions)
 
@@ -93,35 +71,33 @@ PostgreSQL on the VM:
 - API contract: workflow `.github/workflows/api-contract.yml` (E01-F04-S07, [ADR-0017](decisions/0017-independent-web-panel.md)) on pull requests, label changes, and `main`. It builds the host, fails when the committed OpenAPI document `src/server/host/openapi/brushka-api-v1.json` is stale, and on pull requests fails on breaking changes against the base branch (oasdiff) unless the label `api-breaking-approved` is set.
 - Images: workflow `.github/workflows/images.yml` (E01-F04-S05). On pull requests and on `main` it builds the API image from [`deploy/docker/api.Dockerfile`](../../deploy/docker/api.Dockerfile) and the panel host image from [`deploy/docker/web.Dockerfile`](../../deploy/docker/web.Dockerfile), each in its own job, for `linux/amd64` and `linux/arm64` (built on the amd64 runner, no emulation), and scans them with Grype. The build argument `SOURCE_COMMIT` writes the commit into the assemblies: the panel links to its source code with it, and the API returns it at `/api/v1/version`. An image built without it links to the repository and returns `null`. Any critical finding fails the run, also when no fix exists; exceptions only with owner approval in `build/vulnerability-ignores.yaml`. The job summary lists all findings. On `main`, after the passing scan of an image, a separate job with `packages: write` pushes `ghcr.io/<owner>/brushka-api` or `ghcr.io/<owner>/brushka-web` tagged with the full commit SHA and `main`. Grype's database updates on its own, so `main` can turn red without a code change (accepted by the owner); the fix is a base image digest bump or an approved ignore entry.
 - E2E: workflow `.github/workflows/e2e.yml` (E15-F02-S01, E15-F03-S01), every night and on manual dispatch, not on pull requests. Its jobs `Server e2e` and `Web e2e` run in parallel. Each builds the images from the commit under test, starts a dev compose stack of its own with the e2e overlay, and runs its scenarios. It is not a required check. A failed job keeps the service logs for 7 days, the web job also screenshots and traces of the failed tests.
-- CI workflows (`CI`, `Images`, `API contract`, `E2E`) have no Azure access at all.
-- CD (deploy) workflow: the only workflow that touches Azure. It authenticates with OpenID Connect federated credentials (no stored Azure secret): one Azure identity per environment, with rights only on that environment's resource group. Each federated credential trusts only jobs in the matching GitHub environment (subject `repo:<owner>/brushka:environment:dev` or `...:environment:prod`), so pull requests and CI jobs cannot obtain an Azure token. The GitHub environment `prod` requires the owner's approval and accepts deployments only from `main`.
-- Release flow: after `Images` pushed a tag, CD deploys it to dev: run the `migrate` job, wait for success, update the `cleanup` job to the tag, then `api` and `web`, smoke test `/health/ready`. Prod: the same steps with the same tag after the owner's approval. The previous revision keeps serving while migrations apply; a failed migration stops the deploy. `cleanup` goes first because an image delivers an integration event only to the handlers it contains ([ADR-0031](decisions/0031-transactional-outbox.md)).
-- Rollback: update the app to the previous image tag (or reactivate the previous revision) without down migrations, which is safe because migrations are backward compatible ([ADR-0002](decisions/0002-postgresql.md)). Roll `cleanup` back after `api`, so it never runs an older image. `web` and `api` deploy and roll back independently ([ADR-0017](decisions/0017-independent-web-panel.md)).
+- CI workflows (`CI`, `Images`, `API contract`, `E2E`) have no access to any server.
+- CD (deploy) workflow: the only workflow that reaches a server. It uses an SSH key that is a secret of the GitHub environment `preprod` or `prod`, and it checks the host key. The server lets this key run only the deployment script, which accepts nothing but the full SHA of a commit on `main`. The GitHub environment `prod` requires the owner's approval and accepts deployments only from `main`.
+- Release flow: after `Images` pushed a tag, CD deploys it to preprod: run `migrate` and wait for success, switch `cleanup` to the tag, then `api` and `web`, then a smoke test of `/health/ready`. Prod: the same steps with the same tag after the owner's approval. The old containers keep serving while migrations apply; a failed migration stops the deployment. `cleanup` goes first because an image delivers an integration event only to the handlers it contains ([ADR-0031](decisions/0031-transactional-outbox.md)).
+- Rollback: start the app with the previous image tag without down migrations, which is safe because migrations are backward compatible ([ADR-0002](decisions/0002-postgresql.md)). Roll `cleanup` back after `api`, so it never runs an older image. `web` and `api` deploy and roll back independently ([ADR-0017](decisions/0017-independent-web-panel.md)).
 - Windows client: build, sign (see [cost-model.md](cost-model.md)), produce MSI, publish MSI and an update manifest on our own domain (host decided in E12-F03).
 
 ## 4. Operations
 
-- Health: `/health/live` and `/health/ready` as Container Apps probes; external free uptime monitor (to be selected).
-- Telemetry: applications use the OpenTelemetry SDK for traces, metrics, and logs; the exporter is chosen in one place in each host's composition (Azure Monitor exporter in Azure, OTLP elsewhere). One Log Analytics workspace and one workspace-based Application Insights per environment, retention 30 days, daily caps 0.1 GB (prod) and 0.05 GB (dev) to stay inside the free 5 GB/month. Container console logs go to the same workspace. No personal data in logs.
-- Backups (prod): Container Apps job `backup`, cron nightly: `pg_dump` (custom format) of `brushka_prod` with the backup role, encrypted on the job with a public key (private key kept offline by the owner), uploaded with the job's managed identity to a private container in a Standard LRS storage account. Lifecycle rule deletes blobs after 14 days; blob soft delete keeps them 7 more days, so a backup is fully gone within 21 days ([security and privacy](security-and-privacy.md) section 6). Monthly restore test into a temporary database `brushka_restore_test` on the same server, checked, then dropped; never into `brushka_dev`. No dev backups.
-- Updates: PostgreSQL image by digest bump and a documented restart; the VM's OS by the owner; container base images are updated by hand until E01-F04-S08 automates it.
-- Runbooks in `/docs/operations/`: deploy, rollback, restore (to the VM and to a new PostgreSQL host), rotate secrets and certificates, VM-side and `proxy_group` setup, move to another cloud.
+- Health: Docker restarts a container that exits. An uptime monitor outside the server calls `/health/ready` and the identity provider (E01-F08-S03).
+- Telemetry: applications use the OpenTelemetry SDK with the OTLP exporter, chosen in one place in each host's composition. Where the data goes is decided in E01-F08-S01. No personal data in logs. Container logs on the server are limited in size.
+- Alerts to the owner: environment not reachable, a job that failed or did not run, little disk space or memory, a certificate close to its end (E01-F08-S03).
+- Backups: a nightly `pg_dump` of `brushka` and `zitadel`, encrypted on the server with a public key (the private key stays offline with the owner), uploaded to another provider in the EU. A backup is fully gone within 21 days ([security and privacy](security-and-privacy.md) section 6). Both environments run the job, so that preprod rehearses it. A failure of the server loses up to 24 hours of server data.
+- Restore: a monthly test restores the newest backup on a separate PostgreSQL, never into a running environment (E01-F07-S03).
+- Updates: security updates of the OS install themselves, and a reboot has a fixed time at night. Images are updated by digest through pull requests (E01-F04-S08). Zitadel and PostgreSQL go to preprod first.
+- Runbooks in `docs/operations/`: E01-F09.
 
-## 5. Moving to another cloud
+## 5. Moving to another host
 
-Images and environment-variable configuration are portable. Azure-specific parts are the Bicep templates in `/deploy/azure`, the CD workflow, Key Vault secret references, the storage of the panel host's session keys in Key Vault (one class, [ADR-0016](decisions/0016-web-panel-bff.md#session-keys)), and the Azure Monitor exporter registration. A move needs:
-
-1. New deployment files for the target platform (for example Compose on a VM or Kubernetes manifests) and its secret store.
-2. PostgreSQL restored from the latest backup on the new host.
-3. The telemetry exporter switched to OTLP, then DNS switched to the new endpoints.
+Images, compose files, and environment variables run on any Linux server with Docker. Specific to Hetzner are the firewall and the creation of the server. A move needs a new server from `deploy/server/`, the secrets from the password manager, the latest backup, and a change of DNS.
 
 ## 6. Scaling stages
 
 | Stage | Indicative trigger | Change | Code changes |
 |---|---|---|---|
-| 0 | MVP | Container Apps, one prod `api` replica, PostgreSQL on the owner's VM | None |
-| 1 | CPU or memory pressure on `api` | Larger `api` size (owner approval for budget) | None |
-| 2 | Need for more than one API instance or higher availability | Two or more `api` replicas with a Redis backplane or Azure SignalR; managed or dedicated PostgreSQL (owner approval) | Shared rate limit counters before the second replica: all limits are in memory per instance, so N replicas allow up to N times each limit, including the pairing code guessing bounds ([security and privacy](security-and-privacy.md#4-authentication-and-authorization)). Otherwise configuration only |
+| 0 | MVP | One server per environment, one `api` container | None |
+| 1 | CPU or memory pressure | Larger server type (owner approval for budget) | None |
+| 2 | Need for more than one API instance or higher availability | Several servers or a managed container platform, two or more `api` replicas with a Redis backplane, managed or dedicated PostgreSQL (owner approval) | Shared rate limit counters before the second replica: all limits are in memory per instance, so N replicas allow up to N times each limit, including the pairing code guessing bounds ([security and privacy](security-and-privacy.md#4-authentication-and-authorization)). Otherwise configuration only |
 | 3 | Realtime traffic dominates | Realtime module as a separate container; message broker (for example RabbitMQ or Redis Streams) replaces the in-process delivery of integration events | New adapter for events; module code unchanged |
 
 Invariants that keep these stages cheap: stateless API, environment-based configuration, idempotent background jobs with database-based locking, modules that never read each other's tables, migrations decoupled from API startup.

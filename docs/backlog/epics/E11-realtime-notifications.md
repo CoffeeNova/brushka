@@ -59,7 +59,7 @@ Notes: findings come from the Mailpit HTML Check of a verification email on 2026
 ### E11-F02-S02 Choose the email provider
 Milestone: M1.5 | Status: Todo | Depends on: none
 
-On `dev` the identity provider must send the code for a new account to a real mailbox. Our own emails use the same provider later.
+On `preprod` the identity provider must send the code for a new account to a real mailbox. Our own emails use the same provider later.
 
 Acceptance criteria:
 - At least three providers are compared: price for the beta, sending limits, EU processing and processor agreement, SMTP with TLS, own sender domain, and how bounces are seen.

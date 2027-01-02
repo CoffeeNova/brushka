@@ -1,22 +1,22 @@
 # E01 Platform foundation
 
-Goal: a repository, build, and hosting platform that one developer and AI agents can work in safely, within $20/month for dev and prod ([ADR-0018](../../architecture/decisions/0018-azure-container-apps-shared-vm-postgresql.md)).
+Goal: a repository, build, and hosting platform that one developer and AI agents can work in safely, within 15 euros per month for preprod and prod ([ADR-0035](../../architecture/decisions/0035-hetzner-docker-compose.md)).
 
 Architecture: [overview](../../architecture/overview.md), [deployment](../../architecture/deployment.md), [cost model](../../architecture/cost-model.md).
 
 | ID | Feature | Description | Release | Priority | Depends on |
 |---|---|---|---|---|---|
 | E01-F01 | Solution skeleton | `.editorconfig`, solution and project structure per the repository layout, module skeletons, shared projects, architecture tests that enforce module boundaries, AGENTS.md commands | MVP | Must | |
-| E01-F02 | Hosting cost and sizing spike | Run the API in the dev Container Apps environment at min 1 replica under simulated load of 10 families for at least 3 days; record billed meters, peak memory, p95 latency, and panel cold start in the cost model; escalate to owner if prod plus dev exceed $20/month; must finish before prod is created | MVP | Must | E01-F05, E01-F06, E11-F01, E06-F06, E09-F11 |
+| E01-F02 | Load test of the server | Simulated load of 10 families on the preprod server for at least 3 days; record CPU, memory, disk, and latency in the cost model; must finish before prod is created | MVP | Must | E01-F05, E01-F06, E11-F01, E06-F06, E09-F11 |
 | E01-F03 | Local development environment | Docker Compose for dev, one-command start, Windows client pointing to local API | MVP | Must | E01-F01 |
 | E01-F04 | CI pipeline | Build, unit and integration tests (Testcontainers), formatting check, code inspection gate, vulnerability scan, multi-arch images to GitHub Container Registry, OpenAPI contract check | MVP | Must | E01-F01 |
-| E01-F05 | Azure infrastructure | Bicep for `brushka-dev` and `brushka-prod` in North Europe (Container Apps environment, apps, jobs including the hourly `cleanup` job of E02-F01-S02 per ADR-0022, Key Vault, managed identity, Log Analytics, Application Insights, backup storage in prod), budgets; runbook for `proxy_group` and the VM (NSG rules, DNS label, PostgreSQL compose in `deploy/vm/`, CA and certificates, databases and roles) per ADR-0018. Verify that the environment's outbound IPs fall inside the NSG service tag `AzureCloud.NorthEurope` (widen to `AzureCloud` if not) and check the ingestion of the existing `DefaultWorkspace-...-NEU`, which shares the free 5 GB log allowance. Only dev is provisioned at first; the prod resource group is deployed before the first external family joins, after E01-F02-S01, never earlier | MVP | Must | E01-F04 |
-| E01-F06 | Deployment pipeline | CD workflow with per-environment federated credentials and GitHub environments, `migrate` job before the app update, the `cleanup` job updated before `api` and rolled back after it (ADR-0031), smoke test, promotion of the same tag from dev to prod with owner approval, rollback by image tag or revision without down migrations (ADR-0002); `web` and `api` deploy and roll back independently (ADR-0017) | MVP | Must | E01-F04, E01-F05 |
-| E01-F07 | Backups and restore | Nightly `backup` job in prod: encrypted `pg_dump` to Blob Storage, 14-day lifecycle plus 7-day soft delete (fully gone within 21 days); monthly restore test into `brushka_restore_test`, never into dev. When we host the identity provider ourselves (E02-F05-S07), its database is backed up and restored the same way, and its masterkey has an offline copy: without them parents and PCs cannot sign in after a loss | MVP | Must | E01-F05, E02-F05 |
-| E01-F08 | Observability | OpenTelemetry SDK with the exporter chosen in the host composition, Application Insights with daily caps, structured logs without personal data, health probes, free external uptime monitor, alert email to owner, client error reports endpoint | MVP | Must | E01-F06 |
-| E01-F09 | Operations runbooks | Deploy, rollback, restore, rotate secrets and certificates, VM-side and `proxy_group` setup, move to another cloud, account recovery support process | MVP | Should | E01-F06, E01-F07 |
+| E01-F05 | Servers | One Hetzner server per environment with Docker Compose from `deploy/server/` (ADR-0035): reverse proxy with TLS, PostgreSQL, Zitadel, `web`, `api`, and jobs. `preprod` first; `prod` before the first external family joins, after E01-F02-S01, never earlier | MVP | Must | E01-F04 |
+| E01-F06 | Deployment pipeline | CD workflow with GitHub environments and one restricted SSH key each, `migrate` before the app update, `cleanup` updated before `api` and rolled back after it (ADR-0031), smoke test, promotion of the same tag from preprod to prod with owner approval, rollback by image tag without down migrations (ADR-0002); `web` and `api` deploy and roll back independently (ADR-0017) | MVP | Must | E01-F04, E01-F05 |
+| E01-F07 | Backups and restore | Nightly encrypted dump of our database and of Zitadel's, stored at another provider in the EU, fully gone within 21 days; monthly restore test, never into a running environment; offline copy of Zitadel's masterkey: without it parents and PCs cannot sign in after a loss | MVP | Must | E01-F05, E02-F05 |
+| E01-F08 | Observability | Alerts to the owner from outside the server (uptime, jobs, disk, memory, certificates), OpenTelemetry SDK with the exporter chosen in the host composition, structured logs without personal data, client error reports endpoint | MVP | Must | E01-F06 |
+| E01-F09 | Operations runbooks | Operate and rebuild a server, rotate secrets, move to another host, account recovery support process (E01-F09-S03, written before the closed beta) | MVP | Should | E01-F06, E01-F07 |
 
-Notes on E01-F05: the notes collected from other stories are now the criteria of E01-F05-S02 to E01-F05-S06. Where prod runs is open until E01-F05-S01, because the current subscription does not allow production.
+Notes on E01-F05: the notes collected from other stories are now the criteria of E01-F05-S02 to E01-F05-S06. The stories were rewritten on 2027-01-02, when [ADR-0035](../../architecture/decisions/0035-hetzner-docker-compose.md) replaced Azure.
 
 Notes on running two or more `api` replicas (from E04-F01-S02, owner decision of 2026-12-22): move the rate limit counters to a store shared by all replicas before adding the second one. All limits are in memory per instance (pairing start, poll, preview, confirm, and device client reports), so N replicas allow up to N times each limit. No story is needed while prod runs one replica ([scaling stages](../../architecture/deployment.md#6-scaling-stages)).
 
@@ -293,18 +293,19 @@ Notes:
 - `ServiceUnavailableError` of the panel keeps its name: it also stands for a `503` answer with details, so it is not the same as `ApiUnavailableError`.
 - Do it before E04-F01-S03 and E09-F07-S01: they add callers of the API clients, which makes the renames larger.
 
-### E01-F02-S01 Hosting cost and sizing spike
-Milestone: M3 | Status: Todo | Depends on: E01-F05-S01, E01-F05-S05, E01-F06-S01, E11-F01, E06-F06-S01, E09-F11-S02
+### E01-F02-S01 Load test of the server
+Milestone: M3 | Status: Todo | Depends on: E01-F05-S05, E01-F06-S01, E01-F08-S03, E11-F01, E06-F06-S01, E09-F11-S02
 
-Measure what the prod topology of [ADR-0018](../../architecture/decisions/0018-azure-container-apps-shared-vm-postgresql.md) costs and needs before prod is created, or escalate early.
+Show that a CX23 carries 10 families before prod is created ([ADR-0035](../../architecture/decisions/0035-hetzner-docker-compose.md)).
 
 Acceptance criteria:
-- The dev environment runs `api` (0.25 vCPU / 0.5 GiB) temporarily at min 1 replica, `web` at min 0, against `brushka_dev` on the VM over TLS with client certificates.
-- A load script simulates 70 SignalR connections, a device sync every 5 minutes per device, and parent panel requests, for at least 3 days.
-- Recorded in `docs/architecture/cost-model.md` section 3: billed Container Apps meters per day (active versus idle vCPU and memory), peak API memory, p95 API latency including the database round trip, panel cold start time.
-- Outcome recorded: projected prod plus dev at most $20/month goes ahead; otherwise options for the owner (App Service B1 fallback or a change to the client connection model). `api` in dev is set back to min 0 afterwards.
+- A load script runs outside the server for at least 3 days and simulates 70 SignalR connections, a sync every 5 minutes per device, token requests of the PCs, and panel requests of parents.
+- Recorded in `docs/architecture/cost-model.md` section 3: CPU and memory per container at the peak, CPU time taken by other customers (steal), disk growth per day, and p95 latency of the API.
+- One run of `backup` and one deployment happen under load without failed requests beyond the restart.
+- Limits: no container is killed for memory, p95 of the API stays below 500 ms, at least 500 MB of memory stay free. If one is missed, the owner decides about a larger server type.
+- The result for the double load is recorded too, so that the next limit is known.
 
-Notes: spike code lives in the git-ignored `.scratch/` and is not committed; only the findings are ([ADR-0021](../../architecture/decisions/0021-repository-layout.md)). Must finish before prod is created. If E01-F05-S01 moves prod to another platform, this story measures that platform. Replaces the earlier 1 GiB VM memory spike (ADR-0003, superseded).
+Notes: the script lives in the git-ignored `.scratch/`; only the findings are committed ([ADR-0021](../../architecture/decisions/0021-repository-layout.md)). The limits are proposals and can be changed by the owner. The test uses its own families and removes them, and it does not run while the owner's family depends on `preprod`; a second server for 3 days costs under one euro.
 
 ### E01-F03-S01 Development compose stack
 Milestone: M0 | Status: Done | Depends on: E01-F01-S02
@@ -353,7 +354,7 @@ Milestone: M1 | Status: Todo | Depends on: all other M1 stories
 Acceptance criteria:
 - The M1 acceptance scenario in [backlog README](../README.md) is written as a step-by-step manual test in `docs/operations/test-scenarios/m1-walking-skeleton.md` and passes on the Windows 11 test VM against the local dev stack (owner decision of 2027-01-01).
 
-Notes: the server and panel parts of the path are written as e2e scenarios story by story ([catalog](../../operations/test-scenarios/e2e/README.md), E15) and automated there; Windows steps are covered only by this manual test. The same scenario runs against `dev` in E01-F06-S03.
+Notes: the server and panel parts of the path are written as e2e scenarios story by story ([catalog](../../operations/test-scenarios/e2e/README.md), E15) and automated there; Windows steps are covered only by this manual test. The same scenario runs against `preprod` in E01-F06-S03.
 
 ### E01-F03-S06 API run profiles and local secrets
 Milestone: M0 | Status: Done | Depends on: E01-F03-S02
@@ -380,6 +381,7 @@ Acceptance criteria:
 - [API requests](../../operations/api-requests.md) documents the app, the CLI, environments, secrets, and how to add a request; `backend.md` requires updating the request with every endpoint change.
 
 Notes:
+- The environment `dev` was renamed to `preprod` later (owner decision of 2027-01-02).
 - Only `local` can be verified; `dev` and `prod` hold `.invalid` placeholder URLs until E01-F05.
 - Verified without a database with `@usebruno/cli@4.4.0`: `/health/live` 200, `/health/ready` 503, registration 500 (no database), each printed with status and body; `{{$timestamp}}` makes the registration email unique; `dev` fails with a DNS error and exit code 1; a `bruno/.env` stays untracked. Against a local stub server: a folder run, `--env-var baseUrl=...`, and an empty 202 body print correctly; a refused connection exits with 1; a run outside `bruno/` exits with 4. Verified by the owner with the dev stack running: registration 202 and `/health/ready` 200 on `local`.
 
@@ -438,7 +440,7 @@ Notes:
 - Not automated: the scripts in `deploy/` have no test project, and the emulator does not run in CI. The commands were checked by hand on the emulator, with killed Chrome, emulator, and script, and on the owner's phone over Wi-Fi: sign-in, the three sections, both orientations, a lost connection, and the cleanup.
 - Limit of the criterion about other tabs: to find its own tab, the script gets the titles and addresses of open tabs of the panel and Zitadel from the page tool. It does not print them. It never gets the content of these tabs, and a touch needs a proof from Android that the tab of the check is on the screen.
 - Guide with the measured sizes and times: [check the panel on Android](../../operations/android-check.md). Skill: `android-check`.
-- An iPhone simulator is not possible on Windows: it is part of Xcode. WebKit in Playwright covers the engine of Safari, real Safari is checked after the deployment to `dev`.
+- An iPhone simulator is not possible on Windows: it is part of Xcode. WebKit in Playwright covers the engine of Safari, real Safari is checked after the deployment to `preprod`.
 
 ### E01-F03-S11 The test VM reaches the local dev stack
 Milestone: M1 | Status: Todo | Depends on: E01-F03-S04, E04-F01-S03
@@ -583,112 +585,229 @@ Acceptance criteria:
 
 Notes: compare Dependabot and Renovate in design. Zitadel updates stay manual: the adapter and its fixtures depend on the version ([ADR-0024](../../architecture/decisions/0024-external-identity-provider.md)).
 
-### E01-F05-S01 Spike: where prod runs
-Milestone: M1.5 | Status: Todo | Depends on: none
+### E01-F05-S01 Spike: where prod and preprod run
+Milestone: M1.5 | Status: Done | Depends on: none
 
-[ADR-0018](../../architecture/decisions/0018-azure-container-apps-shared-vm-postgresql.md) puts prod into a Visual Studio Professional subscription. Its credit is [for development and testing only](https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0059p/): production must run on a regular subscription, and Microsoft may suspend an instance that is used for production or runs for more than 120 hours without a break. Find a place for prod that is allowed and affordable.
+[ADR-0018](../../architecture/decisions/0018-azure-container-apps-shared-vm-postgresql.md) put prod into a Visual Studio Professional subscription, whose credit is [for development and testing only](https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0059p/). Find a place that is allowed and affordable. `preprod` copies prod, so it runs on the same platform.
 
-Acceptance criteria:
-- The terms are read at the source and recorded with links: what counts as production (also for a free closed beta), and whether the PostgreSQL container on the owner's VM may serve prod while the VM stays in this subscription.
-- Options are compared with current prices, each with the database, the identity provider, and backups: a separate pay-as-you-go subscription with the topology of ADR-0018, a smaller Azure setup, and at least two hosts outside Azure with data centers in the EU.
-- Criteria: monthly cost in real money, allowed use, GDPR (EU hosting, processor agreement), effort to operate and patch, what happens when a spending limit is reached, effort to move `dev` and the existing code, exit path.
-- The owner decides, including the budget: the limit of $20 per month was set for the credit, not for real money.
-- ADR-0018 is updated or replaced. `cost-model.md`, `deployment.md`, `overview.md`, and `security-and-privacy.md` record the result, and E01-F05-S07 and E01-F02-S01 are corrected.
+Result (owner decisions of 2027-01-02): one Hetzner server with Docker Compose per environment, at most 15 euros per month together. Comparison and reasons: [ADR-0035](../../architecture/decisions/0035-hetzner-docker-compose.md). Prices and sizing: [cost model](../../architecture/cost-model.md).
 
-Notes: owner decision of 2027-01-01. `dev` stays in the current subscription. The server is portable ([deployment](../../architecture/deployment.md#5-moving-to-another-cloud)), so a host outside Azure is a real option; the known Azure parts are listed there.
+Notes:
+- Compared: Azure Container Apps, Oracle Cloud Always Free, and Hetzner with one or two servers. A Hetzner processor agreement exists and is concluded in the customer account.
+- Not verified: the server under load (E01-F02-S01), and whether CX23 can be ordered at the time (E01-F05-S02).
 
-### E01-F05-S02 Base resources of dev
-Milestone: M1.5 | Status: Todo | Depends on: E01-F04-S05
+### E01-F05-S02 Server of preprod
+Milestone: M1.5 | Status: Todo | Depends on: E01-F04-S05, E01-F05-S01
 
 Acceptance criteria:
-- Bicep in `deploy/azure/` creates the resource group content of `brushka-dev`: the Container Apps environment without own VNet, Key Vault, Log Analytics and Application Insights with the daily cap, and the two managed identities. A second run changes nothing.
-- The budgets of the [cost model](../../architecture/cost-model.md) exist and alert the owner.
-- The steps outside the resource group (provider registration, budgets, role assignments) are a runbook in `docs/operations/`.
-- The ingestion of the existing `DefaultWorkspace-...-NEU`, which shares the free 5 GB, is checked and recorded.
+- A CX23 in Germany or Finland is created from a cloud-init file in `deploy/server/`. A second server from the same file is equal (checked once, then deleted).
+- SSH accepts keys only, and root cannot sign in. The Hetzner firewall opens 22, 80, and 443 and nothing else, checked from outside for IPv4 and IPv6.
+- Security updates install themselves, and a needed reboot happens at a fixed time at night. Docker and its containers start again after it.
+- Container logs have a size limit, so that they cannot fill the disk.
+- The domain is registered, and DNS names for panel, API, and identity provider of `preprod` point to the server.
+- The processor agreement with Hetzner is concluded and noted for the privacy notice (E13-F01).
+- Decided and recorded in [security and privacy](../../architecture/security-and-privacy.md): whether the data volume is encrypted.
+- A runbook in `docs/operations/` lists every step that is done by hand.
 
-Notes: parameters keep `dev` and prod apart, but nothing is written only for prod before E01-F05-S01.
+Notes: the domain is a cost (about 1 euro per month), so the owner chooses it. If CX23 is not available, take CAX11 (arm64). Docker [publishes ports past `ufw`](https://docs.docker.com/engine/network/packet-filtering-firewalls/), so the firewall outside the server is the one that counts.
 
-### E01-F05-S03 PostgreSQL for dev on the VM
+### E01-F05-S03 PostgreSQL and reverse proxy of preprod
 Milestone: M1.5 | Status: Todo | Depends on: E01-F05-S02
 
 Acceptance criteria:
-- A runbook and the compose file in `deploy/vm/` set up PostgreSQL as [deployment](../../architecture/deployment.md) section 1 describes: TLS 1.3, one client certificate and password per role, private CA, memory limit, NSG rules, and DNS label.
-- The database `brushka_dev` has an owner role for `migrate` and an application role. The role of the `cleanup` job has the data rights of the application role in every publishing and subscribing schema, because the job delivers integration events ([ADR-0031](../../architecture/decisions/0031-transactional-outbox.md)).
-- Checked from outside: a connection without a certificate, with the certificate of another role, or without TLS is refused.
-- The outbound addresses of the Container Apps environment fall into the service tag `AzureCloud.NorthEurope`. If they do not, the rule is widened to `AzureCloud` and the result is recorded.
-- The owner's workloads on the VM still work, and memory and CPU before and after are recorded.
+- The compose file in `deploy/server/` runs PostgreSQL and Traefik with pinned digests, memory limits, and no Docker socket. The same file serves prod; only settings and secrets differ.
+- PostgreSQL publishes no port. Every role has its own password (`scram-sha-256`), and no application uses the superuser.
+- The database `brushka` has an owner role for `migrate`, an application role, a role for `cleanup`, and a read-only role for `backup`. The role of `cleanup` has the data rights of the application role in every publishing and subscribing schema, because the job delivers integration events ([ADR-0031](../../architecture/decisions/0031-transactional-outbox.md)).
+- Traefik gets and renews certificates from Let's Encrypt, sends HTTP to HTTPS, and keeps the certificates over a restart.
+- Secrets are in files that only root can read. A missing secret stops the start with a clear message, and no script prints one.
 
-Notes: changes on the VM are made only by this runbook. `brushka_prod` is not created here.
+Notes: the routes and limits of the identity provider come from `docker-compose.dev.yml`. Use the test environment of Let's Encrypt first, because the real one limits repeated requests.
 
-### E01-F05-S04 Apps and secrets of dev
-Milestone: M1.5 | Status: Todo | Depends on: E01-F05-S03, E02-F05-S07
+### E01-F05-S04 Apps of preprod
+Milestone: M1.5 | Status: Todo | Depends on: E01-F05-S03, E01-F05-S08, E02-F05-S08
 
 Acceptance criteria:
-- Bicep creates `api` and `web` with size, scaling, and probes (`/health/live`, `/health/ready`) from [deployment](../../architecture/deployment.md). Secrets come from Key Vault and are in no file, log, or output.
-- `web` has its own managed identity with rights on single secrets. `api` cannot read the session keys, and `web` cannot read the secrets of the API (both refusals are checked, approved by the owner).
-- `web` lists, reads, and adds versions of `panel-session-keys` and has `SessionKeys__VaultUri` and `SessionKeys__ManagedIdentityClientId`. Its startup probe allows a start of about one minute, the time it takes to fail when Key Vault is unavailable.
-- With the real Key Vault, the first start creates a key when the secret does not exist, a restart keeps a session, and the [emergency step](../../operations/server-development.md#end-all-panel-sessions) ends all sessions, disabled versions included ([ADR-0016](../../architecture/decisions/0016-web-panel-bff.md#session-keys)).
+- `api` and `web` run from the images of `Images` with health checks, memory limits, a read-only file system where possible, and restart after a failure and after a reboot.
+- Each container gets only its own secrets: `api` has no session keys, and `web` has no secret of the API (checked).
+- The panel opens under its domain, a parent signs in, and a restart of `web` keeps the session.
 - `Devices__Pairing__MaxPending` and the SMTP settings are set explicitly. `Notifications__Smtp__Port` and `Notifications__Smtp__Security` must not keep their defaults, which are those of Mailpit.
+- Memory of every container after one day is recorded in the [cost model](../../architecture/cost-model.md).
 
-Notes: work out how to scope the roles of `web` while the secret does not exist yet. The checks with a session need sign-in, so they finish after E02-F05-S08.
+Notes: the images have no shell or `curl`, so a health check needs a command in the host or a check by Traefik.
 
-### E01-F05-S05 Migrate and cleanup jobs of dev
+### E01-F05-S05 Migrate and cleanup jobs of preprod
 Milestone: M1.5 | Status: Todo | Depends on: E01-F05-S04
 
 Acceptance criteria:
-- Bicep creates `migrate` (manual) and `cleanup` (hourly) from the API image ([ADR-0022](../../architecture/decisions/0022-scheduled-jobs-as-container-jobs.md)).
+- `migrate` (on demand) and `cleanup` (hourly, systemd timer) run from the API image ([ADR-0022](../../architecture/decisions/0022-scheduled-jobs-as-container-jobs.md)).
 - Both have the API settings without defaults, because they validate them: `IdentityProvider__Authority`, `IdentityProvider__Audience`, `IdentityProvider__ParentClientId`, `Notifications__Smtp__Host`, `Notifications__Smtp__SenderAddress`, and the SMTP password. They also have `Devices__Pairing__MaxPending`.
-- `cleanup` has `replicaTimeout` 1800 and `replicaRetryLimit` 0, can delete rows, and reaches the identity provider, because it releases identities of abandoned pairings.
-- A failed run of `cleanup` alerts the owner. A run without the database exits non-zero and triggers the alert (checked).
+- A run of `cleanup` is stopped after 30 minutes, is not repeated, and two runs never overlap. It can delete rows and reaches the identity provider, because it releases identities of abandoned pairings.
+- A failed run is visible in the state of the systemd unit (checked with a stopped database).
 
-Notes: a run fails when any job or any pairing release failed, so during an outage of the identity provider every hourly run with pairings to release fails. The image of `cleanup` must never be older than that of `api`; E01-F06-S01 keeps the order. E01-F01-S10 comes before this job runs in production.
+Notes: a run fails when any job or any pairing release failed, so during an outage of the identity provider every hourly run with pairings to release fails. The image of `cleanup` must never be older than that of `api`; E01-F06-S01 keeps the order. The alert comes with E01-F08-S03. E01-F01-S10 comes before this job runs in production.
 
-### E01-F05-S06 Client addresses and request logs behind the ingress
+### E01-F05-S06 Client addresses and request logs behind the proxy
 Milestone: M1.5 | Status: Todo | Depends on: E01-F06-S01
 
 Acceptance criteria:
-- `Proxy__TrustedNetworks__0` is set on `api` and `web`, with the range of the Container Apps infrastructure. `0.0.0.0/0` is used only when no range works, and the reason is recorded.
-- Measured on `dev`: the rate limiter of the API sees the address of the client for a direct call and for a call through `web`, and ignores an `X-Forwarded-For` that the client sent. The containers cannot be reached around the ingress.
+- The internal network of the compose project has a fixed range, and `Proxy__TrustedNetworks__0` on `api` and `web` names it.
+- Measured on `preprod`: the rate limiter of the API sees the address of the client for a direct call and for a call through `web`, over IPv4 and IPv6, and ignores an `X-Forwarded-For` that the client sent.
 - The failed-attempt limit per network for pairing preview and confirmation is back (test), because the API now sees the address of the parent.
-- The ingress and the platform log no query of a request, or the logging is turned off: the link that a PC shows holds a pairing code (`/devices/add?code=...`).
+- The reverse proxy logs no query of a request: the link that a PC shows holds a pairing code (`/devices/add?code=...`).
 - [Security and privacy](../../architecture/security-and-privacy.md) sections 4 and 5 describe the measured result instead of the hypotheses.
 
-Notes: the ingress [appends an address to `X-Forwarded-For`](https://learn.microsoft.com/en-us/azure/container-apps/ingress-overview). If `web` calls `api` through its ingress, the API may receive "parent, host", and its limit of one hop would yield the host (hypothesis). The API then needs a second trusted hop.
+Notes: Docker can replace the address of an IPv6 client with its own (hypothesis, check it first).
 
-### E01-F05-S07 Prod environment
-Milestone: M3 | Status: Todo | Depends on: E01-F05-S01, E01-F05-S06, E01-F02-S01, E02-F05-S08, E01-F01-S10
+### E01-F05-S07 Prod server
+Milestone: M3 | Status: Todo | Depends on: E01-F05-S06, E01-F02-S01, E02-F05-S08, E01-F01-S10, E01-F07-S03, E01-F08-S03, E01-F09-S01, E01-F09-S02
 
 Acceptance criteria:
-- Prod runs where E01-F05-S01 decided, created from files in `deploy/` and a runbook, and shares no secret, role, or identity with `dev`.
-- The checks of E01-F05-S03 to E01-F05-S06 are repeated on prod.
-- The prod domains work with TLS, and no client given to a family points to a default host name of the platform.
+- Prod is a new server from the files and the runbook of `preprod`. Every step that the runbook missed is added to it.
+- It shares no secret, key, role, or data with `preprod`, and no data of the family beta is copied.
+- The checks of E01-F05-S02 to E01-F05-S06 are repeated on prod.
+- Backups and alerts work before the first family joins: a restore from a prod backup and a test alert.
+- The cost of both servers is checked against the [cost model](../../architecture/cost-model.md).
 
-Notes: before the first external family joins, never earlier. Backups are E01-F07.
+Notes: before the first external family joins, never earlier. If the owner's family moves from `preprod` to prod, it pairs its PCs again.
 
-### E01-F06-S01 Deploy to dev
+### E01-F05-S08 Session keys without Key Vault
+Milestone: M1.5 | Status: Todo | Depends on: E09-F11-S02
+
+The panel host does not start outside `Development` without Azure Key Vault, which the servers do not have ([ADR-0016](../../architecture/decisions/0016-web-panel-bff.md#update-2027-01-02-session-keys-without-key-vault)).
+
+Acceptance criteria:
+- The keys are files in the folder `SessionKeys:Directory`. The setting is required outside `Development`, and the host does not start without it or when the folder cannot be read or written (tests).
+- A restart keeps a session. A failed read is an error and never creates a new key silently (tests, as today for Key Vault).
+- The Azure packages, `SessionKeys:VaultUri`, `SessionKeys:ManagedIdentityClientId`, and the emulator in the tests are removed.
+- The [emergency step](../../operations/server-development.md#end-all-panel-sessions) ends all sessions with the new storage and is described for a server.
+- ADR-0016, [server development](../../operations/server-development.md), and the rule files describe the new state only.
+
+Notes: security-sensitive code, so negative tests are required. No key may appear in a log. Decide in design whether the files are encrypted with a certificate: whoever reads the volume as root can also read the certificate, so it may protect nothing.
+
+### E01-F06-S01 Deploy to preprod
 Milestone: M1.5 | Status: Todo | Depends on: E01-F05-S05
 
 Acceptance criteria:
-- A CD workflow deploys a tag that `Images` pushed to `dev`, with a federated credential that only jobs in the GitHub environment `dev` can use and that has rights only on `brushka-dev`.
+- A CD workflow deploys a tag that `Images` pushed to `preprod`. Its SSH key is a secret of the GitHub environment `preprod`, and the workflow checks the host key of the server.
+- The key can only start the deployment script, and the script accepts only the full SHA of a commit on `main`. Checked: a shell, another command, and another argument are refused.
 - Order: `migrate` runs and succeeds, then `cleanup`, then `api` and `web`, then a smoke test of `/health/ready`. A failed migration stops the deployment, and the old version keeps running (checked with a planted failure).
+- The compose file and the other server files come from the same commit as the images.
+- A deployment keeps the data of `preprod`, so `migrate` runs against the database of the previous release (checked with existing data).
 - Rollback to an earlier tag works without down migrations, with `cleanup` last ([ADR-0031](../../architecture/decisions/0031-transactional-outbox.md)).
 - `web` and `api` can be deployed and rolled back alone ([ADR-0017](../../architecture/decisions/0017-independent-web-panel.md)).
+- Old images are removed, except the ones needed for a rollback. The time without service is measured and recorded.
 - Deploying and rolling back are described in a runbook.
+
+Notes: the server has no .NET SDK, so the script is short Bash.
 
 ### E01-F06-S02 Promote a tag to prod
 Milestone: M3 | Status: Todo | Depends on: E01-F06-S01, E01-F05-S07
 
 Acceptance criteria:
-- The tag that runs on `dev` is deployed to prod with the same steps, only from `main` and only after the owner's approval.
-- A job outside the GitHub environment `prod` cannot get rights on prod (checked).
+- The tag that runs on `preprod` is deployed to prod with the same steps, only from `main` and only after the owner's approval.
+- A job outside the GitHub environment `prod` cannot read the key of prod (checked), and the key of `preprod` does not open prod.
+- Before the migration a backup is made, and the deployment stops when it fails.
 
-### E01-F06-S03 Check the product on dev
+### E01-F06-S03 Check the product on preprod
 Milestone: M1.5 | Status: Todo | Depends on: E01-F03-S05, E01-F05-S06, E02-F05-S08
 
 Acceptance criteria:
-- The [M1 acceptance scenario](../README.md) passes against `dev`, with the installed service in its production configuration over `https`.
+- The [M1 acceptance scenario](../README.md) passes against `preprod`, with the installed service in its production configuration over `https`.
 - Signing in, using, and signing out of the panel work in real Safari on an iPhone.
-- The load time of the panel on a phone is measured, with a cold and a warm start, and recorded in the cost model.
+- The load time of the panel on a phone is measured, with a cold and a warm start, and recorded in this story.
 - Every defect found becomes an issue or a story.
 
 Notes: collects the open checks of E09-F01-S01 and E09-F11-S02.
+
+### E01-F07-S01 Choose the backup storage
+Milestone: M3 | Status: Todo | Depends on: E01-F05-S01
+
+Acceptance criteria:
+- At least three providers outside Hetzner are compared: price for under 5 GB, EU location, processor agreement, a key that can add but not change or delete, automatic deletion after a set time, and what happens when a free plan ends.
+- The owner decides. [Cost model](../../architecture/cost-model.md), [security and privacy](../../architecture/security-and-privacy.md), and the list of sub-processors (E13-F01) record it.
+
+Notes: the owner's Visual Studio subscription is not an option for prod ([ADR-0035](../../architecture/decisions/0035-hetzner-docker-compose.md)).
+
+### E01-F07-S02 Nightly encrypted backup
+Milestone: M3 | Status: Todo | Depends on: E01-F07-S01, E01-F05-S05, E02-F05-S08
+
+Acceptance criteria:
+- A systemd timer starts the container `backup` every night. It dumps the databases `brushka` and `zitadel` with a role that can only read, encrypts the dumps with a public key, and uploads them.
+- No unencrypted dump is written to disk, and no data of the dump is in a log.
+- The private key is only offline with the owner, in two places. Zitadel's masterkey and the other secrets are in the password manager.
+- The access key on the server can add backups, but not change or delete them (checked).
+- Backups are fully gone within 21 days (checked with the rules of the storage).
+- A run that fails, or uploads an empty or unusually small file, ends with an error.
+- It can be started by hand, for example before a risky change.
+
+Notes: check the licenses of the tools in the image ([ADR-0011](../../architecture/decisions/0011-license-agpl.md)). Up to 24 hours of server data can be lost; PCs upload only usage that they have not sent yet. Session keys are not backed up.
+
+### E01-F07-S03 Restore and monthly restore test
+Milestone: M3 | Status: Todo | Depends on: E01-F07-S02
+
+Acceptance criteria:
+- A runbook restores an environment on an empty server from `deploy/server/`, the secrets, and the newest backup. Done once for `preprod`: a parent signs in, and a paired PC syncs without pairing again. The time it took is recorded.
+- A command checks a backup on a separate PostgreSQL: it decrypts, restores both databases, compares the applied migrations and the number of rows with expected ranges, and deletes everything afterwards.
+- The test is never run against a database of a running environment (the command refuses it).
+- The monthly test is a reminder for the owner, because the private key is offline, and its result is noted in `docs/operations/`.
+
+Notes: families deleted after the backup come back with a restore. The runbook says how they are deleted again.
+
+### E01-F08-S01 Choose the monitoring
+Milestone: M3 | Status: Todo | Depends on: E01-F05-S01
+
+Acceptance criteria:
+- Compared for uptime checks, alerts for missing job runs, metrics, and logs: hosted free plans and self-hosted tools. Criteria: price, memory on the server, EU location and processor agreement, how long data is kept, how an alert reaches the owner, standard protocols (OTLP).
+- At least the alerts come from outside the server, because a server that is down cannot report it.
+- The owner decides. [Cost model](../../architecture/cost-model.md), [deployment](../../architecture/deployment.md), and the list of sub-processors (E13-F01) record it.
+
+Notes: the server has about 1.6 GB of free memory by estimate, which a full self-hosted stack would use up.
+
+### E01-F08-S02 Telemetry of API and panel host
+Milestone: M3 | Status: Todo | Depends on: E01-F08-S01, E01-F06-S01
+
+Acceptance criteria:
+- `api`, `web`, and the jobs send traces, metrics, and logs with the OpenTelemetry SDK over OTLP. The exporter is registered in one place per host and is off without configuration.
+- The commit SHA and the environment are on every record, so an error can be matched to a release.
+- No personal data, token, pairing code, query, or SQL parameter leaves the server (tests for the known risks in [security and privacy](../../architecture/security-and-privacy.md)).
+- An outage of the monitoring does not slow down or stop a request (checked).
+- One view shows requests, errors, p95 latency, connected PCs, and failed syncs. The amount of data stays inside the free plan.
+
+### E01-F08-S03 Alerts for server and jobs
+Milestone: M3 | Status: Todo | Depends on: E01-F08-S01, E01-F05-S05, E01-F07-S02
+
+Acceptance criteria:
+- The owner gets a message when the panel, the API, or the identity provider is not reachable for 5 minutes, and another one when it is back.
+- The owner gets a message when `cleanup` or `backup` failed or did not run in time.
+- The owner gets a message for little disk space (20 % free), little memory, a container that restarts again and again, and a certificate with less than 14 days left.
+- Every alert was triggered once on `preprod`, and the message names the environment and what to do, or links to the runbook.
+- No alert and no check contains personal data.
+
+### E01-F08-S04 Error reports of the Windows client
+Milestone: M3 | Status: Todo | Depends on: E01-F08-S02, E04-F01-S03
+
+Acceptance criteria:
+- A paired PC sends errors of the service and the agent to an endpoint of the API with its device token: type, stack trace, client version, and time. Nothing else is sent, in particular no account name, SID, file path of a user, or message text that can hold them (tests).
+- The endpoint has a rate limit per device and a size limit, and repeated errors are counted instead of sent again.
+- While the PC is offline, a limited number of reports is kept.
+- [Security and privacy](../../architecture/security-and-privacy.md) describes the data and how long it is kept, approved by the owner before the work starts.
+
+Notes: new data from a child's PC, so the owner's approval is a condition and not a formality.
+
+### E01-F09-S01 Operate a server
+Milestone: M3 | Status: Todo | Depends on: E01-F06-S01, E01-F07-S03, E01-F08-S03
+
+Acceptance criteria:
+- Runbooks in `docs/operations/` for: first look after an alert, full disk, a container that does not start, a failed automatic update, updating PostgreSQL and Zitadel, a larger server type, and moving to another host.
+- Each one was followed once on `preprod` by an agent or the owner using only its text, except the move to another host, which is the restore of E01-F07-S03 with another provider.
+- It is written down who can reach the servers and how the owner gets in when the SSH key is lost.
+
+### E01-F09-S02 Rotate secrets
+Milestone: M3 | Status: Todo | Depends on: E01-F05-S04, E01-F07-S02
+
+Acceptance criteria:
+- A list names every secret, where it is, and what breaks when it changes.
+- The passwords of the database roles, the client secret of `web-panel`, the service account key, the SMTP password, the access key of the backup storage, and the SSH key of CD were each rotated once on `preprod` by runbook.
+- A runbook for a suspected break-in says what is rotated, in which order, and how sessions and devices are cut off.
+
+Notes: whether Zitadel's masterkey can be changed is open. If not, the runbook says so and describes the way out. The procedure for a data breach toward families and authorities is E13-F07.

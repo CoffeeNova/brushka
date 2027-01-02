@@ -10,7 +10,7 @@ The collection uses the OpenCollection YAML format: `opencollection.yml` at the 
 |---|---|---|
 | `local` | `http://localhost:5080` | The `Brushka.Host` launch profile ([local development](server-development.md#run-the-api)) |
 | `docker` | `http://localhost:5081` | The API container of the compose `api` profile ([local development](server-development.md)) |
-| `dev` | `https://dev-api.invalid` | Placeholder until E01-F05 provisions dev; requests fail with a DNS error |
+| `preprod` | `https://preprod-api.invalid` | Placeholder until E01-F05 provisions preprod; requests fail with a DNS error |
 | `prod` | `https://prod-api.invalid` | Placeholder until E01-F05 provisions prod; requests fail with a DNS error |
 
 ## Bruno app

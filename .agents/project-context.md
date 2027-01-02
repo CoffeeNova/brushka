@@ -6,9 +6,9 @@ Terse summary for agents. Details: `docs/architecture/overview.md`.
 
 - Backend: ASP.NET Core (.NET 11, C# 15) modular monolith in one container. REST `/api/v1`, SignalR `/hubs/family`. Issues no tokens.
 - Identity: one external OIDC provider, Zitadel, for parents and devices (PCs are machine identities with key pairs generated on the PC, JWT profile grant); local development only so far; provider-neutral so a built-in or hosted provider can replace it (ADR-0024).
-- Database: PostgreSQL in a container on the owner's VM (shared by dev and prod, TLS with client certificates), EF Core + Npgsql, one schema per module, JSONB for flexible data.
-- Edge: Container Apps ingress (TLS, routing, WebSocket).
-- Hosting: Azure Container Apps in North Europe, environments `dev` and `prod` (ADR-0018). Where prod runs is open: the subscription does not allow production (E01-F05-S01). Images stay multi-arch (`linux/amd64`, `linux/arm64`).
+- Database: PostgreSQL in a container on the server of each environment, EF Core + Npgsql, one schema per module, JSONB for flexible data.
+- Edge: Traefik (TLS, routing, WebSocket, rate limits of the sign-in).
+- Hosting: one Hetzner server per environment with Docker Compose (ADR-0035), nothing deployed yet. `preprod` copies `prod`, rehearses every release, and hosts the family beta. Images stay multi-arch (`linux/amd64`, `linux/arm64`).
 - Web panel: Blazor WebAssembly, responsive, served by its own panel host (ASP.NET Core backend for frontend, own container `web`, ADR-0016): OAuth code + PKCE as a confidential client of the identity provider, tokens only in an encrypted HttpOnly cookie, `/api` and `/hubs` forwarded with YARP.
 - Windows client: LocalSystem service (authority) + Avalonia agent per user session (UI, idle detection). Named pipe IPC with ACL. Projects mirror server module layers (Domain, Application, Infrastructure, Contracts, Service host, Agent).
 - Shared: contracts (wire DTOs only), policy engine (same evaluation on server and Windows client; not in the web panel), theme tokens (generate CSS and Avalonia resources).

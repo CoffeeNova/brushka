@@ -57,7 +57,7 @@ Notes:
 - After the merge the owner makes `Build and scan web image` a required check in the repository settings, and after the first push checks that the package `brushka-web` is public (GitHub may [create it private](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility)).
 - Verified manually on 2026-12-27 against the compose service `web`, in headless Chromium: [`WEB-SIG-01` to `WEB-SIG-04`](../../operations/test-scenarios/e2e/web/sign-in.md) behave as described, and the session survives `docker compose restart web` and `up --build --force-recreate web`. Without the client secret in `.env` only `web` stops, and its log names `Oidc:ClientSecret`.
 - Verified manually on 2026-12-27: with a vault address that does not resolve, the host exits with a non-zero code after 14 seconds and never listens. The frontend loop works as documented.
-- Not verified: a real Key Vault and the ingress of Container Apps (E01-F05).
+- Not verified: the reverse proxy of a server (E01-F05); a real Key Vault is no longer needed (E01-F05-S08).
 
 ### E09-F11-S03 Stricter provider address and quieter HTTP logs in the panel host
 Milestone: M1 | Status: Done | Depends on: E09-F11-S02
@@ -103,9 +103,9 @@ Checked on 2026-12-28, with Playwright on Windows:
 - The image, on the same PC: the source link has the commit with `SOURCE_COMMIT` and leads to the repository without it, Russian texts work, and the first load took about 0.6 seconds. The welcome page also loads with the stricter policy that applies outside `Development`.
 - `dotnet watch` shows a changed component within a second, without a reload.
 - Chrome 155 on the owner's phone (Android 14) with the published image: creating an account, the three sections, landscape, sign-out, and sign-in work, without sideways scrolling or console errors. The first load took 4 to 5 seconds, a load with a filled cache about 3.5 seconds, both through the debugging connection over Wi-Fi. The owner confirmed the panel on the phone. How to repeat it: [check the panel on Android](../../operations/android-check.md#use-a-real-phone).
-- Follow-up: measure the load time on a phone after the deployment to `dev`.
+- Follow-up: measure the load time on a phone after the deployment to `preprod`.
 - Follow-up: `Api` reports a successful answer without a body as "unavailable". E09-F01-S03 changes this.
-- Not verified: sign-in in real Safari, until the deployment to `dev`. WebKit may [not keep `Secure` cookies on `http://localhost`](https://bugs.webkit.org/show_bug.cgi?id=281149).
+- Not verified: sign-in in real Safari, until the deployment to `preprod`. WebKit may [not keep `Secure` cookies on `http://localhost`](https://bugs.webkit.org/show_bug.cgi?id=281149).
 
 ### E09-F01-S02 Apply the design to the panel
 Milestone: M2 | Status: Todo | Depends on: E09-F01-S01, E09-F07-S01, E09-F06-S01, E09-F06-S02, E09-F03-S01, E07-F09-S02, E07-F09-S03

@@ -21,7 +21,7 @@ Format: Status, Context, Decision, Alternatives, Consequences. File name: `NNNN-
 | [0015](0015-code-inspection.md) | Code inspection with JetBrains InspectCode | Accepted |
 | [0016](0016-web-panel-bff.md) | Backend for frontend for the web panel | Accepted |
 | [0017](0017-independent-web-panel.md) | Web panel developed and deployed independently of the backend | Accepted |
-| [0018](0018-azure-container-apps-shared-vm-postgresql.md) | Azure Container Apps with PostgreSQL on a shared VM | Accepted |
+| [0018](0018-azure-container-apps-shared-vm-postgresql.md) | Azure Container Apps with PostgreSQL on a shared VM | Superseded by 0035 |
 | [0019](0019-local-development-configuration.md) | Local development configuration | Accepted |
 | [0020](0020-snake-case-database-naming.md) | snake_case database naming | Accepted |
 | [0021](0021-repository-layout.md) | Repository layout: .NET workspace in src/, tests by category | Accepted |
@@ -38,5 +38,6 @@ Format: Status, Context, Decision, Alternatives, Consequences. File name: `NNNN-
 | [0032](0032-web-panel-structure.md) | Structure of the web panel | Accepted |
 | [0033](0033-product-name.md) | Product name Brushka | Accepted |
 | [0034](0034-windows-client-versioning.md) | Versioning of the Windows client | Accepted |
+| [0035](0035-hetzner-docker-compose.md) | Docker Compose on Hetzner servers | Accepted |
 
 Accepted: confirmed by the owner. Proposed: architect's call, pending owner review.

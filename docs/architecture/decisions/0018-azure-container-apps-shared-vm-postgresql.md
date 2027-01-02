@@ -1,6 +1,6 @@
 # ADR-0018: Azure Container Apps with PostgreSQL on a shared VM
 
-Status: Accepted
+Status: Superseded by [ADR-0035](0035-hetzner-docker-compose.md). Nothing of it was built.
 
 Supersedes [ADR-0003](0003-single-vm-docker-compose.md).
 
@@ -50,3 +50,13 @@ The credit of a Visual Studio subscription is [for development and testing only]
 - The decision stands for `dev`.
 - Where prod runs, its database included, is open. The spike E01-F05-S01 compares the options, and the owner decides.
 - Until then nothing is created for prod, and the prod parts of this ADR are only a plan.
+
+## Update 2027-01-02: preprod instead of dev
+
+The owner is the only developer and develops on the local stack, so a shared development environment has no user. A rehearsal of every release before prod is needed.
+
+- The environments are `local`, `preprod`, and `prod`. `preprod` replaces `dev` everywhere in this ADR: resource group `brushka-preprod`, database `brushka_preprod`, GitHub environment `preprod`. `dev` was never created.
+- `preprod` copies prod: same platform, topology, way of deployment, and image versions. Secrets, identities, and data are separate. Size and replica counts may be smaller to save cost.
+- The database of `preprod` is kept between releases, so that migrations run against existing data. Data of external families never goes there.
+- This replaces "The decision stands for `dev`" in the update above: E01-F05-S01 decides the platform of both environments, and nothing is created for `preprod` before that. If prod stays on Azure, `preprod` may stay in the current subscription, if the terms allow it.
+- Rejected: keeping `dev` next to `preprod`, which costs more and has no user; `preprod` on another platform than prod, which would not test the deployment, network, and secrets of prod.

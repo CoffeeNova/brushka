@@ -1,82 +1,63 @@
 # Cost Model
 
-Budget: **at most $20/month for all Brushka resources (dev and prod together)** at <= 10 families. Any new paid resource requires owner approval and an update to this file.
+Budget: **at most 15 euros per month for all Brushka resources (preprod and prod together)** until the product earns money (owner decision of 2027-01-02). Any new paid resource requires owner approval and an update to this file.
 
-The Azure subscription is a Visual Studio Professional subscription with $50/month credit and a spending limit: when the credit is used up, all resources stop until the next billing month ([docs](https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/spending-limit)). The owner's personal VM shares the credit, so Brushka must stay within its budget to keep a margin. The credit is [for development and testing only](https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0059p/), so it cannot pay for prod: the prod lines below are a plan, and E01-F05-S01 decides where prod runs and with which budget. Hosting design: [ADR-0018](decisions/0018-azure-container-apps-shared-vm-postgresql.md).
-
-Prices are pay-as-you-go list prices, region North Europe, retrieved 2026-12-05 from the [Azure Retail Prices API](https://prices.azure.com/api/retail/prices). Monthly values are computed with 730 hours per month.
+Hosting design: [ADR-0035](decisions/0035-hetzner-docker-compose.md). The Azure credit of the owner's Visual Studio subscription is [for development and testing only](https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0059p/) and is not used.
 
 ## 1. Hosting
 
-| Item | Calculation | $/month |
+Prices without VAT, retrieved 2027-01-02.
+
+| Item | Source | Euros per month |
 |---|---|---|
-| prod `api`, always active | (657,000 vCPU-s minus 180,000 free) x $0.000024 + (1,314,000 GiB-s minus 360,000 free) x $0.000003 | 14.31 |
-| prod `web`, scale to zero | about 50 active hours: 45,000 vCPU-s x $0.000024 + 90,000 GiB-s x $0.000003 | ~1.4 |
-| dev `api` and `web` | about 40 active hours each | ~2.2 |
-| Jobs (`migrate`, `backup`, `cleanup`) | `migrate` and `backup`: minutes per month. `cleanup` runs hourly in both environments: 730 runs x 2 x 30 s (assumed, not measured) at 0.25 vCPU / 0.5 GiB with the `api` rates above (assumes jobs bill like apps, not verified): about $0.33. A run can take about 10 minutes plus the deletes, but only during an identity provider outage or with a large pairing backlog, so the estimate stays | ~0.4 (not verified) |
-| HTTP requests | under 2 million free per month | 0 |
-| Key Vault (2) | secrets and the panel host's session keys ([ADR-0016](decisions/0016-web-panel-bff.md#session-keys)): a few thousand operations at $0.03 per 10,000 | <0.05 |
-| Log Analytics and Application Insights | ingestion free up to 5 GB/month per billing account, then $2.76/GB; daily caps keep Brushka below it. The existing workspace `DefaultWorkspace-...-NEU` in the subscription shares the same allowance; its usage is checked in E01-F05 | 0 |
-| Blob Storage backups | under 1 GB Hot LRS at $0.022/GB | <0.05 |
-| VM outbound traffic to Container Apps | well inside the first 100 GB free | 0 |
-| Budgets, managed certificates, managed identities, DNS name label | free | 0 |
-| Container images on GitHub Container Registry | public packages are free; container storage and bandwidth are currently free ([GitHub Packages billing](https://docs.github.com/en/billing/concepts/product-billing/github-packages), retrieved 2026-12-03) | 0 |
-| Transactional email (free tier of a provider, to be selected) | not verified | 0 |
-| **Brushka Azure total** | | **~18** |
-| Domain name (estimate, depends on registrar and TLD) | | ~1 |
+| Server CX23 for `preprod` | [Hetzner Cloud](https://www.hetzner.com/cloud/) | 5.49 |
+| IPv4 address for `preprod` | third-party price lists, checked when ordering | 0.50 |
+| **Until prod exists** | | **5.99** |
+| Server CX23 and IPv4 address for `prod` | as above | 5.99 |
+| **Both environments** | | **11.98** |
+| Backup storage | free or nearly free, chosen in E01-F07-S01 | to be verified |
+| Monitoring | free plan, chosen in E01-F08-S01 | to be verified |
+| Email provider | free plan, chosen in E11-F02-S02 | to be verified |
+| Images on GitHub Container Registry | [free for public packages](https://docs.github.com/en/billing/concepts/product-billing/github-packages) | 0 |
+| Domain name | estimate, depends on registrar and TLD | ~1 |
 
-Until prod exists, Brushka costs only the dev line (about $2) plus the free items. Prod is created before the first external family joins.
+With VAT both servers cost about 14.3 euros (19 %) to 14.7 euros (23 %). With the domain the total is at the limit or slightly above it, so there is no room for another paid service. Servers are billed by the hour, so a test server costs cents.
 
-Identity provider for parents and devices ([ADR-0024](decisions/0024-external-identity-provider.md)): Zitadel runs only in local development for now and adds no Azure cost. Where it runs for `dev` and `prod` is decided in E02-F05-S07, which updates the table above. Numbers for that decision (spike of 2026-12-09, rates above):
-
-- Zitadel Cloud Free: $0 up to 100 daily active users; the paid plan starts at $100/month ([pricing](https://zitadel.com/pricing)). Each PC renews its token all day, so it probably counts as a daily active user too (hypothesis, checked in E02-F05-S07).
-- On the owner's VM: no extra cost. It needs about 250 to 350 MiB of memory and 3 to 4 % of the vCPU when idle (healthchecks every 60 s), on a VM that already shares 1 vCPU and 2 GiB between the owner's workloads and PostgreSQL (section 3).
-- In Container Apps, `dev` and `prod` together: about $2.7 (0.25 vCPU / 0.5 GiB) to $5.4 (0.5 vCPU / 1 GiB) with scale to zero and about 60 active hours in prod (estimate; cold start at sign-in); $7 to $14 with an always-on replica if idle billing applies (hypothesis above); about $41 at 0.5 vCPU / 1 GiB billed as active all month. A separate Login V2 container adds up to the same again. Every Container Apps option exceeds the remaining budget of about $2.
-
-The Container Apps free grants (180,000 vCPU-seconds, 360,000 GiB-seconds, 2 million requests) are per subscription per month ([billing](https://learn.microsoft.com/en-us/azure/container-apps/billing)) and are counted once, against prod `api`.
-
-Idle pricing hypothesis: a Consumption replica with min replicas above zero is billed at the idle rate ($0.000003 per vCPU-second instead of $0.000024) only while it is not processing any HTTP request, uses under 0.01 vCPU, and receives under 1,000 bytes/s ([billing](https://learn.microsoft.com/en-us/azure/container-apps/billing)). Open WebSocket connections most likely count as requests in progress, so the table assumes active billing all month. If E01-F02-S01 shows idle billing, prod `api` drops to roughly $2-6.
-
-Subscription context:
-
-| Item | $/month |
-|---|---|
-| Personal VM `Vpn` (B1ms $16.57, Standard SSD E6 $4.80, Basic static IP $2.63, traffic about $2.5) | ~26.5 |
-| Brushka (above) | ~18 |
-| **Subscription forecast** | **~44.5 of 50** |
-
-Azure Budgets (free): $45 on the subscription, $20 on the Brushka resource groups `brushka-dev` and `brushka-prod` together, both alerting the owner at 80% and 100% of actual and forecast cost.
+If CX23 is not available, CAX11 (arm64, 5.99 euros, same source) is the replacement: the images support arm64.
 
 ## 2. Load assumptions
 
-10 families x (2 parents x 2 devices + 2-3 child PCs) = about 60-70 concurrent WebSocket connections and a few requests per minute. SignalR keep-alive defaults to 15 seconds ([docs](https://learn.microsoft.com/en-us/aspnet/core/signalr/configuration)). The open connections most likely keep prod `api` billed at the active rate (hypothesis, measured by E01-F02-S01).
+10 families x (2 parents x 2 devices + 2-3 child PCs) = about 60-70 concurrent WebSocket connections and a few requests per minute. SignalR keep-alive defaults to 15 seconds ([docs](https://learn.microsoft.com/en-us/aspnet/core/signalr/configuration)).
 
 ## 3. Sizing (estimate, not measured)
 
-| Component | Size |
+A CX23 has [2 shared vCPU, 4 GB memory, 40 GB disk, and 20 TB traffic](https://sparecores.com/server/hcloud/cx23).
+
+| Use | Memory |
 |---|---|
-| `api` (Container Apps) | 0.25 vCPU / 0.5 GiB |
-| `web`, panel host ([ADR-0016](decisions/0016-web-panel-bff.md)) | 0.25 vCPU / 0.5 GiB |
-| PostgreSQL on the VM `Vpn` (tuned: small `shared_buffers`, low `max_connections`) | under 250 MB RAM |
+| Sum of the container limits, with one running job ([deployment](deployment.md#1-topology)) | ~1.9 GB |
+| Operating system and Docker | ~0.5 GB (estimate) |
+| Free | ~1.6 GB |
 
-The VM `Vpn` (Standard_B1ms, 1 vCPU, 2 GiB) also runs the owner's workloads. After a reboot on 2026-12-05 it used about 485 MB RAM and was idle. Before that reboot an RDP desktop session (xrdp, Xorg) had been open for 335 days, used about 15% CPU constantly, and kept the burstable CPU credits near zero (average 6.4 of 144 over 7 days); the B1ms baseline is 20% of one vCPU. A forgotten RDP session would slow PostgreSQL, so the owner logs off RDP sessions instead of disconnecting.
-
-E01-F02-S01 measures peak API memory, p95 latency, panel cold start, and the billed meters, and records them here.
+Measured so far: `api` used about 32 MB when idle (2026-12-03), Zitadel 250 to 350 MB and 3 to 4 % of a vCPU when idle (spike of 2026-12-09). E01-F02-S01 measures the whole server under load and records it here.
 
 ## 4. Rejected options and why (price driven)
 
+Azure prices are list prices in US dollars, region North Europe, retrieved 2026-12-05 from the [Azure Retail Prices API](https://prices.azure.com/api/retail/prices).
+
 | Option | Monthly | Reason |
 |---|---|---|
+| Azure Container Apps for prod, without a database | ~$16 | One `api` that always runs ($14.31) and `web` with scale to zero (~$1.4), after the free grant |
+| Oracle Cloud Always Free | 0 | No guarantees ([ADR-0035](decisions/0035-hetzner-docker-compose.md)) |
+| One Hetzner server for both environments | ~6 euros | A test on preprod can take prod down |
+| Zitadel Cloud | $0 or from $100 | The free plan has 100 daily active users, and each PC probably counts as one ([pricing](https://zitadel.com/pricing)) |
 | Container Apps environment in our own VNet (private access to the VM) | ~$25 per environment | One Standard load balancer and two static Standard public IPs ($3.65 each) per external environment ([managed resources](https://learn.microsoft.com/en-us/azure/container-apps/custom-virtual-networks#managed-resources)); load balancer price estimated, not verified through the price API |
 | Azure Database for PostgreSQL Flexible B1ms + 32 GB | ~$17.2 | Over budget alone ($0.018/hour plus $0.1265/GB-month) |
-| App Service B1 Linux, four apps in one plan, VNet integration | ~$13.5 | Within budget and private, but no revisions or slots, dev and prod share one core; rejected by the owner, fallback if E01-F02-S01 shows Container Apps above budget |
+| App Service B1 Linux, four apps in one plan, VNet integration | ~$13.5 | Without a database; rejected by the owner when Azure was planned, and the database does not fit the budget |
 | Azure SignalR Standard | ~$49 (at $1.61/unit/day) | Over budget; Free tier allows only 20 connections ([pricing](https://azure.microsoft.com/en-us/pricing/details/signalr-service/)) |
-| Azure Container Registry Basic | ~$5 | GitHub Container Registry is free |
 | Azure App Configuration Standard | ~$36 ($1.2/day) | Not needed: environment variables cover configuration |
 | Azure SQL free tier | $0 | Open connections prevent auto-pause; an always-on API exhausts 100,000 vCore-seconds in days ([docs](https://learn.microsoft.com/en-us/azure/azure-sql/database/free-tier)) |
 | Cosmos DB free tier | $0 | Azure-only, cannot run in a container |
-| Region West Europe | +40% on Container Apps vCPU | $0.000034 per vCPU-second instead of $0.000024 in North Europe |
-| Region Sweden Central | ~$0.75 saving | Would need the VM rebuilt with a new public IP |
 
 ## 5. Code signing
 
@@ -88,7 +69,7 @@ Options considered:
 
 | Option | Cost | Notes |
 |---|---|---|
-| Azure Trusted Signing, Basic | $9.99/month (Retail Prices API) | Would bring the total to ~$24/month. Eligibility rules for individuals not verified |
+| Azure Trusted Signing, Basic | $9.99/month (Retail Prices API) | Over budget together with the servers. Eligibility rules for individuals not verified |
 | Commercial OV code signing certificate | Yearly fee, price not verified | Hardware token or cloud HSM required by current CA rules (not verified) |
 | No public signing in MVP (self-signed, pinned by the service) | $0 | SmartScreen warnings at install; acceptable for a closed beta of 10 families |
 | [SignPath Foundation](https://signpath.org) | $0 for open source | Candidate for public launch. Conditions below |

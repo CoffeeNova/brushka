@@ -2,6 +2,8 @@
 
 Goal: onboard about 10 families, learn from them, and decide on public launch.
 
+The closed beta runs on `prod` and starts after the family beta, in which only the owner's family uses `preprod` (owner decision of 2027-01-02). The family beta needs none of the features below.
+
 | ID | Feature | Description | Release | Priority | Depends on |
 |---|---|---|---|---|---|
 | E14-F01 | Invite-only registration | Sign-up allowed only with a beta invite code issued by the owner | MVP | Must | E02-F05 |

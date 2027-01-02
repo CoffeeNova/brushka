@@ -56,7 +56,7 @@ The `migrate` and `cleanup` commands build the same host as the API and validate
 
 ## Run the cleanup job
 
-`cleanup` runs every registered cleanup job and exits ([ADR-0022](../architecture/decisions/0022-scheduled-jobs-as-container-jobs.md)). The Devices job `devices-pairings` deletes unconfirmed pairing requests at least one hour past expiry and confirmed ones at least 24 hours past confirmation. The Devices job `devices-accounts` deletes device accounts 90 days after they were removed from the PC. The job `families-outbox` delivers integration events that are at least 5 minutes old and still stored, because a handler failed or the API stopped before delivery ([ADR-0031](../architecture/decisions/0031-transactional-outbox.md)); every module has such a job, and it does nothing in a module without an outbox table. In Azure it is to run as a container job; locally you run it by hand with the `cleanup` launch profile (Rider and Visual Studio list it too):
+`cleanup` runs every registered cleanup job and exits ([ADR-0022](../architecture/decisions/0022-scheduled-jobs-as-container-jobs.md)). The Devices job `devices-pairings` deletes unconfirmed pairing requests at least one hour past expiry and confirmed ones at least 24 hours past confirmation. The Devices job `devices-accounts` deletes device accounts 90 days after they were removed from the PC. The job `families-outbox` delivers integration events that are at least 5 minutes old and still stored, because a handler failed or the API stopped before delivery ([ADR-0031](../architecture/decisions/0031-transactional-outbox.md)); every module has such a job, and it does nothing in a module without an outbox table. On a server a timer is to start it as a container (E01-F05-S05); locally you run it by hand with the `cleanup` launch profile (Rider and Visual Studio list it too):
 
 ```
 dotnet run --project server/host/Brushka.Host --launch-profile cleanup
@@ -104,15 +104,15 @@ Optional settings:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `Proxy__TrustedNetworks__0` | unset | First trusted proxy CIDR range; add more with consecutive indexes. With none configured, forwarded client addresses are ignored. Azure values and ingress verification are covered by E01-F05 |
+| `Proxy__TrustedNetworks__0` | unset | First trusted proxy CIDR range; add more with consecutive indexes. With none configured, forwarded client addresses are ignored. The value for the servers is set and verified in E01-F05-S06 |
 | `Devices__Pairing__MaxPending` | `2000` | Maximum pending, unexpired pairing requests. Must be at least `1`. Start requests at the limit receive `503` with `Retry-After: 60`. The API, `migrate`, and `cleanup` profiles validate it at startup. |
 | `IdentityProvider__Management__ServiceAccountKey` | unset | Zitadel service account JSON key. A secret in User Secrets locally; checked at startup when set (empty counts as unset) and required only for provider management operations |
 | `IdentityProvider__AllowInsecureHttp` | `false` | Allows plain `http` for the provider authority, discovery, and userinfo endpoints, and allows `IdentityProvider__BackchannelAddress`. Local runs only: the launch profiles and the compose `api` service set `true`; leave it unset in deployed environments, where startup then requires `https` |
-| `IdentityProvider__BackchannelAddress` | unset | Origin (no path, query, fragment, or user information) where the API calls the provider when the issuer address does not reach it, as inside the compose network. Requests to the issuer's origin go there with the issuer's host in the `Host` header, so issuer and endpoints stay unchanged. The compose `api` service sets `http://identity-proxy:8080`. Startup rejects it unless `IdentityProvider__AllowInsecureHttp` is `true`; unset on the host and in Azure |
+| `IdentityProvider__BackchannelAddress` | unset | Origin (no path, query, fragment, or user information) where the API calls the provider when the issuer address does not reach it, as inside the compose network. Requests to the issuer's origin go there with the issuer's host in the `Host` header, so issuer and endpoints stay unchanged. The compose `api` service sets `http://identity-proxy:8080`. Startup rejects it unless `IdentityProvider__AllowInsecureHttp` is `true`; unset on the host; the servers decide it in E01-F05-S04 |
 | `Notifications__Smtp__Port` | `1025` | SMTP port, 1 to 65535. The launch profiles set `1025` (Mailpit) |
 | `Notifications__Smtp__Security` | `StartTls` | `None`, `StartTls`, or `SslOnConnect`. The launch profiles and the compose file set `None` for Mailpit, which has no TLS |
 | `Notifications__Smtp__UserName` | none | Optional SMTP user name. Leave it unset for no authentication; an empty value can trigger authentication, so the launch profiles do not set it |
-| `Notifications__Smtp__Password` | empty | SMTP password. A secret: User Secrets locally (`Notifications:Smtp:Password`, see [Local secrets](#local-secrets)), Key Vault in Azure; never in `launchSettings.json` |
+| `Notifications__Smtp__Password` | empty | SMTP password. A secret: User Secrets locally (`Notifications:Smtp:Password`, see [Local secrets](#local-secrets)), a secret file on the servers; never in `launchSettings.json` |
 | `Notifications__Smtp__SenderName` | `Brushka` | Display name of the sender |
 | `Notifications__Smtp__Timeout` | `00:00:30` | Timeout of each SMTP operation, from `00:00:01` to `00:10:00` |
 

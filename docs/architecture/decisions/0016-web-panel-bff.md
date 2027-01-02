@@ -132,6 +132,16 @@ Accepted limit: in the first 2 minutes after a start, a cookie with an unknown k
 
 Rejected: Blob storage with a Key Vault key, and an Azure Files volume with a certificate (both need a storage account, the second also a certificate to rotate); a community package for Key Vault (hardly used, for security-critical code); one secret per key (listing them needs access to the names of all secrets in the vault).
 
+### Update 2027-01-02: session keys without Key Vault
+
+The servers of [ADR-0035](0035-hetzner-docker-compose.md) have no Key Vault and no managed identity. E01-F05-S08 replaces the storage, and until it is done the code works as described above.
+
+- The keys are files in a volume that only the container `web` mounts. The setting `SessionKeys:Directory` names the folder and is required outside `Development`.
+- The rules stay: the host checks at the start that it can encrypt, a failed read is an error and never "no keys", and the framework rotates the keys.
+- The volume is not in the backups. After the loss of a server every parent signs in again.
+- The Azure SDK packages and the exception to the rule against cloud-proprietary services go away.
+- Rejected: a Key Vault used from Hetzner. It needs a long-lived Azure secret on the server and a second provider for the panel to start.
+
 ## Host structure
 
 One project with a folder per capability, not the layer projects of [ADR-0014](0014-clean-architecture-modules.md): the host has no domain, and every part of it adapts a framework or the provider.
@@ -169,11 +179,11 @@ The host serves the panel with `MapStaticAssets` and a fallback to `index.html`.
 ## Consequences
 
 - The parent's experience does not change (same sign-in page, same sign-out). The session is shared by all tabs and survives reloads, which `sessionStorage` did not.
-- The panel host runs as its own Container Apps app `web` (0.25 vCPU, 0.5 GiB, scale to zero, [ADR-0018](0018-azure-container-apps-shared-vm-postgresql.md)).
-- The panel and its host share one origin. The panel's domain points to the `web` app's ingress; the API's OAuth and device endpoints stay on `api`.
+- The panel host runs as its own container `web` ([ADR-0035](0035-hetzner-docker-compose.md)).
+- The panel and its host share one origin. The reverse proxy sends the panel's domain to `web`; the API's OAuth and device endpoints stay on `api`.
 - The panel's cookie grows with the tokens (several kilobytes, split by ASP.NET Core). The measured size is in the notes of [E09-F11-S01](../../backlog/epics/E09-web-panel.md).
 - The panel host references no server project (no module, no building block), and the architecture tests check it ([ADR-0014](0014-clean-architecture-modules.md) Enforcement). Small pieces that the API host also has (configuration sources, logging filters, exception handler, HTTP logger) are therefore written again in the panel host.
 - `web-panel` becomes a confidential client: its secret lives in the panel host's environment like other secrets ([security and privacy](../security-and-privacy.md) section 6).
-- The host does not run outside `Development` without a Key Vault. The vault is needed at the start and about once a day.
+- The host does not run outside `Development` without a Key Vault until E01-F05-S08 replaces it.
 - The dev compose runs the host in the profile `web`. There the provider's public address is the container itself, so `Oidc:BackchannelAddress` sends the host's own calls to another address with the original `Host` header, as in the API. It is refused unless `Oidc:AllowInsecureHttp` is `true`.
 - Behind the ingress the host sees the parent's address only from the networks in `Proxy:TrustedNetworks`, with the same rules as the API host ([security and privacy](../security-and-privacy.md) section 5), and sends it to the API in `X-Forwarded-For`.
