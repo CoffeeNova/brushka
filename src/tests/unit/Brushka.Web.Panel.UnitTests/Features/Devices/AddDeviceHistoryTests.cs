@@ -493,8 +493,7 @@ public sealed class AddDeviceHistoryTests : AddDeviceTest
         var app = OpenCheck();
 
         // Assert
-        var focus = Context.JSInterop.VerifyFocusAsyncInvoke();
-        focus.Arguments[0].ShouldBeElementReferenceTo(app.Find("main h1"));
+        Context.AssertFocused(app.Find("main h1"), calls: 1);
     }
 
     [Test]
@@ -507,8 +506,7 @@ public sealed class AddDeviceHistoryTests : AddDeviceTest
         GoBack(app);
 
         // Assert
-        var focus = Context.JSInterop.VerifyFocusAsyncInvoke(2);
-        focus[^1].Arguments[0].ShouldBeElementReferenceTo(app.Find("main h1"));
+        Context.AssertFocused(app.Find("main h1"), calls: 2);
     }
 
     // bUnit has no browser history, so "Back" is a navigation to the same address without the mark.
