@@ -27,6 +27,10 @@ Add more integration tests when your judgment says the risk is in the wiring, fo
 
 Exception: tests of `Brushka.Windows.Infrastructure` and `Brushka.Windows.Service` classes stay in `Brushka.Windows.IntegrationTests` even when a unit test could observe the behavior, because those projects target `net11.0-windows` and `Brushka.Windows.UnitTests` stays cross-platform ([ADR-0014](../../docs/architecture/decisions/0014-clean-architecture-modules.md), Windows client).
 
+## Test sections
+
+- The Arrange section has no assertions. A state worth asserting before the act gets its own test.
+
 ## Test doubles
 
 - Replace an interface only with `Substitute.For<T>()`. Never write a class that implements a production interface for a test, whatever it is called (`Fake`, `Stub`, `Recording`, `InMemory`).
