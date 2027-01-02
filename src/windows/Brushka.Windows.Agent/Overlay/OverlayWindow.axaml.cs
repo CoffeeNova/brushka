@@ -24,13 +24,14 @@ internal sealed partial class OverlayWindow : Window, IOverlayWindow
         }
     }
 
+    public nint Handle => TryGetPlatformHandle()!.Handle;
+
     public void BringToFront()
     {
         Cover();
         // Only a change moves the window above others that are topmost too.
         Topmost = false;
         Topmost = true;
-        Activate();
         ActionButton.Focus();
     }
 

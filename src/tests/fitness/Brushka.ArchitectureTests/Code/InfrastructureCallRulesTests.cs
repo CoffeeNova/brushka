@@ -74,6 +74,7 @@ public sealed class InfrastructureCallRulesTests
     [TestCase("tests/unit/Any.cs", "File.Delete(path);")]
     [TestCase("shared/theming/Brushka.Shared.Theming/Cli/ThemeFiles.cs", "File.Delete(path);")]
     [TestCase("windows/Brushka.Windows.Agent/Reset/WindowsElevation.cs", "using var process = Process.Start(info);")]
+    [TestCase("windows/Brushka.Windows.Agent/Overlay/WindowsForeground.cs", "[LibraryImport(\"user32.dll\")]")]
     [TestCase("windows/Brushka.Windows.Agent/Overlay/WindowsSessionLock.cs", "[LibraryImport(\"user32.dll\")]")]
     public void DirectInfrastructureCallViolations_ReturnsNone_WhenLineIsAllowed(string path, string line)
     {

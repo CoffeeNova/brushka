@@ -12,6 +12,7 @@ internal sealed class OverlayPresenter : IOverlayPresenter
     private readonly IServiceLink _link;
     private readonly IMonitors _monitors;
     private readonly IOverlayWindowFactory _windows;
+    private readonly IForeground _foreground;
     private readonly IUiDispatcher _dispatcher;
     private readonly TimeProvider _time;
     private readonly Dictionary<MonitorArea, IOverlayWindow> _open = [];
@@ -22,6 +23,7 @@ internal sealed class OverlayPresenter : IOverlayPresenter
         IServiceLink link,
         IMonitors monitors,
         IOverlayWindowFactory windows,
+        IForeground foreground,
         IUiDispatcher dispatcher,
         TimeProvider time
     )
@@ -30,6 +32,7 @@ internal sealed class OverlayPresenter : IOverlayPresenter
         _link = link;
         _monitors = monitors;
         _windows = windows;
+        _foreground = foreground;
         _dispatcher = dispatcher;
         _time = time;
     }
@@ -106,10 +109,14 @@ internal sealed class OverlayPresenter : IOverlayPresenter
 
     private void KeepInFront()
     {
-        if (_open.Values.Any(window => window.IsActive))
+        if (_open.Values.Any(window => _foreground.IsForeground(window.Handle)))
             return;
 
-        var primary = _open.FirstOrDefault(pair => pair.Key.IsPrimary).Value;
-        primary?.BringToFront();
+        if (_open.FirstOrDefault(pair => pair.Key.IsPrimary).Value is not { } primary)
+            return;
+
+        primary.BringToFront();
+        // Windows may refuse: the next check tries again.
+        _foreground.Take(primary.Handle);
     }
 }

@@ -18,6 +18,7 @@ public sealed class OverlayPresenterTests
     private IServiceLink _link = null!;
     private IMonitors _monitors = null!;
     private IOverlayWindowFactory _windows = null!;
+    private IForeground _foreground = null!;
     private FakeTimeProvider _time = null!;
     private List<OpenedWindow> _opened = null!;
     private Queue<Action>? _held;
@@ -32,12 +33,13 @@ public sealed class OverlayPresenterTests
         _windows = Substitute.For<IOverlayWindowFactory>();
         _windows.CreateWithContent(default!, default!).ReturnsForAnyArgs(Open);
         _windows.CreateBackground(default!, default!).ReturnsForAnyArgs(Open);
+        _foreground = Substitute.For<IForeground>();
         _time = new FakeTimeProvider();
         _held = null;
         var dispatcher = Substitute.For<IUiDispatcher>();
         dispatcher.WhenForAnyArgs(ui => ui.Post(default!)).Do(call => Post(call.Arg<Action>()));
         SetMonitors(_primary, _left);
-        new OverlayPresenter(_state, _link, _monitors, _windows, dispatcher, _time).Start();
+        new OverlayPresenter(_state, _link, _monitors, _windows, _foreground, dispatcher, _time).Start();
     }
 
     [Test]
@@ -166,28 +168,62 @@ public sealed class OverlayPresenterTests
         // Arrange
         Show();
         var primary = WindowOn(_primary);
+        var handle = primary.Window.Handle;
 
         // Act
         primary.Deactivated();
 
         // Assert
-        primary.Window.Received(1).BringToFront();
+        Received.InOrder(() =>
+        {
+            primary.Window.BringToFront();
+            _foreground.Take(handle);
+        });
         WindowOn(_left).Window.DidNotReceive().BringToFront();
     }
 
     [Test]
-    public void Start_LeavesFocus_WhenOtherOverlayWindowIsActive()
+    public void Start_LeavesFocus_WhenOtherOverlayWindowHasForeground()
     {
         // Arrange
         Show();
-        WindowOn(_left).Window.IsActive.Returns(true);
+        SetForeground(_left);
 
         // Act
         WindowOn(_primary).Deactivated();
 
         // Assert
-        WindowOn(_primary).Window.DidNotReceive().BringToFront();
-        WindowOn(_left).Window.DidNotReceive().BringToFront();
+        AssertForegroundNotTaken();
+    }
+
+    [Test]
+    public void Start_DoesNotTakeForeground_WhenOverlayHasIt()
+    {
+        // Arrange
+        Show();
+        SetForeground(_primary);
+
+        // Act
+        _time.Advance(_second);
+
+        // Assert
+        AssertForegroundNotTaken();
+    }
+
+    [Test]
+    public void Start_TriesAgain_WhenForegroundWasRefused()
+    {
+        // Arrange
+        _foreground.Take(default).ReturnsForAnyArgs(new ForegroundRefusedError());
+        Show();
+        _time.Advance(_second);
+        _foreground.ClearReceivedCalls();
+
+        // Act
+        _time.Advance(_second);
+
+        // Assert
+        _foreground.ReceivedWithAnyArgs(1).Take(default);
     }
 
     [Test]
@@ -200,7 +236,9 @@ public sealed class OverlayPresenterTests
         _time.Advance(_second);
 
         // Assert
-        WindowOn(_primary).Window.Received(1).BringToFront();
+        var primary = WindowOn(_primary).Window;
+        primary.Received(1).BringToFront();
+        _foreground.Received(1).Take(primary.Handle);
     }
 
     [Test]
@@ -258,7 +296,7 @@ public sealed class OverlayPresenterTests
         // Assert
         ticks.ShouldBe(1);
         _opened.Count.ShouldBe(2);
-        WindowOn(_primary).Window.DidNotReceive().BringToFront();
+        AssertForegroundNotTaken();
     }
 
     private void Show() => Update(isConnected: true, isShown: true);
@@ -283,11 +321,22 @@ public sealed class OverlayPresenterTests
     private IOverlayWindow Open(NSubstitute.Core.CallInfo call)
     {
         var window = Substitute.For<IOverlayWindow>();
+        window.Handle.Returns(_opened.Count + 1);
         _opened.Add(new OpenedWindow(call.Arg<MonitorArea>(), window, call.Arg<Action>()));
         return window;
     }
 
     private OpenedWindow WindowOn(MonitorArea monitor) => _opened.Single(opened => opened.Monitor == monitor);
+
+    private void SetForeground(MonitorArea monitor) =>
+        _foreground.IsForeground(WindowOn(monitor).Window.Handle).Returns(true);
+
+    private void AssertForegroundNotTaken()
+    {
+        _foreground.DidNotReceiveWithAnyArgs().Take(default);
+        foreach (var opened in _opened)
+            opened.Window.DidNotReceive().BringToFront();
+    }
 
     private void AssertReleased(params MonitorArea[] expected)
     {

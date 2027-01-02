@@ -76,6 +76,7 @@ internal static class AgentBootstrap
         private void AddOverlay()
         {
             services.AddSingleton<ISessionLock, WindowsSessionLock>();
+            services.AddSingleton<IForeground, WindowsForeground>();
             services.AddSingleton<IMonitors, AvaloniaMonitors>();
             services.AddSingleton<IOverlayWindowFactory, OverlayWindowFactory>();
             services.AddSingleton<IOverlayPresenter, OverlayPresenter>();
