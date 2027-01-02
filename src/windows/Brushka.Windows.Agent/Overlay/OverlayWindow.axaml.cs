@@ -59,6 +59,8 @@ internal sealed partial class OverlayWindow : Window, IOverlayWindow
         if (WindowState == WindowState.FullScreen)
             return;
 
+        // A minimized window does not become full-screen directly.
+        WindowState = WindowState.Normal;
         Position = Monitor.Bounds.Position;
         WindowState = WindowState.FullScreen;
     }

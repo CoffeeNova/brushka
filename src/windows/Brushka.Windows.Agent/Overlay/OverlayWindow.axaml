@@ -24,8 +24,10 @@
     HorizontalAlignment="Center"
     VerticalAlignment="Center"
   >
+    <!-- Not clipped: the line height of the token is lower than the font, which cuts off the letters p and y. -->
     <TextBlock
       Text="{Binding Heading}"
+      ClipToBounds="False"
       FontSize="{DynamicResource FontDisplaySize}"
       FontWeight="{DynamicResource FontDisplayWeight}"
       LineHeight="{DynamicResource FontDisplayLineHeight}"
