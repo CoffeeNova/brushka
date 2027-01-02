@@ -154,7 +154,7 @@ Acceptance criteria:
 
 Notes: PIN prompt and "request more time" buttons are M2. The confirmation is a hint that a child can forge; it must not cancel the sign-out by the service (E06-F04-S01).
 
-Open before the story is done (owner decision of 2027-01-02): the check with the games, recorded in ADR-0006, and cases 6 and 7 of the [overlay checklist](../../operations/test-scenarios/windows-overlay.md), which need a real PC with a game and two monitors.
+Open before the story is done (owner decision of 2027-01-02): the check with the games, recorded in ADR-0006, and the open cases of the [overlay checklist](../../operations/test-scenarios/windows-overlay.md): 6 and 7, which need two monitors and a game on a real PC, and from case 8 the switch to another account and sleep. Case 9 waits for a service that sets an order by itself (E06-F04-S01).
 
 ### E07-F04-S02 Overlay that a child cannot end
 Milestone: M2 | Status: Todo | Depends on: E07-F04-S01, E06-F04-S01
